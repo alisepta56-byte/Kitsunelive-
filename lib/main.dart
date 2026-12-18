@@ -144,5 +144,5 @@ ElevatedButton(onPressed:()=>kirimGift(100,'🌹 Mawar'),child:const Text('🌹 
 ElevatedButton(onPressed:()=>kirimGift(1000,'🚗 Mobil'),child:const Text('🚗 1.000')),
 ElevatedButton(onPressed:()=>kirimGift(9600,'🦊 Kitsune'),child:const Text('🦊 9.600'))]),
 Padding(padding:const EdgeInsets.all(8),child:Row(children:[
-Expanded(child:TextField(controller:input,decoration:const InputDecoration(hintText:'Tulis chat...')))),
+Expanded(child:TextField(controller:input,decoration:const InputDecoration(hintText:'Tulis chat...'))),
 IconButton(icon:const Icon(Icons.send),onPressed:(){if(input.text.trim().isEmpty)return;setState(()=>chat.add('Kamu: ${input.text.trim()}'));input.clear();})]))]));}
