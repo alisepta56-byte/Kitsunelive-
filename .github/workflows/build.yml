@@ -1,3 +1,26 @@
 name: Build APK
-on: {workflow_dispatch: null, push: {branches: [main]}}
-jobs: {build: {runs-on: ubuntu-latest, steps: [{uses: actions/checkout@v4}, {uses: subosito/flutter-action@v2, with: {channel: stable}}, {run: "cp pubspec.yaml /tmp/p.yaml && cp lib/main.dart /tmp/m.dart && flutter create . --project-name kitsune_live --platforms=android && cp /tmp/p.yaml pubspec.yaml && cp /tmp/m.dart lib/main.dart && flutter pub get && flutter build apk --release"}, {uses: actions/upload-artifact@v4, with: {name: kitsune-live-apk, path: build/app/outputs/flutter-apk/app-release.apk}}]}}
+on:
+  workflow_dispatch:
+    push:
+        branches: [main]
+        jobs:
+          build:
+              runs-on: ubuntu-latest
+                  steps:
+                        - uses: actions/checkout@v4
+                              - uses: subosito/flutter-action@v2
+                                      with:
+                                                channel: stable
+                                                      - run: |
+                                                                cp pubspec.yaml /tmp/p.yaml
+                                                                          cp lib/main.dart /tmp/m.dart
+                                                                                    flutter create . --project-name kitsune_live --platforms=android
+                                                                                              cp /tmp/p.yaml pubspec.yaml
+                                                                                                        cp /tmp/m.dart lib/main.dart
+                                                                                                                  sed -i 's|<application|<uses-permission android:name="android.permission.INTERNET"/><uses-permission android:name="android.permission.CAMERA"/><uses-permission android:name="android.permission.RECORD_AUDIO"/><uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS"/><uses-permission android:name="android.permission.ACCESS_NETWORK_STATE"/><application|' android/app/src/main/AndroidManifest.xml
+                                                                                                                            flutter pub get
+                                                                                                                                      flutter build apk --release
+                                                                                                                                            - uses: actions/upload-artifact@v4
+                                                                                                                                                    with:
+                                                                                                                                                              name: kitsune-live-apk
+                                                                                                                                                                        path: build/app/outputs/flutter-apk/app-release.apk
