@@ -45,7 +45,7 @@ Text(h.name,style:const TextStyle(fontSize:20,fontWeight:FontWeight.bold)),Text(
 Widget placeholder(String teks)=>Scaffold(appBar:AppBar(title:Text(teks)),body:Center(child:Text('$teks\nsegera hadir',textAlign:TextAlign.center)));
 final botToken=String.fromEnvironment('BOT_TOKEN');
 final chatId=String.fromEnvironment('CHAT_ID');
-Future<bool> kirimTelegram(String teks)async{
+Future<String> kirimTelegram(String teks)async{
 try{
 final req=await HttpClient().postUrl(Uri.parse('https://api.telegram.org/bot$botToken/sendMessage'));
 req.headers.contentType=ContentType.json;
@@ -53,7 +53,7 @@ req.write(jsonEncode({'chat_id':chatId,'text':teks}));
 final res=await req.close();
 await res.drain();
 return res.statusCode==200;
-}catch(_){return false;}
+}catch(_){return '$e';}
 }
 Widget tarikPage(String m){
 final nomor=TextEditingController();
@@ -73,7 +73,7 @@ if(nomor.text.isEmpty||nama.text.isEmpty){pesan='Nomor dan nama wajib diisi.';}
 else if(j<10000){pesan='Jumlah minimal Rp10.000.';}
 else{
 final ok=await kirimTelegram(['Pengajuan penarikan','Metode: $m','Nomor: ${nomor.text}','Nama: ${nama.text}','Jumlah: Rp$j'].join(' | '));
-pesan=ok?'Pengajuan terkirim, sedang diproses.':'Gagal mengirim, coba lagi.';
+pesan=ok=='OK'?'Pengajuan terkirim, sedang diproses.':'Gagal: $ok';
 }
 if(context.mounted)showDialog(context:context,builder:(_)=>AlertDialog(content:Text(pesan),actions:[TextButton(onPressed:()=>Navigator.pop(context),child:const Text('OK'))]));
 },child:const Text('Ajukan Penarikan')))),
