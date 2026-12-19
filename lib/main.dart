@@ -51,8 +51,8 @@ final req=await HttpClient().postUrl(Uri.parse('https://api.telegram.org/bot$bot
 req.headers.contentType=ContentType.json;
 req.write(jsonEncode({'chat_id':chatId,'text':teks}));
 final res=await req.close();
-await res.drain();
-return res.statusCode==200?'OK':res.body;
+final isi=await res.transform(utf8.decoder).join();
+return res.statusCode==200?'OK':isi;
 }catch(_){return '$e';}
 }
 Widget tarikPage(String m){
