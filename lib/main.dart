@@ -67,7 +67,7 @@ Expanded(child:InkWell(onTap:topUp,child:Container(padding:const EdgeInsets.all(
 const Text('💎 Berlian'),Text('$diamond',style:const TextStyle(fontSize:24,fontWeight:FontWeight.bold)),const Text('Ketuk buat top up')])))),
 const SizedBox(width:12),
 Expanded(child:InkWell(onTap:()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>placeholder('Poin'))),child:Container(padding:const EdgeInsets.all(16),decoration:BoxDecoration(borderRadius:BorderRadius.circular(16),gradient:const LinearGradient(colors:[Color(0xFFFF7A18),Color(0xFFFFB300)])),child:const Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
-Text('⭐ Poin'),Text('38.137',style:TextStyle(fontSize:24,fontWeight:FontWeight.bold)),Text('Tukar hadiah')])))])),
+Text('⭐ Poin'),Text('38.137',style:TextStyle(fontSize:24,fontWeight:FontWeight.bold)),Text('Tukar hadiah')])))])))]),
 const SizedBox(height:16),
 InkWell(onTap:()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>placeholder('Rekrut Host'))),child:Container(padding:const EdgeInsets.all(16),decoration:BoxDecoration(borderRadius:BorderRadius.circular(16),gradient:const LinearGradient(colors:[Color(0xFFFF4081),Color(0xFFFF7A18)])),child:const Row(children:[
 Expanded(child:Text('🎙️ Rekrut Host\nLive dan dapatkan penghasilan',style:TextStyle(fontWeight:FontWeight.bold))),Icon(Icons.arrow_forward_ios)]))),
