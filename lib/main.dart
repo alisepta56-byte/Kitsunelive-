@@ -62,6 +62,16 @@ const SizedBox(height:20),
 Row(mainAxisAlignment:MainAxisAlignment.spaceAround,children:[
 stat('128','Teman'),stat('56','Favorit'),stat('12,4rb','Penggemar'),stat('89rb','Pengunjung')]),
 const SizedBox(height:20),
+Row(children:[
+Expanded(child:InkWell(onTap:topUp,child:Container(padding:const EdgeInsets.all(16),decoration:BoxDecoration(borderRadius:BorderRadius.circular(16),gradient:const LinearGradient(colors:[Color(0xFF7B2FF7),Color(0xFFB388FF)])),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
+const Text('💎 Berlian'),Text('$diamond',style:const TextStyle(fontSize:24,fontWeight:FontWeight.bold)),const Text('Ketuk buat top up')])))),
+const SizedBox(width:12),
+Expanded(child:InkWell(onTap:()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>placeholder('Poin'))),child:Container(padding:const EdgeInsets.all(16),decoration:BoxDecoration(borderRadius:BorderRadius.circular(16),gradient:const LinearGradient(colors:[Color(0xFFFF7A18),Color(0xFFFFB300)])),child:const Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
+Text('⭐ Poin'),Text('38.137',style:TextStyle(fontSize:24,fontWeight:FontWeight.bold)),Text('Tukar hadiah')])))])),
+const SizedBox(height:16),
+InkWell(onTap:()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>placeholder('Rekrut Host'))),child:Container(padding:const EdgeInsets.all(16),decoration:BoxDecoration(borderRadius:BorderRadius.circular(16),gradient:const LinearGradient(colors:[Color(0xFFFF4081),Color(0xFFFF7A18)])),child:const Row(children:[
+Expanded(child:Text('🎙️ Rekrut Host\nLive dan dapatkan penghasilan',style:TextStyle(fontWeight:FontWeight.bold))),Icon(Icons.arrow_forward_ios)]))),
+const SizedBox(height:20),
 ])));
 @override Widget build(BuildContext context){
 final pages=[homePage(),placeholder('Jelajah'),homePage(),placeholder('Pesan'),profilePage(context)];
