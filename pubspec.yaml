@@ -8,5 +8,6 @@ dependencies:
     sdk: flutter
   agora_rtc_engine: ^6.5.0
   permission_handler: ^11.3.1   
+  image_picker: ^1.1.2
   shared_preferences: ^2.3.2
 flutter: {uses-material-design: true}

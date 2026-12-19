@@ -4,6 +4,7 @@ import 'dart:math' hide Column, InkWell;
 import 'package:flutter/material.dart';
 import 'package:agora_rtc_engine/agora_rtc_engine.dart' hide Column, InkWell;
 import 'package:permission_handler/permission_handler.dart' hide Column, InkWell;
+import 'package:image_picker/image_picker.dart';
 import 'package:shared_preferences/shared_preferences.dart' hide Column, InkWell;
 const agoraAppId='bc0cc1f5c7a9486894f7b100416d5c8f';
 const agoraChannel='Kitsune-channel';
@@ -16,7 +17,14 @@ const KitsuneApp({super.key});
 debugShowCheckedModeBanner:false,title:'Kitsune Live',
 theme:ThemeData.dark().copyWith(scaffoldBackgroundColor:const Color(0xFF12081F),colorScheme:const ColorScheme.dark(primary:Color(0xFFFF7A18))),
 home:const MainShell());}
-class Host{final String name;final int viewers;final String title;const Host(this.name,this.viewers,this.title);}
+class Host{final String name;final int viewers;final String title;final String? cover;const Host(this.name,this.viewers,this.title,{this.cover});}
+int efekSaya=0;
+const efekMatriks=[
+[1.0,0,0,0,0,0,1.0,0,0,0,0,0,1.0,0,0,0,0,0,1.0,0],
+[1.1,0,0,0,15.0,0,1.1,0,0,15.0,0,0,1.1,0,15.0,0,0,0,1.0,0],
+[1.15,0.05,0,0,20.0,0,1.05,0.02,0,15.0,0,0,0.95,0,10.0,0,0,0,1.0,0],
+[0.9,0,0,0,25.0,0,0.9,0,0,25.0,0,0,0.9,0,25.0,0,0,0,1.0,0],
+[1.1,0,0.05,0,18.0,0,0.95,0,0,8.0,0.05,0,1.05,0,15.0,0,0,0,1.0,0]];
 class MainShell extends StatefulWidget{const MainShell({super.key});@override State<MainShell> createState()=>_MainShellState();}
 class _MainShellState extends State<MainShell>{
 int tab=0;int diamond=9600;int userId=0;
@@ -49,7 +57,7 @@ final h=hosts[i];
 const cols=[[Color(0xFF7B2FF7),Color(0xFFF107A3)],[Color(0xFF11998E),Color(0xFF38EF7D)],[Color(0xFFFF512F),Color(0xFFDD2476)],[Color(0xFF2193B0),Color(0xFF6DD5ED)],[Color(0xFFF7971E),Color(0xFFFFD200)],[Color(0xFF41295A),Color(0xFF2F0743)]];
 const em=['🦊','🎤','💬','🎮','🎵','🌙'];
 return InkWell(onTap:()=>bukaRoom(h,false),borderRadius:BorderRadius.circular(20),child:ClipRRect(borderRadius:BorderRadius.circular(20),child:Stack(fit:StackFit.expand,children:[
-Container(decoration:BoxDecoration(gradient:LinearGradient(begin:Alignment.topLeft,end:Alignment.bottomRight,colors:cols[i%cols.length]))),
+Container(decoration:BoxDecoration(image:h.cover==null?null:DecorationImage(image:FileImage(File(h.cover!)),fit:BoxFit.cover),gradient:LinearGradient(begin:Alignment.topLeft,end:Alignment.bottomRight,colors:cols[i%cols.length]))),
 Center(child:Text(em[i%em.length],style:TextStyle(fontSize:72,color:Colors.white.withOpacity(0.35)))),
 Positioned(top:10,left:10,child:Container(padding:const EdgeInsets.symmetric(horizontal:8,vertical:3),decoration:BoxDecoration(color:const Color(0xFFFF2E63),borderRadius:BorderRadius.circular(20)),child:const Text('● LIVE',style:TextStyle(color:Colors.white,fontSize:11,fontWeight:FontWeight.w900)))),
 Positioned(top:10,right:10,child:Container(padding:const EdgeInsets.symmetric(horizontal:8,vertical:3),decoration:BoxDecoration(color:Colors.black54,borderRadius:BorderRadius.circular(20)),child:Text('👁 ${h.viewers}',style:const TextStyle(color:Colors.white,fontSize:11,fontWeight:FontWeight.bold)))),
@@ -154,7 +162,7 @@ final pages=[homePage(),placeholder('Jelajah'),homePage(),placeholder('Pesan'),p
 return Scaffold(body:AnimatedSwitcher(duration:const Duration(milliseconds:350),transitionBuilder:(c,a)=>FadeTransition(opacity:a,child:SlideTransition(position:Tween(begin:const Offset(0,0.04),end:Offset.zero).animate(a),child:c)),child:KeyedSubtree(key:ValueKey(tab),child:pages[tab])),bottomNavigationBar:BottomNavigationBar(
 currentIndex:tab,type:BottomNavigationBarType.fixed,backgroundColor:const Color(0xFF1D0B33),
 selectedItemColor:const Color(0xFFFF7A18),unselectedItemColor:Colors.white60,
-onTap:(i){if(i==2){bukaRoom(const Host('Kamu',0,'Live pertamaku'),true);}else{setState(()=>tab=i);}},
+onTap:(i){if(i==2){Navigator.push(context,MaterialPageRoute(builder:(_)=>PersiapanPage(onMulai:(cover,judul,efek){efekSaya=efek;Navigator.pop(context);bukaRoom(Host('Kamu',0,judul,cover:cover),true);})));}else{setState(()=>tab=i);}},
 items:const[
 BottomNavigationBarItem(icon:Icon(Icons.home),label:'Home'),
 BottomNavigationBarItem(icon:Icon(Icons.explore),label:'Jelajah'),
@@ -193,7 +201,7 @@ autoSubscribeVideo:true,autoSubscribeAudio:true));
 Widget videoArea(){
 final e=engine;
 if(e==null||!joined)return Center(child:Text(status,textAlign:TextAlign.center));
-if(widget.isHost)return AgoraVideoView(controller:VideoViewController(rtcEngine:e,canvas:const VideoCanvas(uid:0)));
+if(widget.isHost)return ColorFiltered(colorFilter:ColorFilter.matrix(efekMatriks[efekSaya]),child:AgoraVideoView(controller:VideoViewController(rtcEngine:e,canvas:const VideoCanvas(uid:0))));
 if(remoteUid!=null)return AgoraVideoView(controller:VideoViewController.remote(rtcEngine:e,canvas:VideoCanvas(uid:remoteUid),connection:const RtcConnection(channelId:agoraChannel)));
 return Center(child:Text(status,textAlign:TextAlign.center));}
 void kirimGift(int harga,String nama){if(diamond<harga){ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('Diamond kurang, top up dulu ya')));return;}
@@ -224,3 +232,29 @@ Future<void> muat() async{final p=await SharedPreferences.getInstance();namaProf
 Future<void> simpan() async{if(namaC.text.trim().isEmpty)return;final p=await SharedPreferences.getInstance();await p.setString('nama',namaC.text.trim());await p.setString('bio',bioC.text.trim());namaProfil.value=namaC.text.trim();bioProfil=bioC.text.trim();if(mounted){ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('Profil tersimpan')));Navigator.pop(context);}}
 @override Widget build(BuildContext context)=>Scaffold(appBar:AppBar(title:const Text('Edit Profil')),body:Padding(padding:const EdgeInsets.all(16),child:Column(children:[const CircleAvatar(radius:42,backgroundColor:Color(0xFFFF7A18),child:Text('🦊',style:TextStyle(fontSize:40))),const SizedBox(height:24),TextField(controller:namaC,decoration:const InputDecoration(labelText:'Nama',border:OutlineInputBorder())),const SizedBox(height:16),TextField(controller:bioC,maxLines:3,decoration:const InputDecoration(labelText:'Bio',border:OutlineInputBorder())),const SizedBox(height:24),SizedBox(width:double.infinity,child:ElevatedButton(onPressed:simpan,child:const Text('Simpan')))])));
 }
+class PersiapanPage extends StatefulWidget{
+final void Function(String,String,int) onMulai;
+const PersiapanPage({super.key,required this.onMulai});
+@override State<PersiapanPage> createState()=>_PersiapanPageState();}
+class _PersiapanPageState extends State<PersiapanPage>{
+String? cover;int efek=0;
+final judul=TextEditingController(text:'Live pertamaku');
+Future<void> pilihCover()async{
+final x=await ImagePicker().pickImage(source:ImageSource.gallery,imageQuality:80);
+if(x!=null)setState(()=>cover=x.path);}
+@override Widget build(BuildContext context)=>Scaffold(
+backgroundColor:const Color(0xFF0D0A1A),
+appBar:AppBar(backgroundColor:const Color(0xFF0D0A1A),title:const Text('Siapkan Live')),
+body:ListView(padding:const EdgeInsets.all(16),children:[
+InkWell(onTap:pilihCover,borderRadius:BorderRadius.circular(20),child:Container(height:230,decoration:BoxDecoration(color:const Color(0xFF1E1833),borderRadius:BorderRadius.circular(20),image:cover==null?null:DecorationImage(image:FileImage(File(cover!)),fit:BoxFit.cover)),child:cover==null?const Center(child:Column(mainAxisSize:MainAxisSize.min,children:[Icon(Icons.add_photo_alternate,size:56,color:Colors.white54),SizedBox(height:8),Text('Upload cover (wajib)',style:TextStyle(color:Colors.white,fontWeight:FontWeight.bold))])):const Align(alignment:Alignment.bottomRight,child:Padding(padding:EdgeInsets.all(10),child:Chip(label:Text('Ganti cover')))))),
+const SizedBox(height:16),
+TextField(controller:judul,style:const TextStyle(color:Colors.white),decoration:InputDecoration(labelText:'Judul live',labelStyle:const TextStyle(color:Colors.white70),filled:true,fillColor:const Color(0xFF1E1833),border:OutlineInputBorder(borderRadius:BorderRadius.circular(14),borderSide:BorderSide.none))),
+const SizedBox(height:20),
+const Text('Efek kamera cantik',style:TextStyle(color:Colors.white,fontWeight:FontWeight.w900,fontSize:16)),
+const SizedBox(height:10),
+Wrap(spacing:8,children:['Natural','Cerah','Glowing','Soft','Pink'].asMap().entries.map((e)=>ChoiceChip(label:Text(e.value),selected:efek==e.key,selectedColor:const Color(0xFFFF2E63),backgroundColor:const Color(0xFF1E1833),labelStyle:const TextStyle(color:Colors.white,fontWeight:FontWeight.bold),side:BorderSide.none,onSelected:(_)=>setState(()=>efek=e.key))).toList()),
+const SizedBox(height:8),
+const Text('Efek terlihat di preview kamera kamu saat live.',style:TextStyle(color:Colors.white54,fontSize:12)),
+const SizedBox(height:24),
+ElevatedButton(style:ElevatedButton.styleFrom(backgroundColor:const Color(0xFFFF2E63),disabledBackgroundColor:Colors.white12,padding:const EdgeInsets.symmetric(vertical:16),shape:RoundedRectangleBorder(borderRadius:BorderRadius.circular(16))),onPressed:cover==null?null:()=>widget.onMulai(cover!,judul.text.trim().isEmpty?'Live pertamaku':judul.text.trim(),efek),child:Text(cover==null?'Upload cover dulu':'Mulai Live',style:const TextStyle(color:Colors.white,fontWeight:FontWeight.w900,fontSize:16))),
+]));}
