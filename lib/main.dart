@@ -14,7 +14,6 @@ const agoraChannel='Kitsune-channel';
 final namaProfil=ValueNotifier<String>('KITSUNE');
 String bioProfil='Halo, aku suka live!';
 
-Widget halusDiAtas(Widget bawah)=>Stack(fit:StackFit.expand,children:[bawah,IgnorePointer(child:Center(child:FractionallySizedBox(widthFactor:.95,heightFactor:.72,child:ClipOval(child:BackdropFilter(filter:ui.ImageFilter.blur(sigmaX:8,sigmaY:8),child:Container(color:Color(0xFFFFDFC4).withOpacity(.10)))))))]);
 void main()=>runApp(const KitsuneApp());
 class KitsuneApp extends StatelessWidget{
 const KitsuneApp({super.key});
@@ -207,7 +206,7 @@ autoSubscribeVideo:true,autoSubscribeAudio:true));
 Widget videoArea(){
 final e=engine;
 if(e==null||!joined)return Center(child:Text(status,textAlign:TextAlign.center));
-if(widget.isHost)return halusDiAtas(ColorFiltered(colorFilter:ColorFilter.matrix(efekMatriks[efekSaya]),child:AgoraVideoView(controller:VideoViewController(rtcEngine:e,canvas:const VideoCanvas(uid:0)))));
+if(widget.isHost)return (ColorFiltered(colorFilter:ColorFilter.matrix(efekMatriks[efekSaya]),child:AgoraVideoView(controller:VideoViewController(rtcEngine:e,canvas:const VideoCanvas(uid:0)))));
 if(remoteUid!=null)return AgoraVideoView(controller:VideoViewController.remote(rtcEngine:e,canvas:VideoCanvas(uid:remoteUid),connection:const RtcConnection(channelId:agoraChannel)));
 return Center(child:Text(status,textAlign:TextAlign.center));}
 
@@ -285,7 +284,7 @@ final x=await ImagePicker().pickImage(source:ImageSource.gallery,imageQuality:80
 if(x!=null)setState(()=>cover=x.path);}
 @override Widget build(BuildContext context)=>Scaffold(backgroundColor:Colors.black,
 body:Stack(children:[
-Positioned.fill(child:prevSiap?halusDiAtas(ColorFiltered(colorFilter:ColorFilter.matrix(efekMatriks[efek]),
+Positioned.fill(child:prevSiap?(ColorFiltered(colorFilter:ColorFilter.matrix(efekMatriks[efek]),
 child:AgoraVideoView(controller:VideoViewController(rtcEngine:prev!,canvas:const VideoCanvas(uid:0))))):const Center(child:Text('Memuat kamera...',style:TextStyle(color:Colors.white70)))),
 SafeArea(child:Column(children:[
 Align(alignment:Alignment.centerLeft,child:IconButton(
