@@ -73,7 +73,7 @@ if(nomor.text.isEmpty||nama.text.isEmpty){pesan='Nomor dan nama wajib diisi.';}
 else if(j<10000){pesan='Jumlah minimal Rp10.000.';}
 else{
 final ok=await kirimTelegram(['Pengajuan penarikan','Metode: $m','Nomor: ${nomor.text}','Nama: ${nama.text}','Jumlah: Rp$j'].join(' | '));
-pesan=ok=='OK'?'Pengajuan terkirim, sedang diproses.':'Gagal: $ok';
+pesan=ok=='OK'?'Pengajuan terkirim, sedang diproses.':'Gagal (token ${botToken.length} karakter): $ok';
 }
 if(context.mounted)showDialog(context:context,builder:(_)=>AlertDialog(content:Text(pesan),actions:[TextButton(onPressed:()=>Navigator.pop(context),child:const Text('OK'))]));
 },child:const Text('Ajukan Penarikan')))),
