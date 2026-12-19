@@ -243,19 +243,6 @@ class _PersiapanPageState extends State<PersiapanPage>{
 final judul=TextEditingController(text:'Live pertamaku');
 String? cover;int efek=2;bool panel=false;
 RtcEngine? prev;bool prevSiap=false;
-final preset=<List<double>>[[0,0,0],[.4,.7,.1],[.6,.5,.3],[.8
-python3 -c "
-s=open('lib/main.dart').read()
-open('lib/main.dart','w').write(s[:s.index('class PersiapanPage')])"
-cat >> lib/main.dart <<'DART'
-class PersiapanPage extends StatefulWidget{
-const PersiapanPage({super.key,required this.onMulai});
-final void Function(String,String,int) onMulai;
-@override State<PersiapanPage> createState()=>_PersiapanPageState();}
-class _PersiapanPageState extends State<PersiapanPage>{
-final judul=TextEditingController(text:'Live pertamaku');
-String? cover;int efek=2;bool panel=false;
-RtcEngine? prev;bool prevSiap=false;
 final preset=<List<double>>[[0,0,0],[.4,.7,.1],[.6,.5,.3],[.8,.35,.15],[.5,.4,.7]];
 @override void initState(){super.initState();mulaiPreview();}
 Future<void> mulaiPreview()async{
