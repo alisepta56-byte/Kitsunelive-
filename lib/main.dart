@@ -42,7 +42,25 @@ Widget placeholder(String teks)=>Scaffold(appBar:AppBar(title:Text(teks)),body:C
 Widget stat(String angka,String label)=>Column(children:[Text(angka,style:const TextStyle(fontSize:18,fontWeight:FontWeight.bold)),Text(label,style:const TextStyle(color:Colors.white60))]);
 Widget menuItem(IconData icon,String label,Color warna)=>Builder(builder:(context)=>InkWell(onTap:()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>placeholder(label))),child:Column(mainAxisSize:MainAxisSize.min,children:[
 CircleAvatar(radius:26,backgroundColor:warna,child:Icon(icon,color:Colors.white)),const SizedBox(height:6),Text(label,style:const TextStyle(fontSize:12))])));
-Widget profilePage(BuildContext context)=>placeholder('Profil');
+Widget profilePage(BuildContext context)=>Scaffold(body:SafeArea(child:ListView(padding:const EdgeInsets.all(16),children:[
+Row(mainAxisAlignment:MainAxisAlignment.end,children:[
+IconButton(onPressed:()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>placeholder('QR Saya'))),icon:const Icon(Icons.qr_code_scanner)),
+IconButton(onPressed:()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>placeholder('Pengaturan'))),icon:const Icon(Icons.settings))]),
+Row(children:[
+Container(width:84,height:84,decoration:BoxDecoration(shape:BoxShape.circle,border:Border.all(color:const Color(0xFFFF7A18),width:3),gradient:const LinearGradient(colors:[Color(0xFF7B2FF7),Color(0xFFFF7A18)])),child:const Center(child:Text('🦊',style:TextStyle(fontSize:42)))),
+const SizedBox(width:14),
+Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
+const Text('「狐」KITSUNE',style:TextStyle(fontSize:22,fontWeight:FontWeight.bold)),
+const SizedBox(height:4),
+Text(userId==0?'ID: membuat...':'ID: $userId',style:const TextStyle(color:Colors.white60)),
+const SizedBox(height:8),
+Row(children:[
+Chip(label:const Text('Lv.42'),backgroundColor:const Color(0xFF7B2FF7),visualDensity:VisualDensity.compact),
+const SizedBox(width:8),
+Chip(label:const Text('VIP'),backgroundColor:const Color(0xFFFFB300),visualDensity:VisualDensity.compact)])]))]),
+const SizedBox(height:20),
+Row(mainAxisAlignment:MainAxisAlignment.spaceAround,children:[
+])));
 @override Widget build(BuildContext context){
 final pages=[homePage(),placeholder('Jelajah'),homePage(),placeholder('Pesan'),profilePage(context)];
 return Scaffold(body:pages[tab],bottomNavigationBar:BottomNavigationBar(
