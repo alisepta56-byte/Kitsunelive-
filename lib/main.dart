@@ -52,7 +52,7 @@ req.headers.contentType=ContentType.json;
 req.write(jsonEncode({'chat_id':chatId,'text':teks}));
 final res=await req.close();
 await res.drain();
-return res.statusCode==200;
+return res.statusCode==200?'OK':res.body;
 }catch(_){return '$e';}
 }
 Widget tarikPage(String m){
