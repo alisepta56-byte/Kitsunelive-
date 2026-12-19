@@ -236,36 +236,97 @@ double bHalus=.6,bCerah=.5,bMerah=.3;
 Future<void> terapkanBeauty(RtcEngine e)=>e.setBeautyEffectOptions(enabled:true,options:BeautyOptions(lighteningContrastLevel:LighteningContrastLevel.lighteningContrastNormal,lighteningLevel:bCerah,smoothnessLevel:bHalus,rednessLevel:bMerah,sharpnessLevel:.3));
 Widget sliderBeauty(String l,double v,ValueChanged<double> f)=>Row(children:[SizedBox(width:95,child:Text(l,style:const TextStyle(color:Colors.white))),Expanded(child:Slider(value:v,activeColor:const Color(0xFFFF2E63),onChanged:f))]);
 class PersiapanPage extends StatefulWidget{
-final void Function(String,String,int) onMulai;
 const PersiapanPage({super.key,required this.onMulai});
+final void Function(String,String,int) onMulai;
 @override State<PersiapanPage> createState()=>_PersiapanPageState();}
 class _PersiapanPageState extends State<PersiapanPage>{
-String? cover;int efek=0;RtcEngine? prev;bool prevSiap=false;
-@override void initState(){super.initState();mulaiPreview();}
-Future<void> mulaiPreview()async{await [Permission.camera,Permission.microphone].request();prev=createAgoraRtcEngine();await prev!.initialize(const RtcEngineContext(appId:agoraAppId));await prev!.enableVideo();await terapkanBeauty(prev!);await prev!.startPreview();if(mounted)setState(()=>prevSiap=true);}
-@override void dispose(){prev?.stopPreview();prev?.release();judul.dispose();super.dispose();}
 final judul=TextEditingController(text:'Live pertamaku');
+String? cover;int efek=2;bool panel=false;
+RtcEngine? prev;bool prevSiap=false;
+final preset=<List<double>>[[0,0,0],[.4,.7,.1],[.6,.5,.3],[.8
+python3 -c "
+s=open('lib/main.dart').read()
+open('lib/main.dart','w').write(s[:s.index('class PersiapanPage')])"
+cat >> lib/main.dart <<'DART'
+class PersiapanPage extends StatefulWidget{
+const PersiapanPage({super.key,required this.onMulai});
+final void Function(String,String,int) onMulai;
+@override State<PersiapanPage> createState()=>_PersiapanPageState();}
+class _PersiapanPageState extends State<PersiapanPage>{
+final judul=TextEditingController(text:'Live pertamaku');
+String? cover;int efek=2;bool panel=false;
+RtcEngine? prev;bool prevSiap=false;
+final preset=<List<double>>[[0,0,0],[.4,.7,.1],[.6,.5,.3],[.8,.35,.15],[.5,.4,.7]];
+@override void initState(){super.initState();mulaiPreview();}
+Future<void> mulaiPreview()async{
+await [Permission.camera,Permission.microphone].request();
+prev=createAgoraRtcEngine();
+await prev!.initialize(const RtcEngineContext(appId:agoraAppId));
+await prev!.enableVideo();pilihEfek(efek);
+await prev!.startPreview();
+if(mounted)setState(()=>prevSiap=true);}
+void pilihEfek(int i){setState((){efek=i;bHalus=preset[i][0];bCerah=preset[i][1];bMerah=preset[i][2];});
+if(prev!=null)terapkanBeauty(prev!);}
+void atur(int idx,double v){setState((){preset[efek][idx]=v;
+bHalus=preset[efek][0];bCerah=preset[efek][1];bMerah=preset[efek][2];});
+if(prev!=null)terapkanBeauty(prev!);}
+@override void dispose(){prev?.stopPreview();prev?.release();judul.dispose();super.dispose();}
 Future<void> pilihCover()async{
 final x=await ImagePicker().pickImage(source:ImageSource.gallery,imageQuality:80);
 if(x!=null)setState(()=>cover=x.path);}
-@override Widget build(BuildContext context)=>Scaffold(
-backgroundColor:const Color(0xFF0D0A1A),
-appBar:AppBar(backgroundColor:const Color(0xFF0D0A1A),title:const Text('Siapkan Live')),
-body:ListView(padding:const EdgeInsets.all(16),children:[Container(height:340,decoration:BoxDecoration(color:Colors.black,borderRadius:BorderRadius.circular(20)),clipBehavior:Clip.antiAlias,child:prevSiap?AgoraVideoView(controller:VideoViewController(rtcEngine:prev!,canvas:const VideoCanvas(uid:0))):const Center(child:Text('Memuat kamera...',style:TextStyle(color:Colors.white70)))),
-const SizedBox(height:8),
-sliderBeauty('Kehalusan',bHalus,(v){setState(()=>bHalus=v);if(prev!=null)terapkanBeauty(prev!);}),
-sliderBeauty('Kecerahan',bCerah,(v){setState(()=>bCerah=v);if(prev!=null)terapkanBeauty(prev!);}),
-sliderBeauty('Kemerahan',bMerah,(v){setState(()=>bMerah=v);if(prev!=null)terapkanBeauty(prev!);}),
-const SizedBox(height:8),
-InkWell(onTap:pilihCover,borderRadius:BorderRadius.circular(20),child:Container(height:230,decoration:BoxDecoration(color:const Color(0xFF1E1833),borderRadius:BorderRadius.circular(20),image:cover==null?null:DecorationImage(image:FileImage(File(cover!)),fit:BoxFit.cover)),child:cover==null?const Center(child:Column(mainAxisSize:MainAxisSize.min,children:[Icon(Icons.add_photo_alternate,size:56,color:Colors.white54),SizedBox(height:8),Text('Upload cover (wajib)',style:TextStyle(color:Colors.white,fontWeight:FontWeight.bold))])):const Align(alignment:Alignment.bottomRight,child:Padding(padding:EdgeInsets.all(10),child:Chip(label:Text('Ganti cover')))))),
-const SizedBox(height:16),
-TextField(controller:judul,style:const TextStyle(color:Colors.white),decoration:InputDecoration(labelText:'Judul live',labelStyle:const TextStyle(color:Colors.white70),filled:true,fillColor:const Color(0xFF1E1833),border:OutlineInputBorder(borderRadius:BorderRadius.circular(14),borderSide:BorderSide.none))),
-const SizedBox(height:20),
-const Text('Efek kamera cantik',style:TextStyle(color:Colors.white,fontWeight:FontWeight.w900,fontSize:16)),
-const SizedBox(height:10),
-Wrap(spacing:8,children:['Natural','Cerah','Glowing','Soft','Pink'].asMap().entries.map((e)=>ChoiceChip(label:Text(e.value),selected:efek==e.key,selectedColor:const Color(0xFFFF2E63),backgroundColor:const Color(0xFF1E1833),labelStyle:const TextStyle(color:Colors.white,fontWeight:FontWeight.bold),side:BorderSide.none,onSelected:(_)=>setState(()=>efek=e.key))).toList()),
-const SizedBox(height:8),
-const Text('Efek terlihat di preview kamera kamu saat live.',style:TextStyle(color:Colors.white54,fontSize:12)),
-const SizedBox(height:24),
-ElevatedButton(style:ElevatedButton.styleFrom(backgroundColor:const Color(0xFFFF2E63),disabledBackgroundColor:Colors.white12,padding:const EdgeInsets.symmetric(vertical:16),shape:RoundedRectangleBorder(borderRadius:BorderRadius.circular(16))),onPressed:cover==null?null:()async{await prev?.stopPreview();await prev?.release();prev=null;widget.onMulai(cover!,judul.text.trim().isEmpty?'Live pertamaku':judul.text.trim(),efek);},child:Text(cover==null?'Upload cover dulu':'Mulai Live',style:const TextStyle(color:Colors.white,fontWeight:FontWeight.w900,fontSize:16))),
-]));}
+@override Widget build(BuildContext context)=>Scaffold(backgroundColor:Colors.black,
+body:Stack(children:[
+Positioned.fill(child:prevSiap?ColorFiltered(colorFilter:ColorFilter.matrix(efekMatriks[efek]),
+child:AgoraVideoView(controller:VideoViewController(rtcEngine:prev!,canvas:const VideoCanvas(uid:0))))
+:const Center(child:Text('Memuat kamera...',style:TextStyle(color:Colors.white70)))),
+SafeArea(child:Column(children:[
+Align(alignment:Alignment.centerLeft,child:IconButton(
+icon:const Icon(Icons.close,color:Colors.white,size:30),
+onPressed:()=>Navigator.pop(context))),
+Container(margin:const EdgeInsets.symmetric(horizontal:16),padding:const EdgeInsets.all(10),
+decoration:BoxDecoration(color:Colors.black54,borderRadius:BorderRadius.circular(16)),
+child:Row(children:[
+GestureDetector(onTap:pilihCover,child:Container(width:64,height:64,
+decoration:BoxDecoration(color:Colors.white24,borderRadius:BorderRadius.circular(12),
+image:cover==null?null:DecorationImage(image:FileImage(File(cover!)),fit:BoxFit.cover)),
+child:cover==null?const Column(mainAxisAlignment:MainAxisAlignment.center,children:[
+Icon(Icons.add_photo_alternate,color:Colors.white),Text('Cover',style:TextStyle(color:Colors.white,fontSize:11))]):null)),
+const SizedBox(width:12),
+Expanded(child:TextField(controller:judul,maxLength:60,
+style:const TextStyle(color:Colors.white,fontSize:16),
+decoration:const InputDecoration(hintText:'Tambahkan judul live',
+hintStyle:TextStyle(color:Colors.white54),border:InputBorder.none,counterText:'')))])),
+const Spacer(),
+if(panel)Container(margin:const EdgeInsets.symmetric(horizontal:16),
+padding:const EdgeInsets.all(14),
+decoration:BoxDecoration(color:Colors.black54,borderRadius:BorderRadius.circular(20)),
+child:Column(children:[
+Wrap(spacing:8,children:['Natural','Cerah','Glowing','Soft','Pink'].asMap().entries.map((e)=>
+ChoiceChip(label:Text(e.value),selected:efek==e.key,
+onSelected:(_)=>pilihEfek(e.key))).toList()),
+sliderBeauty('Kehalusan',preset[efek][0],(v)=>atur(0,v)),
+sliderBeauty('Kecerahan',preset[efek][1],(v)=>atur(1,v)),
+sliderBeauty('Kemerahan',preset[efek][2],(v)=>atur(2,v))])),
+const SizedBox(height:12),
+Row(mainAxisAlignment:MainAxisAlignment.spaceEvenly,children:[
+TextButton.icon(onPressed:()=>setState(()=>panel=!panel),
+icon:const Icon(Icons.auto_fix_high,color:Colors.white),
+label:Text('Percantik',style:TextStyle(color:panel?const Color(0xFFFF2E63):Colors.white))),
+TextButton.icon(onPressed:()=>prev?.switchCamera(),
+icon:const Icon(Icons.cameraswitch,color:Colors.white),
+label:const Text('Balik',style:TextStyle(color:Colors.white)))]),
+Padding(padding:const EdgeInsets.symmetric(horizontal:16,vertical:8),
+child:SizedBox(width:double.infinity,height:54,child:ElevatedButton(
+style:ElevatedButton.styleFrom(backgroundColor:const Color(0xFF6C2BD9),
+shape:RoundedRectangleBorder(borderRadius:BorderRadius.circular(14))),
+onPressed:cover==null?pilihCover:()async{
+await prev?.stopPreview();await prev?.release();prev=null;
+widget.onMulai(cover!,judul.text.trim().isEmpty?'Live pertamaku':judul.text.trim(),efek);},
+child:Text(cover==null?'Pilih Cover Dulu':'Mulai Live',
+style:const TextStyle(color:Colors.white,fontSize:18,fontWeight:FontWeight.bold))))),
+const Row(mainAxisAlignment:MainAxisAlignment.center,children:[
+Text('Live',style:TextStyle(color:Colors.white,fontWeight:FontWeight.bold,fontSize:16)),
+SizedBox(width:28),
+Text('Pesta',style:TextStyle(color:Colors.white54,fontSize:16))]),
+const SizedBox(height:14)]))]));
+}
