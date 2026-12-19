@@ -146,4 +146,4 @@ ElevatedButton(onPressed:()=>kirimGift(9600,'ðŸ¦Š Kitsune'),child:const Text('ðŸ
 Padding(padding:const EdgeInsets.all(8),child:Row(children:[Expanded(child:TextField(controller:input,style:const TextStyle(color:Colors.white),decoration:InputDecoration(hintText:'Katakan sesuatu...',hintStyle:const TextStyle(color:Colors.white70),filled:true,fillColor:Colors.black45,border:OutlineInputBorder(borderRadius:BorderRadius.circular(24),borderSide:BorderSide.none),contentPadding:const EdgeInsets.symmetric(horizontal:14,vertical:8)))),const IconButton(icon:Icon(Icons.emoji_emotions,color:Colors.amber),onPressed:null),const IconButton(icon:Icon(Icons.card_giftcard,color:Colors.pinkAccent),onPressed:null),
 IconButton(icon:const Icon(Icons.send,color:Colors.white),onPressed:(){if(input.text.trim().isEmpty)return;setState(()=>chat.add('Kamu: ${input.text.trim()}'));input.clear();}),
 ])),
-])]));
+]))]));
