@@ -60,6 +60,8 @@ const SizedBox(width:8),
 Chip(label:const Text('VIP'),backgroundColor:const Color(0xFFFFB300),visualDensity:VisualDensity.compact)])]))]),
 const SizedBox(height:20),
 Row(mainAxisAlignment:MainAxisAlignment.spaceAround,children:[
+stat('128','Teman'),stat('56','Favorit'),stat('12,4rb','Penggemar'),stat('89rb','Pengunjung')]),
+const SizedBox(height:20),
 ])));
 @override Widget build(BuildContext context){
 final pages=[homePage(),placeholder('Jelajah'),homePage(),placeholder('Pesan'),profilePage(context)];
