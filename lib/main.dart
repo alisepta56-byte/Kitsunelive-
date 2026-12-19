@@ -133,7 +133,7 @@ ListTile(leading:Icon(Icons.logout,color:const Color(0xFFFF7A18)),title:Text('Ke
 ])));
 @override Widget build(BuildContext context){
 final pages=[homePage(),placeholder('Jelajah'),homePage(),placeholder('Pesan'),profilePage(context)];
-return Scaffold(body:pages[tab],bottomNavigationBar:BottomNavigationBar(
+return Scaffold(body:AnimatedSwitcher(duration:const Duration(milliseconds:350),transitionBuilder:(c,a)=>FadeTransition(opacity:a,child:SlideTransition(position:Tween(begin:const Offset(0,0.04),end:Offset.zero).animate(a),child:c)),child:KeyedSubtree(key:ValueKey(tab),child:pages[tab])),bottomNavigationBar:BottomNavigationBar(
 currentIndex:tab,type:BottomNavigationBarType.fixed,backgroundColor:const Color(0xFF1D0B33),
 selectedItemColor:const Color(0xFFFF7A18),unselectedItemColor:Colors.white60,
 onTap:(i){if(i==2){bukaRoom(const Host('Kamu',0,'Live pertamaku'),true);}else{setState(()=>tab=i);}},
@@ -145,7 +145,7 @@ BottomNavigationBarItem(icon:Icon(Icons.chat_bubble_outline),label:'Pesan'),
 BottomNavigationBarItem(icon:Text('🐾',style:TextStyle(fontSize:22)),label:'Profil')]));}}
 class LiveRoom extends StatefulWidget{final Host host;final int diamond;final bool isHost;const LiveRoom({super.key,required this.host,required this.diamond,this.isHost=false});@override State<LiveRoom> createState()=>_LiveRoomState();}
 class _LiveRoomState extends State<LiveRoom>{
-late int diamond=widget.diamond;int giftMasuk=0;
+late int diamond=widget.diamond;int giftMasuk=0;String? giftAnim;
 final chat=<String>['Halo kak!','Suaranya jelas','Gift meluncur 🔥'];
 final input=TextEditingController();
 RtcEngine? engine;bool joined=false;int? remoteUid;bool micOn=true;
@@ -179,9 +179,9 @@ if(widget.isHost)return AgoraVideoView(controller:VideoViewController(rtcEngine:
 if(remoteUid!=null)return AgoraVideoView(controller:VideoViewController.remote(rtcEngine:e,canvas:VideoCanvas(uid:remoteUid),connection:const RtcConnection(channelId:agoraChannel)));
 return Center(child:Text(status,textAlign:TextAlign.center));}
 void kirimGift(int harga,String nama){if(diamond<harga){ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('Diamond kurang, top up dulu ya')));return;}
-setState((){diamond-=harga;giftMasuk+=harga;chat.add('Kamu kirim $nama ($harga 💎)');});}
+setState((){diamond-=harga;giftMasuk+=harga;giftAnim=nama;chat.add('Kamu kirim $nama ($harga 💎)');});}
 @override Widget build(BuildContext context)=>Scaffold(backgroundColor:Colors.black,body:Stack(children:[
-Positioned.fill(child:videoArea()),
+Positioned.fill(child:videoArea()),if(giftAnim!=null)Center(child:TweenAnimationBuilder<double>(tween:Tween(begin:0,end:1),duration:const Duration(milliseconds:700),curve:Curves.elasticOut,builder:(c,v,_)=>Transform.scale(scale:v,child:Container(padding:const EdgeInsets.symmetric(horizontal:24,vertical:14),decoration:BoxDecoration(color:Colors.black54,borderRadius:BorderRadius.circular(30),border:Border.all(color:Colors.amber,width:2)),child:Text(giftAnim!,style:const TextStyle(color:Colors.white,fontSize:28,fontWeight:FontWeight.bold)))))),
 SafeArea(child:Column(children:[
 Padding(padding:const EdgeInsets.all(8),child:Row(children:[const CircleAvatar(backgroundColor:Color(0xFFFF7A18),child:Icon(Icons.person,color:Colors.white)),const SizedBox(width:8),Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[Text(widget.host.name,style:const TextStyle(color:Colors.white,fontWeight:FontWeight.bold,fontSize:16)),Text('Lv.31  👁 ${widget.host.viewers}  💎 $diamond',style:const TextStyle(color:Colors.white70,fontSize:12))])),IconButton(icon:const Icon(Icons.close,color:Colors.white),onPressed:()=>Navigator.pop(context))])),
 Container(margin:const EdgeInsets.symmetric(horizontal:8),padding:const EdgeInsets.symmetric(vertical:5,horizontal:10),decoration:BoxDecoration(color:const Color(0xCCFF7A18),borderRadius:BorderRadius.circular(20)),child:const Text('🏆 Selamat datang di room Kitsune Live!',style:TextStyle(color:Colors.white,fontSize:12),textAlign:TextAlign.center)),
