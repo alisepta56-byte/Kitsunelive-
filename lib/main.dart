@@ -116,7 +116,7 @@ onError:(err,msg){if(mounted)setState(()=>status='Error Agora: $err $msg');}));
 await e.setClientRole(role:widget.isHost?ClientRoleType.clientRoleBroadcaster:ClientRoleType.clientRoleAudience);
 await e.enableVideo();
 if(widget.isHost)await e.startPreview();
-await e.joinChannel(token:'',channelId:agoraChannel,uid:0,options:ChannelMediaOptions(
+await e.joinChannel(token:'007eJxTYOgzT3HePYfL1+T/61LrHy835kta72B6+/e9yss5QQzv3fMVGJKSDZKTDdNMk80TLU0szCwsTdLMkwwNDEwMzVJMky3SJjKqZTcEMjL8m63MxMTACIYgPg9DSmpuvm5yRmJeXmoOAwMTXIaFAajdEADDKyRV',channelId:agoraChannel,uid:0,options:ChannelMediaOptions(
 clientRoleType:widget.isHost?ClientRoleType.clientRoleBroadcaster:ClientRoleType.clientRoleAudience,
 publishCameraTrack:widget.isHost,publishMicrophoneTrack:widget.isHost,
 autoSubscribeVideo:true,autoSubscribeAudio:true));
