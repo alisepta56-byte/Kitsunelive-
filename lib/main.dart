@@ -80,7 +80,7 @@ menuItem(Icons.sports_esports,'Game',Colors.redAccent),menuItem(Icons.more_horiz
 const SizedBox(height:12),
 ListTile(onTap:()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>placeholder('Riwayat gift'))),leading:Icon(Icons.history),title:Text('Riwayat gift'),trailing:Icon(Icons.arrow_forward_ios,size:16)),
 ListTile(onTap:()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>placeholder('Dompet'))),leading:Icon(Icons.account_balance_wallet),title:Text('Dompet'),trailing:Icon(Icons.arrow_forward_ios,size:16)),
-ListTile(onTap:()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>placeholder('Bantuan'))),leading:Icon(Icons.help_outline),title:Text('Bantuan'),trailing:Icon(Icons.arrow_forward_ios,size:16)) ])));
+ListTile(onTap:()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>placeholder('Bantuan'))),leading:Icon(Icons.help_outline),title:Text('Bantuan'),trailing:Icon(Icons.arrow_forward_ios,size:16)) ]));
 @override Widget build(BuildContext context){
 final pages=[homePage(),placeholder('Jelajah'),homePage(),placeholder('Pesan'),profilePage(context)];
 return Scaffold(body:pages[tab],bottomNavigationBar:BottomNavigationBar(
