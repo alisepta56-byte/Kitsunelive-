@@ -41,6 +41,28 @@ child:Container(decoration:BoxDecoration(color:const Color(0xFF2A1545),borderRad
 child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[const Text('🔴 LIVE',style:TextStyle(color:Colors.redAccent)),const Spacer(),
 Text(h.name,style:const TextStyle(fontSize:20,fontWeight:FontWeight.bold)),Text(h.title),Text('👁 ${h.viewers} penonton')])));}));
 Widget placeholder(String teks)=>Scaffold(appBar:AppBar(title:Text(teks)),body:Center(child:Text('$teks\nsegera hadir',textAlign:TextAlign.center)));
+Widget tarikPage(String m)=>Scaffold(appBar:AppBar(title:Text('Tarik ke $m')),body:Padding(padding:const EdgeInsets.all(16),child:Column(children:[
+TextField(decoration:InputDecoration(labelText:m=='Rekening Bank'?'Nomor rekening':'Nomor HP $m',border:const OutlineInputBorder())),
+const SizedBox(height:12),
+const TextField(decoration:InputDecoration(labelText:'Nama pemilik',border:OutlineInputBorder())),
+const SizedBox(height:12),
+const TextField(keyboardType:TextInputType.number,decoration:InputDecoration(labelText:'Jumlah penarikan (Rp)',helperText:'Minimal Rp10.000',border:OutlineInputBorder())),
+const SizedBox(height:20),
+SizedBox(width:double.infinity,child:Builder(builder:(context)=>ElevatedButton(onPressed:()=>showDialog(context:context,builder:(_)=>AlertDialog(title:const Text('Pengajuan terkirim'),content:Text('Penarikan ke $m sedang diproses.'),actions:[TextButton(onPressed:()=>Navigator.pop(context),child:const Text('OK'))])),child:const Text('Ajukan Penarikan')))),
+])));
+Widget opsiTarik(String m,IconData i,Color c)=>Builder(builder:(context)=>Card(child:ListTile(leading:CircleAvatar(backgroundColor:c,child:Icon(i,color:Colors.white)),title:Text(m),subtitle:const Text('Minimal Rp10.000'),trailing:const Icon(Icons.chevron_right),onTap:()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>tarikPage(m))))));
+Widget poinPage()=>Scaffold(appBar:AppBar(title:const Text('Poin')),body:ListView(padding:const EdgeInsets.all(16),children:[
+const Text('Saldo Poin'),
+const Text('38.137',style:TextStyle(fontSize:32,fontWeight:FontWeight.bold)),
+const Text('Setara Rp38.137'),
+const SizedBox(height:24),
+const Text('Pilih metode penarikan',style:TextStyle(fontSize:18,fontWeight:FontWeight.bold)),
+const SizedBox(height:8),
+opsiTarik('DANA',Icons.account_balance_wallet,Colors.blue),
+opsiTarik('OVO',Icons.account_balance_wallet,Colors.purple),
+opsiTarik('GoPay',Icons.account_balance_wallet,Colors.green),
+opsiTarik('Rekening Bank',Icons.account_balance,Colors.orange),
+]));
 Widget stat(String angka,String label)=>Column(children:[Text(angka,style:const TextStyle(fontSize:18,fontWeight:FontWeight.bold)),Text(label,style:const TextStyle(color:Colors.white60))]);
 Widget menuItem(IconData icon,String label,Color warna)=>Builder(builder:(context)=>InkWell(onTap:()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>placeholder(label))),child:Column(mainAxisSize:MainAxisSize.min,children:[
 CircleAvatar(radius:26,backgroundColor:warna,child:Icon(icon,color:Colors.white)),const SizedBox(height:6),Text(label,style:const TextStyle(fontSize:12))])));
@@ -68,7 +90,7 @@ Row(children:[
 Expanded(child:InkWell(onTap:topUp,child:Container(padding:const EdgeInsets.all(16),decoration:BoxDecoration(borderRadius:BorderRadius.circular(16),gradient:const LinearGradient(colors:[Color(0xFF7B2FF7),Color(0xFFB388FF)])),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
 const Text('💎 Berlian'),Text('$diamond',style:const TextStyle(fontSize:24,fontWeight:FontWeight.bold)),const Text('Ketuk buat top up')])))),
 const SizedBox(width:12),
-Expanded(child:InkWell(onTap:()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>placeholder('Poin'))),child:Container(padding:const EdgeInsets.all(16),decoration:BoxDecoration(borderRadius:BorderRadius.circular(16),gradient:const LinearGradient(colors:[Color(0xFFFF7A18),Color(0xFFFFB300)])),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
+Expanded(child:InkWell(onTap:()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>poinPage())),child:Container(padding:const EdgeInsets.all(16),decoration:BoxDecoration(borderRadius:BorderRadius.circular(16),gradient:const LinearGradient(colors:[Color(0xFFFF7A18),Color(0xFFFFB300)])),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
 Text('⭐ Poin'),Text('38.137',style:TextStyle(fontSize:24,fontWeight:FontWeight.bold)),Text('Tukar hadiah')]))))]),
 const SizedBox(height:16),
 InkWell(onTap:()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>placeholder('Rekrut Host'))),child:Container(padding:const EdgeInsets.all(16),decoration:BoxDecoration(borderRadius:BorderRadius.circular(16),gradient:const LinearGradient(colors:[Color(0xFFFF4081),Color(0xFFFF7A18)])),child:const Row(children:[
