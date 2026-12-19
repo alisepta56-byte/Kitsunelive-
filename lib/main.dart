@@ -19,7 +19,7 @@ theme:ThemeData.dark().copyWith(scaffoldBackgroundColor:const Color(0xFF12081F),
 home:const MainShell());}
 class Host{final String name;final int viewers;final String title;final String? cover;const Host(this.name,this.viewers,this.title,{this.cover});}
 int efekSaya=0;
-const efekMatriks=[
+const List<List<double>> efekMatriks=[
 [1.0,0,0,0,0,0,1.0,0,0,0,0,0,1.0,0,0,0,0,0,1.0,0],
 [1.1,0,0,0,15.0,0,1.1,0,0,15.0,0,0,1.1,0,15.0,0,0,0,1.0,0],
 [1.15,0.05,0,0,20.0,0,1.05,0.02,0,15.0,0,0,0.95,0,10.0,0,0,0,1.0,0],
