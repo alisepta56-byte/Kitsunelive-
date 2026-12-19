@@ -6,7 +6,7 @@ import 'package:agora_rtc_engine/agora_rtc_engine.dart' hide Column, InkWell;
 import 'package:permission_handler/permission_handler.dart' hide Column, InkWell;
 import 'package:shared_preferences/shared_preferences.dart' hide Column, InkWell;
 const agoraAppId='bc0cc1f5c7a9486894f7b100416d5c8f';
-const agoraChannel='kitsune-test';
+const agoraChannel='Kitsune-channel';
 final namaProfil=ValueNotifier<String>('KITSUNE');
 String bioProfil='Halo, aku suka live!';
 void main()=>runApp(const KitsuneApp());
@@ -166,7 +166,7 @@ onError:(err,msg){if(mounted)setState(()=>status='Error Agora: $err $msg');}));
 await e.setClientRole(role:widget.isHost?ClientRoleType.clientRoleBroadcaster:ClientRoleType.clientRoleAudience);
 await e.enableVideo();
 if(widget.isHost)await e.startPreview();
-await e.joinChannel(token:'007eJxTYOgzT3HePYfL1+T/61LrHy835kta72B6+/e9yss5QQzv3fMVGJKSDZKTDdNMk80TLU0szCwsTdLMkwwNDEwMzVJMky3SJjKqZTcEMjL8m63MxMTACIYgPg9DSmpuvm5yRmJeXmoOAwMTXIaFAajdEADDKyRV',channelId:agoraChannel,uid:0,options:ChannelMediaOptions(
+await e.joinChannel(token:widget.isHost?'007eJxTYHj8V+z0H9Gu6pUaa2K/K1xqfbto9iulxB0Btimfwz9vC5VRYEhKNkhONkwzTTZPtDSxMLOwNEkzTzI0MDAxNEsxTbZI29Cslt0QyMigb9DAysTACIYgPj+Dd2ZJcWleqm5yRmJeXmoOAwMTXJKRwRAAcGsmHA==':'007eJxTYLDYXvSS72P1yTPuHiWHrob8W5+TszVEkeNIqt3+iY6smxwVGJKSDZKTDdNMk80TLU0szCwsTdLMkwwNDEwMzVJMky3SXjerZTcEMjJw+YsyMjEwgiGIz8/gnVlSXJqXqpuckZiXl5rDwMAEl2RkMAIAq0UkDg==',channelId:agoraChannel,uid:widget.isHost?1:2,options:ChannelMediaOptions(
 clientRoleType:widget.isHost?ClientRoleType.clientRoleBroadcaster:ClientRoleType.clientRoleAudience,
 publishCameraTrack:widget.isHost,publishMicrophoneTrack:widget.isHost,
 autoSubscribeVideo:true,autoSubscribeAudio:true));
