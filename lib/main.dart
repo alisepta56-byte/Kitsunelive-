@@ -72,6 +72,11 @@ const SizedBox(height:16),
 InkWell(onTap:()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>placeholder('Rekrut Host'))),child:Container(padding:const EdgeInsets.all(16),decoration:BoxDecoration(borderRadius:BorderRadius.circular(16),gradient:const LinearGradient(colors:[Color(0xFFFF4081),Color(0xFFFF7A18)])),child:const Row(children:[
 Expanded(child:Text('🎙️ Rekrut Host\nLive dan dapatkan penghasilan',style:TextStyle(fontWeight:FontWeight.bold))),Icon(Icons.arrow_forward_ios)]))),
 const SizedBox(height:20),
+ListTile(leading:Icon(Icons.edit,color:const Color(0xFFFF7A18)),title:Text('Edit Profil'),subtitle:Text('Ganti nama, foto, dan bio'),trailing:const Icon(Icons.chevron_right),onTap:()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>placeholder('Edit Profil')))),
+ListTile(leading:Icon(Icons.settings,color:const Color(0xFFFF7A18)),title:Text('Pengaturan'),subtitle:Text('Akun dan notifikasi'),trailing:const Icon(Icons.chevron_right),onTap:()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>placeholder('Pengaturan')))),
+ListTile(leading:Icon(Icons.lock,color:const Color(0xFFFF7A18)),title:Text('Privasi'),subtitle:Text('Siapa yang bisa melihat profilmu'),trailing:const Icon(Icons.chevron_right),onTap:()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>placeholder('Privasi')))),
+ListTile(leading:Icon(Icons.help,color:const Color(0xFFFF7A18)),title:Text('Bantuan'),subtitle:Text('Pusat bantuan dan hubungi kami'),trailing:const Icon(Icons.chevron_right),onTap:()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>placeholder('Bantuan')))),
+ListTile(leading:Icon(Icons.logout,color:const Color(0xFFFF7A18)),title:Text('Keluar'),subtitle:Text('Keluar dari akun'),trailing:const Icon(Icons.chevron_right),onTap:()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>placeholder('Keluar')))),
 ])));
 @override Widget build(BuildContext context){
 final pages=[homePage(),placeholder('Jelajah'),homePage(),placeholder('Pesan'),profilePage(context)];
