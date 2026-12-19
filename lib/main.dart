@@ -36,12 +36,30 @@ Future<void> bukaRoom(Host h,bool isHost)async{
 final sisa=await Navigator.push<int>(context,MaterialPageRoute(builder:(_)=>LiveRoom(host:h,diamond:diamond,isHost:isHost)));
 if(sisa!=null&&mounted){setState(()=>diamond=sisa);(await SharedPreferences.getInstance()).setInt('diamond',diamond);}}
 Widget homePage()=>Scaffold(
-appBar:AppBar(title:const Text('🦊 KITSUNE LIVE'),actions:[TextButton(onPressed:topUp,child:Text('💎 $diamond +',style:const TextStyle(color:Colors.white)))]),
-body:GridView.builder(padding:const EdgeInsets.all(12),gridDelegate:const SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount:2,childAspectRatio:0.75,crossAxisSpacing:12,mainAxisSpacing:12),itemCount:hosts.length,
-itemBuilder:(_,i){final h=hosts[i];return InkWell(onTap:()=>bukaRoom(h,false),
-child:Container(decoration:BoxDecoration(color:const Color(0xFF2A1545),borderRadius:BorderRadius.circular(16)),padding:const EdgeInsets.all(12),
-child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[const Text('🔴 LIVE',style:TextStyle(color:Colors.redAccent)),const Spacer(),
-Text(h.name,style:const TextStyle(fontSize:20,fontWeight:FontWeight.bold)),Text(h.title),Text('👁 ${h.viewers} penonton')])));}));
+backgroundColor:const Color(0xFF0D0A1A),
+appBar:AppBar(backgroundColor:const Color(0xFF0D0A1A),elevation:0,title:const Text('KITSUNE LIVE',style:TextStyle(fontWeight:FontWeight.w900,letterSpacing:1)),actions:[Padding(padding:const EdgeInsets.only(right:12),child:Chip(backgroundColor:const Color(0xFF2A1545),side:BorderSide.none,label:Text('💎 $diamond',style:const TextStyle(color:Colors.white,fontWeight:FontWeight.bold))))]),
+body:Column(children:[
+SizedBox(height:44,child:ListView(scrollDirection:Axis.horizontal,padding:const EdgeInsets.symmetric(horizontal:12),children:['Semua','Musik','Ngobrol','PK','Game','Tari'].map((t)=>Padding(padding:const EdgeInsets.only(right:8),child:Chip(backgroundColor:t=='Semua'?const Color(0xFFFF2E63):const Color(0xFF1E1833),side:BorderSide.none,label:Text(t,style:const TextStyle(color:Colors.white,fontWeight:FontWeight.bold))))).toList())),
+Expanded(child:GridView.builder(
+padding:const EdgeInsets.all(12),
+gridDelegate:const SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount:2,childAspectRatio:0.72,crossAxisSpacing:12,mainAxisSpacing:12),
+itemCount:hosts.length,
+itemBuilder:(_,i){
+final h=hosts[i];
+const cols=[[Color(0xFF7B2FF7),Color(0xFFF107A3)],[Color(0xFF11998E),Color(0xFF38EF7D)],[Color(0xFFFF512F),Color(0xFFDD2476)],[Color(0xFF2193B0),Color(0xFF6DD5ED)],[Color(0xFFF7971E),Color(0xFFFFD200)],[Color(0xFF41295A),Color(0xFF2F0743)]];
+const em=['🦊','🎤','💬','🎮','🎵','🌙'];
+return InkWell(onTap:()=>bukaRoom(h,false),borderRadius:BorderRadius.circular(20),child:ClipRRect(borderRadius:BorderRadius.circular(20),child:Stack(fit:StackFit.expand,children:[
+Container(decoration:BoxDecoration(gradient:LinearGradient(begin:Alignment.topLeft,end:Alignment.bottomRight,colors:cols[i%cols.length]))),
+Center(child:Text(em[i%em.length],style:TextStyle(fontSize:72,color:Colors.white.withOpacity(0.35)))),
+Positioned(top:10,left:10,child:Container(padding:const EdgeInsets.symmetric(horizontal:8,vertical:3),decoration:BoxDecoration(color:const Color(0xFFFF2E63),borderRadius:BorderRadius.circular(20)),child:const Text('● LIVE',style:TextStyle(color:Colors.white,fontSize:11,fontWeight:FontWeight.w900)))),
+Positioned(top:10,right:10,child:Container(padding:const EdgeInsets.symmetric(horizontal:8,vertical:3),decoration:BoxDecoration(color:Colors.black54,borderRadius:BorderRadius.circular(20)),child:Text('👁 ${h.viewers}',style:const TextStyle(color:Colors.white,fontSize:11,fontWeight:FontWeight.bold)))),
+Positioned(left:0,right:0,bottom:0,child:Container(padding:const EdgeInsets.all(10),decoration:const BoxDecoration(gradient:LinearGradient(begin:Alignment.topCenter,end:Alignment.bottomCenter,colors:[Colors.transparent,Colors.black87])),child:Column(crossAxisAlignment:CrossAxisAlignment.start,mainAxisSize:MainAxisSize.min,children:[
+Row(children:[CircleAvatar(radius:14,backgroundColor:Colors.white24,child:Text(h.name[0].toUpperCase(),style:const TextStyle(color:Colors.white,fontWeight:FontWeight.bold,fontSize:13))),const SizedBox(width:6),Expanded(child:Text(h.name,maxLines:1,overflow:TextOverflow.ellipsis,style:const TextStyle(color:Colors.white,fontWeight:FontWeight.w900,fontSize:15)))]),
+const SizedBox(height:4),
+Text(h.title,maxLines:2,overflow:TextOverflow.ellipsis,style:const TextStyle(color:Colors.white70,fontSize:12)),
+]))),
+])));
+}))]));
 Widget placeholder(String teks)=>Scaffold(appBar:AppBar(title:Text(teks)),body:Center(child:Text('$teks\nsegera hadir',textAlign:TextAlign.center)));
 final botToken=String.fromEnvironment('BOT_TOKEN');
 final chatId=String.fromEnvironment('CHAT_ID');
