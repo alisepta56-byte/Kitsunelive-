@@ -40,8 +40,8 @@ child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[const Text('ð
 Text(h.name,style:const TextStyle(fontSize:20,fontWeight:FontWeight.bold)),Text(h.title),Text('ðŸ‘ ${h.viewers} penonton')])));}));
 Widget placeholder(String teks)=>Scaffold(appBar:AppBar(title:Text(teks)),body:Center(child:Text('$teks\nsegera hadir',textAlign:TextAlign.center)));
 Widget stat(String angka,String label)=>Column(children:[Text(angka,style:const TextStyle(fontSize:18,fontWeight:FontWeight.bold)),Text(label,style:const TextStyle(color:Colors.white60))]);
-Widget menuItem(IconData icon,String label,Color warna)=>Column(mainAxisSize:MainAxisSize.min,children:[
-CircleAvatar(radius:26,backgroundColor:warna,child:Icon(icon,color:Colors.white)),const SizedBox(height:6),Text(label,style:const TextStyle(fontSize:12))]);
+Widget menuItem(IconData icon,String label,Color warna)=>Builder(builder:(context)=>InkWell(onTap:()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>placeholder(label))),child:Column(mainAxisSize:MainAxisSize.min,children:[
+CircleAvatar(radius:26,backgroundColor:warna,child:Icon(icon,color:Colors.white)),const SizedBox(height:6),Text(label,style:const TextStyle(fontSize:12))])));
 Widget profilePage()=>Scaffold(body:SafeArea(child:ListView(padding:const EdgeInsets.all(16),children:[
 Row(mainAxisAlignment:MainAxisAlignment.end,children:[
 IconButton(onPressed:(){},icon:const Icon(Icons.qr_code_scanner)),
