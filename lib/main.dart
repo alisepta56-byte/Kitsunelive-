@@ -147,3 +147,4 @@ Padding(padding:const EdgeInsets.all(8),child:Row(children:[Expanded(child:TextF
 IconButton(icon:const Icon(Icons.send,color:Colors.white),onPressed:(){if(input.text.trim().isEmpty)return;setState(()=>chat.add('Kamu: ${input.text.trim()}'));input.clear();}),
 ])),
 ]))]));
+}
