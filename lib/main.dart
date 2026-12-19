@@ -14,7 +14,7 @@ const agoraChannel='Kitsune-channel';
 final namaProfil=ValueNotifier<String>('KITSUNE');
 String bioProfil='Halo, aku suka live!';
 
-Widget halusDiAtas(Widget bawah)=>Stack(fit:StackFit.expand,children:[bawah,IgnorePointer(child:Center(child:FractionallySizedBox(widthFactor:.95,heightFactor:.72,child:ClipOval(child:BackdropFilter(filter:ui.ImageFilter.blur(sigmaX:14,sigmaY:14),child:Container(color:Colors.white.withOpacity(.16)))))))]);
+Widget halusDiAtas(Widget bawah)=>Stack(fit:StackFit.expand,children:[bawah,IgnorePointer(child:Center(child:FractionallySizedBox(widthFactor:.95,heightFactor:.72,child:ClipOval(child:BackdropFilter(filter:ui.ImageFilter.blur(sigmaX:8,sigmaY:8),child:Container(color:Color(0xFFFFDFC4).withOpacity(.10)))))))]);
 void main()=>runApp(const KitsuneApp());
 class KitsuneApp extends StatelessWidget{
 const KitsuneApp({super.key});
