@@ -193,7 +193,7 @@ onUserOffline:(conn,uid,reason){if(mounted)setState((){remoteUid=null;status='Ho
 onError:(err,msg){if(mounted)setState(()=>status='Error Agora: $err $msg');}));
 await e.setClientRole(role:widget.isHost?ClientRoleType.clientRoleBroadcaster:ClientRoleType.clientRoleAudience,options:const ClientRoleOptions(audienceLatencyLevel:AudienceLatencyLevelType.audienceLatencyLevelUltraLowLatency));
 await e.enableVideo();if(widget.isHost)await terapkanBeauty(e);
-if(widget.isHost)await e.startPreview();
+if(widget.isHost){await e.startPreview();await terapkanBeauty(e);}
 if(widget.isHost)await e.setVideoEncoderConfiguration(const VideoEncoderConfiguration(dimensions:VideoDimensions(width:720,height:1280),frameRate:30,bitrate:1500,orientationMode:OrientationMode.orientationModeAdaptive));
 await e.joinChannel(token:widget.isHost?'007eJxTYHj8V+z0H9Gu6pUaa2K/K1xqfbto9iulxB0Btimfwz9vC5VRYEhKNkhONkwzTTZPtDSxMLOwNEkzTzI0MDAxNEsxTbZI29Cslt0QyMigb9DAysTACIYgPj+Dd2ZJcWleqm5yRmJeXmoOAwMTXJKRwRAAcGsmHA==':'007eJxTYLDYXvSS72P1yTPuHiWHrob8W5+TszVEkeNIqt3+iY6smxwVGJKSDZKTDdNMk80TLU0szCwsTdLMkwwNDEwMzVJMky3SXjerZTcEMjJw+YsyMjEwgiGIz8/gnVlSXJqXqpuckZiXl5rDwMAEl2RkMAIAq0UkDg==',channelId:agoraChannel,uid:widget.isHost?1:2,options:ChannelMediaOptions(
 clientRoleType:widget.isHost?ClientRoleType.clientRoleBroadcaster:ClientRoleType.clientRoleAudience,
