@@ -38,6 +38,8 @@ itemBuilder:(_,i){final h=hosts[i];return InkWell(onTap:()=>bukaRoom(h,false),
 child:Container(decoration:BoxDecoration(color:const Color(0xFF2A1545),borderRadius:BorderRadius.circular(16)),padding:const EdgeInsets.all(12),
 child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[const Text('🔴 LIVE',style:TextStyle(color:Colors.redAccent)),const Spacer(),
 Text(h.name,style:const TextStyle(fontSize:20,fontWeight:FontWeight.bold)),Text(h.title),Text('👁 ${h.viewers} penonton')])));}));
+final namaProfil=ValueNotifier<String>('KITSUNE');
+String bioProfil='Halo, aku suka live!';
 Widget placeholder(String teks)=>Scaffold(appBar:AppBar(title:Text(teks)),body:Center(child:Text('$teks\nsegera hadir',textAlign:TextAlign.center)));
 Widget stat(String angka,String label)=>Column(children:[Text(angka,style:const TextStyle(fontSize:18,fontWeight:FontWeight.bold)),Text(label,style:const TextStyle(color:Colors.white60))]);
 Widget menuItem(IconData icon,String label,Color warna)=>Builder(builder:(context)=>InkWell(onTap:()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>placeholder(label))),child:Column(mainAxisSize:MainAxisSize.min,children:[
@@ -50,7 +52,7 @@ Row(children:[
 Container(width:84,height:84,decoration:BoxDecoration(shape:BoxShape.circle,border:Border.all(color:const Color(0xFFFF7A18),width:3),gradient:const LinearGradient(colors:[Color(0xFF7B2FF7),Color(0xFFFF7A18)])),child:const Center(child:Text('🦊',style:TextStyle(fontSize:42)))),
 const SizedBox(width:14),
 Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
-const Text('「狐」KITSUNE',style:TextStyle(fontSize:22,fontWeight:FontWeight.bold)),
+ValueListenableBuilder<String>(valueListenable:namaProfil,builder:(_,v,__)=>Text('🦊 '+v,style:const TextStyle(fontSize:22,fontWeight:FontWeight.bold)))),
 const SizedBox(height:4),
 Text(userId==0?'ID: membuat...':'ID: $userId',style:const TextStyle(color:Colors.white60)),
 const SizedBox(height:8),
@@ -72,7 +74,7 @@ const SizedBox(height:16),
 InkWell(onTap:()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>placeholder('Rekrut Host'))),child:Container(padding:const EdgeInsets.all(16),decoration:BoxDecoration(borderRadius:BorderRadius.circular(16),gradient:const LinearGradient(colors:[Color(0xFFFF4081),Color(0xFFFF7A18)])),child:const Row(children:[
 Expanded(child:Text('🎙️ Rekrut Host\nLive dan dapatkan penghasilan',style:TextStyle(fontWeight:FontWeight.bold))),Icon(Icons.arrow_forward_ios)]))),
 const SizedBox(height:20),
-ListTile(leading:Icon(Icons.edit,color:const Color(0xFFFF7A18)),title:Text('Edit Profil'),subtitle:Text('Ganti nama, foto, dan bio'),trailing:const Icon(Icons.chevron_right),onTap:()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>placeholder('Edit Profil')))),
+ListTile(leading:Icon(Icons.edit,color:const Color(0xFFFF7A18)),title:Text('Edit Profil'),subtitle:Text('Ganti nama, foto, dan bio'),trailing:const Icon(Icons.chevron_right),onTap:()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>const EditProfilPage()))),
 ListTile(leading:Icon(Icons.settings,color:const Color(0xFFFF7A18)),title:Text('Pengaturan'),subtitle:Text('Akun dan notifikasi'),trailing:const Icon(Icons.chevron_right),onTap:()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>placeholder('Pengaturan')))),
 ListTile(leading:Icon(Icons.lock,color:const Color(0xFFFF7A18)),title:Text('Privasi'),subtitle:Text('Siapa yang bisa melihat profilmu'),trailing:const Icon(Icons.chevron_right),onTap:()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>placeholder('Privasi')))),
 ListTile(leading:Icon(Icons.help,color:const Color(0xFFFF7A18)),title:Text('Bantuan'),subtitle:Text('Pusat bantuan dan hubungi kami'),trailing:const Icon(Icons.chevron_right),onTap:()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>placeholder('Bantuan')))),
@@ -147,4 +149,13 @@ Padding(padding:const EdgeInsets.all(8),child:Row(children:[Expanded(child:TextF
 IconButton(icon:const Icon(Icons.send,color:Colors.white),onPressed:(){if(input.text.trim().isEmpty)return;setState(()=>chat.add('Kamu: ${input.text.trim()}'));input.clear();}),
 ])),
 ]))]));
+}
+
+class EditProfilPage extends StatefulWidget{const EditProfilPage({super.key});@override State<EditProfilPage> createState()=>_EditProfilPageState();}
+class _EditProfilPageState extends State<EditProfilPage>{
+final namaC=TextEditingController();final bioC=TextEditingController();
+@override void initState(){super.initState();muat();}
+Future<void> muat() async{final p=await SharedPreferences.getInstance();namaProfil.value=p.getString('nama')??namaProfil.value;bioProfil=p.getString('bio')??bioProfil;if(mounted)setState((){namaC.text=namaProfil.value;bioC.text=bioProfil;});}
+Future<void> simpan() async{if(namaC.text.trim().isEmpty)return;final p=await SharedPreferences.getInstance();await p.setString('nama',namaC.text.trim());await p.setString('bio',bioC.text.trim());namaProfil.value=namaC.text.trim();bioProfil=bioC.text.trim();if(mounted){ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('Profil tersimpan')));Navigator.pop(context);}}
+@override Widget build(BuildContext context)=>Scaffold(appBar:AppBar(title:const Text('Edit Profil')),body:Padding(padding:const EdgeInsets.all(16),child:Column(children:[const CircleAvatar(radius:42,backgroundColor:Color(0xFFF7A18),child:Text('🦊',style:TextStyle(fontSize:40))),const SizedBox(height:24),TextField(controller:namaC,decoration:const InputDecoration(labelText:'Nama',border:OutlineInputBorder())),const SizedBox(height:16),TextField(controller:bioC,maxLines:3,decoration:const InputDecoration(labelText:'Bio',border:OutlineInputBorder())),const SizedBox(height:24),SizedBox(width:double.infinity,child:ElevatedButton(onPressed:simpan,child:const Text('Simpan')))])));
 }
