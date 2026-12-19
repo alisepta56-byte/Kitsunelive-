@@ -179,7 +179,7 @@ if(widget.isHost)return AgoraVideoView(controller:VideoViewController(rtcEngine:
 if(remoteUid!=null)return AgoraVideoView(controller:VideoViewController.remote(rtcEngine:e,canvas:VideoCanvas(uid:remoteUid),connection:const RtcConnection(channelId:agoraChannel)));
 return Center(child:Text(status,textAlign:TextAlign.center));}
 void kirimGift(int harga,String nama){if(diamond<harga){ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('Diamond kurang, top up dulu ya')));return;}
-setState((){diamond-=harga;giftMasuk+=harga;giftAnim=nama;chat.add('Kamu kirim $nama ($harga 💎)');});}
+setState((){diamond-=harga;giftMasuk+=harga;giftAnim=nama;chat.add('Kamu kirim $nama ($harga 💎)');});Future.delayed(const Duration(seconds:2),(){if(mounted&&giftAnim==nama)setState(()=>giftAnim=null);});}
 @override Widget build(BuildContext context)=>Scaffold(backgroundColor:Colors.black,body:Stack(children:[
 Positioned.fill(child:videoArea()),if(giftAnim!=null)Center(child:TweenAnimationBuilder<double>(tween:Tween(begin:0,end:1),duration:const Duration(milliseconds:700),curve:Curves.elasticOut,builder:(c,v,_)=>Transform.scale(scale:v,child:Container(padding:const EdgeInsets.symmetric(horizontal:24,vertical:14),decoration:BoxDecoration(color:Colors.black54,borderRadius:BorderRadius.circular(30),border:Border.all(color:Colors.amber,width:2)),child:Text(giftAnim!,style:const TextStyle(color:Colors.white,fontSize:28,fontWeight:FontWeight.bold)))))),
 SafeArea(child:Column(children:[
