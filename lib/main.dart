@@ -52,7 +52,7 @@ Row(children:[
 Container(width:84,height:84,decoration:BoxDecoration(shape:BoxShape.circle,border:Border.all(color:const Color(0xFFFF7A18),width:3),gradient:const LinearGradient(colors:[Color(0xFF7B2FF7),Color(0xFFFF7A18)])),child:const Center(child:Text('🦊',style:TextStyle(fontSize:42)))),
 const SizedBox(width:14),
 Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
-ValueListenableBuilder<String>(valueListenable:namaProfil,builder:(_,v,__)=>Text('🦊 '+v,style:const TextStyle(fontSize:22,fontWeight:FontWeight.bold)))),
+ValueListenableBuilder<String>(valueListenable:namaProfil,builder:(_,v,__)=>Text('🦊 '+v,style:const TextStyle(fontSize:22,fontWeight:FontWeight.bold))),
 const SizedBox(height:4),
 Text(userId==0?'ID: membuat...':'ID: $userId',style:const TextStyle(color:Colors.white60)),
 const SizedBox(height:8),
