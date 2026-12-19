@@ -127,19 +127,23 @@ if(remoteUid!=null)return AgoraVideoView(controller:VideoViewController.remote(r
 return Center(child:Text(status,textAlign:TextAlign.center));}
 void kirimGift(int harga,String nama){if(diamond<harga){ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('Diamond kurang, top up dulu ya')));return;}
 setState((){diamond-=harga;giftMasuk+=harga;chat.add('Kamu kirim $nama ($harga 💎)');});}
-@override Widget build(BuildContext context)=>Scaffold(
-appBar:AppBar(title:Text('${widget.host.name} • 👁 ${widget.host.viewers}'),leading:IconButton(icon:const Icon(Icons.arrow_back),onPressed:()=>Navigator.pop(context,diamond))),
-body:Column(children:[
-Container(height:320,width:double.infinity,color:Colors.black,child:videoArea()),
-Padding(padding:const EdgeInsets.all(8),child:Text('$status\n💎 Saldo kamu: $diamond | 🎁 Gift masuk: $giftMasuk',textAlign:TextAlign.center)),
+@override Widget build(BuildContext context)=>Scaffold(backgroundColor:Colors.black,body:Stack(children:[
+Positioned.fill(child:videoArea()),
+SafeArea(child:Column(children:[
+Padding(padding:const EdgeInsets.all(8),child:Row(children:[const CircleAvatar(backgroundColor:Color(0xFFFF7A18),child:Icon(Icons.person,color:Colors.white)),const SizedBox(width:8),Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[Text(widget.host.name,style:const TextStyle(color:Colors.white,fontWeight:FontWeight.bold,fontSize:16)),Text('Lv.31  👁 ${widget.host.viewers}  💎 $diamond',style:const TextStyle(color:Colors.white70,fontSize:12))])),IconButton(icon:const Icon(Icons.close,color:Colors.white),onPressed:()=>Navigator.pop(context))])),
+Container(margin:const EdgeInsets.symmetric(horizontal:8),padding:const EdgeInsets.symmetric(vertical:5,horizontal:10),decoration:BoxDecoration(color:const Color(0xCCFF7A18),borderRadius:BorderRadius.circular(20)),child:const Text('🏆 Selamat datang di room Kitsune Live!',style:TextStyle(color:Colors.white,fontSize:12),textAlign:TextAlign.center)),
+Text(status,style:const TextStyle(color:Colors.white70,fontSize:11)),
 if(widget.isHost)Row(mainAxisAlignment:MainAxisAlignment.spaceEvenly,children:[
 ElevatedButton.icon(onPressed:()async{micOn=!micOn;await engine?.muteLocalAudioStream(!micOn);setState((){});},icon:Icon(micOn?Icons.mic:Icons.mic_off),label:Text(micOn?'Mic on':'Mic off')),
 ElevatedButton.icon(onPressed:()=>engine?.switchCamera(),icon:const Icon(Icons.cameraswitch),label:const Text('Balik kamera'))]),
-Expanded(child:ListView.builder(itemCount:chat.length,itemBuilder:(_,i)=>ListTile(dense:true,title:Text(chat[i])))),
+const Spacer(),
+Align(alignment:Alignment.centerLeft,child:Container(width:300,height:220,margin:const EdgeInsets.only(left:8),child:ListView.builder(itemCount:chat.length,itemBuilder:(_,i)=>Align(alignment:Alignment.centerLeft,child:Container(margin:const EdgeInsets.symmetric(vertical:2),padding:const EdgeInsets.symmetric(horizontal:8,vertical:4),decoration:BoxDecoration(color:Colors.black54,borderRadius:BorderRadius.circular(12)),child:Text(chat[i],style:const TextStyle(color:Colors.white,fontSize:13))))))),
+Padding(padding:const EdgeInsets.all(8),child:Row(children:[Container(padding:const EdgeInsets.symmetric(horizontal:8,vertical:4),decoration:BoxDecoration(color:Colors.black54,borderRadius:BorderRadius.circular(12)),child:const Text('⭐ Lv.15  Kamu bergabung',style:TextStyle(color:Colors.white,fontSize:12))),const Spacer(),ElevatedButton(onPressed:(){},style:ElevatedButton.styleFrom(backgroundColor:const Color(0xFFFF7A18)),child:const Text('+ Gabung',style:TextStyle(color:Colors.white)))])),
 if(!widget.isHost)Row(mainAxisAlignment:MainAxisAlignment.spaceEvenly,children:[
 ElevatedButton(onPressed:()=>kirimGift(100,'🌹 Mawar'),child:const Text('🌹 100')),
 ElevatedButton(onPressed:()=>kirimGift(1000,'🚗 Mobil'),child:const Text('🚗 1.000')),
 ElevatedButton(onPressed:()=>kirimGift(9600,'🦊 Kitsune'),child:const Text('🦊 9.600'))]),
-Padding(padding:const EdgeInsets.all(8),child:Row(children:[
-Expanded(child:TextField(controller:input,decoration:const InputDecoration(hintText:'Tulis chat...'))),
+Padding(padding:const EdgeInsets.all(8),child:Row(children:[Expanded(child:TextField(controller:input,style:const TextStyle(color:Colors.white),decoration:InputDecoration(hintText:'Katakan sesuatu...',hintStyle:const TextStyle(color:Colors.white70),filled:true,fillColor:Colors.black45,border:OutlineInputBorder(borderRadius:BorderRadius.circular(24),borderSide:BorderSide.none),contentPadding:const EdgeInsets.symmetric(horizontal:14,vertical:8)))),const IconButton(icon:Icon(Icons.emoji_emotions,color:Colors.amber),onPressed:null),const IconButton(icon:Icon(Icons.card_giftcard,color:Colors.pinkAccent),onPressed:null),
 IconButton(icon:const Icon(Icons.send),onPressed:(){if(input.text.trim().isEmpty)return;setState(()=>chat.add('Kamu: ${input.text.trim()}'));input.clear();})]))]));}
+])),
+]))]));
