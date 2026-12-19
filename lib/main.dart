@@ -269,7 +269,7 @@ await [Permission.camera,Permission.microphone].request();
 prev=createAgoraRtcEngine();
 await prev!.initialize(const RtcEngineContext(appId:agoraAppId));
 await prev!.enableVideo();pilihEfek(efek);
-await prev!.startPreview();
+await prev!.startPreview();pilihEfek(efek);
 if(mounted)setState(()=>prevSiap=true);}
 void pilihEfek(int i){setState((){efek=i;bHalus=preset[i][0];bCerah=preset[i][1];bMerah=preset[i][2];});
 if(prev!=null)terapkanBeauty(prev!);}
