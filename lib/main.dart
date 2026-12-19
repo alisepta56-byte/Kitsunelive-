@@ -1,3 +1,5 @@
+import 'dart:convert';
+import 'dart:io';
 import 'dart:math' hide Column, InkWell;
 import 'package:flutter/material.dart';
 import 'package:agora_rtc_engine/agora_rtc_engine.dart' hide Column, InkWell;
@@ -41,15 +43,46 @@ child:Container(decoration:BoxDecoration(color:const Color(0xFF2A1545),borderRad
 child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[const Text('🔴 LIVE',style:TextStyle(color:Colors.redAccent)),const Spacer(),
 Text(h.name,style:const TextStyle(fontSize:20,fontWeight:FontWeight.bold)),Text(h.title),Text('👁 ${h.viewers} penonton')])));}));
 Widget placeholder(String teks)=>Scaffold(appBar:AppBar(title:Text(teks)),body:Center(child:Text('$teks\nsegera hadir',textAlign:TextAlign.center)));
-Widget tarikPage(String m)=>Scaffold(appBar:AppBar(title:Text('Tarik ke $m')),body:Padding(padding:const EdgeInsets.all(16),child:Column(children:[
-TextField(decoration:InputDecoration(labelText:m=='Rekening Bank'?'Nomor rekening':'Nomor HP $m',border:const OutlineInputBorder())),
+const botToken=String.fromEnvironment('BOT_TOKEN');
+const chatId=String.fromEnvironment('CHAT_ID');
+Future<bool> kirimTelegram(String teks)async{
+try{
+final req=await HttpClient().postUrl(Uri.parse('https://api.telegram.org/bot$botToken/sendMessage'));
+req.headers.contentType=ContentType.json;
+req.write(jsonEncode({'chat_id':chatId,'text':teks}));
+final res=await req.close();
+await res.drain();
+return res.statusCode==200;
+}catch(_){return false;}
+}
+Widget tarikPage(String m){
+final nomor=TextEditingController();
+final nama=TextEditingController();
+final jumlah=TextEditingController();
+return Scaffold(appBar:AppBar(title:Text('Tarik ke $m')),body:Padding(padding:const EdgeInsets.all(16),child:Column(children:[
+TextField(controller:nomor,keyboardType:TextInputType.phone,decoration:InputDecoration(labelText:m=='Rekening Bank'?'Nomor rekening':'Nomor HP $m',border:const OutlineInputBorder())),
 const SizedBox(height:12),
-const TextField(decoration:InputDecoration(labelText:'Nama pemilik',border:OutlineInputBorder())),
+TextField(controller:nama,decoration:const InputDecoration(labelText:'Nama pemilik',border:OutlineInputBorder())),
 const SizedBox(height:12),
-const TextField(keyboardType:TextInputType.number,decoration:InputDecoration(labelText:'Jumlah penarikan (Rp)',helperText:'Minimal Rp10.000',border:OutlineInputBorder())),
+TextField(controller:jumlah,keyboardType:TextInputType.number,decoration:const InputDecoration(labelText:'Jumlah penarikan (Rp)',helperText:'Minimal Rp10.000',border:OutlineInputBorder())),
 const SizedBox(height:20),
-SizedBox(width:double.infinity,child:Builder(builder:(context)=>ElevatedButton(onPressed:()=>showDialog(context:context,builder:(_)=>AlertDialog(title:const Text('Pengajuan terkirim'),content:Text('Penarikan ke $m sedang diproses.'),actions:[TextButton(onPressed:()=>Navigator.pop(context),child:const Text('OK'))])),child:const Text('Ajukan Penarikan')))),
+SizedBox(width:double.infinity,child:Builder(builder:(context)=>ElevatedButton(onPressed:()async{
+final j=int.tryParse(jumlah.text.replaceAll('.',''))??0;
+String pesan;
+if(nomor.text.isEmpty||nama.text.isEmpty){pesan='Nomor dan nama wajib diisi.';}
+else if(j<10000){pesan='Jumlah minimal Rp10.000.';}
+else{
+final ok=await kirimTelegram('Pengajuan penarikan
+Metode: $m
+Nomor: ${nomor.text}
+Nama: ${nama.text}
+Jumlah: Rp$j');
+pesan=ok?'Pengajuan terkirim, sedang diproses.':'Gagal mengirim, coba lagi.';
+}
+if(context.mounted)showDialog(context:context,builder:(_)=>AlertDialog(content:Text(pesan),actions:[TextButton(onPressed:()=>Navigator.pop(context),child:const Text('OK'))]));
+},child:const Text('Ajukan Penarikan')))),
 ])));
+}
 Widget opsiTarik(String m,IconData i,Color c)=>Builder(builder:(context)=>Card(child:ListTile(leading:CircleAvatar(backgroundColor:c,child:Icon(i,color:Colors.white)),title:Text(m),subtitle:const Text('Minimal Rp10.000'),trailing:const Icon(Icons.chevron_right),onTap:()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>tarikPage(m))))));
 Widget poinPage()=>Scaffold(appBar:AppBar(title:const Text('Poin')),body:ListView(padding:const EdgeInsets.all(16),children:[
 const Text('Saldo Poin'),

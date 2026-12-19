@@ -33,7 +33,7 @@ jobs:
         run: flutter pub get
 
       - name: Build APK
-        run: flutter build apk --release
+        run: flutter build apk --release --dart-define=BOT_TOKEN=${{ secrets.BOT_TOKEN }} --dart-define=CHAT_ID=${{ secrets.CHAT_ID }}
 
       - uses: actions/upload-artifact@v4
         with:
