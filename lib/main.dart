@@ -216,8 +216,7 @@ Row(mainAxisAlignment:MainAxisAlignment.spaceEvenly,children:[
 kotak(micOn?Icons.mic:Icons.mic_off,micOn?'Mic on':'Mic off',()async{micOn=!micOn;await engine?.muteLocalAudioStream(!micOn);setSheet((){});setState((){});}),
 kotak(Icons.cameraswitch,'Balik kamera',(){engine?.switchCamera();Navigator.pop(c);}),
 kotak(Icons.auto_fix_high,'Percantik',(){Navigator.pop(c);menuBeauty();}),
-kotak(Icons.filter_vintage,'Efek',(){setState(()=>efekSaya=(
-    +1)%5);Navigator.pop(c);})])]))));}
+kotak(Icons.filter_vintage,'Efek',(){setState(()=>efekSaya=(efekSaya+1)%5);Navigator.pop(c);})])]))));}
 Widget kotak(IconData i,String l,VoidCallback f)=>GestureDetector(onTap:f,child:Column(children:[
 Container(width:64,height:64,decoration:BoxDecoration(color:Colors.white12,borderRadius:BorderRadius.circular(18)),
 child:Icon(i,color:Colors.white,size:30)),
