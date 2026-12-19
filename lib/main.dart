@@ -252,7 +252,7 @@ Future<void> simpan() async{if(namaC.text.trim().isEmpty)return;final p=await Sh
 @override Widget build(BuildContext context)=>Scaffold(appBar:AppBar(title:const Text('Edit Profil')),body:Padding(padding:const EdgeInsets.all(16),child:Column(children:[const CircleAvatar(radius:42,backgroundColor:Color(0xFFFF7A18),child:Text('🦊',style:TextStyle(fontSize:40))),const SizedBox(height:24),TextField(controller:namaC,decoration:const InputDecoration(labelText:'Nama',border:OutlineInputBorder())),const SizedBox(height:16),TextField(controller:bioC,maxLines:3,decoration:const InputDecoration(labelText:'Bio',border:OutlineInputBorder())),const SizedBox(height:24),SizedBox(width:double.infinity,child:ElevatedButton(onPressed:simpan,child:const Text('Simpan')))])));
 }
 double bHalus=.95,bCerah=.5,bMerah=.3;
-Future<void> terapkanBeauty(RtcEngine e)=>e.setBeautyEffectOptions(enabled:true,options:BeautyOptions(lighteningContrastLevel:LighteningContrastLevel.lighteningContrastNormal,lighteningLevel:bCerah,smoothnessLevel:bHalus,rednessLevel:bMerah,sharpnessLevel:.05));
+Future<void> terapkanBeauty(RtcEngine e)=>e.setBeautyEffectOptions(enabled:true,options:BeautyOptions(lighteningContrastLevel:LighteningContrastLevel.lighteningContrastNormal,lighteningLevel:1,smoothnessLevel:1,rednessLevel:1,sharpnessLevel:0));
 Widget sliderBeauty(String l,double v,ValueChanged<double> f)=>Row(children:[SizedBox(width:95,child:Text(l,style:const TextStyle(color:Colors.white))),Expanded(child:Slider(value:v,activeColor:const Color(0xFFFF2E63),onChanged:f))]);
 class PersiapanPage extends StatefulWidget{
 const PersiapanPage({super.key,required this.onMulai});
