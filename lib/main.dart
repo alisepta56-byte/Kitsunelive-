@@ -24,7 +24,7 @@ final hosts=const[Host('Mimi',1284,'Live santai, request lagu'),Host('Rara',842,
 @override void initState(){super.initState();muatId();}
 Future<void> muatId()async{
 final prefs=await SharedPreferences.getInstance();
-int? id=prefs.getInt('user_id');
+int? id=prefs.getInt('user_id');diamond=prefs.getInt('diamond')??diamond;
 if(id==null){id=10000000+Random().nextInt(90000000);await prefs.setInt('user_id',id);}
 if(mounted)setState(()=>userId=id!);}
 void topUp(){showModalBottomSheet(context:context,builder:(_)=>Padding(padding:const EdgeInsets.all(16),child:Column(mainAxisSize:MainAxisSize.min,children:[
@@ -34,7 +34,7 @@ ListTile(title:const Text('Rp100.000 = 98.100 💎'),trailing:ElevatedButton(onP
 const Text('Order asli WA: 082379846686')])));}
 Future<void> bukaRoom(Host h,bool isHost)async{
 final sisa=await Navigator.push<int>(context,MaterialPageRoute(builder:(_)=>LiveRoom(host:h,diamond:diamond,isHost:isHost)));
-if(sisa!=null&&mounted)setState(()=>diamond=sisa);}
+if(sisa!=null&&mounted){setState(()=>diamond=sisa);(await SharedPreferences.getInstance()).setInt('diamond',diamond);}}
 Widget homePage()=>Scaffold(
 appBar:AppBar(title:const Text('🦊 KITSUNE LIVE'),actions:[TextButton(onPressed:topUp,child:Text('💎 $diamond +',style:const TextStyle(color:Colors.white)))]),
 body:GridView.builder(padding:const EdgeInsets.all(12),gridDelegate:const SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount:2,childAspectRatio:0.75,crossAxisSpacing:12,mainAxisSpacing:12),itemCount:hosts.length,
@@ -196,7 +196,7 @@ if(!widget.isHost)Row(mainAxisAlignment:MainAxisAlignment.spaceEvenly,children:[
 ElevatedButton(onPressed:()=>kirimGift(100,'🌹 Mawar'),child:const Text('🌹 100')),
 ElevatedButton(onPressed:()=>kirimGift(1000,'🚗 Mobil'),child:const Text('🚗 1.000')),
 ElevatedButton(onPressed:()=>kirimGift(9600,'🦊 Kitsune'),child:const Text('🦊 9.600'))]),
-Padding(padding:const EdgeInsets.all(8),child:Row(children:[Expanded(child:TextField(controller:input,style:const TextStyle(color:Colors.white),decoration:InputDecoration(hintText:'Katakan sesuatu...',hintStyle:const TextStyle(color:Colors.white70),filled:true,fillColor:Colors.black45,border:OutlineInputBorder(borderRadius:BorderRadius.circular(24),borderSide:BorderSide.none),contentPadding:const EdgeInsets.symmetric(horizontal:14,vertical:8)))),const IconButton(icon:Icon(Icons.emoji_emotions,color:Colors.amber),onPressed:null),const IconButton(icon:Icon(Icons.card_giftcard,color:Colors.pinkAccent),onPressed:null),
+Padding(padding:const EdgeInsets.all(8),child:Row(children:[Expanded(child:TextField(controller:input,style:const TextStyle(color:Colors.white),decoration:InputDecoration(hintText:'Katakan sesuatu...',hintStyle:const TextStyle(color:Colors.white70),filled:true,fillColor:Colors.black45,border:OutlineInputBorder(borderRadius:BorderRadius.circular(24),borderSide:BorderSide.none),contentPadding:const EdgeInsets.symmetric(horizontal:14,vertical:8)))),const IconButton(icon:Icon(Icons.emoji_emotions,color:Colors.amber),onPressed:null),const IconButton(icon:Icon(Icons.card_giftcard,color:Colors.pinkAccent),onPressed:()=>showModalBottomSheet(context:context,builder:(c)=>Column(mainAxisSize:MainAxisSize.min,children:[ListTile(title:const Text('Mawar - 100 diamond'),onTap:(){Navigator.pop(c);kirimGift(100,'Mawar');}),ListTile(title:const Text('Mobil - 1.000 diamond'),onTap:(){Navigator.pop(c);kirimGift(1000,'Mobil');}),ListTile(title:const Text('Kitsune - 9.600 diamond'),onTap:(){Navigator.pop(c);kirimGift(9600,'Kitsune');})]))),
 IconButton(icon:const Icon(Icons.send,color:Colors.white),onPressed:(){if(input.text.trim().isEmpty)return;setState(()=>chat.add('Kamu: ${input.text.trim()}'));input.clear();}),
 ])),
 ]))]));
