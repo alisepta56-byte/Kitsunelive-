@@ -5,6 +5,8 @@ import 'package:permission_handler/permission_handler.dart' hide Column, InkWell
 import 'package:shared_preferences/shared_preferences.dart' hide Column, InkWell;
 const agoraAppId='bc0cc1f5c7a9486894f7b100416d5c8f';
 const agoraChannel='kitsune-test';
+final namaProfil=ValueNotifier<String>('KITSUNE');
+String bioProfil='Halo, aku suka live!';
 void main()=>runApp(const KitsuneApp());
 class KitsuneApp extends StatelessWidget{
 const KitsuneApp({super.key});
@@ -38,8 +40,6 @@ itemBuilder:(_,i){final h=hosts[i];return InkWell(onTap:()=>bukaRoom(h,false),
 child:Container(decoration:BoxDecoration(color:const Color(0xFF2A1545),borderRadius:BorderRadius.circular(16)),padding:const EdgeInsets.all(12),
 child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[const Text('🔴 LIVE',style:TextStyle(color:Colors.redAccent)),const Spacer(),
 Text(h.name,style:const TextStyle(fontSize:20,fontWeight:FontWeight.bold)),Text(h.title),Text('👁 ${h.viewers} penonton')])));}));
-final namaProfil=ValueNotifier<String>('KITSUNE');
-String bioProfil='Halo, aku suka live!';
 Widget placeholder(String teks)=>Scaffold(appBar:AppBar(title:Text(teks)),body:Center(child:Text('$teks\nsegera hadir',textAlign:TextAlign.center)));
 Widget stat(String angka,String label)=>Column(children:[Text(angka,style:const TextStyle(fontSize:18,fontWeight:FontWeight.bold)),Text(label,style:const TextStyle(color:Colors.white60))]);
 Widget menuItem(IconData icon,String label,Color warna)=>Builder(builder:(context)=>InkWell(onTap:()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>placeholder(label))),child:Column(mainAxisSize:MainAxisSize.min,children:[
