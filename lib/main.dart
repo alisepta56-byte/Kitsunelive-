@@ -9,7 +9,6 @@ import 'package:image_picker/image_picker.dart';
 import 'package:shared_preferences/shared_preferences.dart' hide Column, InkWell;
 const agoraAppId='bc0cc1f5c7a9486894f7b100416d5c8f';
 const agoraChannel='Kitsune-channel';
-import 'fitur_panel.dart';
 final namaProfil=ValueNotifier<String>('KITSUNE');
 String bioProfil='Halo, aku suka live!';
 void main()=>runApp(const KitsuneApp());
