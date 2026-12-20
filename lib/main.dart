@@ -52,8 +52,18 @@ class MainShell extends StatefulWidget{const MainShell({super.key});@override St
 class _MainShellState extends State<MainShell>{
 int tab=0;int diamond=9600;int userId=0;
 List<Host> hostsServer=[];List<Host> get hosts=>[...hostsServer,Host('Mimi',1284,'Live santai, request lagu'),Host('Rara',842,'PK jam 8 malam'),Host('Sinta',517,'Ngobrol bareng yuk'),Host('Dewi',296,'First live, support ya')];
-@override void initState(){super.initState();muatId();muatHosts();Timer.periodic(const Duration(seconds:3),(_){if(mounted)muatHosts();});}
-Future<void> muatHosts()async{final data=await supa('GET','hosts?is_live=eq.true&order=created_at.desc');if(data is List&&mounted)setState(()=>hostsServer=data.map((e)=>Host('${e['nama']??'Host'}',(e['penonton']??0) as int,'${e['judul']??''}')).toList());}Future<void> muatId()async{
+@override void initState(){super.initState();muatId();muatHosts();Timer.periodic(const Duration(seconds:30),(_){if(mounted)muatHosts();});sambungRealtime();}
+
+ WebSocket? _ws;Timer? _hb;
+ Future<void> sambungRealtime()async{
+  try{
+   _ws=await WebSocket.connect('${supaUrl.replaceFirst('https','wss')}/realtime/v1/websocket?apikey=$supaKey&vsn=1.0.0');
+   _ws!.add(jsonEncode({'topic':'realtime:public:hosts','event':'phx_join','payload':{'config':{'postgres_changes':[{'event':'*','schema':'public','table':'hosts'}]}},'ref':'1'}));
+   _hb?.cancel();_hb=Timer.periodic(const Duration(seconds:25),(_){try{_ws?.add(jsonEncode({'topic':'phoenix','event':'heartbeat','payload':{},'ref':'hb'}));}catch(_){}});
+   _ws!.listen((m){if('$m'.contains('postgres_changes')&&mounted)muatHosts();},onDone:(){_hb?.cancel();if(mounted)Future.delayed(const Duration(seconds:5),sambungRealtime);},onError:(_){});
+  }catch(_){if(mounted)Future.delayed(const Duration(seconds:10),sambungRealtime);}
+ }
+ Future<void> muatHosts()async{final data=await supa('GET','hosts?select=nama,penonton,judul&is_live=eq.true&order=created_at.desc');if(data is List&&mounted)setState(()=>hostsServer=data.map((e)=>Host('${e['nama']??'Host'}',(e['penonton']??0) as int,'${e['judul']??''}')).toList());}Future<void> muatId()async{
 final prefs=await SharedPreferences.getInstance();
 int? id=prefs.getInt('user_id');diamond=prefs.getInt('diamond')??diamond;
 if(id==null){id=10000000+Random().nextInt(90000000);await prefs.setInt('user_id',id);}
