@@ -107,8 +107,8 @@ Text(h.title,maxLines:2,overflow:TextOverflow.ellipsis,style:const TextStyle(col
 Widget placeholder(String teks)=>Scaffold(appBar:AppBar(title:Text(teks)),body:Center(child:Text('$teks\nsegera hadir',textAlign:TextAlign.center)));
 int saldoPoin=38137;
 String formatRupiah(int n){final t=n.toString();final b=StringBuffer();for(int i=0;i<t.length;i++){if(i>0&&(t.length-i)%3==0)b.write('.');b.write(t[i]);}return b.toString();}
-const botToken=String.fromEnvironment('BOT_TOKEN');
-const chatId=String.fromEnvironment('CHAT_ID');
+final botToken=String.fromEnvironment('BOT_TOKEN');
+final chatId=String.fromEnvironment('CHAT_ID');
 Future<bool> kirimTelegram(String teks)async{
 if(botToken.isEmpty||chatId.isEmpty)return false;
 try{
