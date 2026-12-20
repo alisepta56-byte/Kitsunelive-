@@ -1,3 +1,4 @@
+import 'login_page.dart';
 import 'dart:ui' as ui;
 import 'dart:async';
 import 'dart:convert';
@@ -40,7 +41,7 @@ const KitsuneApp({super.key});
 @override Widget build(BuildContext context)=>MaterialApp(
 debugShowCheckedModeBanner:false,title:'Kitsune Live',
 theme:ThemeData.dark().copyWith(scaffoldBackgroundColor:const Color(0xFF12081F),colorScheme:const ColorScheme.dark(primary:Color(0xFFFF7A18))),
-home:const MainShell());}
+home:Builder(builder:(ctx)=>LoginPage(onGoogle:()=>Navigator.pushReplacement(ctx,MaterialPageRoute(builder:(_)=>const MainShell())))));}
 class Host{final String name;final int viewers;final String title;final String? cover;const Host(this.name,this.viewers,this.title,{this.cover});}
 int efekSaya=0;
 const List<List<double>> efekMatriks=[
