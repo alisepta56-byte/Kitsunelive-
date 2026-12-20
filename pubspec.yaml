@@ -15,7 +15,9 @@ dependencies:
 flutter:
   uses-material-design: true
   assets:
+    - assets/
     - assets/images/
     - assets/gift/
     - assets/cring.wav
     - assets/musik_slot.wav
+    - assets/jungle.wav

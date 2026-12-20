@@ -18,6 +18,7 @@ int luckyWin=0;
 final musikSlot=AudioPlayer();
 void mulaiMusik(){try{musikSlot.setReleaseMode(ReleaseMode.loop);musikSlot.setVolume(0.35);musikSlot.play(AssetSource('musik_slot.wav'));}catch(_){}}
 void stopMusik(){try{musikSlot.stop();}catch(_){}}
+final jungleMusik=AudioPlayer();
 void cring(){try{AudioPlayer().play(AssetSource('cring.wav'));}catch(_){}}
 const agoraChannel='Kitsune-channel';
 int userIdKu=0;
@@ -120,21 +121,25 @@ SwitchListTile(value:slotAutoBoleh,onChanged:(v)=>setState(()=>slotAutoBoleh=v),
 title:const Text('Pemain boleh AUTO',style:TextStyle(color:Colors.white,fontWeight:FontWeight.w900))),
 ]));}
 
+Widget simbolGambar(String h,double uk){
+const m={'macan':'macan','t7':'t7','ampau':'ampau','ceri':'ceri','lonceng':'lonceng','koin':'koin','berlian':'berlian_merah','10':'s10','J':'sJ','Q':'sQ','K':'sK','A':'sA','singa':'singa','gorila':'gorila','buaya':'buaya','badak':'badak','gajah':'gajah','WILD':'wild'};
+return Image.asset('assets/${m[h]??h}.webp',width:uk,height:uk,fit:BoxFit.cover,
+errorBuilder:(_,__,___)=>Text(h,style:TextStyle(fontSize:uk*0.4,color:Colors.white,fontWeight:FontWeight.w900)));}
 class SlotPage extends StatefulWidget{const SlotPage({super.key});@override State<SlotPage> createState()=>_SlotPageState();}
 class _SlotPageState extends State<SlotPage>{int putaran=0;
 @override void initState(){super.initState();mulaiMusik();}
 @override void dispose(){stopMusik();super.dispose();}
-static const simbol=['🐯','🧧','🪙','🍊','🔔','💎','⭐'];
-static const bayar={'🐯':200,'🧧':50,'🪙':20,'🍊':10,'🔔':15,'💎':100,'⭐':5};
+static const simbol=['macan','t7','ampau','ceri','lonceng','koin','berlian'];
+static const bayar={'macan':100,'t7':50,'ampau':25,'ceri':5,'lonceng':15,'koin':20,'berlian':30};
 List<String> hasil=['🐯','🧧','🪙','🍊','🔔','💎','🪙','🧧','🐯'];
 int taruhan=100;int menang=0;bool muter=false;bool auto=false;bool turbo=false;
 Future<void> spin()async{if(muter)return;if(!slotNyala)return;
 if(berlianMerahKu<taruhan){auto=false;ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('Berlian merah tidak cukup, tukar dulu')));return;}
 setState((){muter=true;menang=0;berlianMerahKu-=taruhan;});
 for(int i=0;i<(turbo?7:18);i++){await Future.delayed(Duration(milliseconds:turbo?35:70));if(!mounted)return;
-setState(()=>hasil=[for(int j=0;j<9;j++)simbol[(i*(j+2)+j*3)%7]]);}
+setState(()=>hasil=[for(int j=0;j<9;j++)simbol[(i*(j+2)+j*3)%simbol.length]]);}
 final r=DateTime.now().microsecondsSinceEpoch;
-final h=[for(int j=0;j<9;j++)simbol[(r>>(j*3))%7]];
+final h=[for(int j=0;j<9;j++)simbol[(r>>(j*3))%simbol.length]];
 int w=0;for(final b in [0,3,6]){if(h[b]==h[b+1]&&h[b+1]==h[b+2])w+=taruhan*(bayar[h[b]]??5);}
 if(w==0&&(h[0]==h[4]&&h[4]==h[8]||h[2]==h[4]&&h[4]==h[6]))w=taruhan*10;
 if(w>0&&(r%100)>=slotPeluang){h.setAll(0,[simbol[0],simbol[1],simbol[2],simbol[3],simbol[4],simbol[5],simbol[6],simbol[0],simbol[1]]);w=0;}
@@ -175,7 +180,7 @@ mainAxisSpacing:6,crossAxisSpacing:6,childAspectRatio:0.92,
 children:[for(final h in hasil)Container(alignment:Alignment.center,
 decoration:BoxDecoration(borderRadius:BorderRadius.circular(12),
 gradient:const LinearGradient(begin:Alignment.topCenter,end:Alignment.bottomCenter,colors:[Color(0xFFFFFBEB),Color(0xFFFDE68A)])),
-child:Text(h,style:const TextStyle(fontSize:46)))]))),
+child:simbolGambar(h,86))]))),
 const SizedBox(height:14),
 Container(padding:const EdgeInsets.symmetric(vertical:8),alignment:Alignment.center,
 decoration:BoxDecoration(color:Colors.black45,borderRadius:BorderRadius.circular(16),border:Border.all(color:const Color(0xFFFFD700))),
@@ -213,8 +218,10 @@ textAlign:TextAlign.center,style:TextStyle(color:Colors.white70,height:1.5))])))
 class JunglePage extends StatefulWidget{const JunglePage({super.key});
 @override State<JunglePage> createState()=>_JunglePageState();}
 class _JunglePageState extends State<JunglePage>{
-static const simbol=['A','J','Q','K','🦏','🐊','🦍','WILD'];
-static const bayar={'A':5,'J':3,'Q':4,'K':6,'🦏':20,'🐊':15,'🦍':50,'WILD':100};
+@override void initState(){super.initState();try{jungleMusik.setReleaseMode(ReleaseMode.loop);jungleMusik.setVolume(0.4);jungleMusik.play(AssetSource('jungle.wav'));}catch(_){}}
+@override void dispose(){try{jungleMusik.stop();}catch(_){}super.dispose();}
+static const simbol=['10','J','Q','K','A','singa','gorila','buaya','badak','gajah','WILD'];
+static const bayar={'10':3,'J':3,'Q':4,'K':6,'A':5,'singa':100,'gorila':50,'buaya':15,'badak':20,'gajah':25,'WILD':100};
 List<String> hasil=['A','J','Q','WILD','K','🦏','🦏','A','Q','🦍','A','🐊','🐊','J','K'];
 int taruhan=150;int menang=0;bool muter=false;bool turbo=false;
 int jackpot=195125;
@@ -224,9 +231,9 @@ const SnackBar(content:Text('Berlian merah tidak cukup, tukar dulu')));return;}
 setState((){muter=true;menang=0;berlianMerahKu-=taruhan;jackpot+=taruhan~/10;});
 for(int i=0;i<(turbo?7:18);i++){
 await Future.delayed(Duration(milliseconds:turbo?35:70));if(!mounted)return;
-setState(()=>hasil=[for(int j=0;j<15;j++)simbol[(i*(j+2)+j*3)%8]]);}
+setState(()=>hasil=[for(int j=0;j<15;j++)simbol[(i*(j+2)+j*3)%simbol.length]]);}
 final r=DateTime.now().microsecondsSinceEpoch;
-final h=[for(int j=0;j<15;j++)simbol[(r>>(j*2))%8]];
+final h=[for(int j=0;j<15;j++)simbol[(r>>(j*2))%simbol.length]];
 int w=0;
 for(final b in [0,5,10]){
 String a=h[b]=='WILD'?h[b+1]:h[b];int n=0;
@@ -276,8 +283,7 @@ physics:const NeverScrollableScrollPhysics(),mainAxisSpacing:4,crossAxisSpacing:
 childAspectRatio:0.82,children:[for(final h in hasil)
 Container(alignment:Alignment.center,decoration:BoxDecoration(
 color:Colors.brown.shade800,borderRadius:BorderRadius.circular(8)),
-child:Text(h=='WILD'?'💎\nWILD':h,textAlign:TextAlign.center,
-style:TextStyle(fontSize:h.length==1?40:22,fontWeight:FontWeight.w900,color:warna(h))))])),
+child:simbolGambar(h,64))])),
 const SizedBox(height:12),
 Container(padding:const EdgeInsets.symmetric(vertical:8),alignment:Alignment.center,
 decoration:BoxDecoration(color:Colors.blue.shade900,borderRadius:BorderRadius.circular(16)),
