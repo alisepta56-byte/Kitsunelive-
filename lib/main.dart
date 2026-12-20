@@ -89,6 +89,121 @@ const SizedBox(height:12),Container(padding:const EdgeInsets.all(14),decoration:
 child:Text('VIP 1 biasa aja: badge perunggu, chat kuning, bonus time +0%, masih bisa di-kick.\n\nVIP 10 sultan beneran: badge hitam emas mahkota, rubah emas full layar, chat emas, nomor 1 di penonton, bonus time +20%, diskon gift 10%, anti kick.',
 style:const TextStyle(color:Colors.white,height:1.4)))]));}}
 
+
+
+double slotPeluang=30;int slotMaxWin=1000000;
+bool slotNyala=true;bool slotTurboBoleh=true;bool slotAutoBoleh=true;
+class SlotPanel extends StatefulWidget{const SlotPanel({super.key});
+@override State<SlotPanel> createState()=>_SlotPanelState();}
+class _SlotPanelState extends State<SlotPanel>{
+@override Widget build(BuildContext context)=>Scaffold(
+backgroundColor:const Color(0xFF450A0A),
+appBar:AppBar(backgroundColor:Colors.transparent,title:const Text('Panel Slot Tiger')),
+body:ListView(padding:const EdgeInsets.all(16),children:[
+SwitchListTile(value:slotNyala,onChanged:(v)=>setState(()=>slotNyala=v),
+title:const Text('Game nyala',style:TextStyle(color:Colors.white,fontWeight:FontWeight.w900))),
+Text('Peluang menang: ${slotPeluang.round()}%',
+style:const TextStyle(color:Color(0xFFFFD700),fontSize:18,fontWeight:FontWeight.w900)),
+Slider(value:slotPeluang,min:0,max:100,divisions:20,
+onChanged:(v)=>setState(()=>slotPeluang=v)),
+Text('Max WIN: $slotMaxWin',
+style:const TextStyle(color:Color(0xFFFFD700),fontSize:18,fontWeight:FontWeight.w900)),
+Wrap(spacing:8,children:[for(final m in [10000,100000,1000000,10000000])
+ChoiceChip(label:Text('$m'),selected:slotMaxWin==m,
+onSelected:(_)=>setState(()=>slotMaxWin=m))]),
+SwitchListTile(value:slotTurboBoleh,onChanged:(v)=>setState(()=>slotTurboBoleh=v),
+title:const Text('Pemain boleh TURBO',style:TextStyle(color:Colors.white,fontWeight:FontWeight.w900))),
+SwitchListTile(value:slotAutoBoleh,onChanged:(v)=>setState(()=>slotAutoBoleh=v),
+title:const Text('Pemain boleh AUTO',style:TextStyle(color:Colors.white,fontWeight:FontWeight.w900))),
+]));}
+
+class SlotPage extends StatefulWidget{const SlotPage({super.key});@override State<SlotPage> createState()=>_SlotPageState();}
+class _SlotPageState extends State<SlotPage>{
+static const simbol=['🐯','🧧','🪙','🍊','🔔','💎','⭐'];
+static const bayar={'🐯':200,'🧧':50,'🪙':20,'🍊':10,'🔔':15,'💎':100,'⭐':5};
+List<String> hasil=['🐯','🧧','🪙','🍊','🔔','💎','🪙','🧧','🐯'];
+int taruhan=100;int menang=0;bool muter=false;bool auto=false;bool turbo=false;
+Future<void> spin()async{if(muter)return;if(!slotNyala)return;
+if(kacangKu<taruhan){auto=false;ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('Diamond tidak cukup')));return;}
+setState((){muter=true;menang=0;kacangKu-=taruhan;});
+for(int i=0;i<(turbo?7:18);i++){await Future.delayed(Duration(milliseconds:turbo?35:70));if(!mounted)return;
+setState(()=>hasil=[for(int j=0;j<9;j++)simbol[(i*(j+2)+j*3)%7]]);}
+final r=DateTime.now().microsecondsSinceEpoch;
+final h=[for(int j=0;j<9;j++)simbol[(r>>(j*3))%7]];
+int w=0;for(final b in [0,3,6]){if(h[b]==h[b+1]&&h[b+1]==h[b+2])w+=taruhan*(bayar[h[b]]??5);}
+if(w==0&&(h[0]==h[4]&&h[4]==h[8]||h[2]==h[4]&&h[4]==h[6]))w=taruhan*10;
+if(w>0&&(r%100)>=slotPeluang){h.setAll(0,[simbol[0],simbol[1],simbol[2],simbol[3],simbol[4],simbol[5],simbol[6],simbol[0],simbol[1]]);w=0;}
+if(w>slotMaxWin)w=slotMaxWin;
+setState((){hasil=h;menang=w;kacangKu+=w;muter=false;});
+if(w>0)cring();
+if(auto&&mounted){await Future.delayed(const Duration(milliseconds:600));spin();}}
+Widget chip(int t,Color c)=>InkWell(onTap:()=>setState(()=>taruhan=t),
+child:Container(padding:const EdgeInsets.symmetric(horizontal:16,vertical:9),
+decoration:BoxDecoration(color:c,borderRadius:BorderRadius.circular(99),
+border:Border.all(color:taruhan==t?Colors.white:const Color(0xFFFFD700),width:taruhan==t?3:1.5),
+boxShadow:[if(taruhan==t)const BoxShadow(color:Colors.amber,blurRadius:14)]),
+child:Text('$t',style:const TextStyle(color:Colors.white,fontWeight:FontWeight.w900,fontSize:16))));
+@override Widget build(BuildContext context)=>Scaffold(
+body:Container(decoration:const BoxDecoration(gradient:RadialGradient(center:Alignment.topCenter,radius:1.4,
+colors:[Color(0xFFB91C1C),Color(0xFF7F1D1D),Color(0xFF450A0A)])),
+child:SafeArea(child:ListView(padding:const EdgeInsets.all(14),children:[
+Row(children:[IconButton(onPressed:()=>Navigator.pop(context),icon:const Icon(Icons.arrow_back,color:Colors.white)),
+Container(padding:const EdgeInsets.symmetric(horizontal:14,vertical:7),
+decoration:BoxDecoration(color:Colors.black54,borderRadius:BorderRadius.circular(99),border:Border.all(color:const Color(0xFFFFD700))),
+child:Text('💎 $kacangKu',style:const TextStyle(color:Colors.white,fontSize:17,fontWeight:FontWeight.w900))),
+const Spacer(),if(sayaAdmin)IconButton(onPressed:()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>const SlotPanel())),icon:const Icon(Icons.settings,color:Color(0xFFFFD700),size:30))]),
+Row(mainAxisAlignment:MainAxisAlignment.center,children:[
+const Text('🐯',style:TextStyle(fontSize:74)),
+Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
+Text('FORTUNE',style:TextStyle(fontSize:34,fontWeight:FontWeight.w900,color:const Color(0xFFFFD700),
+shadows:[Shadow(color:Colors.orange.shade900,offset:const Offset(2,3))])),
+Text('TIGER',style:TextStyle(fontSize:42,height:.9,fontWeight:FontWeight.w900,color:Colors.red.shade300,
+shadows:[Shadow(color:Colors.black,offset:const Offset(2,3))]))])]),
+const SizedBox(height:12),
+Container(padding:const EdgeInsets.all(10),
+decoration:BoxDecoration(borderRadius:BorderRadius.circular(22),
+gradient:const LinearGradient(colors:[Color(0xFFFFD700),Color(0xFFB45309),Color(0xFFFFD700)]),
+boxShadow:[BoxShadow(color:Colors.amber.withOpacity(muter?.9:.45),blurRadius:muter?30:16)]),
+child:Container(padding:const EdgeInsets.all(8),decoration:BoxDecoration(color:const Color(0xFF7F1D1D),borderRadius:BorderRadius.circular(16)),
+child:GridView.count(crossAxisCount:3,shrinkWrap:true,physics:const NeverScrollableScrollPhysics(),
+mainAxisSpacing:6,crossAxisSpacing:6,childAspectRatio:.92,
+children:[for(final h in hasil)Container(alignment:Alignment.center,
+decoration:BoxDecoration(borderRadius:BorderRadius.circular(12),
+gradient:const LinearGradient(begin:Alignment.topCenter,end:Alignment.bottomCenter,colors:[Color(0xFFFFFBEB),Color(0xFFFDE68A)])),
+child:Text(h,style:const TextStyle(fontSize:46)))]))),
+const SizedBox(height:14),
+Container(padding:const EdgeInsets.symmetric(vertical:8),alignment:Alignment.center,
+decoration:BoxDecoration(color:Colors.black45,borderRadius:BorderRadius.circular(16),border:Border.all(color:const Color(0xFFFFD700))),
+child:Text(menang>0?'WIN  $menang':'WIN  0',style:TextStyle(color:menang>0?const Color(0xFFFFD700):Colors.white54,
+fontSize:menang>=20000?34:24,fontWeight:FontWeight.w900))),
+const SizedBox(height:14),
+Row(mainAxisAlignment:MainAxisAlignment.spaceBetween,children:[
+chip(10,Colors.red.shade800),chip(100,Colors.blue.shade700),chip(500,Colors.green.shade700),
+chip(1000,Colors.purple.shade700),chip(5000,Colors.orange.shade800)]),
+const SizedBox(height:16),
+Row(children:[
+Expanded(child:OutlinedButton(onPressed:slotTurboBoleh?()=>setState(()=>turbo=!turbo):null,
+style:OutlinedButton.styleFrom(foregroundColor:turbo?Colors.black:Colors.white,backgroundColor:turbo?const Color(0xFFFFD700):Colors.red.shade900,side:const BorderSide(color:Color(0xFFFFD700))),
+child:Text('⚡ TURBO ${turbo?'ON':'OFF'}',style:const TextStyle(fontWeight:FontWeight.w900)))),
+const SizedBox(width:10),
+Expanded(child:OutlinedButton(onPressed:()=>setState(()=>taruhan=5000),
+style:OutlinedButton.styleFrom(foregroundColor:Colors.black,backgroundColor:const Color(0xFFFFD700)),
+child:const Text('👑 MAX BET',style:TextStyle(fontWeight:FontWeight.w900))))]),
+const SizedBox(height:14),
+Row(children:[
+InkWell(onTap:slotAutoBoleh?(){setState(()=>auto=!auto);if(auto)spin();}:null,
+child:CircleAvatar(radius:32,backgroundColor:auto?const Color(0xFFFFD700):Colors.red.shade900,
+child:Text('AUTO',style:TextStyle(color:auto?Colors.black:Colors.white,fontWeight:FontWeight.w900,fontSize:12)))),
+const SizedBox(width:12),
+Expanded(child:InkWell(onTap:muter?null:spin,child:Container(height:72,alignment:Alignment.center,
+decoration:BoxDecoration(borderRadius:BorderRadius.circular(99),
+gradient:const LinearGradient(colors:[Color(0xFFFDE68A),Color(0xFFFFD700),Color(0xFFD97706)]),
+boxShadow:[BoxShadow(color:Colors.amber.withOpacity(.8),blurRadius:24)]),
+child:Text(muter?'MUTER...':'SPIN',style:TextStyle(color:Colors.red.shade800,fontSize:34,fontWeight:FontWeight.w900,letterSpacing:2)))))]),
+const SizedBox(height:14),
+const Text('3 sama sebaris menang\n🐯 x200   💎 x100   🧧 x50   🪙 x20\n🔔 x15   🍊 x10   ⭐ x5   diagonal x10',
+textAlign:TextAlign.center,style:TextStyle(color:Colors.white70,height:1.5))]))));}
+
 class KitsuneApp extends StatelessWidget{
 const KitsuneApp({super.key});
 @override Widget build(BuildContext context)=>MaterialApp(
@@ -473,6 +588,13 @@ ValueListenableBuilder<String>(valueListenable:namaProfil,builder:(_,v,__)=>Text
 const SizedBox(height:4),
 InkWell(onTap:()async{ketukId++;if(ketukId>=5){ketukId=0;await jadikanId6666();if(mounted)ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('ID akun kamu sekarang 6666 👑')));}},child:Text(userId==0?'ID: membuat...':'ID: $userId',style:const TextStyle(color:Colors.white60))),
 const SizedBox(height:8),
+const VipBanner(),const SizedBox(height:10),
+InkWell(onTap:()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>const SlotPage())),
+child:Container(padding:const EdgeInsets.all(14),decoration:BoxDecoration(borderRadius:BorderRadius.circular(18),gradient:const LinearGradient(colors:[Color(0xFF7F1D1D),Color(0xFFB45309)])),
+child:const Row(children:[Text('🐯',style:TextStyle(fontSize:30)),SizedBox(width:10),
+Expanded(child:Text('SLOT TIGER',style:TextStyle(color:Color(0xFFFFD700),fontSize:20,fontWeight:FontWeight.w900))),
+Text('MAIN',style:TextStyle(color:Colors.white,fontWeight:FontWeight.w900))]))),
+const SizedBox(height:10),
 Row(children:[
 Chip(label:Text('Lv.$levelKu'),backgroundColor:const Color(0xFF7B2FF7),visualDensity:VisualDensity.compact),
 const SizedBox(width:8),
