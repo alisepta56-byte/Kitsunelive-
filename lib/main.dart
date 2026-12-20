@@ -3,14 +3,14 @@ import 'dart:ui' as ui;
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
-import 'dart:math' hide Column, InkWell;
+import 'dart:math' hide Column,Offset, InkWell;
 import 'package:flutter/material.dart';
 import 'package:audioplayers/audioplayers.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
-import 'package:agora_rtc_engine/agora_rtc_engine.dart' hide Column, InkWell;
-import 'package:permission_handler/permission_handler.dart' hide Column, InkWell;
+import 'package:agora_rtc_engine/agora_rtc_engine.dart' hide Column,Offset, InkWell;
+import 'package:permission_handler/permission_handler.dart' hide Column,Offset, InkWell;
 import 'package:image_picker/image_picker.dart';
-import 'package:shared_preferences/shared_preferences.dart' hide Column, InkWell;
+import 'package:shared_preferences/shared_preferences.dart' hide Column,Offset, InkWell;
 import 'fitur_panel.dart';
 import 'pulau_seru.dart';
 const agoraAppId='bc0cc1f5c7a9486894f7b100416d5c8f';
@@ -304,7 +304,7 @@ decoration:BoxDecoration(borderRadius:BorderRadius.circular(16),
 gradient:const LinearGradient(colors:[Color(0xFF4ADE80),Color(0xFF16A34A)])),
 child:Text(muter?'...':'SPIN',style:const TextStyle(color:Colors.white,fontSize:26,fontWeight:FontWeight.w900))))]),
 const SizedBox(height:10),
-const Text('3 sama dari kiri menang, WILD ganti simbol apa aja, 3 WILD = JACKPOT',
+Text('3 sama dari kiri menang, WILD ganti simbol apa aja, 3 WILD = JACKPOT',
 textAlign:TextAlign.center,style:TextStyle(color:Colors.white70)),
 ]))));}
 
