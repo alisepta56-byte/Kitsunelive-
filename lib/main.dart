@@ -42,7 +42,7 @@ const KitsuneApp({super.key});
 @override Widget build(BuildContext context)=>MaterialApp(
 debugShowCheckedModeBanner:false,title:'Kitsune Live',
 theme:ThemeData.dark().copyWith(scaffoldBackgroundColor:const Color(0xFF12081F),colorScheme:const ColorScheme.dark(primary:Color(0xFFFF7A18))),
-home:StreamBuilder<AuthState>(stream:Supabase.instance.client.auth.onAuthStateChange,builder:(ctx,snap){if(Supabase.instance.client.auth.currentSession!=null)return const MainShell();return LoginPage(onGoogle:()async{await Supabase.instance.client.auth.signInWithOAuth(OAuthProvider.google,redirectTo:'kitsunelive://login-callback');});});}));
+home:StreamBuilder<AuthState>(stream:Supabase.instance.client.auth.onAuthStateChange,builder:(ctx,snap){if(Supabase.instance.client.auth.currentSession!=null)return const MainShell();return LoginPage(onGoogle:()async{await Supabase.instance.client.auth.signInWithOAuth(OAuthProvider.google,redirectTo:'kitsunelive://login-callback');});; }));}
 class Host{final String name;final int viewers;final String title;final String? cover;const Host(this.name,this.viewers,this.title,{this.cover});}
 int efekSaya=0;
 const List<List<double>> efekMatriks=[
