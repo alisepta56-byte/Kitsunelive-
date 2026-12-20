@@ -204,6 +204,102 @@ const SizedBox(height:14),
 const Text('3 sama sebaris menang\n🐯 x200   💎 x100   🧧 x50   🪙 x20\n🔔 x15   🍊 x10   ⭐ x5   diagonal x10',
 textAlign:TextAlign.center,style:TextStyle(color:Colors.white70,height:1.5))]))));}
 
+
+class JunglePage extends StatefulWidget{const JunglePage({super.key});
+@override State<JunglePage> createState()=>_JunglePageState();}
+class _JunglePageState extends State<JunglePage>{
+static const simbol=['A','J','Q','K','🦏','🐊','🦍','WILD'];
+static const bayar={'A':5,'J':3,'Q':4,'K':6,'🦏':20,'🐊':15,'🦍':50,'WILD':100};
+List<String> hasil=['A','J','Q','WILD','K','🦏','🦏','A','Q','🦍','A','🐊','🐊','J','K'];
+int taruhan=150;int menang=0;bool muter=false;bool turbo=false;
+int jackpot=195125;
+Future<void> spin()async{if(muter||!slotNyala)return;
+if(kacangKu<taruhan){ScaffoldMessenger.of(context).showSnackBar(
+const SnackBar(content:Text('Diamond tidak cukup')));return;}
+setState((){muter=true;menang=0;kacangKu-=taruhan;jackpot+=taruhan~/10;});
+for(int i=0;i<(turbo?7:18);i++){
+await Future.delayed(Duration(milliseconds:turbo?35:70));if(!mounted)return;
+setState(()=>hasil=[for(int j=0;j<15;j++)simbol[(i*(j+2)+j*3)%8]]);}
+final r=DateTime.now().microsecondsSinceEpoch;
+final h=[for(int j=0;j<15;j++)simbol[(r>>(j*2))%8]];
+int w=0;
+for(final b in [0,5,10]){
+String a=h[b]=='WILD'?h[b+1]:h[b];int n=0;
+for(int j=0;j<5;j++){if(h[b+j]==a||h[b+j]=='WILD')n++;else break;}
+if(n>=3)w+=taruhan*(bayar[a]??5)*(n-2);}
+if(h.where((e)=>e=='WILD').length>=3)w+=jackpot;
+if(w>0&&(r%100)>=slotPeluang)w=0;
+if(w>slotMaxWin)w=slotMaxWin;
+setState((){hasil=h;menang=w;kacangKu+=w;muter=false;});
+if(w>0)cring();}
+Color warna(String x)=>x=='A'?Colors.red.shade400:x=='J'?Colors.green.shade400:
+x=='Q'?Colors.pink.shade300:x=='K'?Colors.blue.shade300:Colors.white;
+
+@override Widget build(BuildContext context)=>Scaffold(
+body:Container(decoration:const BoxDecoration(gradient:LinearGradient(
+begin:Alignment.topCenter,end:Alignment.bottomCenter,
+colors:[Color(0xFF365314),Color(0xFF713F12),Color(0xFF451A03)])),
+child:SafeArea(child:ListView(padding:const EdgeInsets.all(12),children:[
+Row(children:[IconButton(onPressed:()=>Navigator.pop(context),
+icon:const Icon(Icons.arrow_back,color:Colors.white)),
+Container(padding:const EdgeInsets.symmetric(horizontal:12,vertical:6),
+decoration:BoxDecoration(color:Colors.brown.shade800,borderRadius:BorderRadius.circular(12)),
+child:Text('Jungle Hunt  💎 $kacangKu',
+style:const TextStyle(color:Colors.white,fontWeight:FontWeight.w900))),
+const Spacer(),
+if(sayaAdmin)IconButton(onPressed:()=>Navigator.push(context,
+MaterialPageRoute(builder:(_)=>const SlotPanel())),
+icon:const Icon(Icons.settings,color:Color(0xFFFFD700)))]),
+const Center(child:Text('🌿 Jungle',style:TextStyle(fontSize:44,
+fontWeight:FontWeight.w900,color:Color(0xFF84CC16),
+shadows:[Shadow(color:Colors.black,offset:Offset(2,3))]))),
+const Center(child:Text('Hunt',style:TextStyle(fontSize:44,height:0.9,
+fontWeight:FontWeight.w900,color:Color(0xFFFACC15),
+shadows:[Shadow(color:Colors.black,offset:Offset(2
+const SizedBox(height:10),
+Center(child:Container(padding:const EdgeInsets.symmetric(horizontal:26,vertical:6),
+decoration:BoxDecoration(color:Colors.brown.shade900,borderRadius:BorderRadius.circular(99),
+border:Border.all(color:const Color(0xFFD97706),width:3)),
+child:Text('JACKPOT\n$jackpot',textAlign:TextAlign.center,
+style:const TextStyle(color:Color(0xFFFACC15),fontSize:20,fontWeight:FontWeight.w900)))),
+const SizedBox(height:8),
+Container(padding:const EdgeInsets.all(8),
+decoration:BoxDecoration(color:const Color(0xFF451A03),borderRadius:BorderRadius.circular(18),
+border:Border.all(color:const Color(0xFFD97706),width:5)),
+child:GridView.count(crossAxisCount:5,shrinkWrap:true,
+physics:const NeverScrollableScrollPhysics(),mainAxisSpacing:4,crossAxisSpacing:4,
+childAspectRatio:0.82,children:[for(final h in hasil)
+Container(alignment:Alignment.center,decoration:BoxDecoration(
+color:Colors.brown.shade800,borderRadius:BorderRadius.circular(8)),
+child:Text(h=='WILD'?'💎\nWILD':h,textAlign:TextAlign.center,
+style:TextStyle(fontSize:h.length==1?40:22,fontWeight:FontWeight.w900,color:warna(h))))])),
+const SizedBox(height:12),
+Container(padding:const EdgeInsets.symmetric(vertical:8),alignment:Alignment.center,
+decoration:BoxDecoration(color:Colors.blue.shade900,borderRadius:BorderRadius.circular(16)),
+child:Text('$menang\nWIN',textAlign:TextAlign.center,
+style:const TextStyle(color:Colors.white,fontSize:20,fontWeight:FontWeight.w900))),
+const SizedBox(height:12),
+Row(children:[
+InkWell(onTap:slotTurboBoleh?()=>setState(()=>turbo=!turbo):null,
+child:Container(width:64,height:58,alignment:Alignment.center,
+decoration:BoxDecoration(color:turbo?Colors.amber:Colors.orange.shade700,
+borderRadius:BorderRadius.circular(14)),child:const Text('⚡',style:TextStyle(fontSize:30)))),
+IconButton(onPressed:()=>setState(()=>taruhan=taruhan>10?taruhan-10:10),
+icon:const Icon(Icons.remove_circle,color:Colors.amber,size:36)),
+Column(children:[Text('💎 $taruhan',style:const TextStyle(color:Colors.white,fontWeight:FontWeight.w900)),
+const Text('TOTAL BET',style:TextStyle(color:Colors.white54,fontSize:11))]),
+IconButton(onPressed:()=>setState(()=>taruhan+=10),
+icon:const Icon(Icons.add_circle,color:Colors.amber,size:36)),
+const Spacer(),
+InkWell(onTap:muter?null:spin,child:Container(width:110,height:62,alignment:Alignment.center,
+decoration:BoxDecoration(borderRadius:BorderRadius.circular(16),
+gradient:const LinearGradient(colors:[Color(0xFF4ADE80),Color(0xFF16A34A)])),
+child:Text(muter?'...':'SPIN',style:const TextStyle(color:Colors.white,fontSize:26,fontWeight:FontWeight.w900))))]),
+const SizedBox(height:10),
+const Text('3 sama dari kiri menang, WILD ganti simbol apa aja, 3 WILD = JACKPOT',
+textAlign:TextAlign.center,style:TextStyle(color:Colors.white70)),
+]))));}
+
 class KitsuneApp extends StatelessWidget{
 const KitsuneApp({super.key});
 @override Widget build(BuildContext context)=>MaterialApp(
@@ -595,6 +691,7 @@ child:const Row(children:[Text('🐯',style:TextStyle(fontSize:30)),SizedBox(wid
 Expanded(child:Text('SLOT TIGER',style:TextStyle(color:Color(0xFFFFD700),fontSize:20,fontWeight:FontWeight.w900))),
 Text('MAIN',style:TextStyle(color:Colors.white,fontWeight:FontWeight.w900))]))),
 const SizedBox(height:10),
+InkWell(onTap:()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>const JunglePage())),child:Container(padding:const EdgeInsets.all(14),decoration:BoxDecoration(borderRadius:BorderRadius.circular(18),gradient:const LinearGradient(colors:[Color(0xFF365314),Color(0xFF713F12)])),child:const Row(children:[Text('🦍',style:TextStyle(fontSize:30)),SizedBox(width:10),Expanded(child:Text('SLOT JUNGLE HUNT',style:TextStyle(color:Color(0xFFFACC15),fontSize:20,fontWeight:FontWeight.w900))),Text('MAIN',style:TextStyle(color:Colors.white,fontWeight:FontWeight.w900))]))),const SizedBox(height:10),
 Row(children:[
 Chip(label:Text('Lv.$levelKu'),backgroundColor:const Color(0xFF7B2FF7),visualDensity:VisualDensity.compact),
 const SizedBox(width:8),
