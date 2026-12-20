@@ -68,8 +68,7 @@ List<Host> hostsServer=[];List<Host> get hosts=>[...hostsServer,Host('Mimi',1284
 final prefs=await SharedPreferences.getInstance();
 int? id=prefs.getInt('user_id');diamond=prefs.getInt('diamond')??diamond;
 if(id==null){id=10000000+Random().nextInt(90000000);await prefs.setInt('user_id',id);}
-if(mounted)setState(()=>userId=userIdKu=id!);}
-var sl=await supa('GET','saldo?id=eq.$id&select=diamond');if(sl is List&&sl.isEmpty){await supa('POST','saldo',{'id':id,'diamond':0});}else if(sl is List&&sl.isNotEmpty&&mounted){setState(()=>diamond=sl[0]['diamond'] as int);}
+if(mounted)setState(()=>userId=userIdKu=id!);var sl=await supa('GET','saldo?id=eq.$id&select=diamond');if(sl is List&&sl.isEmpty){await supa('POST','saldo',{'id':id,'diamond':0});}else if(sl is List&&sl.isNotEmpty&&mounted){setState(()=>diamond=sl[0]['diamond'] as int);}}
 void topUp(){showModalBottomSheet(context:context,builder:(_)=>Padding(padding:const EdgeInsets.all(16),child:Column(mainAxisSize:MainAxisSize.min,children:[
 const Text('TOP UP DIAMOND',style:TextStyle(fontSize:18,fontWeight:FontWeight.bold)),
 ListTile(title:const Text('Rp10.000 = 9.600 💎'),trailing:ElevatedButton(onPressed:()async{setState(()=>diamond+=0);(await SharedPreferences.getInstance()).setInt('diamond',diamond);Navigator.pop(context);},child:const Text('Beli'))),
