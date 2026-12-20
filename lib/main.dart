@@ -124,7 +124,7 @@ const Text('TOP UP DIAMOND',style:TextStyle(fontSize:18,fontWeight:FontWeight.bo
 ListTile(title:const Text('Rp10.000 = 9.600 💎'),trailing:ElevatedButton(onPressed:()async{setState(()=>diamond+=0);(await SharedPreferences.getInstance()).setInt('diamond',diamond);Navigator.pop(context);},child:const Text('Beli'))),
 ListTile(title:const Text('Rp100.000 = 98.100 💎'),trailing:ElevatedButton(onPressed:()async{setState(()=>diamond+=0);(await SharedPreferences.getInstance()).setInt('diamond',diamond);Navigator.pop(context);},child:const Text('Beli'))),
 const Text('Order asli WA: 082379846686')])));}
-Future<void> bukaRoom(Host h,bool isHost)async{String? liveId;if(isHost){final bodyHost={'nama':'Host$userId','judul':h.title,'penonton':0,'is_live':true,'channel':agoraChannel,'cover':(h.cover!=null&&h.cover!.startsWith('http'))?h.cover:null};bodyHost['last_seen']=DateTime.now().toUtc().toIso8601String();var res=await supa('PATCH','hosts?nama=eq.Host$userIdKu',bodyHost);if(res is! List||res.isEmpty)res=await supa('POST','hosts',bodyHost);if(res is List&&res.isNotEmpty)liveId=res.first['id'] as String?;liveIdAktif=liveId;}
+Future<void> bukaRoom(Host h,bool isHost)async{String? liveId;if(isHost){final bodyHost={'nama':'Host$userId','judul':h.title,'penonton':0,'is_live':true,'channel':'kitsune-Host$userIdKu','cover':(h.cover!=null&&h.cover!.startsWith('http'))?h.cover:null};bodyHost['last_seen']=DateTime.now().toUtc().toIso8601String();var res=await supa('PATCH','hosts?nama=eq.Host$userIdKu',bodyHost);if(res is! List||res.isEmpty)res=await supa('POST','hosts',bodyHost);if(res is List&&res.isNotEmpty)liveId=res.first['id'] as String?;liveIdAktif=liveId;}
 final sisa=await Navigator.push<int>(context,MaterialPageRoute(builder:(_)=>LiveRoom(host:h,diamond:diamond,isHost:isHost)));await muatId();if(liveId!=null){await supa('PATCH','hosts?id=eq.$liveId',{'is_live':false});await muatHosts();}
 if(sisa!=null&&mounted){setState(()=>diamond=sisa);supa('PATCH','saldo?id=eq.$userId',{'diamond':sisa});(await SharedPreferences.getInstance()).setInt('diamond',diamond);}}
 
@@ -494,10 +494,26 @@ await e.setClientRole(role:widget.isHost?ClientRoleType.clientRoleBroadcaster:Cl
 await e.enableVideo();if(widget.isHost)await terapkanBeauty(e);
 if(widget.isHost){await e.startPreview();await terapkanBeauty(e);}
 if(widget.isHost)await e.setVideoEncoderConfiguration(const VideoEncoderConfiguration(dimensions:VideoDimensions(width:720,height:1280),frameRate:30,bitrate:1500,orientationMode:OrientationMode.orientationModeAdaptive));
-await e.joinChannel(token:widget.isHost?'007eJxTYHj8V+z0H9Gu6pUaa2K/K1xqfbto9iulxB0Btimfwz9vC5VRYEhKNkhONkwzTTZPtDSxMLOwNEkzTzI0MDAxNEsxTbZI29Cslt0QyMigb9DAysTACIYgPj+Dd2ZJcWleqm5yRmJeXmoOAwMTXJKRwRAAcGsmHA==':'007eJxTYLDYXvSS72P1yTPuHiWHrob8W5+TszVEkeNIqt3+iY6smxwVGJKSDZKTDdNMk80TLU0szCwsTdLMkwwNDEwMzVJMky3SXjerZTcEMjJw+YsyMjEwgiGIz8/gnVlSXJqXqpuckZiXl5rDwMAEl2RkMAIAq0UkDg==',channelId:agoraChannel,uid:widget.isHost?1:2,options:ChannelMediaOptions(
+final channelKu='kitsune-${widget.host.name}';
+final uidKu=userIdKu>0?userIdKu:100000+(DateTime.now().millisecondsSinceEpoch%800000);
+String tokenKu='';
+try{
+final c=HttpClient();
+final r=await c.postUrl(Uri.parse('$supaUrl/functions/v1/agora-token'));
+r.headers.set('apikey',supaKey);
+r.headers.set('Authorization','Bearer $supaKey');
+r.headers.set('content-type','application/json');
+r.write(jsonEncode({'channel':channelKu,'uid':uidKu,'isHost':widget.isHost}));
+final resp=await r.close();
+final txt=await resp.transform(utf8.decoder).join();
+c.close();
+tokenKu=(jsonDecode(txt) as Map)['token']?.toString()??'';
+}catch(_){}
+if(tokenKu.isEmpty){if(mounted)setState(()=>status='Gagal ambil token live, coba lagi');return;}
+await e.joinChannel(token:tokenKu,channelId:channelKu,uid:uidKu,options:ChannelMediaOptions(
 clientRoleType:widget.isHost?ClientRoleType.clientRoleBroadcaster:ClientRoleType.clientRoleAudience,
 publishCameraTrack:widget.isHost,publishMicrophoneTrack:widget.isHost,
-autoSubscribeVideo:true,autoSubscribeAudio:true));
+autoSubscribeAudio:true,autoSubscribeVideo:true));
 }catch(err){if(mounted)setState(()=>status='Gagal sambung: $err');}}
 int jmlPenonton=0;List<String> penontonIds=[];Timer? timerHadir;
 Future<void> mulaiHadir()async{if(!widget.isHost){await supa('DELETE','kehadiran?id=eq.$userIdKu');await supa('POST','kehadiran',{'id':'$userIdKu','host':widget.host.name});}hitungHadir();timerHadir=Timer.periodic(const Duration(seconds:5),(_){hitungHadir();if(widget.isHost&&liveIdAktif!=null&&++hbCountKu%6==0)supa('PATCH','hosts?id=eq.$liveIdAktif',{'last_seen':DateTime.now().toUtc().toIso8601String()});});}
@@ -507,7 +523,7 @@ Widget videoArea(){
 final e=engine;
 if(e==null||!joined)return Center(child:Text(status,textAlign:TextAlign.center));
 if(widget.isHost)return (ColorFiltered(colorFilter:ColorFilter.matrix(efekMatriks[efekSaya]),child:AgoraVideoView(controller:VideoViewController(rtcEngine:e,canvas:const VideoCanvas(uid:0)))));
-if(remoteUid!=null)return AgoraVideoView(controller:VideoViewController.remote(rtcEngine:e,canvas:VideoCanvas(uid:remoteUid),connection:const RtcConnection(channelId:agoraChannel)));
+if(remoteUid!=null)return AgoraVideoView(controller:VideoViewController.remote(rtcEngine:e,canvas:VideoCanvas(uid:remoteUid),connection:RtcConnection(channelId:'kitsune-${widget.host.name}')));
 return Center(child:Text(status,textAlign:TextAlign.center));}
 
 Future<void> muatChat()async{var r=await supa('GET','chat_room?room=eq.${Uri.encodeComponent(widget.host.name)}&select=nama,pesan&order=created_at.desc&limit=30');if(r is List&&r.isNotEmpty&&mounted){final baru=r.reversed.map((e)=>'${e['nama']}: ${e['pesan']}').toList();setState((){chat.removeWhere((e)=>e.contains(': '));chat.addAll(baru);});}} void tambahExp(int n){expUser+=n;while(expUser>=levelUser*100){expUser-=levelUser*100;levelUser++;}levelKu=levelUser;expKu=expUser;supa('POST','rpc/tambah_exp',{'p_id':userIdKu,'p_tambah':n}).then((r){if(r is List&&r.isNotEmpty&&mounted){setState((){levelUser=r[0]['level'] as int;expUser=r[0]['exp'] as int;});levelKu=levelUser;expKu=expUser;}});} void catatGift(int harga,String nama){supa('POST','gift_log',{'pengirim':userIdKu,'nama_pengirim':namaProfil.value,'host':widget.host.name,'harga':harga,'nama_gift':nama});final hid=int.tryParse(widget.host.name.replaceAll('Host',''))??0;if(hid>0)supa('POST','rpc/tambah_poin',{'p_id':hid,'p_jumlah':harga});}Widget expBar()=>Row(children:[Text('Lv.$levelUser',style:const TextStyle(color:Colors.amber,fontWeight:FontWeight.bold)),const SizedBox(width:8),Expanded(child:ClipRRect(borderRadius:BorderRadius.circular(8),child:LinearProgressIndicator(value:expUser/(levelUser*100),minHeight:10,backgroundColor:Colors.white24,color:Colors.amber)))]);void menuKotak(){showModalBottomSheet(context:context,backgroundColor:const Color(0xFF1B1B22),
