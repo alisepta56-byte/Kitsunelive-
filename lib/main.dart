@@ -50,6 +50,45 @@ final namaProfil=ValueNotifier<String>('KITSUNE');final fotoProfil=ValueNotifier
 String bioProfil='Halo, aku suka live!';
 
 Future<void> main() async{WidgetsFlutterBinding.ensureInitialized();await Supabase.initialize(url:supaUrl,anonKey:supaKey);runApp(const KitsuneApp());}
+
+const vipHarga=[10000,50000,150000,400000,1000000,2500000,6000000,15000000,35000000,80000000];
+int vipLevel(){int v=0;for(final h in vipHarga){if(expKu>=h)v++;}return v;}
+String vipFmt(int n)=>n>=1000000?'${(n/1000000).toStringAsFixed(n%1000000==0?0:1)} jt':n>=1000?'${n~/1000} rb':'$n';
+class VipBanner extends StatefulWidget{const VipBanner({super.key});@override State<VipBanner> createState()=>_VipBannerState();}
+class _VipBannerState extends State<VipBanner> with SingleTickerProviderStateMixin{
+late final AnimationController c=AnimationController(vsync:this,duration:const Duration(milliseconds:900))..repeat(reverse:true);
+@override void dispose(){c.dispose();super.dispose();}
+@override Widget build(BuildContext context){final v=vipLevel();final sisa=v>=10?0:vipHarga[v]-expKu;
+return AnimatedBuilder(animation:c,builder:(_,__)=>Transform.scale(scale:1+c.value*.015,child:InkWell(onTap:()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>const VipPage())),
+child:Container(padding:const EdgeInsets.all(14),decoration:BoxDecoration(borderRadius:BorderRadius.circular(18),
+gradient:LinearGradient(colors:[Color.lerp(const Color(0xFF3B0764),const Color(0xFF7C3AED),c.value)!,const Color(0xFFB45309)]),
+boxShadow:[BoxShadow(color:Colors.amber.withOpacity(.35+c.value*.4),blurRadius:12+c.value*14)]),
+child:Row(children:[const Text('👑',style:TextStyle(fontSize:30)),const SizedBox(width:10),
+Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
+Text(v==0?'SUPER VIP':'SUPER VIP $v',style:const TextStyle(color:Color(0xFFFFD700),fontSize:20,fontWeight:FontWeight.w900)),
+Text(v>=10?'Level tertinggi, sultan beneran':'${vipFmt(sisa)} lagi untuk upgrade ke VIP ${v+1}',style:const TextStyle(color:Colors.white,fontSize:12)),
+const SizedBox(height:6),ClipRRect(borderRadius:BorderRadius.circular(99),child:LinearProgressIndicator(value:v>=10?1:(expKu/vipHarga[v]).clamp(0,1),minHeight:7,backgroundColor:Colors.black38,color:const Color(0xFFFFD700)))])),
+const SizedBox(width:8),Container(padding:const EdgeInsets.symmetric(horizontal:12,vertical:8),decoration:BoxDecoration(color:const Color(0xFFFFD700),borderRadius:BorderRadius.circular(99)),
+child:const Text('Dapat VIP',style:TextStyle(color:Colors.black,fontWeight:FontWeight.w900)))])))));}}
+class VipPage extends StatelessWidget{const VipPage({super.key});
+@override Widget build(BuildContext context){final v=vipLevel();
+const untung=['Badge VIP di nama + chat','Bingkai profil emas','Efek masuk room rubah emas','Warna chat emas','Gift khusus VIP','Nama di atas daftar penonton','Bonus time lucky sampai +20%','Diskon gift sampai 10%','Anti kick di VIP 8 ke atas'];
+return Scaffold(backgroundColor:const Color(0xFF160A2E),appBar:AppBar(backgroundColor:Colors.transparent,title:const Text('👑 VIP')),
+body:ListView(padding:const EdgeInsets.all(16),children:[const VipBanner(),const SizedBox(height:18),
+const Text('Level VIP 1 - 10',style:TextStyle(fontSize:18,fontWeight:FontWeight.w900,color:Colors.white)),const SizedBox(height:10),
+SingleChildScrollView(scrollDirection:Axis.horizontal,child:Row(children:[for(int i=1;i<=10;i++)
+Container(margin:const EdgeInsets.only(right:8),padding:const EdgeInsets.all(12),decoration:BoxDecoration(borderRadius:BorderRadius.circular(16),
+color:i<=v?const Color(0xFFFFD700):const Color(0xFF2A1B4A),border:Border.all(color:i==v?Colors.white:Colors.amber,width:i==v?3:1)),
+child:Column(children:[Text(i==10?'👑':'🛡️',style:const TextStyle(fontSize:24)),
+Text('VIP $i',style:TextStyle(fontWeight:FontWeight.w900,color:i<=v?Colors.black:Colors.white)),
+Text(vipFmt(vipHarga[i-1]),style:TextStyle(fontSize:11,color:i<=v?Colors.black54:Colors.white54)),
+Text(i<=v?'Aktif':'🔒',style:const TextStyle(fontSize:11))]))])),
+const SizedBox(height:20),const Text('Keuntungan VIP',style:TextStyle(fontSize:18,fontWeight:FontWeight.w900,color:Colors.white)),
+for(final u in untung)ListTile(leading:const Text('✨'),title:Text(u,style:const TextStyle(color:Colors.white))),
+const SizedBox(height:12),Container(padding:const EdgeInsets.all(14),decoration:BoxDecoration(color:const Color(0xFF2A1B4A),borderRadius:BorderRadius.circular(16)),
+child:Text('VIP 1 biasa aja: badge perunggu, chat kuning, bonus time +0%, masih bisa di-kick.\n\nVIP 10 sultan beneran: badge hitam emas mahkota, rubah emas full layar, chat emas, nomor 1 di penonton, bonus time +20%, diskon gift 10%, anti kick.',
+style:const TextStyle(color:Colors.white,height:1.4)))]));}}
+
 class KitsuneApp extends StatelessWidget{
 const KitsuneApp({super.key});
 @override Widget build(BuildContext context)=>MaterialApp(
@@ -437,7 +476,7 @@ const SizedBox(height:8),
 Row(children:[
 Chip(label:Text('Lv.$levelKu'),backgroundColor:const Color(0xFF7B2FF7),visualDensity:VisualDensity.compact),
 const SizedBox(width:8),
-Chip(label:const Text('VIP'),backgroundColor:const Color(0xFFFFB300),visualDensity:VisualDensity.compact)])]))]),
+Chip(label:Text('VIP ${vipLevel()}'),backgroundColor:const Color(0xFFFFB300),visualDensity:VisualDensity.compact)])]))]),
 const SizedBox(height:20),
 Row(mainAxisAlignment:MainAxisAlignment.spaceAround,children:[
 stat('0','Teman'),stat('$jumlahFavorit','Favorit'),stat('$jumlahPenggemar','Penggemar'),stat('0','Pengunjung')]),
