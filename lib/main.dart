@@ -11,6 +11,7 @@ import 'package:shared_preferences/shared_preferences.dart' hide Column, InkWell
 import 'fitur_panel.dart';
 const agoraAppId='bc0cc1f5c7a9486894f7b100416d5c8f';
 const agoraChannel='Kitsune-channel';
+int userIdKu=0;
 const supaUrl='https://dxgccarbzmnrldtkpyoe.supabase.co';
 const supaKey='sb_publishable_zPidsMExl837ql8wuf3GVQ_ro21R_iQ';
 String? liveIdAktif;
@@ -67,7 +68,7 @@ List<Host> hostsServer=[];List<Host> get hosts=>[...hostsServer,Host('Mimi',1284
 final prefs=await SharedPreferences.getInstance();
 int? id=prefs.getInt('user_id');diamond=prefs.getInt('diamond')??diamond;
 if(id==null){id=10000000+Random().nextInt(90000000);await prefs.setInt('user_id',id);}
-if(mounted)setState(()=>userId=id!);}
+if(mounted)setState(()=>userId=userIdKu=id!);}
 void topUp(){showModalBottomSheet(context:context,builder:(_)=>Padding(padding:const EdgeInsets.all(16),child:Column(mainAxisSize:MainAxisSize.min,children:[
 const Text('TOP UP DIAMOND',style:TextStyle(fontSize:18,fontWeight:FontWeight.bold)),
 ListTile(title:const Text('Rp10.000 = 9.600 💎'),trailing:ElevatedButton(onPressed:()async{setState(()=>diamond+=9600);(await SharedPreferences.getInstance()).setInt('diamond',diamond);Navigator.pop(context);},child:const Text('Beli'))),
@@ -233,9 +234,9 @@ publishCameraTrack:widget.isHost,publishMicrophoneTrack:widget.isHost,
 autoSubscribeVideo:true,autoSubscribeAudio:true));
 }catch(err){if(mounted)setState(()=>status='Gagal sambung: $err');}}
 int jmlPenonton=0;Timer? timerHadir;
-Future<void> mulaiHadir()async{if(!widget.isHost){await supa('DELETE','kehadiran?id=eq.$userId');await supa('POST','kehadiran',{'id':'$userId','host':widget.host.name});}hitungHadir();timerHadir=Timer.periodic(const Duration(seconds:5),(_)=>hitungHadir());}
+Future<void> mulaiHadir()async{if(!widget.isHost){await supa('DELETE','kehadiran?id=eq.$userIdKu');await supa('POST','kehadiran',{'id':'$userIdKu','host':widget.host.name});}hitungHadir();timerHadir=Timer.periodic(const Duration(seconds:5),(_)=>hitungHadir());}
 Future<void> hitungHadir()async{final r=await supa('GET','kehadiran?host=eq.${Uri.encodeComponent(widget.host.name)}&select=id');if(r is List&&mounted){setState(()=>jmlPenonton=r.length);if(widget.isHost&&liveIdAktif!=null)supa('PATCH','hosts?id=eq.$liveIdAktif',{'penonton':r.length});}}
-@override void dispose(){timerHadir?.cancel();if(!widget.isHost)supa('DELETE','kehadiran?id=eq.$userId');if(widget.isHost&&liveIdAktif!=null)supa('PATCH','hosts?id=eq.$liveIdAktif',{'is_live':false});timerMasuk?.cancel();engine?.leaveChannel();engine?.release();input.dispose();super.dispose();}
+@override void dispose(){timerHadir?.cancel();if(!widget.isHost)supa('DELETE','kehadiran?id=eq.$userIdKu');if(widget.isHost&&liveIdAktif!=null)supa('PATCH','hosts?id=eq.$liveIdAktif',{'is_live':false});timerMasuk?.cancel();engine?.leaveChannel();engine?.release();input.dispose();super.dispose();}
 Widget videoArea(){
 final e=engine;
 if(e==null||!joined)return Center(child:Text(status,textAlign:TextAlign.center));
