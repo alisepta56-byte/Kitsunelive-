@@ -69,14 +69,15 @@ final prefs=await SharedPreferences.getInstance();
 int? id=prefs.getInt('user_id');diamond=prefs.getInt('diamond')??diamond;
 if(id==null){id=10000000+Random().nextInt(90000000);await prefs.setInt('user_id',id);}
 if(mounted)setState(()=>userId=userIdKu=id!);}
+var sl=await supa('GET','saldo?id=eq.$id&select=diamond');if(sl is List&&sl.isEmpty){await supa('POST','saldo',{'id':id,'diamond':0});}else if(sl is List&&sl.isNotEmpty&&mounted){setState(()=>diamond=sl[0]['diamond'] as int);}
 void topUp(){showModalBottomSheet(context:context,builder:(_)=>Padding(padding:const EdgeInsets.all(16),child:Column(mainAxisSize:MainAxisSize.min,children:[
 const Text('TOP UP DIAMOND',style:TextStyle(fontSize:18,fontWeight:FontWeight.bold)),
-ListTile(title:const Text('Rp10.000 = 9.600 💎'),trailing:ElevatedButton(onPressed:()async{setState(()=>diamond+=9600);(await SharedPreferences.getInstance()).setInt('diamond',diamond);Navigator.pop(context);},child:const Text('Beli'))),
-ListTile(title:const Text('Rp100.000 = 98.100 💎'),trailing:ElevatedButton(onPressed:()async{setState(()=>diamond+=98100);(await SharedPreferences.getInstance()).setInt('diamond',diamond);Navigator.pop(context);},child:const Text('Beli'))),
+ListTile(title:const Text('Rp10.000 = 9.600 💎'),trailing:ElevatedButton(onPressed:()async{setState(()=>diamond+=0);(await SharedPreferences.getInstance()).setInt('diamond',diamond);Navigator.pop(context);},child:const Text('Beli'))),
+ListTile(title:const Text('Rp100.000 = 98.100 💎'),trailing:ElevatedButton(onPressed:()async{setState(()=>diamond+=0);(await SharedPreferences.getInstance()).setInt('diamond',diamond);Navigator.pop(context);},child:const Text('Beli'))),
 const Text('Order asli WA: 082379846686')])));}
 Future<void> bukaRoom(Host h,bool isHost)async{String? liveId;if(isHost){final res=await supa('POST','hosts',{'nama':'Host$userId','judul':h.title,'penonton':0,'is_live':true,'channel':agoraChannel});if(res is List&&res.isNotEmpty)liveId=res.first['id'] as String?;liveIdAktif=liveId;}
 final sisa=await Navigator.push<int>(context,MaterialPageRoute(builder:(_)=>LiveRoom(host:h,diamond:diamond,isHost:isHost)));if(liveId!=null){await supa('PATCH','hosts?id=eq.$liveId',{'is_live':false});await muatHosts();}
-if(sisa!=null&&mounted){setState(()=>diamond=sisa);(await SharedPreferences.getInstance()).setInt('diamond',diamond);}}
+if(sisa!=null&&mounted){setState(()=>diamond=sisa);supa('PATCH','saldo?id=eq.$userId',{'diamond':sisa});(await SharedPreferences.getInstance()).setInt('diamond',diamond);}}
 Widget homePage()=>Scaffold(
 backgroundColor:const Color(0xFF0D0A1A),
 appBar:AppBar(backgroundColor:const Color(0xFF0D0A1A),elevation:0,title:const Text('KITSUNE LIVE',style:TextStyle(fontWeight:FontWeight.w900,letterSpacing:1)),actions:[Padding(padding:const EdgeInsets.only(right:12),child:Chip(backgroundColor:const Color(0xFF2A1545),side:BorderSide.none,label:Text('💎 $diamond',style:const TextStyle(color:Colors.white,fontWeight:FontWeight.bold))))]),
