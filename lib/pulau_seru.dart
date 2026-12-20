@@ -13,6 +13,9 @@ class PulauSeruPage extends StatefulWidget {
   final double jamLiveBulanIni; // contoh: 3.5
   final int hariLiveBulanIni;   // contoh: 2
   final int follower;
+  final int kacangAwal;
+  final int kacangHariIniAwal;
+  final void Function(int)? onTambahKacang;
 
   const PulauSeruPage({
     super.key,
@@ -21,6 +24,9 @@ class PulauSeruPage extends StatefulWidget {
     this.jamLiveBulanIni = 0,
     this.hariLiveBulanIni = 0,
     this.follower = 0,
+    this.kacangAwal = 1000,
+    this.kacangHariIniAwal = 0,
+    this.onTambahKacang,
   });
 
   @override
@@ -28,8 +34,8 @@ class PulauSeruPage extends StatefulWidget {
 }
 
 class _PulauSeruPageState extends State<PulauSeruPage> {
-  int kacang = 1000;
-  int kacangHariIni = 0;
+  late int kacang = widget.kacangAwal;
+  late int kacangHariIni = widget.kacangHariIniAwal;
   static const int batasKacangHarian = 500;
 
   // Target host pemula
@@ -52,7 +58,7 @@ class _PulauSeruPageState extends State<PulauSeruPage> {
   ];
 
 
-  void tambahKacang(int j){if(kacangHariIni>=batasKacangHarian)return;final d=min(j,batasKacangHarian-kacangHariIni);setState((){kacang+=d;kacangHariIni+=d;});}
+  void tambahKacang(int j){if(kacangHariIni>=batasKacangHarian)return;final d=min(j,batasKacangHarian-kacangHariIni);setState((){kacang+=d;kacangHariIni+=d;});widget.onTambahKacang?.call(d);}
   void bukaGame(String nama){final tema={'Kebun Buah':['🍎','🍌','🍇','🍓','🍊','🍍','🍒'],'Perburuan Rimba':['🦁','🐯','🐘','🦓','🦒','🐵','🍃'],'Perburuan Laut':['🐙','🦀','🦐','🐠','🐡','🦑','⭐'],'Era Perikanan':['🦈','🐟','🐠','🎣','⚓','💎','⭐'],'Wisata Bali':['🦊','🌺','🏝️','🛕','🌴','☀️','💎'],'Naga Harimau':['🐲','🐯','🔥','⚡','👑','💎','⭐']};mainSlot(nama,tema[nama]!);}
   void mainSlot(String judul,List<String> simbol){var reel=[simbol[0],simbol[1],simbol[2]];var muter=false;var pesan='Tekan PUTAR, gratis tanpa pasang kacang';
     showDialog(context:context,builder:(_)=>StatefulBuilder(builder:(context,setDialog){

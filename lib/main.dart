@@ -15,6 +15,13 @@ import 'pulau_seru.dart';
 const agoraAppId='bc0cc1f5c7a9486894f7b100416d5c8f';
 const agoraChannel='Kitsune-channel';
 int userIdKu=0;
+int levelKu=42;
+int expKu=0;
+int kacangKu=1000;
+int kacangHariIniKu=0;
+bool hpRoot=false;
+bool hpEmulator=false;
+const versiApp=135;
 const supaUrl='https://dxgccarbzmnrldtkpyoe.supabase.co';
 const supaKey='sb_publishable_zPidsMExl837ql8wuf3GVQ_ro21R_iQ';
 String? liveIdAktif;
@@ -56,7 +63,7 @@ class MainShell extends StatefulWidget{const MainShell({super.key});@override St
 class _MainShellState extends State<MainShell>{
 int tab=0;int diamond=9600;int userId=0;
 List<Host> hostsServer=[];List<Host> get hosts=>[...hostsServer,Host('Mimi',1284,'Live santai, request lagu'),Host('Rara',842,'PK jam 8 malam'),Host('Sinta',517,'Ngobrol bareng yuk'),Host('Dewi',296,'First live, support ya')];
-@override void initState(){super.initState();muatId();muatHosts();Timer.periodic(const Duration(seconds:30),(_){if(mounted)muatHosts();});sambungRealtime();}
+@override void initState(){super.initState();muatId();muatHosts();cekUpdate();cekKeamanan();Timer.periodic(const Duration(seconds:30),(_){if(mounted)muatHosts();});sambungRealtime();}
 
  WebSocket? _ws;Timer? _hb;
  Future<void> sambungRealtime()async{
@@ -67,11 +74,29 @@ List<Host> hostsServer=[];List<Host> get hosts=>[...hostsServer,Host('Mimi',1284
    _ws!.listen((m){if('$m'.contains('postgres_changes')&&mounted)muatHosts();},onDone:(){_hb?.cancel();if(mounted)Future.delayed(const Duration(seconds:5),sambungRealtime);},onError:(_){});
   }catch(_){if(mounted)Future.delayed(const Duration(seconds:10),sambungRealtime);}
  }
- Future<void> muatHosts()async{final data=await supa('GET','hosts?select=nama,penonton,judul&is_live=eq.true&order=created_at.desc');if(data is List&&mounted)setState(()=>hostsServer=data.map((e)=>Host('${e['nama']??'Host'}',(e['penonton']??0) as int,'${e['judul']??''}')).toList());}Future<void> muatId()async{
+ Future<void> muatHosts()async{final data=await supa('GET','hosts?select=nama,penonton,judul&is_live=eq.true&order=created_at.desc');if(data is List&&mounted)setState(()=>hostsServer=data.map((e)=>Host('${e['nama']??'Host'}',(e['penonton']??0) as int,'${e['judul']??''}')).toList());}
+Future<void> cekUpdate()async{var r=await supa('GET','update_app?id=eq.1&select=versi,pesan,link');if(r is List&&r.isNotEmpty&&mounted&&(r[0]['versi'] as int)>versiApp){showDialog(context:context,builder:(_)=>AlertDialog(title:const Text('🔔 Update Tersedia'),content:Text('${r[0]['pesan']}\n\nVersi baru: ${r[0]['versi']}\nLink download:\n${r[0]['link']}'),actions:[TextButton(onPressed:()=>Navigator.pop(context),child:const Text('Nanti')),ElevatedButton(onPressed:()=>Navigator.pop(context),child:const Text('Oke'))]));}}
+Future<void> cekKeamanan()async{
+  const jalurRoot=['/system/bin/su','/system/xbin/su','/sbin/su','/system/su','/data/local/xbin/su','/data/local/bin/su','/data/local/su','/system/app/Superuser.apk','/system/app/SuperSU.apk','/sbin/.magisk','/data/adb/magisk','/data/adb/modules'];
+  for(final j in jalurRoot){try{if(await File(j).exists()||await Directory(j).exists())hpRoot=true;}catch(_){}}
+  try{final prop=(await File('/system/build.prop').readAsString()).toLowerCase();
+    if(prop.contains('test-keys'))hpRoot=true;
+    const tandaEmu=['generic','sdk_gphone','google_sdk','emulator','goldfish','ranchu','vbox','genymotion','nox','bluestacks','ldplayer','mumu','qemu'];
+    for(final t in tandaEmu){if(prop.contains(t))hpEmulator=true;}
+  }catch(_){}
+  for(final j in ['/dev/qemu_pipe','/dev/socket/qemud','/sys/qemu_trace','/system/bin/qemu-props']){try{if(await File(j).exists())hpEmulator=true;}catch(_){}}
+  if((hpRoot||hpEmulator)&&mounted){
+    showDialog(context:context,barrierDismissible:false,builder:(_)=>AlertDialog(
+      title:const Text('⚠️ Perangkat Terdeteksi'),
+      content:Text('${hpRoot?'HP ini terdeteksi ROOT. ':''}${hpEmulator?'Perangkat ini terdeteksi EMULATOR / HP virtual. ':''}\n\nDemi keamanan, akun yang memakai root atau emulator bisa dibatasi dari gift, poin, dan penarikan.'),
+      actions:[ElevatedButton(onPressed:()=>Navigator.pop(context),child:const Text('Saya Mengerti'))]));
+  }
+}
+Future<void> muatId()async{
 final prefs=await SharedPreferences.getInstance();
 final u=Supabase.instance.client.auth.currentUser;int? id=prefs.getInt('user_id');diamond=prefs.getInt('diamond')??diamond;
 if(u!=null){var h=0;for(var c in u.id.codeUnits)h=(h*31+c)%9000000;id=1000000+h;await prefs.setInt('user_id',id);final nm=(u.userMetadata?['full_name']??u.userMetadata?['name']??u.email??'').toString();if(nm.isNotEmpty){namaProfil.value=nm;await prefs.setString('nama_profil',nm);}}else if(id==null){id=1000000+Random().nextInt(9000000);await prefs.setInt('user_id',id);}
-if(mounted)setState(()=>userId=userIdKu=id!);var sl=await supa('GET','saldo?id=eq.$id&select=diamond');if(sl is List&&sl.isEmpty){await supa('POST','saldo',{'id':id,'diamond':0});}else if(sl is List&&sl.isNotEmpty&&mounted){setState(()=>diamond=sl[0]['diamond'] as int);}}
+if(mounted)setState(()=>userId=userIdKu=id!);supa('GET','follow_user?diikuti=eq.$id&select=pengikut').then((r){if(r is List&&mounted)setState(()=>jumlahPenggemar=r.length);});supa('GET','follow_user?pengikut=eq.$id&select=diikuti').then((r){if(r is List&&mounted)setState(()=>jumlahFavorit=r.length);});var sl=await supa('GET','saldo?id=eq.$id&select=diamond,level,exp,poin,kacang,kacang_hari_ini,nama,bio');if(sl is List&&sl.isEmpty){await supa('POST','saldo',{'id':id,'diamond':0});}else if(sl is List&&sl.isNotEmpty&&mounted){setState((){diamond=sl[0]['diamond'] as int;levelKu=(sl[0]['level'] as int?)??42;expKu=(sl[0]['exp'] as int?)??0;saldoPoin=(sl[0]['poin'] as int?)??saldoPoin;kacangKu=(sl[0]['kacang'] as int?)??1000;kacangHariIniKu=(sl[0]['kacang_hari_ini'] as int?)??0;if((sl[0]['nama'] as String?)?.isNotEmpty==true)namaProfil.value=sl[0]['nama'];if((sl[0]['bio'] as String?)?.isNotEmpty==true)bioProfil=sl[0]['bio'];});}}
 void topUp(){showModalBottomSheet(context:context,builder:(_)=>Padding(padding:const EdgeInsets.all(16),child:Column(mainAxisSize:MainAxisSize.min,children:[
 const Text('TOP UP DIAMOND',style:TextStyle(fontSize:18,fontWeight:FontWeight.bold)),
 ListTile(title:const Text('Rp10.000 = 9.600 💎'),trailing:ElevatedButton(onPressed:()async{setState(()=>diamond+=0);(await SharedPreferences.getInstance()).setInt('diamond',diamond);Navigator.pop(context);},child:const Text('Beli'))),
@@ -80,33 +105,43 @@ const Text('Order asli WA: 082379846686')])));}
 Future<void> bukaRoom(Host h,bool isHost)async{String? liveId;if(isHost){final res=await supa('POST','hosts',{'nama':'Host$userId','judul':h.title,'penonton':0,'is_live':true,'channel':agoraChannel});if(res is List&&res.isNotEmpty)liveId=res.first['id'] as String?;liveIdAktif=liveId;}
 final sisa=await Navigator.push<int>(context,MaterialPageRoute(builder:(_)=>LiveRoom(host:h,diamond:diamond,isHost:isHost)));await muatId();if(liveId!=null){await supa('PATCH','hosts?id=eq.$liveId',{'is_live':false});await muatHosts();}
 if(sisa!=null&&mounted){setState(()=>diamond=sisa);supa('PATCH','saldo?id=eq.$userId',{'diamond':sisa});(await SharedPreferences.getInstance()).setInt('diamond',diamond);}}
+
 Widget homePage()=>Scaffold(
-backgroundColor:const Color(0xFF0D0A1A),
-appBar:AppBar(backgroundColor:const Color(0xFF0D0A1A),elevation:0,title:const Text('KITSUNE LIVE',style:TextStyle(fontWeight:FontWeight.w900,letterSpacing:1)),actions:[Padding(padding:const EdgeInsets.only(right:12),child:Chip(backgroundColor:const Color(0xFF2A1545),side:BorderSide.none,label:Text('💎 $diamond',style:const TextStyle(color:Colors.white,fontWeight:FontWeight.bold))))]),
-body:Column(children:[
-SizedBox(height:44,child:ListView(scrollDirection:Axis.horizontal,padding:const EdgeInsets.symmetric(horizontal:12),children:['Semua','Musik','Ngobrol','PK','Game','Tari'].map((t)=>Padding(padding:const EdgeInsets.only(right:8),child:Chip(backgroundColor:t=='Semua'?const Color(0xFFFF2E63):const Color(0xFF1E1833),side:BorderSide.none,label:Text(t,style:const TextStyle(color:Colors.white,fontWeight:FontWeight.bold))))).toList())),
+backgroundColor:const Color(0xFFFFF7FA),
+appBar:AppBar(backgroundColor:const Color(0xFFFFF7FA),elevation:0,title:const Text('KITSUNE 🦊 LIVE',style:TextStyle(color:Color(0xFF1A1A2E),fontWeight:FontWeight.w900,letterSpacing:1,fontSize:19)),actions:[
+Padding(padding:const EdgeInsets.symmetric(vertical:10),child:Container(padding:const EdgeInsets.symmetric(horizontal:10,vertical:4),decoration:BoxDecoration(color:Colors.white,borderRadius:BorderRadius.circular(24),border:Border.all(color:const Color(0xFFFFC7DA))),child:Text('💎 $diamond',style:const TextStyle(color:Color(0xFF1A1A2E),fontWeight:FontWeight.w900,fontSize:13)))),
+IconButton(icon:const Icon(Icons.search,color:Color(0xFF1A1A2E),size:28),onPressed:()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>cariPage()))),
+Padding(padding:const EdgeInsets.only(right:10),child:InkWell(onTap:()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>sultanPage())),child:const Text('🏆',style:TextStyle(fontSize:28)))),
+]),
+body:Stack(children:[Column(children:[
+SizedBox(height:46,child:ListView(scrollDirection:Axis.horizontal,padding:const EdgeInsets.symmetric(horizontal:12),children:['Semua','Musik','Ngobrol','PK','Game','Tari'].map((t)=>Padding(padding:const EdgeInsets.only(right:8),child:Container(padding:const EdgeInsets.symmetric(horizontal:18,vertical:10),decoration:BoxDecoration(borderRadius:BorderRadius.circular(16),color:t=='Semua'?null:Colors.white,gradient:t=='Semua'?const LinearGradient(colors:[Color(0xFFFF5C8A),Color(0xFFFF8A3D)]):null,border:Border.all(color:const Color(0xFFFFD6E4))),child:Text(t,style:TextStyle(color:t=='Semua'?Colors.white:const Color(0xFF555770),fontWeight:FontWeight.bold))))).toList())),
+Container(margin:const EdgeInsets.fromLTRB(12,10,12,4),padding:const EdgeInsets.all(16),decoration:BoxDecoration(borderRadius:BorderRadius.circular(20),gradient:const LinearGradient(colors:[Color(0xFFFFD6E8),Color(0xFFFF9EC4),Color(0xFFFFC7DA)])),child:Row(children:[Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[const Text('EVENT',style:TextStyle(color:Color(0xFFFF8A3D),fontWeight:FontWeight.w900,letterSpacing:2,fontSize:11)),const Text('PK ARENA',style:TextStyle(color:Colors.white,fontWeight:FontWeight.w900,fontSize:26,fontStyle:FontStyle.italic)),const Text('MALAM INI',style:TextStyle(color:Color(0xFFFF2E7E),fontWeight:FontWeight.w900,fontSize:15)),const SizedBox(height:8),Container(padding:const EdgeInsets.symmetric(horizontal:14,vertical:7),decoration:BoxDecoration(borderRadius:BorderRadius.circular(20),gradient:const LinearGradient(colors:[Color(0xFFFF2E7E),Color(0xFFFF8A3D)])),child:const Text('Ikut Sekarang >',style:TextStyle(color:Colors.white,fontWeight:FontWeight.bold,fontSize:12)))])),const Text('🦊🏆',style:TextStyle(fontSize:52))])),
 Expanded(child:GridView.builder(
 padding:const EdgeInsets.all(12),
-gridDelegate:const SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount:2,childAspectRatio:0.72,crossAxisSpacing:12,mainAxisSpacing:12),
+gridDelegate:const SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount:2,childAspectRatio:0.78,crossAxisSpacing:12,mainAxisSpacing:12),
 itemCount:hosts.length,
 itemBuilder:(_,i){
 final h=hosts[i];
-const cols=[[Color(0xFF7B2FF7),Color(0xFFF107A3)],[Color(0xFF11998E),Color(0xFF38EF7D)],[Color(0xFFFF512F),Color(0xFFDD2476)],[Color(0xFF2193B0),Color(0xFF6DD5ED)],[Color(0xFFF7971E),Color(0xFFFFD200)],[Color(0xFF41295A),Color(0xFF2F0743)]];
-const em=['🦊','🎤','💬','🎮','🎵','🌙'];
-return InkWell(onTap:()=>bukaRoom(h,false),borderRadius:BorderRadius.circular(20),child:ClipRRect(borderRadius:BorderRadius.circular(20),child:Stack(fit:StackFit.expand,children:[
-Container(decoration:BoxDecoration(image:h.cover==null?null:DecorationImage(image:FileImage(File(h.cover!)),fit:BoxFit.cover),gradient:LinearGradient(begin:Alignment.topLeft,end:Alignment.bottomRight,colors:cols[i%cols.length]))),
-Center(child:Text(em[i%em.length],style:TextStyle(fontSize:72,color:Colors.white.withOpacity(0.35)))),
-Positioned(top:10,left:10,child:Container(padding:const EdgeInsets.symmetric(horizontal:8,vertical:3),decoration:BoxDecoration(color:const Color(0xFFFF2E63),borderRadius:BorderRadius.circular(20)),child:const Text('● LIVE',style:TextStyle(color:Colors.white,fontSize:11,fontWeight:FontWeight.w900)))),
-Positioned(top:10,right:10,child:Container(padding:const EdgeInsets.symmetric(horizontal:8,vertical:3),decoration:BoxDecoration(color:Colors.black54,borderRadius:BorderRadius.circular(20)),child:Text('👁 ${h.viewers}',style:const TextStyle(color:Colors.white,fontSize:11,fontWeight:FontWeight.bold)))),
-Positioned(left:0,right:0,bottom:0,child:Container(padding:const EdgeInsets.all(10),decoration:const BoxDecoration(gradient:LinearGradient(begin:Alignment.topCenter,end:Alignment.bottomCenter,colors:[Colors.transparent,Colors.black87])),child:Column(crossAxisAlignment:CrossAxisAlignment.start,mainAxisSize:MainAxisSize.min,children:[
-Row(children:[CircleAvatar(radius:14,backgroundColor:Colors.white24,child:Text(h.name[0].toUpperCase(),style:const TextStyle(color:Colors.white,fontWeight:FontWeight.bold,fontSize:13))),const SizedBox(width:6),Expanded(child:Text(h.name,maxLines:1,overflow:TextOverflow.ellipsis,style:const TextStyle(color:Colors.white,fontWeight:FontWeight.w900,fontSize:15)))]),
+const foto={'Mimi':'https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=600','Rara':'https://images.unsplash.com/photo-1531746020798-e6953c6e8e04?w=600','Sinta':'https://images.unsplash.com/photo-1516280440614-37939bbacd81?w=600','Dewi':'https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=600'};
+const lv={'Mimi':12,'Rara':9,'Sinta':15,'Dewi':7};
+const cols=[[Color(0xFFFF9EC4),Color(0xFFFF5C8A)],[Color(0xFF8EC5FF),Color(0xFF5C8AFF)],[Color(0xFFC49EFF),Color(0xFF8A5CFF)],[Color(0xFFFFC48E),Color(0xFFFF8A3D)]];
+return InkWell(onTap:()=>bukaRoom(h,false),borderRadius:BorderRadius.circular(20),child:Container(decoration:BoxDecoration(borderRadius:BorderRadius.circular(20),boxShadow:const [BoxShadow(color:Color(0x33FF5C8A),blurRadius:12,offset:Offset(0,4))]),child:ClipRRect(borderRadius:BorderRadius.circular(20),child:Stack(fit:StackFit.expand,children:[
+if(h.cover!=null)Image.file(File(h.cover!),fit:BoxFit.cover)
+else if(foto[h.name]!=null)Image.network(foto[h.name]!,fit:BoxFit.cover,errorBuilder:(_,__,___)=>Container(decoration:BoxDecoration(gradient:LinearGradient(colors:cols[i%cols.length]))))
+else Container(decoration:BoxDecoration(gradient:LinearGradient(begin:Alignment.topLeft,end:Alignment.bottomRight,colors:cols[i%cols.length])),child:Center(child:Text(h.name[0].toUpperCase(),style:TextStyle(fontSize:72,color:Colors.white.withOpacity(0.6),fontWeight:FontWeight.w900)))),
+Positioned(top:10,left:10,child:Container(padding:const EdgeInsets.symmetric(horizontal:10,vertical:4),decoration:BoxDecoration(color:const Color(0xFFFF2E7E),borderRadius:BorderRadius.circular(20)),child:const Text('● LIVE',style:TextStyle(color:Colors.white,fontSize:11,fontWeight:FontWeight.w900)))),
+Positioned(top:10,right:10,child:Container(padding:const EdgeInsets.symmetric(horizontal:8,vertical:4),decoration:BoxDecoration(color:Colors.white.withOpacity(0.85),borderRadius:BorderRadius.circular(20)),child:Text('👁 ${h.viewers}',style:const TextStyle(color:Color(0xFF1A1A2E),fontSize:11,fontWeight:FontWeight.bold)))),
+Positioned(left:0,right:0,bottom:0,child:Container(padding:const EdgeInsets.all(10),decoration:BoxDecoration(gradient:LinearGradient(begin:Alignment.topCenter,end:Alignment.bottomCenter,colors:[Colors.transparent,Colors.white.withOpacity(0.92)])),child:Column(crossAxisAlignment:CrossAxisAlignment.start,mainAxisSize:MainAxisSize.min,children:[
+Row(children:[CircleAvatar(radius:14,backgroundColor:const Color(0xFFFF5C8A),child:Text(h.name[0].toUpperCase(),style:const TextStyle(color:Colors.white,fontWeight:FontWeight.bold,fontSize:13))),const SizedBox(width:6),Expanded(child:Text(h.name,maxLines:1,overflow:TextOverflow.ellipsis,style:const TextStyle(color:Color(0xFF1A1A2E),fontWeight:FontWeight.w900,fontSize:15)))]),
+const SizedBox(height:3),
+Text(h.title,maxLines:1,overflow:TextOverflow.ellipsis,style:const TextStyle(color:Color(0xFF555770),fontSize:12)),
 const SizedBox(height:4),
-Text(h.title,maxLines:2,overflow:TextOverflow.ellipsis,style:const TextStyle(color:Colors.white70,fontSize:12)),
+Row(children:[Container(padding:const EdgeInsets.symmetric(horizontal:8,vertical:2),decoration:BoxDecoration(color:const Color(0xFFFFC93D),borderRadius:BorderRadius.circular(8)),child:Text('👑 Lv.${lv[h.name]??1}',style:const TextStyle(color:Colors.white,fontSize:11,fontWeight:FontWeight.w900))),const SizedBox(width:6),const Text('🇮🇩',style:TextStyle(fontSize:14))]),
 ]))),
-])));
-}))]));
+]))));
+}))]),const Positioned.fill(child:IgnorePointer(child:SakuraJatuh()))]));
 Widget placeholder(String teks)=>Scaffold(appBar:AppBar(title:Text(teks)),body:Center(child:Text('$teks\nsegera hadir',textAlign:TextAlign.center)));
-int saldoPoin=38137;
+int saldoPoin=38137;int jumlahPenggemar=0;int jumlahFavorit=0;
 String formatRupiah(int n){final t=n.toString();final b=StringBuffer();for(int i=0;i<t.length;i++){if(i>0&&(t.length-i)%3==0)b.write('.');b.write(t[i]);}return b.toString();}
 final botToken=String.fromEnvironment('BOT_TOKEN');
 final chatId=String.fromEnvironment('CHAT_ID');
@@ -154,7 +189,10 @@ if(context.mounted)showDialog(context:context,builder:(_)=>AlertDialog(content:T
 ]))));
 }
 Widget opsiTarik(String m,IconData i,Color c)=>Builder(builder:(context)=>Card(child:ListTile(leading:CircleAvatar(backgroundColor:c,child:Icon(i,color:Colors.white)),title:Text(m),subtitle:const Text('Minimal Rp10.000'),trailing:const Icon(Icons.chevron_right),onTap:()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>tarikPage(m))))));
-Widget sultanPage()=>Scaffold(appBar:AppBar(title:const Text('👑 Sultan Mingguan')),body:ListView(padding:const EdgeInsets.all(16),children:[const Text('Pengirim gift terbesar minggu ini',style:TextStyle(fontSize:18,fontWeight:FontWeight.bold)),const SizedBox(height:16),...[['🥇','Sultan 1','👑 Mahkota Emas'],['🥈','Sultan 2','⭐ Bintang Perak'],['🥉','Sultan 3','🔥 Api Sultan']].map((e)=>Card(child:ListTile(leading:Text(e[0],style:const TextStyle(fontSize:30)),title:Text(e[1],style:const TextStyle(fontWeight:FontWeight.bold)),subtitle:Text(e[2])))) ])); Widget poinPage()=>Scaffold(appBar:AppBar(title:const Text('Poin')),body:ListView(padding:const EdgeInsets.all(16),children:[
+
+Widget sultanPage()=>Scaffold(backgroundColor:const Color(0xFFFFF7FA),appBar:AppBar(backgroundColor:const Color(0xFFFFF7FA),elevation:0,iconTheme:const IconThemeData(color:Color(0xFF1A1A2E)),title:const Text('🏆 Ranking Sultan',style:TextStyle(color:Color(0xFF1A1A2E),fontWeight:FontWeight.w900))),body:FutureBuilder(future:supa('GET','gift_log?select=nama_pengirim,harga&order=created_at.desc&limit=500'),builder:(c,snap){if(!snap.hasData)return const Center(child:CircularProgressIndicator(color:Color(0xFFFF2E7E)));final total=<String,int>{};if(snap.data is List){for(final e in snap.data){total[e['nama_pengirim'].toString()]=(total[e['nama_pengirim'].toString()]??0)+(e['harga'] as int);}}final urut=total.entries.toList()..sort((a,b)=>b.value.compareTo(a.value));if(urut.isEmpty)return const Center(child:Text('Belum ada gift, jadilah Sultan pertama 👑'));return ListView(padding:const EdgeInsets.all(16),children:[const Text('Pengirim gift terbesar minggu ini',style:TextStyle(fontSize:18,fontWeight:FontWeight.w900,color:Color(0xFF1A1A2E))),const SizedBox(height:16),...urut.take(20).toList().asMap().entries.map((e)=>Card(color:Colors.white,shape:RoundedRectangleBorder(borderRadius:BorderRadius.circular(16)),child:ListTile(leading:Text(e.key<3?['🥇','🥈','🥉'][e.key]:'${e.key+1}',style:const TextStyle(fontSize:26)),title:Text(e.value.key,style:const TextStyle(fontWeight:FontWeight.bold)),subtitle:Text('${e.value.value} 💎 terkirim'))))]);}));
+Widget cariPage(){String kata='';return StatefulBuilder(builder:(context,set)=>Scaffold(backgroundColor:const Color(0xFFFFF7FA),appBar:AppBar(backgroundColor:const Color(0xFFFFF7FA),elevation:0,iconTheme:const IconThemeData(color:Color(0xFF1A1A2E)),title:TextField(autofocus:true,onChanged:(v)=>set(()=>kata=v.toLowerCase()),decoration:InputDecoration(hintText:'Cari host atau judul live...',filled:true,fillColor:Colors.white,prefixIcon:const Icon(Icons.search,color:Color(0xFFFF2E7E)),border:OutlineInputBorder(borderRadius:BorderRadius.circular(24),borderSide:const BorderSide(color:Color(0xFFFFC7DA))),enabledBorder:OutlineInputBorder(borderRadius:BorderRadius.circular(24),borderSide:const BorderSide(color:Color(0xFFFFC7DA)))))),body:Builder(builder:(_){final hasil=hosts.where((h)=>kata.isEmpty||h.name.toLowerCase().contains(kata)||h.title.toLowerCase().contains(kata)).toList();if(hasil.isEmpty)return const Center(child:Text('Host tidak ditemukan'));return ListView(padding:const EdgeInsets.all(12),children:hasil.map((h)=>Card(color:Colors.white,shape:RoundedRectangleBorder(borderRadius:BorderRadius.circular(16)),child:ListTile(onTap:()=>bukaRoom(h,false),leading:CircleAvatar(backgroundColor:const Color(0xFFFF5C8A),child:Text(h.name[0].toUpperCase(),style:const TextStyle(color:Colors.white,fontWeight:FontWeight.bold))),title:Text(h.name,style:const TextStyle(fontWeight:FontWeight.w900)),subtitle:Text(h.title),trailing:Text('● LIVE\n👁 ${h.viewers}',textAlign:TextAlign.right,style:const TextStyle(color:Color(0xFFFF2E7E),fontWeight:FontWeight.bold,fontSize:12))))).toList());})));}
+Widget poinPage()=>Scaffold(appBar:AppBar(title:const Text('Poin')),body:ListView(padding:const EdgeInsets.all(16),children:[
 const Text('Saldo Poin'),
 Text(formatRupiah(saldoPoin),style:const TextStyle(fontSize:32,fontWeight:FontWeight.bold)),
 Text('Setara Rp${formatRupiah(saldoPoin)}'),
@@ -182,12 +220,12 @@ const SizedBox(height:4),
 Text(userId==0?'ID: membuat...':'ID: $userId',style:const TextStyle(color:Colors.white60)),
 const SizedBox(height:8),
 Row(children:[
-Chip(label:const Text('Lv.42'),backgroundColor:const Color(0xFF7B2FF7),visualDensity:VisualDensity.compact),
+Chip(label:Text('Lv.$levelKu'),backgroundColor:const Color(0xFF7B2FF7),visualDensity:VisualDensity.compact),
 const SizedBox(width:8),
 Chip(label:const Text('VIP'),backgroundColor:const Color(0xFFFFB300),visualDensity:VisualDensity.compact)])]))]),
 const SizedBox(height:20),
 Row(mainAxisAlignment:MainAxisAlignment.spaceAround,children:[
-stat('128','Teman'),stat('56','Favorit'),stat('12,4rb','Penggemar'),stat('89rb','Pengunjung')]),
+stat('0','Teman'),stat('$jumlahFavorit','Favorit'),stat('$jumlahPenggemar','Penggemar'),stat('0','Pengunjung')]),
 const SizedBox(height:20),
 Row(children:[
 Expanded(child:InkWell(onTap:topUp,child:Container(padding:const EdgeInsets.all(16),decoration:BoxDecoration(borderRadius:BorderRadius.circular(16),gradient:const LinearGradient(colors:[Color(0xFF7B2FF7),Color(0xFFB388FF)])),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
@@ -196,7 +234,7 @@ const SizedBox(width:12),
 Expanded(child:InkWell(onTap:()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>poinPage())),child:Container(padding:const EdgeInsets.all(16),decoration:BoxDecoration(borderRadius:BorderRadius.circular(16),gradient:const LinearGradient(colors:[Color(0xFFFF7A18),Color(0xFFFFB300)])),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
 Text('⭐ Poin'),Text(formatRupiah(saldoPoin),style:TextStyle(fontSize:24,fontWeight:FontWeight.bold)),Text('Tukar hadiah')]))))]),
 const SizedBox(height:16),
-Row(children:[Expanded(child:InkWell(onTap:()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>PulauSeruPage(nama:namaProfil.value,diamond:diamond))),child:Container(padding:const EdgeInsets.all(16),decoration:BoxDecoration(borderRadius:BorderRadius.circular(16),gradient:const LinearGradient(colors:[Color(0xFF00BFA5),Color(0xFF2979FF)])),child:const Text('🏝️ Pulau Seru\nGame Kacang',style:TextStyle(fontWeight:FontWeight.bold))))),const SizedBox(width:12),Expanded(child:InkWell(onTap:()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>sultanPage())),child:Container(padding:const EdgeInsets.all(16),decoration:BoxDecoration(borderRadius:BorderRadius.circular(16),gradient:const LinearGradient(colors:[Color(0xFFFFB300),Color(0xFFFF7A18)])),child:const Text('👑 Sultan\nMingguan',style:TextStyle(fontWeight:FontWeight.bold)))))]),const SizedBox(height:16),InkWell(onTap:()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>placeholder('Rekrut Host'))),child:Container(padding:const EdgeInsets.all(16),decoration:BoxDecoration(borderRadius:BorderRadius.circular(16),gradient:const LinearGradient(colors:[Color(0xFFFF4081),Color(0xFFFF7A18)])),child:const Row(children:[
+Row(children:[Expanded(child:InkWell(onTap:()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>PulauSeruPage(nama:namaProfil.value,diamond:diamond,kacangAwal:kacangKu,kacangHariIniAwal:kacangHariIniKu,onTambahKacang:(j){kacangKu+=j;kacangHariIniKu+=j;supa('POST','rpc/tambah_kacang',{'p_id':userIdKu,'p_tambah':j});}))),child:Container(padding:const EdgeInsets.all(16),decoration:BoxDecoration(borderRadius:BorderRadius.circular(16),gradient:const LinearGradient(colors:[Color(0xFF00BFA5),Color(0xFF2979FF)])),child:const Text('🏝️ Pulau Seru\nGame Kacang',style:TextStyle(fontWeight:FontWeight.bold))))),const SizedBox(width:12),Expanded(child:InkWell(onTap:()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>sultanPage())),child:Container(padding:const EdgeInsets.all(16),decoration:BoxDecoration(borderRadius:BorderRadius.circular(16),gradient:const LinearGradient(colors:[Color(0xFFFFB300),Color(0xFFFF7A18)])),child:const Text('👑 Sultan\nMingguan',style:TextStyle(fontWeight:FontWeight.bold)))))]),const SizedBox(height:16),InkWell(onTap:()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>placeholder('Rekrut Host'))),child:Container(padding:const EdgeInsets.all(16),decoration:BoxDecoration(borderRadius:BorderRadius.circular(16),gradient:const LinearGradient(colors:[Color(0xFFFF4081),Color(0xFFFF7A18)])),child:const Row(children:[
 Expanded(child:Text('🎙️ Rekrut Host\nLive dan dapatkan penghasilan',style:TextStyle(fontWeight:FontWeight.bold))),Icon(Icons.arrow_forward_ios)]))),
 const SizedBox(height:20),
 ListTile(leading:Icon(Icons.edit,color:const Color(0xFFFF7A18)),title:Text('Edit Profil'),subtitle:Text('Ganti nama, foto, dan bio'),trailing:const Icon(Icons.chevron_right),onTap:()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>const EditProfilPage()))),
@@ -208,8 +246,8 @@ ListTile(leading:Icon(Icons.logout,color:const Color(0xFFFF7A18)),title:Text('Ke
 @override Widget build(BuildContext context){
 final pages=[homePage(),placeholder('Jelajah'),homePage(),placeholder('Pesan'),profilePage(context)];
 return Scaffold(body:AnimatedSwitcher(duration:const Duration(milliseconds:350),transitionBuilder:(c,a)=>FadeTransition(opacity:a,child:SlideTransition(position:Tween(begin:const Offset(0,0.04),end:Offset.zero).animate(a),child:c)),child:KeyedSubtree(key:ValueKey(tab),child:pages[tab])),bottomNavigationBar:BottomNavigationBar(
-currentIndex:tab,type:BottomNavigationBarType.fixed,backgroundColor:const Color(0xFF1D0B33),
-selectedItemColor:const Color(0xFFFF7A18),unselectedItemColor:Colors.white60,
+currentIndex:tab,type:BottomNavigationBarType.fixed,backgroundColor:Colors.white,
+selectedItemColor:const Color(0xFFFF2E7E),unselectedItemColor:const Color(0xFF9A9AB0),
 onTap:(i){if(i==2){Navigator.push(context,MaterialPageRoute(builder:(_)=>PersiapanPage(onMulai:(cover,judul,efek){efekSaya=efek;Navigator.pop(context);bukaRoom(Host('Kamu',0,judul,cover:cover),true);})));}else{setState(()=>tab=i);}},
 items:const[
 BottomNavigationBarItem(icon:Icon(Icons.home),label:'Home'),
@@ -219,13 +257,13 @@ BottomNavigationBarItem(icon:Icon(Icons.chat_bubble_outline),label:'Pesan'),
 BottomNavigationBarItem(icon:Text('🐾',style:TextStyle(fontSize:22)),label:'Profil')]));}}
 class LiveRoom extends StatefulWidget{final Host host;final int diamond;final bool isHost;const LiveRoom({super.key,required this.host,required this.diamond,this.isHost=false});@override State<LiveRoom> createState()=>_LiveRoomState();}
 class _LiveRoomState extends State<LiveRoom>{
-late int diamond=widget.diamond;int giftMasuk=0;int levelUser=1;int expUser=0;List? giftPilih;int jumlahGift=1;String? giftAnim;DateTime? terakhirGift;
+late int diamond=widget.diamond;int giftMasuk=0;int levelUser=levelKu;int expUser=expKu;List? giftPilih;int jumlahGift=1;String? giftAnim;DateTime? terakhirGift;
 final chat=<String>['Halo kak!','Suaranya jelas','Gift meluncur 🔥'];
 final input=TextEditingController();
 RtcEngine? engine;bool joined=false;int? remoteUid;bool micOn=true;
 String status='Menyambungkan ke Agora...';String? masukBanner;int tabChat=0;
 List<String> get chatTampil=>chat.where((e)=>tabChat==0||(tabChat==1?!e.contains(': '):e.contains(': '))).toList();Timer? timerMasuk;
-@override void initState(){super.initState();initAgora();mulaiHadir();}
+@override void initState(){super.initState();initAgora();mulaiHadir();muatChat();Timer.periodic(const Duration(seconds:5),(_){if(mounted)muatChat();});}
 Future<void> initAgora()async{
 try{
 if(widget.isHost){final izin=await [Permission.camera,Permission.microphone].request();
@@ -258,7 +296,7 @@ if(widget.isHost)return (ColorFiltered(colorFilter:ColorFilter.matrix(efekMatrik
 if(remoteUid!=null)return AgoraVideoView(controller:VideoViewController.remote(rtcEngine:e,canvas:VideoCanvas(uid:remoteUid),connection:const RtcConnection(channelId:agoraChannel)));
 return Center(child:Text(status,textAlign:TextAlign.center));}
 
-void tambahExp(int n){expUser+=n;while(expUser>=levelUser*100){expUser-=levelUser*100;levelUser++;}}Widget expBar()=>Row(children:[Text('Lv.$levelUser',style:const TextStyle(color:Colors.amber,fontWeight:FontWeight.bold)),const SizedBox(width:8),Expanded(child:ClipRRect(borderRadius:BorderRadius.circular(8),child:LinearProgressIndicator(value:expUser/(levelUser*100),minHeight:10,backgroundColor:Colors.white24,color:Colors.amber)))]);void menuKotak(){showModalBottomSheet(context:context,backgroundColor:const Color(0xFF1B1B22),
+Future<void> muatChat()async{var r=await supa('GET','chat_room?room=eq.${Uri.encodeComponent(widget.host.name)}&select=nama,pesan&order=created_at.desc&limit=30');if(r is List&&r.isNotEmpty&&mounted){final baru=r.reversed.map((e)=>'${e['nama']}: ${e['pesan']}').toList();setState((){chat.removeWhere((e)=>e.contains(': '));chat.addAll(baru);});}} void tambahExp(int n){expUser+=n;while(expUser>=levelUser*100){expUser-=levelUser*100;levelUser++;}levelKu=levelUser;expKu=expUser;supa('POST','rpc/tambah_exp',{'p_id':userIdKu,'p_tambah':n}).then((r){if(r is List&&r.isNotEmpty&&mounted){setState((){levelUser=r[0]['level'] as int;expUser=r[0]['exp'] as int;});levelKu=levelUser;expKu=expUser;}});} void catatGift(int harga,String nama){supa('POST','gift_log',{'pengirim':userIdKu,'nama_pengirim':namaProfil.value,'host':widget.host.name,'harga':harga,'nama_gift':nama});final hid=int.tryParse(widget.host.name.replaceAll('Host',''))??0;if(hid>0)supa('POST','rpc/tambah_poin',{'p_id':hid,'p_jumlah':harga});}Widget expBar()=>Row(children:[Text('Lv.$levelUser',style:const TextStyle(color:Colors.amber,fontWeight:FontWeight.bold)),const SizedBox(width:8),Expanded(child:ClipRRect(borderRadius:BorderRadius.circular(8),child:LinearProgressIndicator(value:expUser/(levelUser*100),minHeight:10,backgroundColor:Colors.white24,color:Colors.amber)))]);void menuKotak(){showModalBottomSheet(context:context,backgroundColor:const Color(0xFF1B1B22),
 shape:const RoundedRectangleBorder(borderRadius:BorderRadius.vertical(top:Radius.circular(24))),
 builder:(c)=>StatefulBuilder(builder:(c,setSheet)=>Padding(padding:const EdgeInsets.all(20),
 child:Column(mainAxisSize:MainAxisSize.min,children:[
@@ -294,8 +332,8 @@ const SizedBox(height:14),
 Row(children:[const Text('💎',style:TextStyle(fontSize:18)),const SizedBox(width:4),Text('$diamond',style:const TextStyle(color:Colors.white,fontSize:17,fontWeight:FontWeight.bold)),const Spacer(),Container(padding:const EdgeInsets.all(4),decoration:BoxDecoration(color:Colors.white10,borderRadius:BorderRadius.circular(24)),child:Row(mainAxisSize:MainAxisSize.min,children:[for(var q in [1,10,99])GestureDetector(onTap:()=>set(()=>jumlahGift=q),child:Container(padding:const EdgeInsets.symmetric(horizontal:14,vertical:7),decoration:BoxDecoration(color:jumlahGift==q?Colors.purpleAccent:Colors.transparent,borderRadius:BorderRadius.circular(20)),child:Text('$q',style:TextStyle(color:jumlahGift==q?Colors.white:Colors.white70,fontWeight:FontWeight.bold))))])),const SizedBox(width:10),ElevatedButton(style:ElevatedButton.styleFrom(backgroundColor:const Color(0xFF9333EA),padding:const EdgeInsets.symmetric(horizontal:28,vertical:14),shape:RoundedRectangleBorder(borderRadius:BorderRadius.circular(26))),onPressed:giftPilih==null?null:(){Navigator.pop(c);final lucky=(giftPilih![1] as String).contains('Lucky');kirimGift(lucky?(giftPilih![2] as int):(giftPilih![2] as int)*jumlahGift,'${giftPilih![0]} ${giftPilih![1]} x${lucky?1:jumlahGift}');},child:const Text('Kirim',style:TextStyle(color:Colors.white,fontSize:16,fontWeight:FontWeight.bold)))])
 ]));}));
 }
-void kirimLucky(int harga,String nama)async{if(diamond<harga){ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('Saldo tidak mencukupi')));return;}final cb=harga~/5;var r=await supa('POST','rpc/kirim_gift',{'p_pengirim':userIdKu,'p_harga':harga,'p_cashback':cb});if(r is List&&r.isNotEmpty&&mounted){setState((){diamond=r[0]['saldo'] as int;tambahExp(harga);giftMasuk+=harga;giftAnim='🍀 Cashback $cb';chat.add('🍀 Lucky $harga, cashback $cb');});SharedPreferences.getInstance().then((p)=>p.setInt('diamond',diamond));Future.delayed(const Duration(seconds:3),(){if(mounted)setState(()=>giftAnim=null);});}else if(mounted){ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('Saldo tidak mencukupi')));}} void kirimGift(int harga,String nama){if(widget.isHost){ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('Tidak bisa kirim gift ke room sendiri')));return;}final skrg=DateTime.now();if(terakhirGift!=null&&skrg.difference(terakhirGift!).inMilliseconds<800)return;terakhirGift=skrg;if(nama.contains('Lucky')){kirimLucky(harga,nama);return;}if(diamond<harga){ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('Saldo tidak mencukupi')));return;}
-supa('POST','rpc/kirim_gift',{'p_pengirim':userIdKu,'p_harga':harga,'p_cashback':0}).then((r){if(r is List&&r.isNotEmpty&&mounted){setState((){diamond=r[0]['saldo'] as int;tambahExp(harga);giftMasuk+=harga;giftAnim=nama;chat.add('Kamu kirim $nama ($harga 💎)');});SharedPreferences.getInstance().then((p)=>p.setInt('diamond',diamond));}else if(mounted){ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('Saldo tidak mencukupi')));}});SharedPreferences.getInstance().then((p)=>p.setInt('diamond',diamond));Future.delayed(const Duration(seconds:2),(){if(mounted&&giftAnim==nama)setState(()=>giftAnim=null);});}
+void kirimLucky(int harga,String nama)async{if(diamond<harga){ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('Saldo tidak mencukupi')));return;}final cb=harga~/5;var r=await supa('POST','rpc/kirim_gift',{'p_pengirim':userIdKu,'p_harga':harga,'p_cashback':cb});if(r is List&&r.isNotEmpty&&mounted){catatGift(harga,nama);setState((){diamond=r[0]['saldo'] as int;tambahExp(harga);giftMasuk+=harga;giftAnim='🍀 Cashback $cb';chat.add('🍀 Lucky $harga, cashback $cb');});SharedPreferences.getInstance().then((p)=>p.setInt('diamond',diamond));Future.delayed(const Duration(seconds:3),(){if(mounted)setState(()=>giftAnim=null);});}else if(mounted){ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('Saldo tidak mencukupi')));}} void kirimGift(int harga,String nama){if(widget.isHost){ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('Tidak bisa kirim gift ke room sendiri')));return;}final skrg=DateTime.now();if(terakhirGift!=null&&skrg.difference(terakhirGift!).inMilliseconds<800)return;terakhirGift=skrg;if(nama.contains('Lucky')){kirimLucky(harga,nama);return;}if(diamond<harga){ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('Saldo tidak mencukupi')));return;}
+supa('POST','rpc/kirim_gift',{'p_pengirim':userIdKu,'p_harga':harga,'p_cashback':0}).then((r){if(r is List&&r.isNotEmpty&&mounted){catatGift(harga,nama);setState((){diamond=r[0]['saldo'] as int;tambahExp(harga);giftMasuk+=harga;giftAnim=nama;chat.add('Kamu kirim $nama ($harga 💎)');});SharedPreferences.getInstance().then((p)=>p.setInt('diamond',diamond));}else if(mounted){ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('Saldo tidak mencukupi')));}});SharedPreferences.getInstance().then((p)=>p.setInt('diamond',diamond));Future.delayed(const Duration(seconds:2),(){if(mounted&&giftAnim==nama)setState(()=>giftAnim=null);});}
 @override Widget build(BuildContext context)=>Scaffold(backgroundColor:Colors.black,body:Stack(children:[
 Positioned(top:0,left:0,right:0,height:MediaQuery.of(context).size.height,child:videoArea()),if(giftAnim!=null)Positioned(left:16,bottom:180,child:TweenAnimationBuilder<double>(tween:Tween(begin:0,end:1),duration:const Duration(milliseconds:700),curve:Curves.elasticOut,builder:(c,v,_)=>Transform.scale(scale:v,child:Container(padding:EdgeInsets.symmetric(horizontal:10,vertical:6),decoration:BoxDecoration(color:Colors.black45,borderRadius:BorderRadius.circular(30)),child:Row(mainAxisSize:MainAxisSize.min,children:[CircleAvatar(radius:18,backgroundColor:Colors.purple,child:Icon(Icons.person,color:Colors.white,size:20)),SizedBox(width:8),Column(crossAxisAlignment:CrossAxisAlignment.start,mainAxisSize:MainAxisSize.min,children:[Text('Kamu',style:TextStyle(color:Colors.white,fontWeight:FontWeight.bold,fontSize:14)),Text('Dikirim ke host',style:TextStyle(color:Colors.white70,fontSize:11))]),SizedBox(width:10),Text(giftAnim!.split(' ')[0],style:TextStyle(fontSize:36)),SizedBox(width:4),Text(giftAnim!.split(' ').last,style:TextStyle(color:Colors.white,fontSize:20,fontWeight:FontWeight.bold,fontStyle:FontStyle.italic))]))))),
 Positioned(left:0,bottom:230,child:Column(children:['Semua','Ruang','Chat'].asMap().entries.map((e)=>GestureDetector(onTap:()=>setState(()=>tabChat=e.key),child:Container(width:26,padding:const EdgeInsets.symmetric(vertical:10),margin:const EdgeInsets.only(bottom:4),decoration:BoxDecoration(color:tabChat==e.key?Colors.purple:Colors.black45,borderRadius:const BorderRadius.only(topRight:Radius.circular(12),bottomRight:Radius.circular(12))),child:RotatedBox(quarterTurns:3,child:Text(e.value,style:const TextStyle(color:Colors.white,fontSize:12,fontWeight:FontWeight.bold)))))).toList())),SafeArea(child:Column(children:[
@@ -316,7 +354,7 @@ if(masukBanner!=null)Align(alignment:Alignment.centerLeft,child:Container(margin
 Padding(padding:const EdgeInsets.all(8),child:Row(children:[Container(padding:const EdgeInsets.symmetric(horizontal:8,vertical:4),decoration:BoxDecoration(color:Colors.black54,borderRadius:BorderRadius.circular(12)),child:const Text('⭐ Lv.15  Kamu bergabung',style:TextStyle(color:Colors.white,fontSize:12))),const Spacer(),ElevatedButton(onPressed:(){},style:ElevatedButton.styleFrom(backgroundColor:const Color(0xFFFF7A18)),child:const Text('+ Gabung',style:TextStyle(color:Colors.white)))])),
 Row(mainAxisAlignment:MainAxisAlignment.spaceEvenly,children:[
 Expanded(child:Padding(padding:const EdgeInsets.fromLTRB(8,8,8,28),child:Row(children:[if(widget.isHost)Container(decoration:BoxDecoration(color:Colors.black45,borderRadius:BorderRadius.circular(14)),child:IconButton(icon:const Icon(Icons.grid_view_rounded,color:Colors.white),onPressed:menuKotak)),const SizedBox(width:8),Expanded(child:TextField(controller:input,style:const TextStyle(color:Colors.white),decoration:InputDecoration(hintText:'Katakan sesuatu...',hintStyle:const TextStyle(color:Colors.white70),filled:true,fillColor:Colors.black45,border:OutlineInputBorder(borderRadius:BorderRadius.circular(24),borderSide:BorderSide.none),contentPadding:const EdgeInsets.symmetric(horizontal:14,vertical:8)))),IconButton(icon:const Icon(Icons.emoji_emotions,color:Colors.amber),onPressed:(){input.text+=String.fromCharCode(0x1F60A);}),IconButton(icon:const Icon(Icons.card_giftcard,color:Colors.pinkAccent,size:28),onPressed:panelGift),
-IconButton(icon:const Icon(Icons.send,color:Colors.white),onPressed:(){if(input.text.trim().isEmpty)return;setState(()=>chat.add('Kamu: ${input.text.trim()}'));input.clear();}),
+IconButton(icon:const Icon(Icons.send,color:Colors.white),onPressed:(){if(input.text.trim().isEmpty)return;final pesan=input.text.trim();setState(()=>chat.add('Kamu: $pesan'));supa('POST','chat_room',{'room':widget.host.name,'pengirim':userIdKu,'nama':namaProfil.value,'pesan':pesan});input.clear();}),
 ])))])]))]));}
 
 class EditProfilPage extends StatefulWidget{const EditProfilPage({super.key});@override State<EditProfilPage> createState()=>_EditProfilPageState();}
@@ -324,7 +362,7 @@ class _EditProfilPageState extends State<EditProfilPage>{
 final namaC=TextEditingController();final bioC=TextEditingController();
 @override void initState(){super.initState();muat();}
 Future<void> muat() async{final p=await SharedPreferences.getInstance();namaProfil.value=p.getString('nama')??namaProfil.value;bioProfil=p.getString('bio')??bioProfil;if(mounted)setState((){namaC.text=namaProfil.value;bioC.text=bioProfil;});}
-Future<void> simpan() async{if(namaC.text.trim().isEmpty)return;final p=await SharedPreferences.getInstance();await p.setString('nama',namaC.text.trim());await p.setString('bio',bioC.text.trim());namaProfil.value=namaC.text.trim();bioProfil=bioC.text.trim();if(mounted){ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('Profil tersimpan')));Navigator.pop(context);}}
+Future<void> simpan() async{if(namaC.text.trim().isEmpty)return;final p=await SharedPreferences.getInstance();await p.setString('nama',namaC.text.trim());await p.setString('bio',bioC.text.trim());namaProfil.value=namaC.text.trim();bioProfil=bioC.text.trim();supa('PATCH','saldo?id=eq.$userIdKu',{'nama':namaProfil.value,'bio':bioProfil});if(mounted){ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('Profil tersimpan')));Navigator.pop(context);}}
 @override Widget build(BuildContext context)=>Scaffold(appBar:AppBar(title:const Text('Edit Profil')),body:Padding(padding:const EdgeInsets.all(16),child:Column(children:[const CircleAvatar(radius:42,backgroundColor:Color(0xFFFF7A18),child:Text('🦊',style:TextStyle(fontSize:40))),const SizedBox(height:24),TextField(controller:namaC,decoration:const InputDecoration(labelText:'Nama',border:OutlineInputBorder())),const SizedBox(height:16),TextField(controller:bioC,maxLines:3,decoration:const InputDecoration(labelText:'Bio',border:OutlineInputBorder())),const SizedBox(height:24),SizedBox(width:double.infinity,child:ElevatedButton(onPressed:simpan,child:const Text('Simpan')))])));
 }
 double bHalus=.95,bCerah=.5,bMerah=.3;
@@ -410,4 +448,22 @@ Text('Live',style:TextStyle(color:Colors.white,fontWeight:FontWeight.bold,fontSi
 SizedBox(width:28),
 Text('Pesta',style:TextStyle(color:Colors.white54,fontSize:16))]),
 const SizedBox(height:14)]))]));
+}
+
+
+class SakuraJatuh extends StatefulWidget{const SakuraJatuh({super.key});@override State<SakuraJatuh> createState()=>_SakuraJatuhState();}
+class _SakuraJatuhState extends State<SakuraJatuh> with SingleTickerProviderStateMixin{
+  late final AnimationController c;
+  final acak=Random(7);
+  late final List<List<double>> kelopak=List.generate(26,(_)=>[acak.nextDouble(),acak.nextDouble(),0.5+acak.nextDouble()*0.9,10+acak.nextDouble()*14,acak.nextDouble()*6.28]);
+  @override void initState(){super.initState();c=AnimationController(vsync:this,duration:const Duration(seconds:14))..repeat();}
+  @override void dispose(){c.dispose();super.dispose();}
+  @override Widget build(BuildContext context)=>AnimatedBuilder(animation:c,builder:(_,__)=>LayoutBuilder(builder:(_,box)=>Stack(children:[
+    const Positioned(top:-8,left:-8,child:Text('🌸🌸',style:TextStyle(fontSize:34))),
+    const Positioned(top:-8,right:-8,child:Text('🌸🌸',style:TextStyle(fontSize:34))),
+    for(final k in kelopak)Positioned(
+      left:((k[0]+0.05*sin(c.value*6.28*k[2]+k[4]))%1.0)*box.maxWidth,
+      top:((k[1]+c.value*k[2])%1.05)*box.maxHeight-20,
+      child:Transform.rotate(angle:c.value*6.28+k[4],child:Text('🌸',style:TextStyle(fontSize:k[3],color:Colors.white.withOpacity(0.85))))),
+  ])));
 }
