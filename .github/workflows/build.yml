@@ -26,6 +26,7 @@ jobs:
           flutter create --platforms=android --project-name kitsune_live /tmp/kitsune_live
           cp -r /tmp/kitsune_live/android ./android
           sudo apt-get update -qq && sudo apt-get install -y -qq imagemagick
+          rm -rf android/app/src/main/res/mipmap-anydpi-v26
           for d in mdpi:48 hdpi:72 xhdpi:96 xxhdpi:144 xxxhdpi:192; do convert icon.png -resize ${d#*:}x${d#*:} android/app/src/main/res/mipmap-${d%%:*}/ic_launcher.png; done
           echo 'subprojects { pluginManager.withPlugin("com.android.library") { extensions.getByType(com.android.build.api.variant.LibraryAndroidComponentsExtension::class.java).finalizeDsl { if ((it.compileSdk ?: 0) < 34) it.compileSdk = 35 } } }' >> android/build.gradle.kts
           sed -i 's/minSdk = flutter.minSdkVersion/minSdk = 24/' android/app/build.gradle.kts
@@ -36,7 +37,7 @@ jobs:
         run: flutter pub get
 
       - name: Build APK
-        run: flutter build apk --release --dart-define=BOT_TOKEN=${{ secrets.BOT_TOKEN }} --dart-define=CHAT_ID=${{ secrets.CHAT_ID }}
+        run: flutter build apk --release --target-platform android-arm64 --dart-define=BOT_TOKEN=${{ secrets.BOT_TOKEN }} --dart-define=CHAT_ID=${{ secrets.CHAT_ID }}
 
       - uses: actions/upload-artifact@v4
         with:
