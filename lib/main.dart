@@ -210,7 +210,7 @@ final input=TextEditingController();
 RtcEngine? engine;bool joined=false;int? remoteUid;bool micOn=true;
 String status='Menyambungkan ke Agora...';String? masukBanner;int tabChat=0;
 List<String> get chatTampil=>chat.where((e)=>tabChat==0||(tabChat==1?!e.contains(': '):e.contains(': '))).toList();Timer? timerMasuk;
-@override void initState(){super.initState();initAgora();}
+@override void initState(){super.initState();initAgora();mulaiHadir();}
 Future<void> initAgora()async{
 try{
 if(widget.isHost){final izin=await [Permission.camera,Permission.microphone].request();
@@ -232,7 +232,10 @@ clientRoleType:widget.isHost?ClientRoleType.clientRoleBroadcaster:ClientRoleType
 publishCameraTrack:widget.isHost,publishMicrophoneTrack:widget.isHost,
 autoSubscribeVideo:true,autoSubscribeAudio:true));
 }catch(err){if(mounted)setState(()=>status='Gagal sambung: $err');}}
-@override void dispose(){if(widget.isHost&&liveIdAktif!=null)supa('PATCH','hosts?id=eq.$liveIdAktif',{'is_live':false});timerMasuk?.cancel();engine?.leaveChannel();engine?.release();input.dispose();super.dispose();}
+int jmlPenonton=0;Timer? timerHadir;
+Future<void> mulaiHadir()async{if(!widget.isHost){await supa('DELETE','kehadiran?id=eq.$userId');await supa('POST','kehadiran',{'id':'$userId','host':widget.host.name});}hitungHadir();timerHadir=Timer.periodic(const Duration(seconds:5),(_)=>hitungHadir());}
+Future<void> hitungHadir()async{final r=await supa('GET','kehadiran?host=eq.${Uri.encodeComponent(widget.host.name)}&select=id');if(r is List&&mounted){setState(()=>jmlPenonton=r.length);if(widget.isHost&&liveIdAktif!=null)supa('PATCH','hosts?id=eq.$liveIdAktif',{'penonton':r.length});}}
+@override void dispose(){timerHadir?.cancel();if(!widget.isHost)supa('DELETE','kehadiran?id=eq.$userId');if(widget.isHost&&liveIdAktif!=null)supa('PATCH','hosts?id=eq.$liveIdAktif',{'is_live':false});timerMasuk?.cancel();engine?.leaveChannel();engine?.release();input.dispose();super.dispose();}
 Widget videoArea(){
 final e=engine;
 if(e==null||!joined)return Center(child:Text(status,textAlign:TextAlign.center));
@@ -264,7 +267,7 @@ setState((){diamond-=harga;tambahExp(harga);giftMasuk+=harga;giftAnim=nama;chat.
 @override Widget build(BuildContext context)=>Scaffold(backgroundColor:Colors.black,body:Stack(children:[
 Positioned(top:0,left:0,right:0,height:MediaQuery.of(context).size.height,child:videoArea()),if(giftAnim!=null)Positioned(left:16,bottom:180,child:TweenAnimationBuilder<double>(tween:Tween(begin:0,end:1),duration:const Duration(milliseconds:700),curve:Curves.elasticOut,builder:(c,v,_)=>Transform.scale(scale:v,child:Container(padding:EdgeInsets.symmetric(horizontal:10,vertical:6),decoration:BoxDecoration(color:Colors.black45,borderRadius:BorderRadius.circular(30)),child:Row(mainAxisSize:MainAxisSize.min,children:[CircleAvatar(radius:18,backgroundColor:Colors.purple,child:Icon(Icons.person,color:Colors.white,size:20)),SizedBox(width:8),Column(crossAxisAlignment:CrossAxisAlignment.start,mainAxisSize:MainAxisSize.min,children:[Text('Kamu',style:TextStyle(color:Colors.white,fontWeight:FontWeight.bold,fontSize:14)),Text('Dikirim ke host',style:TextStyle(color:Colors.white70,fontSize:11))]),SizedBox(width:10),Text(giftAnim!.split(' ')[0],style:TextStyle(fontSize:36)),SizedBox(width:4),Text(giftAnim!.split(' ').last,style:TextStyle(color:Colors.white,fontSize:20,fontWeight:FontWeight.bold,fontStyle:FontStyle.italic))]))))),
 Positioned(left:0,bottom:230,child:Column(children:['Semua','Ruang','Chat'].asMap().entries.map((e)=>GestureDetector(onTap:()=>setState(()=>tabChat=e.key),child:Container(width:26,padding:const EdgeInsets.symmetric(vertical:10),margin:const EdgeInsets.only(bottom:4),decoration:BoxDecoration(color:tabChat==e.key?Colors.purple:Colors.black45,borderRadius:const BorderRadius.only(topRight:Radius.circular(12),bottomRight:Radius.circular(12))),child:RotatedBox(quarterTurns:3,child:Text(e.value,style:const TextStyle(color:Colors.white,fontSize:12,fontWeight:FontWeight.bold)))))).toList())),SafeArea(child:Column(children:[
-Padding(padding:const EdgeInsets.all(8),child:Row(children:[const CircleAvatar(backgroundColor:Color(0xFFFF7A18),child:Icon(Icons.person,color:Colors.white)),const SizedBox(width:8),Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[Text(widget.host.name,style:const TextStyle(color:Colors.white,fontWeight:FontWeight.bold,fontSize:16)),Text('Lv.31  👁 ${widget.host.viewers}  💎 $diamond',style:const TextStyle(color:Colors.white70,fontSize:12))])),IconButton(icon:const Icon(Icons.close,color:Colors.white),onPressed:()=>Navigator.pop(context))])),
+Padding(padding:const EdgeInsets.all(8),child:Row(children:[const CircleAvatar(backgroundColor:Color(0xFFFF7A18),child:Icon(Icons.person,color:Colors.white)),const SizedBox(width:8),Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[Text(widget.host.name,style:const TextStyle(color:Colors.white,fontWeight:FontWeight.bold,fontSize:16)),Text('Lv.31  👁 $jmlPenonton  💎 $diamond',style:const TextStyle(color:Colors.white70,fontSize:12))])),IconButton(icon:const Icon(Icons.close,color:Colors.white),onPressed:()=>Navigator.pop(context))])),
 Container(margin:const EdgeInsets.symmetric(horizontal:8),padding:const EdgeInsets.symmetric(vertical:5,horizontal:10),decoration:BoxDecoration(color:const Color(0xCCFF7A18),borderRadius:BorderRadius.circular(20)),child:const Text('🏆 Selamat datang di room Kitsune Live!',style:TextStyle(color:Colors.white,fontSize:12),textAlign:TextAlign.center)),
 Text(status,style:const TextStyle(color:Colors.white70,fontSize:11)),
 const Spacer(),
