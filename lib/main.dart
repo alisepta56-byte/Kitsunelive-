@@ -15,6 +15,9 @@ import 'fitur_panel.dart';
 import 'pulau_seru.dart';
 const agoraAppId='bc0cc1f5c7a9486894f7b100416d5c8f';
 int luckyWin=0;
+final musikSlot=AudioPlayer();
+void mulaiMusik(){try{musikSlot.setReleaseMode(ReleaseMode.loop);musikSlot.setVolume(0.35);musikSlot.play(AssetSource('musik_slot.wav'));}catch(_){}}
+void stopMusik(){try{musikSlot.stop();}catch(_){}}
 void cring(){try{AudioPlayer().play(AssetSource('cring.wav'));}catch(_){}}
 const agoraChannel='Kitsune-channel';
 int userIdKu=0;
@@ -119,6 +122,8 @@ title:const Text('Pemain boleh AUTO',style:TextStyle(color:Colors.white,fontWeig
 
 class SlotPage extends StatefulWidget{const SlotPage({super.key});@override State<SlotPage> createState()=>_SlotPageState();}
 class _SlotPageState extends State<SlotPage>{
+@override void initState(){super.initState();mulaiMusik();}
+@override void dispose(){stopMusik();super.dispose();}
 static const simbol=['🐯','🧧','🪙','🍊','🔔','💎','⭐'];
 static const bayar={'🐯':200,'🧧':50,'🪙':20,'🍊':10,'🔔':15,'💎':100,'⭐':5};
 List<String> hasil=['🐯','🧧','🪙','🍊','🔔','💎','🪙','🧧','🐯'];
@@ -167,7 +172,10 @@ boxShadow:[BoxShadow(color:Colors.amber.withOpacity(muter?0.9:0.45),blurRadius:m
 child:Container(padding:const EdgeInsets.all(8),decoration:BoxDecoration(color:const Color(0xFF7F1D1D),borderRadius:BorderRadius.circular(16)),
 child:GridView.count(crossAxisCount:3,shrinkWrap:true,physics:const NeverScrollableScrollPhysics(),
 mainAxisSpacing:6,crossAxisSpacing:6,childAspectRatio:0.92,
-children:[for(final h in hasil)Container(alignment:Alignment.center,
+children:[for(final h in hasil)Transform(
+transform:Matrix4.identity()..setEntry(3,2,0.0012)
+..rotateX(muter?((putaran%6)-3)*0.22:0),
+alignment:Alignment.center,child:Container(alignment:Alignment.center,
 decoration:BoxDecoration(borderRadius:BorderRadius.circular(12),
 gradient:const LinearGradient(begin:Alignment.topCenter,end:Alignment.bottomCenter,colors:[Color(0xFFFFFBEB),Color(0xFFFDE68A)])),
 child:Text(h,style:const TextStyle(fontSize:46)))]))),
