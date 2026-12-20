@@ -13,6 +13,7 @@ const agoraAppId='bc0cc1f5c7a9486894f7b100416d5c8f';
 const agoraChannel='Kitsune-channel';
 const supaUrl='https://dxgccarbzmnrldtkpyoe.supabase.co';
 const supaKey='sb_publishable_zPidsMExl837ql8wuf3GVQ_ro21R_iQ';
+String? liveIdAktif;
 Future<dynamic> supa(String method,String path,[Object? body])async{
 try{
 final c=HttpClient();
@@ -62,7 +63,7 @@ const Text('TOP UP DIAMOND',style:TextStyle(fontSize:18,fontWeight:FontWeight.bo
 ListTile(title:const Text('Rp10.000 = 9.600 💎'),trailing:ElevatedButton(onPressed:()async{setState(()=>diamond+=9600);(await SharedPreferences.getInstance()).setInt('diamond',diamond);Navigator.pop(context);},child:const Text('Beli'))),
 ListTile(title:const Text('Rp100.000 = 98.100 💎'),trailing:ElevatedButton(onPressed:()async{setState(()=>diamond+=98100);(await SharedPreferences.getInstance()).setInt('diamond',diamond);Navigator.pop(context);},child:const Text('Beli'))),
 const Text('Order asli WA: 082379846686')])));}
-Future<void> bukaRoom(Host h,bool isHost)async{String? liveId;if(isHost){final res=await supa('POST','hosts',{'nama':'Host$userId','judul':h.title,'penonton':0,'is_live':true,'channel':agoraChannel});if(res is List&&res.isNotEmpty)liveId=res.first['id'] as String?;}
+Future<void> bukaRoom(Host h,bool isHost)async{String? liveId;if(isHost){final res=await supa('POST','hosts',{'nama':'Host$userId','judul':h.title,'penonton':0,'is_live':true,'channel':agoraChannel});if(res is List&&res.isNotEmpty)liveId=res.first['id'] as String?;liveIdAktif=liveId;}
 final sisa=await Navigator.push<int>(context,MaterialPageRoute(builder:(_)=>LiveRoom(host:h,diamond:diamond,isHost:isHost)));if(liveId!=null)supa('PATCH','hosts?id=eq.$liveId',{'is_live':false});
 if(sisa!=null&&mounted){setState(()=>diamond=sisa);(await SharedPreferences.getInstance()).setInt('diamond',diamond);}}
 Widget homePage()=>Scaffold(
@@ -221,7 +222,7 @@ clientRoleType:widget.isHost?ClientRoleType.clientRoleBroadcaster:ClientRoleType
 publishCameraTrack:widget.isHost,publishMicrophoneTrack:widget.isHost,
 autoSubscribeVideo:true,autoSubscribeAudio:true));
 }catch(err){if(mounted)setState(()=>status='Gagal sambung: $err');}}
-@override void dispose(){timerMasuk?.cancel();engine?.leaveChannel();engine?.release();input.dispose();super.dispose();}
+@override void dispose(){if(widget.isHost&&liveIdAktif!=null)supa('PATCH','hosts?id=eq.$liveIdAktif',{'is_live':false});timerMasuk?.cancel();engine?.leaveChannel();engine?.release();input.dispose();super.dispose();}
 Widget videoArea(){
 final e=engine;
 if(e==null||!joined)return Center(child:Text(status,textAlign:TextAlign.center));
