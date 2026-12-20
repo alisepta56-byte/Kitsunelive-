@@ -52,7 +52,7 @@ class MainShell extends StatefulWidget{const MainShell({super.key});@override St
 class _MainShellState extends State<MainShell>{
 int tab=0;int diamond=9600;int userId=0;
 List<Host> hostsServer=[];List<Host> get hosts=>[...hostsServer,Host('Mimi',1284,'Live santai, request lagu'),Host('Rara',842,'PK jam 8 malam'),Host('Sinta',517,'Ngobrol bareng yuk'),Host('Dewi',296,'First live, support ya')];
-@override void initState(){super.initState();muatId();muatHosts();Timer.periodic(const Duration(seconds:10),(_){if(mounted)muatHosts();});}
+@override void initState(){super.initState();muatId();muatHosts();Timer.periodic(const Duration(seconds:3),(_){if(mounted)muatHosts();});}
 Future<void> muatHosts()async{final data=await supa('GET','hosts?is_live=eq.true&order=created_at.desc');if(data is List&&mounted)setState(()=>hostsServer=data.map((e)=>Host('${e['nama']??'Host'}',(e['penonton']??0) as int,'${e['judul']??''}')).toList());}Future<void> muatId()async{
 final prefs=await SharedPreferences.getInstance();
 int? id=prefs.getInt('user_id');diamond=prefs.getInt('diamond')??diamond;
