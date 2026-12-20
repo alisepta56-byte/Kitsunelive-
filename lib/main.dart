@@ -172,10 +172,7 @@ boxShadow:[BoxShadow(color:Colors.amber.withOpacity(muter?0.9:0.45),blurRadius:m
 child:Container(padding:const EdgeInsets.all(8),decoration:BoxDecoration(color:const Color(0xFF7F1D1D),borderRadius:BorderRadius.circular(16)),
 child:GridView.count(crossAxisCount:3,shrinkWrap:true,physics:const NeverScrollableScrollPhysics(),
 mainAxisSpacing:6,crossAxisSpacing:6,childAspectRatio:0.92,
-children:[for(final h in hasil)Transform(
-transform:Matrix4.identity()..setEntry(3,2,0.0012)
-..rotateX(muter?((putaran%6)-3)*0.22:0),
-alignment:Alignment.center,child:Container(alignment:Alignment.center,
+children:[for(final h in hasil)Container(alignment:Alignment.center,
 decoration:BoxDecoration(borderRadius:BorderRadius.circular(12),
 gradient:const LinearGradient(begin:Alignment.topCenter,end:Alignment.bottomCenter,colors:[Color(0xFFFFFBEB),Color(0xFFFDE68A)])),
 child:Text(h,style:const TextStyle(fontSize:46)))]))),
