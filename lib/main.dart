@@ -230,7 +230,7 @@ Widget halamanFitur(String label)=>Builder(builder:(context){
 
 int ketukId=0;
 Future<void> jadikanId6666()async{
-  if(!sayaAdmin||userIdKu==6666)return;
+  if(!sayaAdmin)return;
   final lama=userIdKu;
   final cek=await supa('GET','saldo?id=eq.6666&select=id');
   if(cek is List&&cek.isEmpty){
