@@ -121,7 +121,7 @@ title:const Text('Pemain boleh AUTO',style:TextStyle(color:Colors.white,fontWeig
 ]));}
 
 class SlotPage extends StatefulWidget{const SlotPage({super.key});@override State<SlotPage> createState()=>_SlotPageState();}
-class _SlotPageState extends State<SlotPage>{
+class _SlotPageState extends State<SlotPage>{int putaran=0;
 @override void initState(){super.initState();mulaiMusik();}
 @override void dispose(){stopMusik();super.dispose();}
 static const simbol=['🐯','🧧','🪙','🍊','🔔','💎','⭐'];
@@ -260,7 +260,7 @@ MaterialPageRoute(builder:(_)=>const SlotPanel())),
 icon:const Icon(Icons.settings,color:Color(0xFFFFD700)))]),
 const Center(child:Text('🌿 Jungle',style:TextStyle(fontSize:44,
 fontWeight:FontWeight.w900,color:Color(0xFF84CC16),
-shadows:[Shadow(color:Colors.black,offset:Offset(2,3))]))),
+shadows:[Shadow(color:Colors.black,offset:Offset(2,3))])]))),
 const Center(child:Text('Hunt',style:TextStyle(fontSize:44,height:0.9,
 fontWeight:FontWeight.w900,color:Color(0xFFFACC15),
 shadows:[Shadow(color:Colors.black,offset:Offset(2
