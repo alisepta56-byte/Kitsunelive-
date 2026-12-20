@@ -11,6 +11,24 @@ import 'package:shared_preferences/shared_preferences.dart' hide Column, InkWell
 import 'fitur_panel.dart';
 const agoraAppId='bc0cc1f5c7a9486894f7b100416d5c8f';
 const agoraChannel='Kitsune-channel';
+const supaUrl='https://dxgccarbzmnrldtkpyoe.supabase.co';
+const supaKey='sb_publishable_zPidsMExl837ql8wuf3GVQ_ro21R_iQ';
+Future<dynamic> supa(String method,String path,[Object? body])async{
+try{
+final c=HttpClient();
+final r=await c.openUrl(method,Uri.parse('$supaUrl/rest/v1/$path'));
+r.headers.set('apikey',supaKey);
+r.headers.set('Authorization','Bearer $supaKey');
+r.headers.set('Content-Type','application/json');
+r.headers.set('Prefer','return=representation');
+if(body!=null)r.write(jsonEncode(body));
+final resp=await r.close();
+final txt=await resp.transform(utf8.decoder).join();
+c.close();
+return txt.isEmpty?null:jsonDecode(txt);
+}catch(_){return null;}
+}
+
 final namaProfil=ValueNotifier<String>('KITSUNE');
 String bioProfil='Halo, aku suka live!';
 
@@ -32,9 +50,9 @@ const List<List<double>> efekMatriks=[
 class MainShell extends StatefulWidget{const MainShell({super.key});@override State<MainShell> createState()=>_MainShellState();}
 class _MainShellState extends State<MainShell>{
 int tab=0;int diamond=9600;int userId=0;
-final hosts=const[Host('Mimi',1284,'Live santai, request lagu'),Host('Rara',842,'PK jam 8 malam'),Host('Sinta',517,'Ngobrol bareng yuk'),Host('Dewi',296,'First live, support ya')];
-@override void initState(){super.initState();muatId();}
-Future<void> muatId()async{
+List<Host> hostsServer=[];List<Host> get hosts=>[...hostsServer,Host('Mimi',1284,'Live santai, request lagu'),Host('Rara',842,'PK jam 8 malam'),Host('Sinta',517,'Ngobrol bareng yuk'),Host('Dewi',296,'First live, support ya')];
+@override void initState(){super.initState();muatId();muatHosts();Timer.periodic(const Duration(seconds:10),(_){if(mounted)muatHosts();});}
+Future<void> muatHosts()async{final data=await supa('GET','hosts?is_live=eq.true&order=created_at.desc');if(data is List&&mounted)setState(()=>hostsServer=data.map((e)=>Host('${e['nama']??'Host'}',(e['penonton']??0) as int,'${e['judul']??''}')).toList());}Future<void> muatId()async{
 final prefs=await SharedPreferences.getInstance();
 int? id=prefs.getInt('user_id');diamond=prefs.getInt('diamond')??diamond;
 if(id==null){id=10000000+Random().nextInt(90000000);await prefs.setInt('user_id',id);}
@@ -44,8 +62,8 @@ const Text('TOP UP DIAMOND',style:TextStyle(fontSize:18,fontWeight:FontWeight.bo
 ListTile(title:const Text('Rp10.000 = 9.600 💎'),trailing:ElevatedButton(onPressed:()async{setState(()=>diamond+=9600);(await SharedPreferences.getInstance()).setInt('diamond',diamond);Navigator.pop(context);},child:const Text('Beli'))),
 ListTile(title:const Text('Rp100.000 = 98.100 💎'),trailing:ElevatedButton(onPressed:()async{setState(()=>diamond+=98100);(await SharedPreferences.getInstance()).setInt('diamond',diamond);Navigator.pop(context);},child:const Text('Beli'))),
 const Text('Order asli WA: 082379846686')])));}
-Future<void> bukaRoom(Host h,bool isHost)async{
-final sisa=await Navigator.push<int>(context,MaterialPageRoute(builder:(_)=>LiveRoom(host:h,diamond:diamond,isHost:isHost)));
+Future<void> bukaRoom(Host h,bool isHost)async{String? liveId;if(isHost){final res=await supa('POST','hosts',{'nama':'Host$userId','judul':h.title,'penonton':0,'is_live':true,'channel':agoraChannel});if(res is List&&res.isNotEmpty)liveId=res.first['id'] as String?;}
+final sisa=await Navigator.push<int>(context,MaterialPageRoute(builder:(_)=>LiveRoom(host:h,diamond:diamond,isHost:isHost)));if(liveId!=null)supa('PATCH','hosts?id=eq.$liveId',{'is_live':false});
 if(sisa!=null&&mounted){setState(()=>diamond=sisa);(await SharedPreferences.getInstance()).setInt('diamond',diamond);}}
 Widget homePage()=>Scaffold(
 backgroundColor:const Color(0xFF0D0A1A),
