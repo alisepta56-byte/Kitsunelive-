@@ -136,7 +136,7 @@ Padding(padding:const EdgeInsets.only(right:10),child:InkWell(onTap:()=>Navigato
 ]),
 body:Stack(children:[Column(children:[
 SizedBox(height:46,child:ListView(scrollDirection:Axis.horizontal,padding:const EdgeInsets.symmetric(horizontal:12),children:['Semua','Musik','Ngobrol','PK','Game','Tari'].map((t)=>Padding(padding:const EdgeInsets.only(right:8),child:Container(padding:const EdgeInsets.symmetric(horizontal:18,vertical:10),decoration:BoxDecoration(borderRadius:BorderRadius.circular(16),color:t=='Semua'?null:Colors.white,gradient:t=='Semua'?const LinearGradient(colors:[Color(0xFFFF5C8A),Color(0xFFFF8A3D)]):null,border:Border.all(color:const Color(0xFFFFD6E4))),child:Text(t,style:TextStyle(color:t=='Semua'?Colors.white:const Color(0xFF555770),fontWeight:FontWeight.bold))))).toList())),
-Container(margin:const EdgeInsets.fromLTRB(12,10,12,4),padding:const EdgeInsets.all(16),decoration:BoxDecoration(borderRadius:BorderRadius.circular(20),gradient:const LinearGradient(colors:[Color(0xFFFFD6E8),Color(0xFFFF9EC4),Color(0xFFFFC7DA)])),child:Row(children:[Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[const Text('EVENT',style:TextStyle(color:Color(0xFFFF8A3D),fontWeight:FontWeight.w900,letterSpacing:2,fontSize:11)),const Text('PK ARENA',style:TextStyle(color:Colors.white,fontWeight:FontWeight.w900,fontSize:26,fontStyle:FontStyle.italic)),const Text('MALAM INI',style:TextStyle(color:Color(0xFFFF2E7E),fontWeight:FontWeight.w900,fontSize:15)),const SizedBox(height:8),Container(padding:const EdgeInsets.symmetric(horizontal:14,vertical:7),decoration:BoxDecoration(borderRadius:BorderRadius.circular(20),gradient:const LinearGradient(colors:[Color(0xFFFF2E7E),Color(0xFFFF8A3D)])),child:const Text('Ikut Sekarang >',style:TextStyle(color:Colors.white,fontWeight:FontWeight.bold,fontSize:12)))])),Row(mainAxisSize:MainAxisSize.min,children:[LogoRubah(ukuran:72),Text('🏆',style:TextStyle(fontSize:52))])])),
+InkWell(onTap:()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>const DaftarHostPage())),child:Container(margin:const EdgeInsets.fromLTRB(12,10,12,4),child:ClipRRect(borderRadius:BorderRadius.circular(20),child:Image.asset('assets/images/banner_join_host.jpg',width:double.infinity,fit:BoxFit.cover)))),
 Expanded(child:hosts.isEmpty?const Center(child:Text('Belum ada host live.\nJadilah yang pertama, tekan GO LIVE 🦊',textAlign:TextAlign.center,style:TextStyle(fontSize:16,color:Color(0xFF555770)))):GridView.builder(
 padding:const EdgeInsets.all(12),
 gridDelegate:const SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount:2,childAspectRatio:0.78,crossAxisSpacing:12,mainAxisSpacing:12),
@@ -745,4 +745,46 @@ class _RubahPainter extends CustomPainter{
   c.drawArc(Rect.fromCenter(center:Offset(w*0.545,h*0.83),width:w*0.11,height:h*0.09),0.7,2.2,false,mulut);
 }
 @override bool shouldRepaint(covariant CustomPainter oldDelegate)=>false;
+}
+class DaftarHostPage extends StatefulWidget{const DaftarHostPage({super.key});@override State<DaftarHostPage> createState()=>_DaftarHostPageState();}
+class _DaftarHostPageState extends State<DaftarHostPage>{
+ final namaC=TextEditingController();final waC=TextEditingController();
+ File? selfie;File? ktp;bool proses=false;bool selesai=false;
+ Future<void> ambil(bool isSelfie)async{
+  final x=await ImagePicker().pickImage(source:ImageSource.camera,preferredCameraDevice:isSelfie?CameraDevice.front:CameraDevice.rear,imageQuality:70,maxWidth:1000);
+  if(x!=null)setState((){if(isSelfie)selfie=File(x.path);else ktp=File(x.path);});
+ }
+ bool get lengkap=>namaC.text.trim().isNotEmpty&&waC.text.trim().length>=9&&selfie!=null&&ktp!=null;
+ Future<void> kirim()async{
+  setState(()=>proses=true);
+  final s=await unggahFotoServer(selfie!.path);
+  final k=await unggahFotoServer(ktp!.path);
+  final r=await supa('POST','pendaftaran_host',{'user_id':Supabase.instance.client.auth.currentUser?.id??'','nama':namaC.text.trim(),'wa':waC.text.trim(),'foto_selfie':s,'foto_ktp':k,'status':'pending'});
+  if(!mounted)return;
+  setState((){proses=false;if(r!=null)selesai=true;});
+  if(r==null)ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('Gagal kirim, coba lagi ya')));
+ }
+ Widget kotak(String judul,String sub,File? f,IconData ikon,VoidCallback tap)=>Expanded(child:InkWell(onTap:tap,child:Container(height:150,decoration:BoxDecoration(color:Colors.white,borderRadius:BorderRadius.circular(16),border:Border.all(color:Colors.pink.shade200,width:2)),child:f!=null?ClipRRect(borderRadius:BorderRadius.circular(14),child:Stack(fit:StackFit.expand,children:[Image.file(f,fit:BoxFit.cover),const Positioned(top:6,right:6,child:CircleAvatar(backgroundColor:Colors.green,radius:14,child:Icon(Icons.check,color:Colors.white,size:16)))])):Column(mainAxisAlignment:MainAxisAlignment.center,children:[Icon(ikon,size:42,color:Colors.pink),const SizedBox(height:8),Text(judul,style:const TextStyle(fontWeight:FontWeight.bold)),Text(sub,style:const TextStyle(fontSize:11,color:Colors.grey),textAlign:TextAlign.center)]))));
+ Widget rank(String a,String b,Color c)=>Container(margin:const EdgeInsets.only(bottom:8),padding:const EdgeInsets.symmetric(horizontal:14,vertical:12),decoration:BoxDecoration(color:c,borderRadius:BorderRadius.circular(12)),child:Row(mainAxisAlignment:MainAxisAlignment.spaceBetween,children:[Text(a,style:const TextStyle(fontWeight:FontWeight.bold)),Text('💎 $b/menit',style:const TextStyle(fontWeight:FontWeight.bold,fontSize:16))]));
+ @override Widget build(BuildContext context)=>Scaffold(backgroundColor:const Color(0xFFFFF0F6),appBar:AppBar(backgroundColor:Colors.pink,foregroundColor:Colors.white,title:const Text('Jadi Host Kitsune')),body:selesai?const Center(child:Padding(padding:EdgeInsets.all(24),child:Column(mainAxisSize:MainAxisSize.min,children:[Icon(Icons.check_circle,color:Colors.green,size:80),SizedBox(height:16),Text('Pendaftaran terkirim!',style:TextStyle(fontSize:22,fontWeight:FontWeight.bold)),SizedBox(height:8),Text('Lagi dicek admin. Hasilnya dikabari lewat WhatsApp ya.',textAlign:TextAlign.center)]))):ListView(padding:const EdgeInsets.all(16),children:[
+  ClipRRect(borderRadius:BorderRadius.circular(16),child:Image.asset('assets/images/banner_join_host.jpg')),
+  const SizedBox(height:16),
+  const Text('Dapat Diamond Per Menit',style:TextStyle(fontSize:20,fontWeight:FontWeight.bold)),
+  const Text('Makin tinggi rank, makin besar penghasilanmu!'),
+  const SizedBox(height:12),
+  rank('🏆 Rank 1-10','300',Colors.orange.shade100),
+  rank('🥈 Rank 11-20','100',Colors.purple.shade100),
+  rank('🥉 Lainnya','50',Colors.pink.shade100),
+  Container(padding:const EdgeInsets.all(12),decoration:BoxDecoration(color:Colors.amber.shade100,borderRadius:BorderRadius.circular(12)),child:const Text('🕐 Jam 18.00-00.00, maks 2 jam per hari',textAlign:TextAlign.center,style:TextStyle(fontWeight:FontWeight.bold))),
+  const SizedBox(height:16),
+  TextField(controller:namaC,onChanged:(_)=>setState((){}),decoration:const InputDecoration(labelText:'Nama Lengkap *',filled:true,fillColor:Colors.white,border:OutlineInputBorder())),
+  const SizedBox(height:12),
+  TextField(controller:waC,onChanged:(_)=>setState((){}),keyboardType:TextInputType.phone,decoration:const InputDecoration(labelText:'Nomor WhatsApp *',hintText:'Contoh: 081234567890',filled:true,fillColor:Colors.white,border:OutlineInputBorder())),
+  const SizedBox(height:16),
+  Row(children:[kotak('Verifikasi Wajah','Selfie kamera langsung',selfie,Icons.face,()=>ambil(true)),const SizedBox(width:12),kotak('Foto KTP','Foto KTP yang jelas',ktp,Icons.badge,()=>ambil(false))]),
+  const SizedBox(height:20),
+  SizedBox(height:54,child:ElevatedButton(onPressed:lengkap&&!proses?kirim:null,style:ElevatedButton.styleFrom(backgroundColor:Colors.pink,foregroundColor:Colors.white),child:Text(proses?'Mengirim...':'Kirim Pendaftaran →',style:const TextStyle(fontSize:17,fontWeight:FontWeight.bold)))),
+  const SizedBox(height:10),
+  const Text('Data kamu hanya digunakan untuk verifikasi host.',textAlign:TextAlign.center,style:TextStyle(fontSize:11,color:Colors.grey)),
+ ]));
 }
