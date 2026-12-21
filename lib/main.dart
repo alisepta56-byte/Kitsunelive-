@@ -21,23 +21,36 @@ Future<void> mulaiMusikJungle()async{try{await musikSlot.stop();await jungleMusi
 void stopMusik(){try{musikSlot.stop();}catch(_){}}
 final jungleMusik=AudioPlayer();
 final volumeMusik = ValueNotifier<double>(0.6);
+final volumeSuara = ValueNotifier<double>(1.0);
 Future<void> aturVolumeMusik(double v) async {
   volumeMusik.value = v;
   try { await musikSlot.setVolume(v); } catch (_) {}
   try { await jungleMusik.setVolume(v); } catch (_) {}
 }
 Widget tombolSpeaker() {
-  return ValueListenableBuilder<double>(
-    valueListenable: volumeMusik,
-    builder: (_, v, __) => IconButton(
-      icon: Icon(v == 0 ? Icons.volume_off : (v < 0.5 ? Icons.volume_down : Icons.volume_up), color: Colors.amber, size: 28),
-      onPressed: () => aturVolumeMusik(v == 0 ? 0.6 : (v > 0.3 ? 0.25 : 0)),
-    ),
-  );
+  return Builder(builder: (ctx) => IconButton(
+    icon: const Icon(Icons.volume_up, color: Colors.amber, size: 28),
+    onPressed: () => showDialog(context: ctx, builder: (_) => AlertDialog(
+      title: const Text('Pengaturan'),
+      content: Column(mainAxisSize: MainAxisSize.min, children: [
+        const Align(alignment: Alignment.centerLeft, child: Text('Suara')),
+        ValueListenableBuilder<double>(valueListenable: volumeSuara,
+          builder: (_, v, __) => Row(children: [
+            Expanded(child: Slider(value: v, onChanged: (x) => volumeSuara.value = x)),
+            Text('${(v*100).round()}')])),
+        const Align(alignment: Alignment.centerLeft, child: Text('Musik')),
+        ValueListenableBuilder<double>(valueListenable: volumeMusik,
+          builder: (_, v, __) => Row(children: [
+            Expanded(child: Slider(value: v, onChanged: (x) => aturVolumeMusik(x))),
+            Text('${(v*100).round()}')])),
+      ]),
+      actions: [TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Tutup'))],
+    )),
+  ));
 }
 
 void cring(){try{AudioPlayer().play(AssetSource('cring.wav'));}catch(_){}}
-Future<void> bunyiSlot(double rate,double vol)async{try{final p=AudioPlayer();await p.setVolume(vol);await p.setPlaybackRate(rate);await p.play(AssetSource('cring.wav'));p.onPlayerComplete.listen((_)=>p.dispose());}catch(_){}}
+Future<void> bunyiSlot(double rate,double vol)async{try{final p=AudioPlayer();await p.setVolume(vol*volumeSuara.value);await p.setPlaybackRate(rate);await p.play(AssetSource('cring.wav'));p.onPlayerComplete.listen((_)=>p.dispose());}catch(_){}}
 Future<void> suaraMenang(int menang,int taruhan)async{
 if(menang<=0)return;
 if(menang>=taruhan*50){for(int i=0;i<8;i++){bunyiSlot(0.8+i*0.15,1);await Future.delayed(const Duration(milliseconds:180));}}
@@ -291,19 +304,20 @@ TextButton(onPressed:()=>setState(()=>taruhan=5000),child:const Text('👑 MAX B
 class JunglePage extends StatefulWidget{const JunglePage({super.key});
 @override State<JunglePage> createState()=>_JunglePageState();}
 class _JunglePageState extends State<JunglePage>{
-@override void initState(){super.initState();mulaiMusikJungle();muatPanelServer().then((_){if(mounted)setState((){});});try{jungleMusik.setReleaseMode(ReleaseMode.loop);jungleMusik.setVolume(0.4);jungleMusik.play(AssetSource('jungle.wav'));}catch(_){}}
+@override void initState(){super.initState();mulaiMusikJungle();ambilJackpot();muatPanelServer().then((_){if(mounted)setState((){});});try{jungleMusik.setReleaseMode(ReleaseMode.loop);jungleMusik.setVolume(0.4);jungleMusik.play(AssetSource('jungle.wav'));}catch(_){}}
 @override void dispose(){try{jungleMusik.stop();}catch(_){}super.dispose();}
 static const simbol=['10','J','Q','K','A','singa','gorila','buaya','badak','gajah','WILD'];
 static const bayar={'10':3,'J':3,'Q':4,'K':6,'A':5,'singa':100,'gorila':50,'buaya':15,'badak':20,'gajah':25,'WILD':100};
 List<String> hasil=['A','J','Q','WILD','K','badak','badak','A','Q','gorila','A','buaya','buaya','J','K'];
 int taruhan=150;int menang=0;bool muter=false;bool turbo=false;int spinKe=0;bool antisipasi=false;
 int jackpot=195125;
+Future<void> ambilJackpot()async{try{final r=await Supabase.instance.client.from('jackpot_pool').select('jumlah').eq('id',1).maybeSingle();if(r!=null&&mounted)setState(()=>jackpot=(r['jumlah'] as num).toInt());}catch(_){}}
 Future<void> spin()async{if(muter||!slotNyala)return;
 if(berlianMerahKu<taruhan){ScaffoldMessenger.of(context).showSnackBar(
 const SnackBar(content:Text('Berlian merah tidak cukup, tukar dulu')));return;}
 int menangServer=0;int saldoServer=berlianMerahKu;
 try{final rs=await Supabase.instance.client.rpc('spin_game',params:{'p_game':'jungle','p_bet':taruhan});
-menangServer=(rs['menang'] as num).toInt();saldoServer=(rs['saldo'] as num).toInt();
+menangServer=(rs['menang'] as num).toInt();saldoServer=(rs['saldo'] as num).toInt();if(rs['jackpot']!=null)jackpot=(rs['jackpot'] as num).toInt();
 }catch(e){if(mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text('Spin gagal: $e')));return;}
 final r=Random();List<String> h;
 if(menangServer>0){
@@ -316,7 +330,7 @@ for(int col=0;col<panjang;col++)h[baris*5+col]=(col==1&&r.nextBool())?'WILD':sWi
 h=[for(int i=0;i<15;i++)simbol[r.nextInt(10)]];
 for(int baris=0;baris<3;baris++){if(h[baris*5]==h[baris*5+1]&&h[baris*5+1]==h[baris*5+2])h[baris*5+2]=simbol[(simbol.indexOf(h[baris*5])+1)%10];}}
 antisipasi=menangServer>=taruhan*10;
-setState((){muter=true;menang=0;hasil=h;spinKe++;berlianMerahKu=saldoServer-menangServer;jackpot+=taruhan~/10;});bunyiSlot(0.5,0.7);suaraKolomBerhenti(5,turbo,antisipasi);
+setState((){muter=true;menang=0;hasil=h;spinKe++;berlianMerahKu=saldoServer-menangServer;});bunyiSlot(0.5,0.7);suaraKolomBerhenti(5,turbo,antisipasi);
 await Future.delayed(Duration(milliseconds:(turbo?1150:2150)+(antisipasi?1300:0)));
 if(!mounted)return;
 setState((){menang=menangServer;berlianMerahKu=saldoServer;muter=false;antisipasi=false;});
