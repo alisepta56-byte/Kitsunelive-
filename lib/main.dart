@@ -41,7 +41,7 @@ class _MainPageState extends State<MainPage> {
   void toast(String s) => ScaffoldMessenger.of(context)
       .showSnackBar(SnackBar(content: Text(s), duration: const Duration(seconds: 2)));
 
-  void open(String title, [String body = '']) => Navigator.push(
+  void open(String title, [String body = '']) => title=='Game' ? Navigator.push(context, MaterialPageRoute(builder: (_) => const GameHubPage())) : Navigator.push(
         context,
         MaterialPageRoute(builder: (_) => SimplePage(title: title, body: body)),
       );
@@ -50,7 +50,22 @@ class _MainPageState extends State<MainPage> {
   Widget build(BuildContext context) {
     final pages = [
       HomePage(open: open, toast: toast),
-      ExplorePage(open: open, toast: toast),
+      ExplorePage(open: open, toast: toast),python3 - << 'PY'
+      import pathlib,re
+      p=pathlib.Path('lib/main.dart');s=p.read_text()
+      s=re.sub(r"l=='Game' \? Navigator\.push\(context, MaterialPageRoute\(builder: \(_\) => const GameHubPage\(\)\)\) : ",'',s)
+      s=s.replace("void open(String title, [String body = '']) => Navigator.push(",
+      "void open(String title, [String body = '']) => title=='Game' ? Navigator.push(context, MaterialPageRoute(builder: (_) => const GameHubPage())) : Navigator.push(",1)
+      if "export 'game.dart'" not in s:
+       s=s.replace("import 'game.dart' as g;","import 'game.dart' as g;\nexport 'game.dart';",1)
+       p.write_text(s)
+       q=pathlib.Path('lib/game.dart');t=q.read_text().splitlines()
+       print(364,t[363])
+       t[363]=t[363].replace('])));}',']]))));}')
+       q.write_text('\n'.join(t)+'\n')
+       print('OK')
+       PY
+       git add lib/main.dart lib/game.dart; git commit -m "fix game context kurung"; git push
       GoLivePage(toast: toast),
       ChatPage(toast: toast),
       ProfilePage(
@@ -241,7 +256,7 @@ class ProfilePage extends StatelessWidget {
 
   Widget stat(IconData i, String n, String l) => Expanded(
         child: GestureDetector(
-          onTap: () => l=='Game' ? Navigator.push(context, MaterialPageRoute(builder: (_) => const GameHubPage())) : open(l, 'Daftar $l kamu tampil di sini.'),
+          onTap: () => open(l, 'Daftar $l kamu tampil di sini.'),
           child: Column(children: [
             Icon(i, color: const Color(0xFFC77DFF)),
             Text(n, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
@@ -298,7 +313,7 @@ class ProfilePage extends StatelessWidget {
 
   Widget menu(IconData i, String l) => Expanded(
         child: GestureDetector(
-          onTap: () => l=='Game' ? Navigator.push(context, MaterialPageRoute(builder: (_) => const GameHubPage())) : open(l, 'Halaman $l Kitsune Live.'),
+          onTap: () => open(l, 'Halaman $l Kitsune Live.'),
           child: Column(children: [
             Container(width: 54, height: 54,
                 decoration: BoxDecoration(shape: BoxShape.circle, color: purple.withOpacity(0.25),
@@ -317,7 +332,7 @@ class ProfilePage extends StatelessWidget {
           Text(r, style: const TextStyle(color: Colors.white54, fontSize: 12)),
           const Icon(Icons.chevron_right, color: Colors.white38),
         ]),
-        onTap: () => l=='Game' ? Navigator.push(context, MaterialPageRoute(builder: (_) => const GameHubPage())) : open(l, r),
+        onTap: () => open(l, r),
       );
 }
 

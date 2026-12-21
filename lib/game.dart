@@ -361,7 +361,7 @@ child:Text(muter?'...':'SPIN',style:const TextStyle(color:Colors.white,fontSize:
 const SizedBox(height:10),
 Text('3 sama dari kiri menang, WILD ganti simbol apa aja, 3 WILD = JACKPOT',
 textAlign:TextAlign.center,style:TextStyle(color:Colors.white70)),
-])));}
+]]))));}
 
 
 int berlianMerahKu=0;
