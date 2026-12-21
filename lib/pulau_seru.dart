@@ -1,4 +1,4 @@
-import 'game.dart';
+import 'game.dart' hide TukarPage, SlotPage, JunglePage;
 import 'main.dart';
 
 import 'dart:async';
