@@ -46,7 +46,7 @@ else if(menang>=taruhan*10){for(int i=0;i<4;i++){bunyiSlot(1+i*0.2,0.95);await F
 else{bunyiSlot(1.2,0.9);await Future.delayed(const Duration(milliseconds:250));bunyiSlot(1.5,0.9);}}
 Future<void> suaraKolomBerhenti(int jumlahKolom,bool turbo,bool antisipasi)async{
 for(int i=0;i<jumlahKolom;i++){
-await Future.delayed(Duration(milliseconds:i==0?(turbo?650:1250):(turbo?150:240)));
+await Future.delayed(Duration(milliseconds:jumlahKolom==5?(i==0?(turbo?550:1150):(turbo?110:300)):(i==0?(turbo?650:1250):(turbo?150:240))));
 bunyiSlot(0.7+i*0.18,0.65);}
 if(antisipasi){for(int i=0;i<5;i++){await Future.delayed(const Duration(milliseconds:240));bunyiSlot(0.55+i*0.22,0.8);}}}
 
@@ -177,7 +177,7 @@ errorBuilder:(_,__,___)=>Text(h,style:TextStyle(fontSize:uk*0.4,color:Colors.whi
 class ReelKolom extends StatefulWidget{
 final List<String> simbol;final List<String> akhir;final int spinKe;
 final int durasiMs;final bool antisipasi;final double tinggiSel;final Color latar;
-const ReelKolom({super.key,required this.simbol,required this.akhir,required this.spinKe,required this.durasiMs,this.antisipasi=false,required this.tinggiSel,required this.latar});
+final bool jungle;const ReelKolom({this.jungle=false,super.key,required this.simbol,required this.akhir,required this.spinKe,required this.durasiMs,this.antisipasi=false,required this.tinggiSel,required this.latar});
 @override State<ReelKolom> createState()=>_ReelKolomState();}
 class _ReelKolomState extends State<ReelKolom> with SingleTickerProviderStateMixin{
 late final AnimationController c=AnimationController(vsync:this);
@@ -198,7 +198,7 @@ decoration:BoxDecoration(color:widget.latar,borderRadius:BorderRadius.circular(1
 border:Border.all(color:widget.antisipasi&&jalan?const Color(0xFFFFD700):Colors.transparent,width:3),
 boxShadow:widget.antisipasi&&jalan?[const BoxShadow(color:Colors.amber,blurRadius:18)]:null),
 child:AnimatedBuilder(animation:c,builder:(_,__){
-final t=const Cubic(0.12,0.82,0.08,1.03).transform(c.value.clamp(0.0,1.0));
+final t=(widget.jungle?const Cubic(0.18,0.85,0.22,1.12):const Cubic(0.12,0.82,0.08,1.03)).transform(c.value.clamp(0.0,1.0));
 return Transform.translate(offset:Offset(0,-total*t),
 child:Column(children:[for(final h in strip)SizedBox(height:widget.tinggiSel,
 child:Center(child:simbolGambar(h,widget.tinggiSel*0.92)))]));}));}}
@@ -351,8 +351,8 @@ Container(padding:const EdgeInsets.all(8),
 decoration:BoxDecoration(color:const Color(0xFF451A03),borderRadius:BorderRadius.circular(18),
 border:Border.all(color:const Color(0xFFD97706),width:5)),
 child:Row(children:[for(int col=0;col<5;col++)Expanded(child:Padding(padding:const EdgeInsets.symmetric(horizontal:2),
-child:ReelKolom(simbol:simbol,akhir:[hasil[col],hasil[col+5],hasil[col+10]],spinKe:spinKe,
-durasiMs:(turbo?650:1250)+col*220,antisipasi:antisipasi&&col>=3,tinggiSel:78,latar:Colors.brown.shade800)))])),
+child:ReelKolom(jungle:true,simbol:simbol,akhir:[hasil[col],hasil[col+5],hasil[col+10]],spinKe:spinKe,
+durasiMs:(turbo?550:1150)+col*(turbo?110:300),antisipasi:antisipasi&&col>=3,tinggiSel:78,latar:Colors.brown.shade800)))])),
 const SizedBox(height:12),
 Container(padding:const EdgeInsets.symmetric(vertical:8),alignment:Alignment.center,
 decoration:BoxDecoration(color:Colors.blue.shade900,borderRadius:BorderRadius.circular(16)),
