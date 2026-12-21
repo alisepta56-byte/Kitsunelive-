@@ -307,10 +307,12 @@ suaraMenang(menangServer,taruhan);}
 Color warna(String x)=>x=='A'?Colors.red.shade400:x=='J'?Colors.green.shade400:
 x=='Q'?Colors.pink.shade300:x=='K'?Colors.blue.shade300:Colors.white;
 
+
 @override Widget build(BuildContext context)=>Scaffold(
+body:Container(decoration:const BoxDecoration(image:DecorationImage(image:AssetImage('assets/jungle_bg.webp'),fit:BoxFit.cover)),
 
 
-body:SafeArea(child:ListView(padding:const EdgeInsets.all(12),children:[
+child:SafeArea(child:ListView(padding:const EdgeInsets.all(12),children:[
 Row(children:[IconButton(onPressed:()=>Navigator.pop(context),
 icon:const Icon(Icons.arrow_back,color:Colors.white)),
 Container(padding:const EdgeInsets.symmetric(horizontal:12,vertical:6),
@@ -360,7 +362,6 @@ child:Text(muter?'...':'SPIN',style:const TextStyle(color:Colors.white,fontSize:
 const SizedBox(height:10),
 Text('3 sama dari kiri menang, WILD ganti simbol apa aja, 3 WILD = JACKPOT',
 textAlign:TextAlign.center,style:TextStyle(color:Colors.white70)),
-])));}
 
 
 int berlianMerahKu=0;
