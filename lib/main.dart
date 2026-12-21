@@ -50,22 +50,7 @@ class _MainPageState extends State<MainPage> {
   Widget build(BuildContext context) {
     final pages = [
       HomePage(open: open, toast: toast),
-      ExplorePage(open: open, toast: toast),python3 - << 'PY'
-      import pathlib,re
-      p=pathlib.Path('lib/main.dart');s=p.read_text()
-      s=re.sub(r"l=='Game' \? Navigator\.push\(context, MaterialPageRoute\(builder: \(_\) => const GameHubPage\(\)\)\) : ",'',s)
-      s=s.replace("void open(String title, [String body = '']) => Navigator.push(",
-      "void open(String title, [String body = '']) => title=='Game' ? Navigator.push(context, MaterialPageRoute(builder: (_) => const GameHubPage())) : Navigator.push(",1)
-      if "export 'game.dart'" not in s:
-       s=s.replace("import 'game.dart' as g;","import 'game.dart' as g;\nexport 'game.dart';",1)
-       p.write_text(s)
-       q=pathlib.Path('lib/game.dart');t=q.read_text().splitlines()
-       print(364,t[363])
-       t[363]=t[363].replace('])));}',']]))));}')
-       q.write_text('\n'.join(t)+'\n')
-       print('OK')
-       PY
-       git add lib/main.dart lib/game.dart; git commit -m "fix game context kurung"; git push
+      ExplorePage(open: open, toast: toast),
       GoLivePage(toast: toast),
       ChatPage(toast: toast),
       ProfilePage(
