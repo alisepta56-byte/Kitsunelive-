@@ -812,6 +812,7 @@ Row(children:[Expanded(child:profilSaldo(Icons.diamond,'Berlian','$diamond',topU
 const SizedBox(height:12),
 profilBanner(context,'assets/kitsune_agency.jpg','REKRUT AGENSI','','Ajak host favoritmu & raih komisi hingga 30%','Gabung Sekarang',()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>halamanFitur('Rekrut Host')))),
 const SizedBox(height:12),
+InkWell(onTap:()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>halamanFitur('Rekrut Host'))),child:Container(padding:const EdgeInsets.all(16),decoration:BoxDecoration(borderRadius:BorderRadius.circular(16),gradient:const LinearGradient(colors:[Color(0xFFFF4081),Color(0xFFFF7A18)])),child:const Row(children:[
 Expanded(child:Text('🎙️ Rekrut Host\nLive dan dapatkan penghasilan',style:TextStyle(fontWeight:FontWeight.bold))),Icon(Icons.arrow_forward_ios)]))),
 const SizedBox(height:8),menuAgency(),const SizedBox(height:12),
 Container(padding:const EdgeInsets.symmetric(vertical:14),decoration:profilBox(),child:Column(children:[
