@@ -29,32 +29,21 @@ Future<void> aturVolumeMusik(double v) async {
 }
 
 Widget tombolAturanJungle(){
- return Builder(builder:(ctx)=>IconButton(
-  icon:const Icon(Icons.help_outline,color:Colors.amber,size:28),
+ return Builder(builder:(ctx)=>IconButton(padding:EdgeInsets.zero,constraints:const BoxConstraints(minWidth:36,minHeight:36),
+  icon:const Icon(Icons.help_outline,color:Colors.amber,size:24),
   onPressed:()=>showDialog(context:ctx,builder:(_)=>AlertDialog(
-   title:const Text('Aturan Jungle Hunt'),
-   content:const SingleChildScrollView(child:Text(
-    'Cara main\n'
-    'Pilih taruhan, tekan SPIN. Kolom berhenti satu-satu dari kiri ke kanan.\n\n'
-    'Pembayaran\n'
-    'Menang biasa  x2 taruhan\n'
-    'Menang besar  x5 taruhan\n'
-    'BIG WIN       x10 taruhan\n'
-    'MEGA WIN      x25 taruhan\n'
-    'JACKPOT       x100 + seluruh kolam jackpot\n\n'
-    'Kolam Jackpot\n'
-    'Setiap spin kalah, 10% taruhan masuk kolam.\n'
-    'Yang dapat JACKPOT mengambil seluruh kolam.\n'
-    'Sesudah itu kolam mulai lagi dari 50.000.\n\n'
-    'WILD bisa menggantikan simbol lain.')),
-   actions:[TextButton(onPressed:()=>Navigator.pop(ctx),child:const Text('Tutup'))],
-  )),
+content:SingleChildScrollView(child:Column(mainAxisSize:MainAxisSize.min,crossAxisAlignment:CrossAxisAlignment.start,children:[
+const Text('Cara main\nPilih taruhan, tekan SPIN. Kolom berhenti satu-satu dari kiri ke kanan.\n\nPembayaran simbol (5 sama):'),
+...[['singa','Singa  x100'],['wild','WILD  x100'],['gorila','Gorila  x50'],['gajah','Gajah  x25'],['badak','Badak  x20'],['buaya','Buaya  x15'],['sA','A  x5'],['sK','K  x6'],['sQ','Q  x4'],['sJ','J  x3'],['s10','10  x3']].map((e)=>Padding(padding:const EdgeInsets.symmetric(vertical:3),child:Row(children:[Image.asset('assets/${e[0]}.webp',width:44,height:44,fit:BoxFit.contain),const SizedBox(width:12),Text(e[1],style:const TextStyle(fontWeight:FontWeight.bold))]))),
+const Text('\nMenang biasa x2 taruhan\nMenang besar x5 taruhan\nBIG WIN x10 taruhan\nMEGA WIN x25 taruhan\nJACKPOT x100 + seluruh kolam jackpot\n\nKolam Jackpot\nSetiap spin kalah, 10% taruhan masuk kolam. Yang dapat JACKPOT mengambil seluruh kolam. Sesudah itu kolam mulai lagi dari 50.000.\n\nWILD bisa menggantikan simbol lain.'),
+])),
+actions:[TextButton(onPressed:()=>Navigator.pop(ctx),child:const Text('Tutup'))],
  ));
 }
 
 Widget tombolRiwayatJungle(){
- return Builder(builder:(ctx)=>IconButton(
-  icon:const Icon(Icons.history,color:Colors.amber,size:28),
+ return Builder(builder:(ctx)=>IconButton(padding:EdgeInsets.zero,constraints:const BoxConstraints(minWidth:36,minHeight:36),
+  icon:const Icon(Icons.history,color:Colors.amber,size:24),
   onPressed:()=>showDialog(context:ctx,builder:(_)=>AlertDialog(
    title:const Text('Riwayat Jungle'),
    content:SizedBox(width:320,child:FutureBuilder(
@@ -233,7 +222,7 @@ await Supabase.instance.client.rpc('ubah_panel',params:{
 }catch(_){}}
 Widget simbolGambar(String h,double uk){
 const m={'macan':'macan','t7':'t7','ampau':'ampau','ceri':'ceri','lonceng':'lonceng','koin':'koin','berlian':'berlian_merah','10':'s10','J':'sJ','Q':'sQ','K':'sK','A':'sA','singa':'singa','gorila':'gorila','buaya':'buaya','badak':'badak','gajah':'gajah','WILD':'wild'};
-return Image.asset('assets/${m[h]??h}.webp',width:uk,height:uk,fit:BoxFit.cover,
+return Image.asset('assets/${m[h]??h}.webp',width:uk,height:uk,fit:BoxFit.cover,gaplessPlayback:true,cacheWidth:220,
 errorBuilder:(_,__,___)=>Text(h,style:TextStyle(fontSize:uk*0.4,color:Colors.white,fontWeight:FontWeight.w900)));}
 
 // ===== REEL ASLI: strip panjang digeser, ngerem lembut, berhenti satu-satu =====
