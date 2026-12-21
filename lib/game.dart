@@ -153,7 +153,7 @@ await Supabase.instance.client.rpc('ubah_panel',params:{
 }catch(_){}}
 Widget simbolGambar(String h,double uk){
 const m={'macan':'macan','t7':'t7','ampau':'ampau','ceri':'ceri','lonceng':'lonceng','koin':'koin','berlian':'berlian_merah','10':'s10','J':'sJ','Q':'sQ','K':'sK','A':'sA','singa':'singa','gorila':'gorila','buaya':'buaya','badak':'badak','gajah':'gajah','WILD':'wild'};
-return Image.asset('assets/${m[h]??h}.webp',width:uk,height:uk,fit:BoxFit.cover,
+return Image.asset('assets/${m[h]??h}.webp',width:uk,height:uk,fit:BoxFit.cover,cacheWidth:(uk*2).round(),filterQuality:FilterQuality.medium,
 errorBuilder:(_,__,___)=>Text(h,style:TextStyle(fontSize:uk*0.4,color:Colors.white,fontWeight:FontWeight.w900)));}
 
 // ===== REEL ASLI: strip panjang digeser, ngerem lembut, berhenti satu-satu =====
@@ -180,11 +180,9 @@ return Container(height:widget.tinggiSel*3,clipBehavior:Clip.antiAlias,
 decoration:BoxDecoration(color:widget.latar,borderRadius:BorderRadius.circular(10),
 border:Border.all(color:widget.antisipasi&&jalan?const Color(0xFFFFD700):Colors.transparent,width:3),
 boxShadow:widget.antisipasi&&jalan?[const BoxShadow(color:Colors.amber,blurRadius:18)]:null),
-child:AnimatedBuilder(animation:c,builder:(_,__){
-final t=const Cubic(0.12,0.82,0.08,1.03).transform(c.value.clamp(0.0,1.0));
-return Transform.translate(offset:Offset(0,-total*t),
-child:Column(children:[for(final h in strip)SizedBox(height:widget.tinggiSel,
-child:Center(child:simbolGambar(h,widget.tinggiSel*0.92)))]));}));}}
+child:RepaintBoundary(child:AnimatedBuilder(animation:c,
+child:Column(children:[for(final h in strip)SizedBox(height:widget.tinggiSel,child:Center(child:simbolGambar(h,widget.tinggiSel*0.92)))]),
+builder:(_,anak){final t=Curves.easeOutQuart.transform(c.value);return Transform.translate(offset:Offset(0,-total*t),child:anak);})));}}
 String labelWin(int menang,int taruhan)=>menang<=0?'':menang>=taruhan*50?'👑 JACKPOT':menang>=taruhan*25?'🔥 MEGA WIN':menang>=taruhan*10?'⭐ BIG WIN':'WIN';
 class SlotPage extends StatefulWidget{const SlotPage({super.key});@override State<SlotPage> createState()=>_SlotPageState();}
 class _SlotPageState extends State<SlotPage>{int putaran=0;
