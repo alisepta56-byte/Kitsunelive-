@@ -309,8 +309,7 @@ x=='Q'?Colors.pink.shade300:x=='K'?Colors.blue.shade300:Colors.white;
 
 
 @override Widget build(BuildContext context)=>Scaffold(
-body:Container(decoration:const BoxDecoration(image:DecorationImage(image:AssetImage('assets/jungle_bg.webp'),fit:BoxFit.cover)),
-
+body:SafeArea(child:ListView(children:[
 
 child:SafeArea(child:ListView(padding:const EdgeInsets.all(12),children:[
 Row(children:[IconButton(onPressed:()=>Navigator.pop(context),
