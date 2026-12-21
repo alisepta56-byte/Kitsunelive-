@@ -407,7 +407,7 @@ const KitsuneApp({super.key});
 @override Widget build(BuildContext context)=>MaterialApp(
 debugShowCheckedModeBanner:false,title:'Kitsune Live',
 theme:ThemeData.dark().copyWith(scaffoldBackgroundColor:const Color(0xFF12081F),colorScheme:const ColorScheme.dark(primary:Color(0xFFFF7A18))),
-home:StreamBuilder<AuthState>(stream:Supabase.instance.client.auth.onAuthStateChange,builder:(ctx,snap){if(Supabase.instance.client.auth.currentSession!=null)return const MainShell();return LoginPage(onGoogle:()async{try{final g=await GoogleSignIn(serverClientId:'1087622351372-59004gle44nl3vti0ocootgio75r8stb.apps.googleusercontent.com').signIn();if(g==null)return;final auth=await g.authentication;await Supabase.instance.client.auth.signInWithIdToken(provider:OAuthProvider.google,idToken:auth.idToken!,accessToken:auth.accessToken);}catch(_){await Supabase.instance.client.auth.signInWithOAuth(OAuthProvider.google,redirectTo:'kitsunelive://login-callback');}});; }));}
+home:StreamBuilder<AuthState>(stream:Supabase.instance.client.auth.onAuthStateChange,builder:(ctx,snap){if(Supabase.instance.client.auth.currentSession!=null)return const MainShell();return LoginPage(onGoogle:()async{try{final g=await GoogleSignIn(serverClientId:'1087622351372-59004gle44nl3vti0ocootgio75r8stb.apps.googleusercontent.com').signIn();if(g==null)return;final auth=await g.authentication;await Supabase.instance.client.auth.signInWithIdToken(provider:OAuthProvider.google,idToken:auth.idToken!,accessToken:auth.accessToken);}catch(e){showDialog(context:ctx,builder:(d)=>AlertDialog(title:const Text('Login asli gagal'),content:Text('$e'),actions:[TextButton(onPressed:()=>Navigator.pop(d),child:const Text('OK'))]));}});; }));}
 
 Future<String?> unggahFotoServer(String path)async{
   try{
