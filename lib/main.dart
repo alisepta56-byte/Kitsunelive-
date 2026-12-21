@@ -38,6 +38,8 @@ if(antisipasi){for(int i=0;i<5;i++){await Future.delayed(const Duration(millisec
 const agoraChannel='Kitsune-channel';
 int userIdKu=0;
 int levelKu=42;
+int jumlahFavorit=0;
+int jumlahPenggemar=0;
 int expKu=0;
 int kacangKu=1000;
 Map? agencyKu;
