@@ -1,3 +1,4 @@
+import 'game.dart';
 import 'main.dart';
 
 import 'dart:async';
