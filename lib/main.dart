@@ -16,10 +16,26 @@ import 'fitur_panel.dart';
 const agoraAppId='bc0cc1f5c7a9486894f7b100416d5c8f';
 int luckyWin=0;
 final musikSlot=AudioPlayer();
-Future<void> mulaiMusik()async{try{await musikSlot.stop();await musikSlot.setReleaseMode(ReleaseMode.loop);await musikSlot.setVolume(0.6);await musikSlot.play(AssetSource('musik_slot.wav'));}catch(_){}}
-Future<void> mulaiMusikJungle()async{try{await jungleMusik.stop();await jungleMusik.setReleaseMode(ReleaseMode.loop);await jungleMusik.setVolume(0.6);await jungleMusik.play(AssetSource('jungle.wav'));}catch(_){}}
+Future<void> mulaiMusik()async{try{await jungleMusik.stop();await musikSlot.stop();await musikSlot.setVolume(volumeMusik.value);await musikSlot.setReleaseMode(ReleaseMode.loop);await musikSlot.setVolume(0.6);await musikSlot.play(AssetSource('musik_slot.wav'));}catch(_){}}
+Future<void> mulaiMusikJungle()async{try{await musikSlot.stop();await jungleMusik.stop();await jungleMusik.setVolume(volumeMusik.value);await jungleMusik.setReleaseMode(ReleaseMode.loop);await jungleMusik.setVolume(0.6);await jungleMusik.play(AssetSource('jungle.wav'));}catch(_){}}
 void stopMusik(){try{musikSlot.stop();}catch(_){}}
 final jungleMusik=AudioPlayer();
+final volumeMusik = ValueNotifier<double>(0.6);
+Future<void> aturVolumeMusik(double v) async {
+  volumeMusik.value = v;
+  try { await musikSlot.setVolume(v); } catch (_) {}
+  try { await jungleMusik.setVolume(v); } catch (_) {}
+}
+Widget tombolSpeaker() {
+  return ValueListenableBuilder<double>(
+    valueListenable: volumeMusik,
+    builder: (_, v, __) => IconButton(
+      icon: Icon(v == 0 ? Icons.volume_off : (v < 0.5 ? Icons.volume_down : Icons.volume_up), color: Colors.amber, size: 28),
+      onPressed: () => aturVolumeMusik(v == 0 ? 0.6 : (v > 0.3 ? 0.25 : 0)),
+    ),
+  );
+}
+
 void cring(){try{AudioPlayer().play(AssetSource('cring.wav'));}catch(_){}}
 Future<void> bunyiSlot(double rate,double vol)async{try{final p=AudioPlayer();await p.setVolume(vol);await p.setPlaybackRate(rate);await p.play(AssetSource('cring.wav'));p.onPlayerComplete.listen((_)=>p.dispose());}catch(_){}}
 Future<void> suaraMenang(int menang,int taruhan)async{
@@ -236,7 +252,7 @@ Image.asset('assets/tiger_logo.webp',height:64),const Spacer(),
 Container(padding:const EdgeInsets.symmetric(horizontal:14,vertical:7),
 decoration:BoxDecoration(color:Colors.black54,borderRadius:BorderRadius.circular(99),border:Border.all(color:const Color(0xFFFFD700))),
 child:Text('💎 $berlianMerahKu',style:const TextStyle(color:Colors.white,fontSize:17,fontWeight:FontWeight.w900))),
-if(sayaAdmin)IconButton(onPressed:()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>const SlotPanel())),icon:const Icon(Icons.settings,color:Color(0xFFFFD700),size:28))]),
+tombolSpeaker(),if(sayaAdmin)IconButton(onPressed:()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>const SlotPanel())),icon:const Icon(Icons.settings,color:Color(0xFFFFD700),size:28))]),
 const SizedBox(height:8),
 Container(padding:const EdgeInsets.all(6),
 decoration:BoxDecoration(borderRadius:BorderRadius.circular(18),
