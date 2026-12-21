@@ -28,6 +28,8 @@ Future<void> aturVolumeMusik(double v) async {
   try { await jungleMusik.setVolume(v); } catch (_) {}
 }
 
+List<bool> selMenangJungle(List<String> h,int menang,int col){if(menang<=0||h.length<15)return[false,false,false];return List.generate(3,(r){String t='WILD';for(int c=0;c<5;c++){if(h[r*5+c]!='WILD'){t=h[r*5+c];break;}}int n=0;while(n<5&&(h[r*5+n]==t||h[r*5+n]=='WILD'))n++;return n>=3&&col<n;});}
+Widget lingkarJungle(Widget w)=>Container(width:44,height:44,margin:const EdgeInsets.only(bottom:8),decoration:BoxDecoration(color:const Color(0xFF3E2723),shape:BoxShape.circle,border:Border.all(color:const Color(0xFFFF9800),width:2)),child:w);
 Widget tombolAturanJungle(){
  return Builder(builder:(ctx)=>IconButton(padding:EdgeInsets.zero,constraints:const BoxConstraints(minWidth:36,minHeight:36),
   icon:const Icon(Icons.help_outline,color:Colors.amber,size:24),
@@ -88,7 +90,7 @@ Widget tombolSpeaker() {
   ));
 }
 
-void cring(){try{AudioPlayer().play(AssetSource('cring.wav'));}catch(_){}}
+void bunyiJungle(){try{AudioPlayer().play(AssetSource('win_jungle.wav'));}catch(_){}} void cring(){try{AudioPlayer().play(AssetSource('cring.wav'));}catch(_){}}
 Future<void> bunyiSlot(double rate,double vol)async{try{final p=AudioPlayer();await p.setVolume(vol*volumeSuara.value);await p.setPlaybackRate(rate);await p.play(AssetSource('cring.wav'));p.onPlayerComplete.listen((_)=>p.dispose());}catch(_){}}
 Future<void> suaraMenang(int menang,int taruhan)async{
 if(menang<=0)return;
@@ -229,10 +231,10 @@ errorBuilder:(_,__,___)=>Text(h,style:TextStyle(fontSize:uk*0.4,color:Colors.whi
 class ReelKolom extends StatefulWidget{
 final List<String> simbol;final List<String> akhir;final int spinKe;
 final int durasiMs;final bool antisipasi;final double tinggiSel;final Color latar;
-final bool jungle;const ReelKolom({this.jungle=false,super.key,required this.simbol,required this.akhir,required this.spinKe,required this.durasiMs,this.antisipasi=false,required this.tinggiSel,required this.latar});
+final bool jungle;final List<bool> menangSel;const ReelKolom({this.jungle=false,super.key,required this.simbol,required this.akhir,required this.spinKe,required this.durasiMs,this.antisipasi=false,this.menangSel=const[false,false,false],required this.tinggiSel,required this.latar});
 @override State<ReelKolom> createState()=>_ReelKolomState();}
-class _ReelKolomState extends State<ReelKolom> with SingleTickerProviderStateMixin{
-late final AnimationController c=AnimationController(vsync:this);
+class _ReelKolomState extends State<ReelKolom> with TickerProviderStateMixin{
+late final AnimationController kedip=AnimationController(vsync:this,duration:const Duration(milliseconds:450))..repeat(reverse:true);late final AnimationController c=AnimationController(vsync:this);
 List<String> strip=[];bool jalan=false;
 @override void initState(){super.initState();strip=widget.akhir;}
 @override void didUpdateWidget(ReelKolom o){super.didUpdateWidget(o);
@@ -242,7 +244,7 @@ final jumlah=widget.antisipasi?34:24;
 strip=[...o.akhir,for(int i=0;i<jumlah;i++)widget.simbol[r.nextInt(widget.simbol.length)],...widget.akhir];
 jalan=true;c.duration=Duration(milliseconds:widget.durasiMs+(widget.antisipasi?1300:0));
 c.forward(from:0).whenComplete((){if(mounted)setState((){jalan=false;strip=widget.akhir;});});}}
-@override void dispose(){c.dispose();super.dispose();}
+@override void dispose(){c.dispose();kedip.dispose();super.dispose();}
 @override Widget build(BuildContext context){
 final total=(strip.length-3)*widget.tinggiSel;
 return Container(height:widget.tinggiSel*3,clipBehavior:Clip.antiAlias,
@@ -252,8 +254,7 @@ boxShadow:widget.antisipasi&&jalan?[const BoxShadow(color:Colors.amber,blurRadiu
 child:AnimatedBuilder(animation:c,builder:(_,__){
 final t=(widget.jungle?const Cubic(0.18,0.85,0.22,1.12):const Cubic(0.12,0.82,0.08,1.03)).transform(c.value.clamp(0.0,1.0));
 return Transform.translate(offset:Offset(0,-total*t),
-child:Column(children:[for(final h in strip)SizedBox(height:widget.tinggiSel,
-child:Center(child:simbolGambar(h,widget.tinggiSel*0.92)))]));}));}}
+child:Column(children:[for(int idx=0;idx<strip.length;idx++)SizedBox(height:widget.tinggiSel,child:(!jalan&&idx>=strip.length-3&&widget.menangSel[idx-(strip.length-3)])?AnimatedBuilder(animation:kedip,builder:(_,__)=>Container(margin:const EdgeInsets.all(2),decoration:BoxDecoration(borderRadius:BorderRadius.circular(10),border:Border.all(color:const Color(0xFFD500F9).withValues(alpha:0.55+0.45*kedip.value),width:4+2*kedip.value),boxShadow:[BoxShadow(color:const Color(0xFFAA00FF).withValues(alpha:0.55+0.45*kedip.value),blurRadius:16+14*kedip.value,spreadRadius:2)]),child:Center(child:simbolGambar(strip[idx],widget.tinggiSel*0.92)))):Center(child:simbolGambar(strip[idx],widget.tinggiSel*0.92)))])}});}}
 String labelWin(int menang,int taruhan)=>menang<=0?'':menang>=taruhan*50?'👑 JACKPOT':menang>=taruhan*25?'🔥 MEGA WIN':menang>=taruhan*10?'⭐ BIG WIN':'WIN';
 class SlotPage extends StatefulWidget{const SlotPage({super.key});@override State<SlotPage> createState()=>_SlotPageState();}
 class _SlotPageState extends State<SlotPage>{int putaran=0;
@@ -373,7 +374,7 @@ setState((){muter=true;menang=0;hasil=h;spinKe++;berlianMerahKu=saldoServer-mena
 await Future.delayed(Duration(milliseconds:(turbo?1150:2150)+(antisipasi?1300:0)));
 if(!mounted)return;
 setState((){menang=menangServer;berlianMerahKu=saldoServer;muter=false;antisipasi=false;});
-suaraMenang(menangServer,taruhan);}
+if(menangServer>0)bunyiJungle();}
 Color warna(String x)=>x=='A'?Colors.red.shade400:x=='J'?Colors.green.shade400:
 x=='Q'?Colors.pink.shade300:x=='K'?Colors.blue.shade300:Colors.white;
 
@@ -388,23 +389,23 @@ Container(padding:const EdgeInsets.symmetric(horizontal:12,vertical:6),
 decoration:BoxDecoration(color:Colors.brown.shade800,borderRadius:BorderRadius.circular(12)),
 child:Text('Jungle Hunt  💎 $berlianMerahKu',
 style:const TextStyle(color:Colors.white,fontWeight:FontWeight.w900))),
-const Spacer(),
-tombolSpeaker(),tombolAturanJungle(),tombolRiwayatJungle(),if(sayaAdmin)IconButton(onPressed:()=>Navigator.push(context,
+const Spacer(),if(sayaAdmin)IconButton(onPressed:()=>Navigator.push(context,
 MaterialPageRoute(builder:(_)=>const SlotPanel())),
 icon:const Icon(Icons.settings,color:Color(0xFFFFD700)))]),
-Center(child:Image.asset('assets/jungle_logo.webp',height:110)),
+Stack(children:[Column(children:[Center(child:Image.asset('assets/jungle_logo.webp',height:110)),
 const SizedBox(height:10),
 Center(child:Container(padding:const EdgeInsets.symmetric(horizontal:26,vertical:6),
 decoration:BoxDecoration(color:Colors.brown.shade900,borderRadius:BorderRadius.circular(99),
 border:Border.all(color:const Color(0xFFD97706),width:3)),
 child:Text('JACKPOT\n$jackpot',textAlign:TextAlign.center,
 style:const TextStyle(color:Color(0xFFFACC15),fontSize:20,fontWeight:FontWeight.w900)))),
+ ]),Positioned(right:0,top:0,child:Column(children:[lingkarJungle(tombolSpeaker()),lingkarJungle(tombolRiwayatJungle()),lingkarJungle(tombolAturanJungle())]))]),
 const SizedBox(height:8),
 Container(padding:const EdgeInsets.all(8),
 decoration:BoxDecoration(color:const Color(0xFF451A03),borderRadius:BorderRadius.circular(18),
 border:Border.all(color:const Color(0xFFD97706),width:5)),
 child:Row(children:[for(int col=0;col<5;col++)Expanded(child:Padding(padding:const EdgeInsets.symmetric(horizontal:2),
-child:ReelKolom(jungle:true,simbol:simbol,akhir:[hasil[col],hasil[col+5],hasil[col+10]],spinKe:spinKe,
+child:ReelKolom(jungle:true,simbol:simbol,akhir:[hasil[col],hasil[col+5],hasil[col+10]],menangSel:selMenangJungle(hasil,menang,col),spinKe:spinKe,
 durasiMs:(turbo?550:1150)+col*(turbo?110:300),antisipasi:antisipasi&&col>=3,tinggiSel:78,latar:Colors.brown.shade800)))])),
 const SizedBox(height:12),
 Container(padding:const EdgeInsets.symmetric(vertical:8),alignment:Alignment.center,
