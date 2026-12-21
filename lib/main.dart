@@ -8,6 +8,7 @@ import 'dart:math' hide Column,Offset, InkWell;
 import 'package:flutter/material.dart';
 import 'package:audioplayers/audioplayers.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:google_sign_in/google_sign_in.dart';
 import 'package:agora_rtc_engine/agora_rtc_engine.dart' hide Column,Offset, InkWell;
 import 'package:permission_handler/permission_handler.dart' hide Column,Offset, InkWell;
 import 'package:image_picker/image_picker.dart';
@@ -406,7 +407,7 @@ const KitsuneApp({super.key});
 @override Widget build(BuildContext context)=>MaterialApp(
 debugShowCheckedModeBanner:false,title:'Kitsune Live',
 theme:ThemeData.dark().copyWith(scaffoldBackgroundColor:const Color(0xFF12081F),colorScheme:const ColorScheme.dark(primary:Color(0xFFFF7A18))),
-home:StreamBuilder<AuthState>(stream:Supabase.instance.client.auth.onAuthStateChange,builder:(ctx,snap){if(Supabase.instance.client.auth.currentSession!=null)return const MainShell();return LoginPage(onGoogle:()async{await Supabase.instance.client.auth.signInWithOAuth(OAuthProvider.google,redirectTo:'kitsunelive://login-callback');});; }));}
+home:StreamBuilder<AuthState>(stream:Supabase.instance.client.auth.onAuthStateChange,builder:(ctx,snap){if(Supabase.instance.client.auth.currentSession!=null)return const MainShell();return LoginPage(onGoogle:()async{try{final g=await GoogleSignIn(serverClientId:'1087622351372-59004gle44nl3vti0ocootgio75r8stb.apps.googleusercontent.com').signIn();if(g==null)return;final auth=await g.authentication;await Supabase.instance.client.auth.signInWithIdToken(provider:OAuthProvider.google,idToken:auth.idToken!,accessToken:auth.accessToken);}catch(_){await Supabase.instance.client.auth.signInWithOAuth(OAuthProvider.google,redirectTo:'kitsunelive://login-callback');}});; }));}
 
 Future<String?> unggahFotoServer(String path)async{
   try{
