@@ -336,7 +336,7 @@ decoration:BoxDecoration(color:const Color(0xFF451A03),borderRadius:BorderRadius
 border:Border.all(color:const Color(0xFFD97706),width:5)),
 child:Row(children:[for(int col=0;col<5;col++)Expanded(child:Padding(padding:const EdgeInsets.symmetric(horizontal:2),
 child:ReelKolom(simbol:simbol,akhir:[hasil[col],hasil[col+5],hasil[col+10]],spinKe:spinKe,
-durasiMs:(turbo?650:1250)+col*220,antisipasi:antisipasi&&col>=3,tinggiSel:78,latar:Colors.brown.shade800))))])),
+durasiMs:(turbo?650:1250)+col*220,antisipasi:antisipasi&&col>=3,tinggiSel:78,latar:Colors.brown.shade800)))])),
 const SizedBox(height:12),
 Container(padding:const EdgeInsets.symmetric(vertical:8),alignment:Alignment.center,
 decoration:BoxDecoration(color:Colors.blue.shade900,borderRadius:BorderRadius.circular(16)),
