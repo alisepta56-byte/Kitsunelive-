@@ -1,3 +1,4 @@
+import 'profil_baru.dart';
 import 'login_page.dart';
 import 'pulau_seru.dart';
 import 'dart:ui' as ui;
@@ -884,7 +885,7 @@ ListTile(leading:Icon(Icons.help,color:const Color(0xFFFF7A18)),title:Text('Bant
 ListTile(leading:Icon(Icons.logout,color:const Color(0xFFFF7A18)),title:Text('Keluar'),subtitle:Text('Keluar dari akun'),trailing:const Icon(Icons.chevron_right),onTap:()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>halamanFitur('Keluar')))),
 ]))));
 @override Widget build(BuildContext context){
-final pages=[homePage(),jelajahPage(),homePage(),pesanPage(),profilePage(context)];
+final pages=[homePage(),jelajahPage(),homePage(),pesanPage(),profilBaru(context)];
 return Scaffold(body:AnimatedSwitcher(duration:const Duration(milliseconds:350),transitionBuilder:(c,a)=>FadeTransition(opacity:a,child:SlideTransition(position:Tween(begin:const Offset(0,0.04),end:Offset.zero).animate(a),child:c)),child:KeyedSubtree(key:ValueKey(tab),child:pages[tab])),bottomNavigationBar:BottomNavigationBar(
 currentIndex:tab,type:BottomNavigationBarType.fixed,backgroundColor:Colors.white,
 selectedItemColor:const Color(0xFFFF2E7E),unselectedItemColor:const Color(0xFF9A9AB0),
