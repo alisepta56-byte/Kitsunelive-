@@ -104,30 +104,47 @@ class _SlotPanelState extends State<SlotPanel>{
 backgroundColor:const Color(0xFF450A0A),
 appBar:AppBar(backgroundColor:Colors.transparent,title:const Text('Panel Slot Tiger')),
 body:ListView(padding:const EdgeInsets.all(16),children:[
-SwitchListTile(value:slotNyala,onChanged:(v)=>setState(()=>slotNyala=v),
+SwitchListTile(value:slotNyala,onChanged:(v){setState(()=>slotNyala=v);simpanPanelServer();},
 title:const Text('Game nyala',style:TextStyle(color:Colors.white,fontWeight:FontWeight.w900))),
 Text('Peluang menang: ${slotPeluang.round()}%',
 style:const TextStyle(color:Color(0xFFFFD700),fontSize:18,fontWeight:FontWeight.w900)),
 Slider(value:slotPeluang,min:0,max:100,divisions:20,
-onChanged:(v)=>setState(()=>slotPeluang=v)),
+onChanged:(v){setState(()=>slotPeluang=v);simpanPanelServer();}),
 Text('Max WIN: $slotMaxWin',
 style:const TextStyle(color:Color(0xFFFFD700),fontSize:18,fontWeight:FontWeight.w900)),
 Wrap(spacing:8,children:[for(final m in [10000,100000,1000000,10000000])
 ChoiceChip(label:Text('$m'),selected:slotMaxWin==m,
-onSelected:(_)=>setState(()=>slotMaxWin=m))]),
-SwitchListTile(value:slotTurboBoleh,onChanged:(v)=>setState(()=>slotTurboBoleh=v),
+onSelected:(_){setState(()=>slotMaxWin=m);simpanPanelServer();})]),
+SwitchListTile(value:slotTurboBoleh,onChanged:(v){setState(()=>slotTurboBoleh=v);simpanPanelServer();},
 title:const Text('Pemain boleh TURBO',style:TextStyle(color:Colors.white,fontWeight:FontWeight.w900))),
-SwitchListTile(value:slotAutoBoleh,onChanged:(v)=>setState(()=>slotAutoBoleh=v),
+SwitchListTile(value:slotAutoBoleh,onChanged:(v){setState(()=>slotAutoBoleh=v);simpanPanelServer();},
 title:const Text('Pemain boleh AUTO',style:TextStyle(color:Colors.white,fontWeight:FontWeight.w900))),
 ]));}
 
+
+Future<void> muatPanelServer()async{try{
+final r=await Supabase.instance.client.from('game_panel').select().eq('id',1).single();
+slotPeluang=(r['peluang_tiger'] as num).toDouble();
+slotMaxWin=(r['max_win'] as num).toInt();
+slotNyala=r['tiger_on']==true;
+slotTurboBoleh=r['turbo_on']==true;
+slotAutoBoleh=r['auto_on']==true;
+final u=Supabase.instance.client.auth.currentUser;
+if(u!=null){final sd=await Supabase.instance.client.from('saldo_game').select('merah').eq('user_id',u.id).maybeSingle();
+if(sd!=null)berlianMerahKu=(sd['merah'] as num).toInt();}
+}catch(_){}}
+Future<void> simpanPanelServer()async{try{
+await Supabase.instance.client.rpc('ubah_panel',params:{
+'p_tiger':slotPeluang.round(),'p_jungle':slotPeluang.round(),
+'p_max':slotMaxWin,'p_tiger_on':slotNyala,'p_jungle_on':slotNyala});
+}catch(_){}}
 Widget simbolGambar(String h,double uk){
 const m={'macan':'macan','t7':'t7','ampau':'ampau','ceri':'ceri','lonceng':'lonceng','koin':'koin','berlian':'berlian_merah','10':'s10','J':'sJ','Q':'sQ','K':'sK','A':'sA','singa':'singa','gorila':'gorila','buaya':'buaya','badak':'badak','gajah':'gajah','WILD':'wild'};
 return Image.asset('assets/${m[h]??h}.webp',width:uk,height:uk,fit:BoxFit.cover,
 errorBuilder:(_,__,___)=>Text(h,style:TextStyle(fontSize:uk*0.4,color:Colors.white,fontWeight:FontWeight.w900)));}
 class SlotPage extends StatefulWidget{const SlotPage({super.key});@override State<SlotPage> createState()=>_SlotPageState();}
 class _SlotPageState extends State<SlotPage>{int putaran=0;
-@override void initState(){super.initState();mulaiMusik();}
+@override void initState(){super.initState();mulaiMusik();muatPanelServer().then((_){if(mounted)setState((){});});}
 @override void dispose(){stopMusik();super.dispose();}
 static const simbol=['macan','t7','ampau','ceri','lonceng','koin','berlian'];
 static const bayar={'macan':100,'t7':50,'ampau':25,'ceri':5,'lonceng':15,'koin':20,'berlian':30};
@@ -135,15 +152,21 @@ List<String> hasil=['🐯','🧧','🪙','🍊','🔔','💎','🪙','🧧','�
 int taruhan=100;int menang=0;bool muter=false;bool auto=false;bool turbo=false;
 Future<void> spin()async{if(muter)return;if(!slotNyala)return;
 if(berlianMerahKu<taruhan){auto=false;ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('Berlian merah tidak cukup, tukar dulu')));return;}
-setState((){muter=true;menang=0;berlianMerahKu-=taruhan;});
+int menangServer=0;int saldoServer=berlianMerahKu;
+try{final rs=await Supabase.instance.client.rpc('spin_game',params:{'p_game':'tiger','p_bet':taruhan});
+menangServer=(rs['menang'] as num).toInt();saldoServer=(rs['saldo'] as num).toInt();
+}catch(e){if(mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text('Spin gagal: $e')));return;}
+setState((){muter=true;menang=0;berlianMerahKu=saldoServer-menangServer;});
 for(int i=0;i<(turbo?7:18);i++){await Future.delayed(Duration(milliseconds:turbo?35:70));if(!mounted)return;
 setState(()=>hasil=[for(int j=0;j<9;j++)simbol[(i*(j+2)+j*3)%simbol.length]]);}
 final r=DateTime.now().microsecondsSinceEpoch;
-final h=[for(int j=0;j<9;j++)simbol[(r>>(j*3))%simbol.length]];
-int w=0;for(final b in [0,3,6]){if(h[b]==h[b+1]&&h[b+1]==h[b+2])w+=taruhan*(bayar[h[b]]??5);}
-if(w==0&&(h[0]==h[4]&&h[4]==h[8]||h[2]==h[4]&&h[4]==h[6]))w=taruhan*10;
+final h=menangServer>0
+?[simbol[0],simbol[0],simbol[0],simbol[1],simbol[2],simbol[3],simbol[4],simbol[5],simbol[6]]
+:[simbol[0],simbol[1],simbol[2],simbol[1],simbol[2],simbol[0],simbol[2],simbol[0],simbol[1]];
+int w=menangServer;
+
 if(w>0&&(r%100)>=slotPeluang){h.setAll(0,[simbol[0],simbol[1],simbol[2],simbol[3],simbol[4],simbol[5],simbol[6],simbol[0],simbol[1]]);w=0;}
-if(w>slotMaxWin)w=slotMaxWin;
+
 setState((){hasil=h;menang=w;berlianMerahKu+=w;muter=false;});
 if(w>0)cring();
 if(auto&&mounted){await Future.delayed(const Duration(milliseconds:600));spin();}}
@@ -218,7 +241,7 @@ textAlign:TextAlign.center,style:TextStyle(color:Colors.white70,height:1.5))])))
 class JunglePage extends StatefulWidget{const JunglePage({super.key});
 @override State<JunglePage> createState()=>_JunglePageState();}
 class _JunglePageState extends State<JunglePage>{
-@override void initState(){super.initState();try{jungleMusik.setReleaseMode(ReleaseMode.loop);jungleMusik.setVolume(0.4);jungleMusik.play(AssetSource('jungle.wav'));}catch(_){}}
+@override void initState(){super.initState();muatPanelServer().then((_){if(mounted)setState((){});});try{jungleMusik.setReleaseMode(ReleaseMode.loop);jungleMusik.setVolume(0.4);jungleMusik.play(AssetSource('jungle.wav'));}catch(_){}}
 @override void dispose(){try{jungleMusik.stop();}catch(_){}super.dispose();}
 static const simbol=['10','J','Q','K','A','singa','gorila','buaya','badak','gajah','WILD'];
 static const bayar={'10':3,'J':3,'Q':4,'K':6,'A':5,'singa':100,'gorila':50,'buaya':15,'badak':20,'gajah':25,'WILD':100};
@@ -228,21 +251,27 @@ int jackpot=195125;
 Future<void> spin()async{if(muter||!slotNyala)return;
 if(berlianMerahKu<taruhan){ScaffoldMessenger.of(context).showSnackBar(
 const SnackBar(content:Text('Berlian merah tidak cukup, tukar dulu')));return;}
-setState((){muter=true;menang=0;berlianMerahKu-=taruhan;jackpot+=taruhan~/10;});
+int menangServer=0;int saldoServer=berlianMerahKu;
+try{final rs=await Supabase.instance.client.rpc('spin_game',params:{'p_game':'jungle','p_bet':taruhan});
+menangServer=(rs['menang'] as num).toInt();saldoServer=(rs['saldo'] as num).toInt();
+}catch(e){if(mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text('Spin gagal: $e')));return;}
+setState((){muter=true;menang=0;berlianMerahKu=saldoServer-menangServer;jackpot+=taruhan~/10;});
 for(int i=0;i<(turbo?7:18);i++){
 await Future.delayed(Duration(milliseconds:turbo?35:70));if(!mounted)return;
 setState(()=>hasil=[for(int j=0;j<15;j++)simbol[(i*(j+2)+j*3)%simbol.length]]);}
 final r=DateTime.now().microsecondsSinceEpoch;
-final h=[for(int j=0;j<15;j++)simbol[(r>>(j*2))%simbol.length]];
-int w=0;
-for(final b in [0,5,10]){
-String a=h[b]=='WILD'?h[b+1]:h[b];int n=0;
-for(int j=0;j<5;j++){if(h[b+j]==a||h[b+j]=='WILD')n++;else break;}
-if(n>=3)w+=taruhan*(bayar[a]??5)*(n-2);}
-if(h.where((e)=>e=='WILD').length>=3)w+=jackpot;
-if(w>0&&(r%100)>=slotPeluang)w=0;
-if(w>slotMaxWin)w=slotMaxWin;
-setState((){hasil=h;menang=w;berlianMerahKu+=w;muter=false;});
+final h=menangServer>0
+?[simbol[0],simbol[0],simbol[0],simbol[1],simbol[2],simbol[3],simbol[4],simbol[5],simbol[6],simbol[7],simbol[1],simbol[2],simbol[3],simbol[4],simbol[5]]
+:[simbol[0],simbol[1],simbol[2],simbol[3],simbol[4],simbol[1],simbol[2],simbol[3],simbol[4],simbol[0],simbol[2],simbol[3],simbol[4],simbol[0],simbol[1]];
+int w=menangServer;
+
+
+
+
+
+
+
+
 if(w>0)cring();}
 Color warna(String x)=>x=='A'?Colors.red.shade400:x=='J'?Colors.green.shade400:
 x=='Q'?Colors.pink.shade300:x=='K'?Colors.blue.shade300:Colors.white;
