@@ -1,4 +1,5 @@
-import 'logitry{await Supabase.instance.client.rpc('klaim_akun',params:{'p_id':id});}catch(_){}n_page.dart';
+import 'login_page.dart';
+import 'pulau_seru.dart';
 import 'dart:ui' as ui;
 import 'dart:async';
 import 'dart:convert';
@@ -12,7 +13,6 @@ import 'package:permission_handler/permission_handler.dart' hide Column,Offset, 
 import 'package:image_picker/image_picker.dart';
 import 'package:shared_preferences/shared_preferences.dart' hide Column,Offset, InkWell;
 import 'fitur_panel.dart';
-import 'pulau_seru.dart';
 const agoraAppId='bc0cc1f5c7a9486894f7b100416d5c8f';
 int luckyWin=0;
 final musikSlot=AudioPlayer();
