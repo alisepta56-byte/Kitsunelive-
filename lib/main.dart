@@ -53,7 +53,7 @@ try{
 final c=HttpClient();
 final r=await c.openUrl(method,Uri.parse('$supaUrl/rest/v1/$path'));
 r.headers.set('apikey',supaKey);
-r.headers.set('Authorization','Bearer $supaKey');
+final token=Supabase.instance.client.auth.currentSession?.accessToken??supaKey;r.headers.set('Authorization','Bearer $token');
 r.headers.set('Content-Type','application/json');
 r.headers.set('Prefer','return=representation');
 if(body!=null)r.write(jsonEncode(body));
@@ -414,7 +414,7 @@ Future<String?> unggahFotoServer(String path)async{
     final client=HttpClient();
     final req=await client.putUrl(Uri.parse('$supaUrl/storage/v1/object/foto/$nama'));
     req.headers.set('apikey',supaKey);
-    req.headers.set('Authorization','Bearer $supaKey');
+    final token=Supabase.instance.client.auth.currentSession?.accessToken??supaKey;req.headers.set('Authorization','Bearer $token');
     req.headers.set('Content-Type','image/jpeg');
     req.headers.set('x-upsert','true');
     req.add(await File(path).readAsBytes());
@@ -880,7 +880,7 @@ try{
 final c=HttpClient();
 final r=await c.postUrl(Uri.parse('$supaUrl/functions/v1/agora-token'));
 r.headers.set('apikey',supaKey);
-r.headers.set('Authorization','Bearer $supaKey');
+final token=Supabase.instance.client.auth.currentSession?.accessToken??supaKey;r.headers.set('Authorization','Bearer $token');
 r.headers.set('content-type','application/json');
 r.write(jsonEncode({'channel':channelKu,'uid':uidKu,'isHost':widget.isHost}));
 final resp=await r.close();
