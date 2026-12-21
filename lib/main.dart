@@ -38,8 +38,8 @@ const Text('Cara main\nPilih taruhan, tekan SPIN. Kolom berhenti satu-satu dari 
 const Text('\nMenang biasa x2 taruhan\nMenang besar x5 taruhan\nBIG WIN x10 taruhan\nMEGA WIN x25 taruhan\nJACKPOT x100 + seluruh kolam jackpot\n\nKolam Jackpot\nSetiap spin kalah, 10% taruhan masuk kolam. Yang dapat JACKPOT mengambil seluruh kolam. Sesudah itu kolam mulai lagi dari 50.000.\n\nWILD bisa menggantikan simbol lain.'),
 ])),
 actions:[TextButton(onPressed:()=>Navigator.pop(ctx),child:const Text('Tutup'))],
- ));
- ),));}
+)),
+));}
 
 Widget tombolRiwayatJungle(){
  return Builder(builder:(ctx)=>IconButton(padding:EdgeInsets.zero,constraints:const BoxConstraints(minWidth:36,minHeight:36),
