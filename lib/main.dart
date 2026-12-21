@@ -225,57 +225,51 @@ decoration:BoxDecoration(color:c,borderRadius:BorderRadius.circular(99),
 border:Border.all(color:taruhan==t?Colors.white:const Color(0xFFFFD700),width:taruhan==t?3:1.5),
 boxShadow:[if(taruhan==t)const BoxShadow(color:Colors.amber,blurRadius:14)]),
 child:Text('$t',style:const TextStyle(color:Colors.white,fontWeight:FontWeight.w900,fontSize:16))));
-@override Widget build(BuildContext context)=>Scaffold(
-body:Container(decoration:const BoxDecoration(image:DecorationImage(image:AssetImage('assets/tiger_bg.webp'),fit:BoxFit.cover)),
-
-child:SafeArea(child:ListView(padding:const EdgeInsets.all(14),children:[
+@override Widget build(BuildContext context){
+final lebar=MediaQuery.of(context).size.width;
+final sel=((lebar-56)/3).clamp(84.0,118.0);
+return Scaffold(body:Container(width:double.infinity,height:double.infinity,
+decoration:const BoxDecoration(image:DecorationImage(image:AssetImage('assets/tiger_bg.webp'),fit:BoxFit.cover,colorFilter:ColorFilter.mode(Colors.black26,BlendMode.darken))),
+child:SafeArea(child:Padding(padding:const EdgeInsets.fromLTRB(12,8,12,12),child:Column(children:[
 Row(children:[IconButton(onPressed:()=>Navigator.pop(context),icon:const Icon(Icons.arrow_back,color:Colors.white)),
+Image.asset('assets/tiger_logo.webp',height:64),const Spacer(),
 Container(padding:const EdgeInsets.symmetric(horizontal:14,vertical:7),
 decoration:BoxDecoration(color:Colors.black54,borderRadius:BorderRadius.circular(99),border:Border.all(color:const Color(0xFFFFD700))),
 child:Text('💎 $berlianMerahKu',style:const TextStyle(color:Colors.white,fontSize:17,fontWeight:FontWeight.w900))),
-const Spacer(),if(sayaAdmin)IconButton(onPressed:()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>const SlotPanel())),icon:const Icon(Icons.settings,color:Color(0xFFFFD700),size:30))]),
-Image.asset('assets/tiger_logo.webp',height:95),
-const SizedBox(height:12),
-Container(padding:const EdgeInsets.all(10),
-decoration:BoxDecoration(borderRadius:BorderRadius.circular(22),
+if(sayaAdmin)IconButton(onPressed:()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>const SlotPanel())),icon:const Icon(Icons.settings,color:Color(0xFFFFD700),size:28))]),
+const SizedBox(height:8),
+Container(padding:const EdgeInsets.all(6),
+decoration:BoxDecoration(borderRadius:BorderRadius.circular(18),
 gradient:const LinearGradient(colors:[Color(0xFFFFD700),Color(0xFFB45309),Color(0xFFFFD700)]),
 boxShadow:[BoxShadow(color:Colors.amber.withOpacity(muter?0.9:0.45),blurRadius:muter?30:16)]),
-child:Container(padding:const EdgeInsets.all(8),decoration:BoxDecoration(color:const Color(0xFF7F1D1D),borderRadius:BorderRadius.circular(16)),
-child:Row(children:[for(int col=0;col<3;col++)Expanded(child:Padding(padding:const EdgeInsets.symmetric(horizontal:3),
+child:Container(padding:const EdgeInsets.all(4),decoration:BoxDecoration(color:const Color(0xFFFFF3C4),borderRadius:BorderRadius.circular(14)),
+child:Row(children:[for(int col=0;col<3;col++)Expanded(child:Padding(padding:const EdgeInsets.symmetric(horizontal:2),
 child:ReelKolom(simbol:simbol,akhir:[hasil[col],hasil[col+3],hasil[col+6]],spinKe:spinKe,
-durasiMs:(turbo?650:1250)+col*250,antisipasi:antisipasi&&col==2,tinggiSel:96,latar:const Color(0xFFFFF3C4))))])),
-const SizedBox(height:14),
-Container(padding:const EdgeInsets.symmetric(vertical:8),alignment:Alignment.center,
-decoration:BoxDecoration(color:Colors.black45,borderRadius:BorderRadius.circular(16),border:Border.all(color:const Color(0xFFFFD700))),
-child:Text(menang>0?'${labelWin(menang,taruhan)}  $menang':'WIN  0',style:TextStyle(color:menang>0?const Color(0xFFFFD700):Colors.white54,
-fontSize:menang>=20000?34:24,fontWeight:FontWeight.w900))),
-const SizedBox(height:14),
-Row(mainAxisAlignment:MainAxisAlignment.spaceBetween,children:[
-chip(10,Colors.red.shade800),chip(100,Colors.blue.shade700),chip(500,Colors.green.shade700),
-chip(1000,Colors.purple.shade700),chip(5000,Colors.orange.shade800)]),
-const SizedBox(height:16),
-Row(children:[
-Expanded(child:OutlinedButton(onPressed:slotTurboBoleh?()=>setState(()=>turbo=!turbo):null,
-style:OutlinedButton.styleFrom(foregroundColor:turbo?Colors.black:Colors.white,backgroundColor:turbo?const Color(0xFFFFD700):Colors.red.shade900,side:const BorderSide(color:Color(0xFFFFD700))),
-child:Text('⚡ TURBO ${turbo?'ON':'OFF'}',style:const TextStyle(fontWeight:FontWeight.w900)))),
-const SizedBox(width:10),
-Expanded(child:OutlinedButton(onPressed:()=>setState(()=>taruhan=5000),
-style:OutlinedButton.styleFrom(foregroundColor:Colors.black,backgroundColor:const Color(0xFFFFD700)),
-child:const Text('👑 MAX BET',style:TextStyle(fontWeight:FontWeight.w900))))]),
-const SizedBox(height:14),
-Row(children:[
-InkWell(onTap:slotAutoBoleh?(){setState(()=>auto=!auto);if(auto)spin();}:null,
-child:CircleAvatar(radius:32,backgroundColor:auto?const Color(0xFFFFD700):Colors.red.shade900,
-child:Text('AUTO',style:TextStyle(color:auto?Colors.black:Colors.white,fontWeight:FontWeight.w900,fontSize:12)))),
-const SizedBox(width:12),
-Expanded(child:InkWell(onTap:muter?null:spin,child:Container(height:72,alignment:Alignment.center,
-decoration:BoxDecoration(borderRadius:BorderRadius.circular(99),
-gradient:const LinearGradient(colors:[Color(0xFFFDE68A),Color(0xFFFFD700),Color(0xFFD97706)]),
-boxShadow:[BoxShadow(color:Colors.amber.withOpacity(.8),blurRadius:24)]),
-child:Text(muter?'MUTER...':'SPIN',style:TextStyle(color:Colors.red.shade800,fontSize:34,fontWeight:FontWeight.w900,letterSpacing:2)))))]),
-const SizedBox(height:14),
-const Text('3 sama sebaris menang\n🐯 x200   💎 x100   🧧 x50   🪙 x20\n🔔 x15   🍊 x10   ⭐ x5   diagonal x10',
-textAlign:TextAlign.center,style:TextStyle(color:Colors.white70,height:1.5))]))));}
+durasiMs:(turbo?650:1250)+col*280,antisipasi:antisipasi&&col==2,tinggiSel:sel,latar:const Color(0xFFFFF3C4))))]))),
+SizedBox(height:86,child:Center(child:menang>0?Column(mainAxisAlignment:MainAxisAlignment.center,children:[
+Text(labelWin(menang,taruhan),style:const TextStyle(color:Color(0xFFFFD700),fontSize:38,fontWeight:FontWeight.w900,shadows:[Shadow(color:Colors.black,blurRadius:12)])),
+Text('+💎 $menang',style:const TextStyle(color:Colors.white,fontSize:30,fontWeight:FontWeight.w900,shadows:[Shadow(color:Colors.black,blurRadius:12)]))])
+:const Text('WIN  0',style:TextStyle(color:Colors.white70,fontSize:22,fontWeight:FontWeight.w900)))),
+const Spacer(),
+Row(mainAxisAlignment:MainAxisAlignment.spaceBetween,crossAxisAlignment:CrossAxisAlignment.end,children:[
+Column(children:[InkWell(onTap:slotTurboBoleh?()=>setState(()=>turbo=!turbo):null,
+child:CircleAvatar(radius:34,backgroundColor:turbo?const Color(0xFFFFD700):Colors.black54,
+child:Text('⚡\nTURBO',textAlign:TextAlign.center,style:TextStyle(color:turbo?Colors.black:Colors.white,fontWeight:FontWeight.w900,fontSize:11)))),
+const SizedBox(height:8),
+Row(children:[IconButton(onPressed:()=>setState(()=>taruhan=taruhan>10?taruhan-10:10),icon:const Icon(Icons.remove_circle,color:Colors.amber)),
+Text('BET\n💎 $taruhan',textAlign:TextAlign.center,style:const TextStyle(color:Colors.white,fontWeight:FontWeight.w900)),
+IconButton(onPressed:()=>setState(()=>taruhan+=10),icon:const Icon(Icons.add_circle,color:Colors.amber))])]),
+InkWell(onTap:muter?null:spin,child:Container(width:118,height:118,alignment:Alignment.center,
+decoration:BoxDecoration(shape:BoxShape.circle,border:Border.all(color:const Color(0xFFFFD700),width:5),
+gradient:const RadialGradient(colors:[Color(0xFFEF4444),Color(0xFF991B1B)]),
+boxShadow:[BoxShadow(color:Colors.amber.withOpacity(.85),blurRadius:28)]),
+child:Text(muter?'...':'SPIN',style:const TextStyle(color:Colors.white,fontSize:30,fontWeight:FontWeight.w900,letterSpacing:1)))),
+Column(children:[InkWell(onTap:slotAutoBoleh?(){setState(()=>auto=!auto);if(auto)spin();}:null,
+child:CircleAvatar(radius:34,backgroundColor:auto?const Color(0xFFFFD700):Colors.black54,
+child:Text('↻\nAUTO',textAlign:TextAlign.center,style:TextStyle(color:auto?Colors.black:Colors.white,fontWeight:FontWeight.w900,fontSize:11)))),
+const SizedBox(height:8),
+TextButton(onPressed:()=>setState(()=>taruhan=5000),child:const Text('👑 MAX BET',style:TextStyle(color:Color(0xFFFFD700),fontWeight:FontWeight.w900)))]),
+])])))));}}
 
 
 class JunglePage extends StatefulWidget{const JunglePage({super.key});
@@ -368,7 +362,7 @@ child:Text(muter?'...':'SPIN',style:const TextStyle(color:Colors.white,fontSize:
 const SizedBox(height:10),
 Text('3 sama dari kiri menang, WILD ganti simbol apa aja, 3 WILD = JACKPOT',
 textAlign:TextAlign.center,style:TextStyle(color:Colors.white70)),
-]))));}
+])));}
 
 
 int berlianMerahKu=0;
