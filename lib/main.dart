@@ -17,7 +17,7 @@ const agoraAppId='bc0cc1f5c7a9486894f7b100416d5c8f';
 int luckyWin=0;
 final musikSlot=AudioPlayer();
 Future<void> mulaiMusik()async{try{await jungleMusik.stop();await musikSlot.stop();await musikSlot.setVolume(volumeMusik.value);await musikSlot.setReleaseMode(ReleaseMode.loop);await musikSlot.setVolume(0.6);await musikSlot.play(AssetSource('musik_slot.wav'));}catch(_){}}
-Future<void> mulaiMusikJungle()async{try{await musikSlot.stop();await jungleMusik.stop();await jungleMusik.setVolume(volumeMusik.value);await jungleMusik.setReleaseMode(ReleaseMode.loop);await jungleMusik.setVolume(0.6);await jungleMusik.play(AssetSource('jungle.wav'));}catch(_){}}
+Future<void> mulaiMusikJungle()async{try{await musikSlot.stop();await jungleMusik.stop();await jungleMusik.setVolume(volumeMusik.value);await jungleMusik.setReleaseMode(ReleaseMode.loop);await jungleMusik.setVolume(volumeMusik.value);await jungleMusik.play(AssetSource('jungle.wav'));}catch(_){}}
 void stopMusik(){try{musikSlot.stop();}catch(_){}}
 final jungleMusik=AudioPlayer();
 final volumeMusik = ValueNotifier<double>(0.6);
@@ -26,6 +26,56 @@ Future<void> aturVolumeMusik(double v) async {
   volumeMusik.value = v;
   try { await musikSlot.setVolume(v); } catch (_) {}
   try { await jungleMusik.setVolume(v); } catch (_) {}
+}
+
+Widget tombolAturanJungle(){
+ return Builder(builder:(ctx)=>IconButton(
+  icon:const Icon(Icons.help_outline,color:Colors.amber,size:28),
+  onPressed:()=>showDialog(context:ctx,builder:(_)=>AlertDialog(
+   title:const Text('Aturan Jungle Hunt'),
+   content:const SingleChildScrollView(child:Text(
+    'Cara main\n'
+    'Pilih taruhan, tekan SPIN. Kolom berhenti satu-satu dari kiri ke kanan.\n\n'
+    'Pembayaran\n'
+    'Menang biasa  x2 taruhan\n'
+    'Menang besar  x5 taruhan\n'
+    'BIG WIN       x10 taruhan\n'
+    'MEGA WIN      x25 taruhan\n'
+    'JACKPOT       x100 + seluruh kolam jackpot\n\n'
+    'Kolam Jackpot\n'
+    'Setiap spin kalah, 10% taruhan masuk kolam.\n'
+    'Yang dapat JACKPOT mengambil seluruh kolam.\n'
+    'Sesudah itu kolam mulai lagi dari 50.000.\n\n'
+    'WILD bisa menggantikan simbol lain.')),
+   actions:[TextButton(onPressed:()=>Navigator.pop(ctx),child:const Text('Tutup'))],
+  )),
+ ));
+}
+
+Widget tombolRiwayatJungle(){
+ return Builder(builder:(ctx)=>IconButton(
+  icon:const Icon(Icons.history,color:Colors.amber,size:28),
+  onPressed:()=>showDialog(context:ctx,builder:(_)=>AlertDialog(
+   title:const Text('Riwayat Jungle'),
+   content:SizedBox(width:320,child:FutureBuilder(
+    future:Supabase.instance.client.from('catatan_game')
+      .select('taruhan,menang,saldo_sesudah,dibuat')
+      .eq('game','jungle').order('dibuat',ascending:false).limit(20),
+    builder:(_,snap){
+     if(!snap.hasData)return const Padding(padding:EdgeInsets.all(20),child:CircularProgressIndicator());
+     final d=snap.data as List;
+     if(d.isEmpty)return const Text('Belum ada riwayat');
+     return SingleChildScrollView(child:Column(mainAxisSize:MainAxisSize.min,
+      children:d.map((e)=>ListTile(dense:true,
+       title:Text('Taruhan ${e['taruhan']}'),
+       subtitle:Text('${e['dibuat']}'),
+       trailing:Text(e['menang']==0?'Kalah':'+${e['menang']}',
+        style:TextStyle(color:e['menang']==0?Colors.red:Colors.green,fontWeight:FontWeight.bold)),
+      )).toList()));
+    })),
+   actions:[TextButton(onPressed:()=>Navigator.pop(ctx),child:const Text('Tutup'))],
+  )),
+ ));
 }
 Widget tombolSpeaker() {
   return Builder(builder: (ctx) => IconButton(
@@ -304,7 +354,7 @@ TextButton(onPressed:()=>setState(()=>taruhan=5000),child:const Text('👑 MAX B
 class JunglePage extends StatefulWidget{const JunglePage({super.key});
 @override State<JunglePage> createState()=>_JunglePageState();}
 class _JunglePageState extends State<JunglePage>{
-@override void initState(){super.initState();mulaiMusikJungle();ambilJackpot();muatPanelServer().then((_){if(mounted)setState((){});});try{jungleMusik.setReleaseMode(ReleaseMode.loop);jungleMusik.setVolume(0.4);jungleMusik.play(AssetSource('jungle.wav'));}catch(_){}}
+@override void initState(){super.initState();mulaiMusikJungle();ambilJackpot();muatPanelServer().then((_){if(mounted)setState((){});});}
 @override void dispose(){try{jungleMusik.stop();}catch(_){}super.dispose();}
 static const simbol=['10','J','Q','K','A','singa','gorila','buaya','badak','gajah','WILD'];
 static const bayar={'10':3,'J':3,'Q':4,'K':6,'A':5,'singa':100,'gorila':50,'buaya':15,'badak':20,'gajah':25,'WILD':100};
@@ -350,7 +400,7 @@ decoration:BoxDecoration(color:Colors.brown.shade800,borderRadius:BorderRadius.c
 child:Text('Jungle Hunt  💎 $berlianMerahKu',
 style:const TextStyle(color:Colors.white,fontWeight:FontWeight.w900))),
 const Spacer(),
-if(sayaAdmin)IconButton(onPressed:()=>Navigator.push(context,
+tombolSpeaker(),tombolAturanJungle(),tombolRiwayatJungle(),if(sayaAdmin)IconButton(onPressed:()=>Navigator.push(context,
 MaterialPageRoute(builder:(_)=>const SlotPanel())),
 icon:const Icon(Icons.settings,color:Color(0xFFFFD700)))]),
 Center(child:Image.asset('assets/jungle_logo.webp',height:110)),
