@@ -16,7 +16,8 @@ import 'pulau_seru.dart';
 const agoraAppId='bc0cc1f5c7a9486894f7b100416d5c8f';
 int luckyWin=0;
 final musikSlot=AudioPlayer();
-void mulaiMusik(){try{musikSlot.setReleaseMode(ReleaseMode.loop);musikSlot.setVolume(0.35);musikSlot.play(AssetSource('musik_slot.wav'));}catch(_){}}
+Future<void> mulaiMusik()async{try{await musikSlot.stop();await musikSlot.setReleaseMode(ReleaseMode.loop);await musikSlot.setVolume(0.6);await musikSlot.play(AssetSource('musik_slot.wav'));}catch(_){}}
+Future<void> mulaiMusikJungle()async{try{await jungleMusik.stop();await jungleMusik.setReleaseMode(ReleaseMode.loop);await jungleMusik.setVolume(0.6);await jungleMusik.play(AssetSource('jungle.wav'));}catch(_){}}
 void stopMusik(){try{musikSlot.stop();}catch(_){}}
 final jungleMusik=AudioPlayer();
 void cring(){try{AudioPlayer().play(AssetSource('cring.wav'));}catch(_){}}
@@ -148,7 +149,7 @@ class _SlotPageState extends State<SlotPage>{int putaran=0;
 @override void dispose(){stopMusik();super.dispose();}
 static const simbol=['macan','t7','ampau','ceri','lonceng','koin','berlian'];
 static const bayar={'macan':100,'t7':50,'ampau':25,'ceri':5,'lonceng':15,'koin':20,'berlian':30};
-List<String> hasil=['🐯','🧧','🪙','🍊','🔔','💎','🪙','🧧','🐯'];
+List<String> hasil=['macan','ampau','koin','ceri','lonceng','berlian','koin','ampau','macan'];
 int taruhan=100;int menang=0;bool muter=false;bool auto=false;bool turbo=false;
 Future<void> spin()async{if(muter)return;if(!slotNyala)return;
 if(berlianMerahKu<taruhan){auto=false;ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('Berlian merah tidak cukup, tukar dulu')));return;}
@@ -165,9 +166,9 @@ final h=menangServer>0
 :[simbol[0],simbol[1],simbol[2],simbol[1],simbol[2],simbol[0],simbol[2],simbol[0],simbol[1]];
 int w=menangServer;
 
-if(w>0&&(r%100)>=slotPeluang){h.setAll(0,[simbol[0],simbol[1],simbol[2],simbol[3],simbol[4],simbol[5],simbol[6],simbol[0],simbol[1]]);w=0;}
 
-setState((){hasil=h;menang=w;berlianMerahKu+=w;muter=false;});
+
+setState((){hasil=h;menang=w;berlianMerahKu=saldoServer;muter=false;});
 if(w>0)cring();
 if(auto&&mounted){await Future.delayed(const Duration(milliseconds:600));spin();}}
 Widget chip(int t,Color c)=>InkWell(onTap:()=>setState(()=>taruhan=t),
@@ -177,21 +178,15 @@ border:Border.all(color:taruhan==t?Colors.white:const Color(0xFFFFD700),width:ta
 boxShadow:[if(taruhan==t)const BoxShadow(color:Colors.amber,blurRadius:14)]),
 child:Text('$t',style:const TextStyle(color:Colors.white,fontWeight:FontWeight.w900,fontSize:16))));
 @override Widget build(BuildContext context)=>Scaffold(
-body:Container(decoration:const BoxDecoration(gradient:RadialGradient(center:Alignment.topCenter,radius:1.4,
-colors:[Color(0xFFB91C1C),Color(0xFF7F1D1D),Color(0xFF450A0A)])),
+body:Container(decoration:const BoxDecoration(image:DecorationImage(image:AssetImage('assets/tiger_bg.webp'),fit:BoxFit.cover)),
+
 child:SafeArea(child:ListView(padding:const EdgeInsets.all(14),children:[
 Row(children:[IconButton(onPressed:()=>Navigator.pop(context),icon:const Icon(Icons.arrow_back,color:Colors.white)),
 Container(padding:const EdgeInsets.symmetric(horizontal:14,vertical:7),
 decoration:BoxDecoration(color:Colors.black54,borderRadius:BorderRadius.circular(99),border:Border.all(color:const Color(0xFFFFD700))),
 child:Text('💎 $berlianMerahKu',style:const TextStyle(color:Colors.white,fontSize:17,fontWeight:FontWeight.w900))),
 const Spacer(),if(sayaAdmin)IconButton(onPressed:()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>const SlotPanel())),icon:const Icon(Icons.settings,color:Color(0xFFFFD700),size:30))]),
-Row(mainAxisAlignment:MainAxisAlignment.center,children:[
-const Text('🐯',style:TextStyle(fontSize:74)),
-Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
-Text('FORTUNE',style:TextStyle(fontSize:34,fontWeight:FontWeight.w900,color:const Color(0xFFFFD700),
-shadows:[Shadow(color:Colors.orange.shade900,offset:const Offset(2,3))])),
-Text('TIGER',style:TextStyle(fontSize:42,height:0.9,fontWeight:FontWeight.w900,color:Colors.red.shade300,
-shadows:[Shadow(color:Colors.black,offset:const Offset(2,3))]))])]),
+Image.asset('assets/tiger_logo.webp',height:95),
 const SizedBox(height:12),
 Container(padding:const EdgeInsets.all(10),
 decoration:BoxDecoration(borderRadius:BorderRadius.circular(22),
@@ -241,11 +236,11 @@ textAlign:TextAlign.center,style:TextStyle(color:Colors.white70,height:1.5))])))
 class JunglePage extends StatefulWidget{const JunglePage({super.key});
 @override State<JunglePage> createState()=>_JunglePageState();}
 class _JunglePageState extends State<JunglePage>{
-@override void initState(){super.initState();muatPanelServer().then((_){if(mounted)setState((){});});try{jungleMusik.setReleaseMode(ReleaseMode.loop);jungleMusik.setVolume(0.4);jungleMusik.play(AssetSource('jungle.wav'));}catch(_){}}
+@override void initState(){super.initState();mulaiMusikJungle();muatPanelServer().then((_){if(mounted)setState((){});});try{jungleMusik.setReleaseMode(ReleaseMode.loop);jungleMusik.setVolume(0.4);jungleMusik.play(AssetSource('jungle.wav'));}catch(_){}}
 @override void dispose(){try{jungleMusik.stop();}catch(_){}super.dispose();}
 static const simbol=['10','J','Q','K','A','singa','gorila','buaya','badak','gajah','WILD'];
 static const bayar={'10':3,'J':3,'Q':4,'K':6,'A':5,'singa':100,'gorila':50,'buaya':15,'badak':20,'gajah':25,'WILD':100};
-List<String> hasil=['A','J','Q','WILD','K','🦏','🦏','A','Q','🦍','A','🐊','🐊','J','K'];
+List<String> hasil=['A','J','Q','WILD','K','badak','badak','A','Q','gorila','A','buaya','buaya','J','K'];
 int taruhan=150;int menang=0;bool muter=false;bool turbo=false;
 int jackpot=195125;
 Future<void> spin()async{if(muter||!slotNyala)return;
@@ -270,16 +265,16 @@ int w=menangServer;
 
 
 
-
+setState((){hasil=h;menang=w;berlianMerahKu=saldoServer;muter=false;});
 
 if(w>0)cring();}
 Color warna(String x)=>x=='A'?Colors.red.shade400:x=='J'?Colors.green.shade400:
 x=='Q'?Colors.pink.shade300:x=='K'?Colors.blue.shade300:Colors.white;
 
 @override Widget build(BuildContext context)=>Scaffold(
-body:Container(decoration:const BoxDecoration(gradient:LinearGradient(
-begin:Alignment.topCenter,end:Alignment.bottomCenter,
-colors:[Color(0xFF365314),Color(0xFF713F12),Color(0xFF451A03)])),
+body:Container(decoration:const BoxDecoration(image:DecorationImage(image:AssetImage('assets/jungle_bg.webp'),fit:BoxFit.cover)),
+
+
 child:SafeArea(child:ListView(padding:const EdgeInsets.all(12),children:[
 Row(children:[IconButton(onPressed:()=>Navigator.pop(context),
 icon:const Icon(Icons.arrow_back,color:Colors.white)),
@@ -291,12 +286,7 @@ const Spacer(),
 if(sayaAdmin)IconButton(onPressed:()=>Navigator.push(context,
 MaterialPageRoute(builder:(_)=>const SlotPanel())),
 icon:const Icon(Icons.settings,color:Color(0xFFFFD700)))]),
-const Center(child:Text('🌿 Jungle',style:TextStyle(fontSize:44,
-fontWeight:FontWeight.w900,color:Color(0xFF84CC16),
-shadows:[Shadow(color:Colors.black,offset:Offset(2,3))]))),
-const Center(child:Text('Hunt',style:TextStyle(fontSize:44,height:0.9,
-fontWeight:FontWeight.w900,color:Color(0xFFFACC15),
-shadows:[Shadow(color:Colors.black,offset:Offset(2,3))]))),
+Center(child:Image.asset('assets/jungle_logo.webp',height:110)),
 const SizedBox(height:10),
 Center(child:Container(padding:const EdgeInsets.symmetric(horizontal:26,vertical:6),
 decoration:BoxDecoration(color:Colors.brown.shade900,borderRadius:BorderRadius.circular(99),
