@@ -1,4 +1,4 @@
-import 'login_page.dart';
+import 'logitry{await Supabase.instance.client.rpc('klaim_akun',params:{'p_id':id});}catch(_){}n_page.dart';
 import 'dart:ui' as ui;
 import 'dart:async';
 import 'dart:convert';
