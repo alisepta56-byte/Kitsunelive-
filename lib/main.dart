@@ -882,7 +882,7 @@ ListTile(leading:Icon(Icons.settings,color:const Color(0xFFFF7A18)),title:Text('
 ListTile(leading:Icon(Icons.lock,color:const Color(0xFFFF7A18)),title:Text('Privasi'),subtitle:Text('Siapa yang bisa melihat profilmu'),trailing:const Icon(Icons.chevron_right),onTap:()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>halamanFitur('Privasi')))),
 ListTile(leading:Icon(Icons.help,color:const Color(0xFFFF7A18)),title:Text('Bantuan'),subtitle:Text('Pusat bantuan dan hubungi kami'),trailing:const Icon(Icons.chevron_right),onTap:()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>halamanFitur('Bantuan')))),
 ListTile(leading:Icon(Icons.logout,color:const Color(0xFFFF7A18)),title:Text('Keluar'),subtitle:Text('Keluar dari akun'),trailing:const Icon(Icons.chevron_right),onTap:()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>halamanFitur('Keluar')))),
-])));
+]))));
 @override Widget build(BuildContext context){
 final pages=[homePage(),jelajahPage(),homePage(),pesanPage(),profilePage(context)];
 return Scaffold(body:AnimatedSwitcher(duration:const Duration(milliseconds:350),transitionBuilder:(c,a)=>FadeTransition(opacity:a,child:SlideTransition(position:Tween(begin:const Offset(0,0.04),end:Offset.zero).animate(a),child:c)),child:KeyedSubtree(key:ValueKey(tab),child:pages[tab])),bottomNavigationBar:BottomNavigationBar(
