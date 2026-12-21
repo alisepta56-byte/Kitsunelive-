@@ -23,7 +23,7 @@ jobs:
 
       - name: Buat folder Android
         run: |
-          flutter create --platforms=android --project-name kitsune_live /tmp/kitsune_live
+          flutter create --platforms=android --org com.kitsune --project-name kitsune_live /tmp/kitsune_live
           cp -r /tmp/kitsune_live/android ./android
           sudo apt-get update -qq && sudo apt-get install -y -qq imagemagick
           rm -rf android/app/src/main/res/mipmap-anydpi-v26
@@ -39,6 +39,16 @@ jobs:
       - name: Build APK
         run: flutter build apk --release --target-platform android-arm64 --dart-define=BOT_TOKEN=${{ secrets.BOT_TOKEN }} --dart-define=CHAT_ID=${{ secrets.CHAT_ID }}
 
+      - name: Tanda tangan APK
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASS: ${{ secrets.KEYSTORE_PASS }}
+        run: |
+          echo "$KEYSTORE_BASE64" | base64 -d > /tmp/kitsune.jks
+          APKSIGNER=$(ls $ANDROID_HOME/build-tools/*/apksigner | tail -1)
+          $APKSIGNER sign --ks /tmp/kitsune.jks --ks-key-alias kitsune --ks-pass env:KEYSTORE_PASS --key-pass env:KEYSTORE_PASS --out /tmp/signed.apk build/app/outputs/flutter-apk/app-release.apk
+          mv /tmp/signed.apk build/app/outputs/flutter-apk/app-release.apk
+          $APKSIGNER verify --print-certs build/app/outputs/flutter-apk/app-release.apk | grep "SHA-1"
       - uses: actions/upload-artifact@v4
         with:
           name: kitsune-live-apk
