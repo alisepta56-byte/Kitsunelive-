@@ -550,11 +550,11 @@ class GameHubPage extends StatelessWidget {
    appBar: AppBar(backgroundColor: bg,
     title: const Text('Semua Game Kitsune')),
    body: ListView(children: [
-    b('Slot Tiger', const g.SlotPage()),
-    b('Jungle', const g.JunglePage()),
-    b('Tukar Poin', const g.TukarPage()),
-    b('Panel Game', const g.SlotPanel()),
-    b('VIP', const g.VipPage()),
+    b('Slot Tiger', g.SlotPage()),
+    b('Jungle', g.JunglePage()),
+    b('Tukar Poin', g.TukarPage()),
+    b('Panel Game', g.SlotPanel()),
+    b('VIP', g.VipPage()),
    ]));
  }
 }
