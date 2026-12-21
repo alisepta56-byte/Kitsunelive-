@@ -309,7 +309,6 @@ x=='Q'?Colors.pink.shade300:x=='K'?Colors.blue.shade300:Colors.white;
 
 
 @override Widget build(BuildContext context)=>Scaffold(
-body:SafeArea(child:ListView(children:[
 
 child:SafeArea(child:ListView(padding:const EdgeInsets.all(12),children:[
 Row(children:[IconButton(onPressed:()=>Navigator.pop(context),
