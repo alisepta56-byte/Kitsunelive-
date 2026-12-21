@@ -39,7 +39,7 @@ const Text('\nMenang biasa x2 taruhan\nMenang besar x5 taruhan\nBIG WIN x10 taru
 ])),
 actions:[TextButton(onPressed:()=>Navigator.pop(ctx),child:const Text('Tutup'))],
  ));
-}
+ ),));}
 
 Widget tombolRiwayatJungle(){
  return Builder(builder:(ctx)=>IconButton(padding:EdgeInsets.zero,constraints:const BoxConstraints(minWidth:36,minHeight:36),
