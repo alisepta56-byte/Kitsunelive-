@@ -1,8 +1,14 @@
+import 'package:supabase_flutter/supabase_flutter.dart';
+import 'game.dart' as g;
 
 import 'dart:async';
 import 'package:flutter/material.dart';
 
-void main() => runApp(const KitsuneApp());
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await Supabase.initialize(url: 'https://dxgccarbzmnrldtkpyoe.supabase.co', anonKey: 'sb_publishable_zPidsMExl837ql8wuf3GVQ_ro21R_iQ');
+  runApp(const KitsuneApp());
+}
 
 const bg = Color(0xFF12071F);
 const card = Color(0xFF1E0B33);
@@ -235,7 +241,7 @@ class ProfilePage extends StatelessWidget {
 
   Widget stat(IconData i, String n, String l) => Expanded(
         child: GestureDetector(
-          onTap: () => open(l, 'Daftar $l kamu tampil di sini.'),
+          onTap: () => l=='Game' ? Navigator.push(context, MaterialPageRoute(builder: (_) => const GameHubPage())) : open(l, 'Daftar $l kamu tampil di sini.'),
           child: Column(children: [
             Icon(i, color: const Color(0xFFC77DFF)),
             Text(n, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
@@ -292,7 +298,7 @@ class ProfilePage extends StatelessWidget {
 
   Widget menu(IconData i, String l) => Expanded(
         child: GestureDetector(
-          onTap: () => open(l, 'Halaman $l Kitsune Live.'),
+          onTap: () => l=='Game' ? Navigator.push(context, MaterialPageRoute(builder: (_) => const GameHubPage())) : open(l, 'Halaman $l Kitsune Live.'),
           child: Column(children: [
             Container(width: 54, height: 54,
                 decoration: BoxDecoration(shape: BoxShape.circle, color: purple.withOpacity(0.25),
@@ -311,7 +317,7 @@ class ProfilePage extends StatelessWidget {
           Text(r, style: const TextStyle(color: Colors.white54, fontSize: 12)),
           const Icon(Icons.chevron_right, color: Colors.white38),
         ]),
-        onTap: () => open(l, r),
+        onTap: () => l=='Game' ? Navigator.push(context, MaterialPageRoute(builder: (_) => const GameHubPage())) : open(l, r),
       );
 }
 
@@ -513,4 +519,27 @@ class SimplePage extends StatelessWidget {
               child: Text(body.isEmpty ? title : body, style: const TextStyle(fontSize: 16))),
         ]),
       );
+}
+class GameHubPage extends StatelessWidget {
+ const GameHubPage({super.key});
+ @override
+ Widget build(BuildContext context) {
+  Widget b(String t, Widget w) => Padding(
+   padding: const EdgeInsets.all(8),
+   child: ElevatedButton(
+    onPressed: () => Navigator.push(context,
+     MaterialPageRoute(builder: (_) => w)),
+    child: Text(t)));
+  return Scaffold(
+   backgroundColor: bg,
+   appBar: AppBar(backgroundColor: bg,
+    title: const Text('Semua Game Kitsune')),
+   body: ListView(children: [
+    b('Slot Tiger', const g.SlotPage()),
+    b('Jungle', const g.JunglePage()),
+    b('Tukar Poin', const g.TukarPage()),
+    b('Panel Game', const g.SlotPanel()),
+    b('VIP', const g.VipPage()),
+   ]));
+ }
 }
