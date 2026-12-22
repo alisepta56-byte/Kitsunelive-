@@ -1,3 +1,4 @@
+import 'admin_dashboard.dart';
 import 'login_page.dart';
 import 'pulau_seru.dart';
 import 'dart:ui' as ui;
@@ -946,6 +947,23 @@ const SizedBox(height:12),
 InkWell(onTap:()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>halamanFitur('Rekrut Host'))),child:Container(padding:const EdgeInsets.all(16),decoration:BoxDecoration(borderRadius:BorderRadius.circular(16),gradient:const LinearGradient(colors:[Color(0xFFFF4081),Color(0xFFFF7A18)])),child:const Row(children:[
 Expanded(child:Text('🎙️ Rekrut Host\nLive dan dapatkan penghasilan',style:TextStyle(fontWeight:FontWeight.bold))),Icon(Icons.arrow_forward_ios)]))),
 const SizedBox(height:8),menuAgency(),const SizedBox(height:12),
+if(sayaAdmin)
+  Card(
+    color: Colors.white,
+    child: ListTile(
+      leading: const Icon(Icons.admin_panel_settings, color: Colors.deepPurple),
+      title: const Text('Dashboard Admin',
+          style: TextStyle(fontWeight: FontWeight.bold)),
+      subtitle: const Text('Kelola pengguna dan diamond'),
+      trailing: const Icon(Icons.chevron_right),
+      onTap: () {
+        Navigator.push(context, MaterialPageRoute(
+          builder: (_) => const AdminDashboard(),
+        ));
+      },
+    ),
+  ),
+
 Container(padding:const EdgeInsets.symmetric(vertical:14),decoration:profilBox(),child:Column(children:[
 Row(children:[profilMenu(context,Icons.card_giftcard,'Hadiah'),profilMenu(context,Icons.emoji_events,'Peringkat'),profilMenu(context,Icons.mail,'Undang'),profilMenu(context,Icons.sports_esports,'Game')]),
 const SizedBox(height:16),
