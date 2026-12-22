@@ -17,6 +17,7 @@ class AdminDashboard extends StatelessWidget {
       ('Penarikan', Icons.payments, null),
       ('Host & Agency', Icons.groups, null),
       ('Laporan', Icons.bar_chart, null),
+      ('Riwayat Top Up', Icons.history, const AdminRiwayatTopUpPage()),
     ];
 
     return Scaffold(
@@ -317,6 +318,95 @@ class _AdminDataPageState extends State<AdminDataPage> {
           ),
         ],
       ),
+    );
+  }
+}
+
+
+class AdminRiwayatTopUpPage extends StatefulWidget {
+  const AdminRiwayatTopUpPage({super.key});
+
+  @override
+  State<AdminRiwayatTopUpPage> createState() =>
+      _AdminRiwayatTopUpPageState();
+}
+
+class _AdminRiwayatTopUpPageState extends State<AdminRiwayatTopUpPage> {
+  final db = Supabase.instance.client;
+  List<Map<String, dynamic>> riwayat = [];
+  bool loading = false;
+  String? error;
+
+  @override
+  void initState() {
+    super.initState();
+    muatRiwayat();
+  }
+
+  Future<void> muatRiwayat() async {
+    setState(() {
+      loading = true;
+      error = null;
+    });
+    try {
+      final hasil = await db.rpc(
+        'riwayat_topup_manual',
+        params: {'p_user_id': null},
+      );
+      riwayat = (hasil as List)
+          .map((e) => Map<String, dynamic>.from(e))
+          .toList();
+    } catch (e) {
+      error = e.toString();
+    }
+    if (mounted) setState(() => loading = false);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('Riwayat Top Up'),
+        actions: [
+          IconButton(
+            onPressed: loading ? null : muatRiwayat,
+            icon: const Icon(Icons.refresh),
+          ),
+        ],
+      ),
+      body: loading
+          ? const Center(child: CircularProgressIndicator())
+          : error != null
+              ? Center(child: Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Text('Gagal memuat riwayat: $error'),
+                ))
+              : riwayat.isEmpty
+                  ? const Center(child: Text('Belum ada riwayat top up.'))
+                  : ListView.builder(
+                      padding: const EdgeInsets.all(12),
+                      itemCount: riwayat.length,
+                      itemBuilder: (context, i) {
+                        final item = riwayat[i];
+                        return Card(
+                          child: Padding(
+                            padding: const EdgeInsets.all(12),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: item.entries.map((e) {
+                                return Padding(
+                                  padding: const EdgeInsets.symmetric(
+                                      vertical: 3),
+                                  child: Text(
+                                    '${e.key}: ${e.value ?? "-"}',
+                                  ),
+                                );
+                              }).toList(),
+                            ),
+                          ),
+                        );
+                      },
+                    ),
     );
   }
 }
