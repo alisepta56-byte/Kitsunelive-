@@ -826,7 +826,7 @@ Row(children:[profilMenu(context,Icons.shopping_bag,'Toko'),profilMenu(context,I
 const SizedBox(height:12),
 Container(decoration:profilBox(),child:Column(children:[
 profilItem(context,Icons.workspace_premium,'Level','Lv.$levelKu'),
-profilItem(context,Icons.edit,'Edit Profil',''),
+
 profilItem(context,Icons.mic,'Pusat Host','Lihat Statistik'),
 profilItem(context,Icons.help,'Bantuan',''),
 profilItem(context,Icons.verified_user,'Verifikasi',''),
