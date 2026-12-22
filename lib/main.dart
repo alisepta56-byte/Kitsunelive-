@@ -767,11 +767,32 @@ Widget subAgencyPage(String judul)=>Scaffold(backgroundColor:const Color(0xFFFFF
     }
     return Center(child:Padding(padding:const EdgeInsets.all(24),child:Text(judul=='Agen Saya'?'Agency kamu: ${agencyKu?['nama']}\nKomisi ${agencyKu?['komisi']??12}%\nWhatsApp ${agencyKu?['whatsapp']}':judul=='Perdagangan Berlian'?'Diamond diisi manual oleh admin lewat server.\nHubungi admin lewat WhatsApp agency kamu.':'Hadiah buat host agency akan muncul di sini.',textAlign:TextAlign.center,style:const TextStyle(fontSize:16,height:1.5))));
   }));
+class TukarPoinPage extends StatefulWidget{const TukarPoinPage({super.key});@override State<TukarPoinPage> createState()=>_TP();}
+class _TP extends State<TukarPoinPage>{bool untukSaya=true;int pilih=80000;bool kustom=false;bool proses=false;final uid=TextEditingController();final jumlah=TextEditingController();
+int get total=>kustom?(int.tryParse(jumlah.text.replaceAll('.',''))??0):pilih;
+Future<void> tukar()async{if(total<80000){pesan('Penukaran minimal 80.000 poin');return;}if(total>saldoPoin){pesan('Saldo poin tidak mencukupi');return;}final tujuan=untukSaya?userIdKu:int.tryParse(uid.text.trim());if(tujuan==null){pesan('Masukkan UID tujuan');return;}setState(()=>proses=true);final r=await supa('POST','rpc/tukar_poin',{'p_pengirim':userIdKu,'p_tujuan':tujuan,'p_jumlah':total});if(!mounted)return;setState(()=>proses=false);if(r is List&&r.isNotEmpty){setState(()=>saldoPoin=r[0]['poin'] as int);pesan('Berhasil tukar ${formatRupiah(total)} poin jadi ${formatRupiah(total*99~/100)} berlian');Navigator.pop(context);}else pesan('Tukar gagal, cek saldo poin kamu');}
+void pesan(String t)=>ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text(t)));
+Widget opsi(int v)=>GestureDetector(onTap:()=>setState((){pilih=v;kustom=false;}),child:Container(padding:const EdgeInsets.symmetric(vertical:18),decoration:BoxDecoration(color:!kustom&&pilih==v?const Color(0xFFF3E8FF):Colors.grey.shade100,borderRadius:BorderRadius.circular(16),border:Border.all(color:!kustom&&pilih==v?Colors.purple:Colors.transparent,width:2)),child:Column(children:[Text('💎 ${formatRupiah(v*99~/100)}',style:const TextStyle(fontSize:20,fontWeight:FontWeight.w900,color:Colors.black)),Text('🪙 ${formatRupiah(v)}',style:const TextStyle(color:Colors.pink,fontWeight:FontWeight.bold))])) );
+@override Widget build(BuildContext c)=>Scaffold(backgroundColor:Colors.white,appBar:AppBar(backgroundColor:Colors.white,foregroundColor:Colors.black,elevation:0,title:const Text('Tukar Poin ke Berlian',style:TextStyle(fontWeight:FontWeight.w900))),body:Padding(padding:const EdgeInsets.all(16),child:Column(crossAxisAlignment:CrossAxisAlignment.stretch,children:[
+Container(padding:const EdgeInsets.all(18),decoration:BoxDecoration(gradient:const LinearGradient(colors:[Color(0xFF7B2FF7),Color(0xFF3B0A8F)]),borderRadius:BorderRadius.circular(20)),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[const Text('Poin tersisa',style:TextStyle(color:Colors.white70)),Text('${formatRupiah(saldoPoin)} 🪙',style:const TextStyle(color:Colors.white,fontSize:32,fontWeight:FontWeight.w900)),Text('ID saya: $userIdKu',style:const TextStyle(color:Colors.white70))])),
+const SizedBox(height:16),
+Row(children:[Expanded(child:ChoiceChip(label:const Center(child:Text('Untuk Saya')),selected:untukSaya,onSelected:(_)=>setState(()=>untukSaya=true))),const SizedBox(width:10),Expanded(child:ChoiceChip(label:const Center(child:Text('Untuk Orang Lain')),selected:!untukSaya,onSelected:(_)=>setState(()=>untukSaya=false)))]),
+if(!untukSaya)Padding(padding:const EdgeInsets.only(top:14),child:TextField(controller:uid,keyboardType:TextInputType.number,style:const TextStyle(color:Colors.black),decoration:InputDecoration(hintText:'Masukkan UID tujuan',filled:true,fillColor:Colors.grey.shade100,border:OutlineInputBorder(borderRadius:BorderRadius.circular(16),borderSide:BorderSide.none)))),
+const SizedBox(height:16),
+GridView.count(crossAxisCount:2,shrinkWrap:true,physics:const NeverScrollableScrollPhysics(),mainAxisSpacing:12,crossAxisSpacing:12,childAspectRatio:1.7,children:[opsi(80000),opsi(100000),opsi(200000),opsi(500000)]),
+const SizedBox(height:12),
+GestureDetector(onTap:()=>setState(()=>kustom=true),child:Container(padding:const EdgeInsets.all(14),decoration:BoxDecoration(color:kustom?const Color(0xFFF3E8FF):Colors.grey.shade100,borderRadius:BorderRadius.circular(16),border:Border.all(color:kustom?Colors.purple:Colors.transparent,width:2)),child:kustom?TextField(controller:jumlah,keyboardType:TextInputType.number,autofocus:true,onChanged:(_)=>setState((){}),style:const TextStyle(color:Colors.black,fontWeight:FontWeight.bold),decoration:const InputDecoration(hintText:'Kustom, minimal 80.000',border:InputBorder.none)):const Center(child:Text('Kustom >',style:TextStyle(color:Colors.purple,fontWeight:FontWeight.bold))))),
+const SizedBox(height:16),
+const Text('Aturan',style:TextStyle(color:Colors.black,fontSize:18,fontWeight:FontWeight.w900)),
+const Text('1. Penukaran minimal 80.000 poin.\n2. 80.000 poin = 79.200 berlian, potongan 1%.\n3. Penukaran tidak dapat dibatalkan.',style:TextStyle(color:Colors.black54)),
+const Spacer(),
+if(total>=80000)Padding(padding:const EdgeInsets.only(bottom:10),child:Text('🪙 ${formatRupiah(total)} = 💎 ${formatRupiah(total*99~/100)}',textAlign:TextAlign.center,style:const TextStyle(color:Colors.purple,fontWeight:FontWeight.w900,fontSize:16))),
+ElevatedButton(onPressed:proses?null:tukar,style:ElevatedButton.styleFrom(backgroundColor:Colors.purple,padding:const EdgeInsets.symmetric(vertical:16),shape:RoundedRectangleBorder(borderRadius:BorderRadius.circular(28))),child:Text(proses?'Memproses...':'Konfirmasi Tukar',style:const TextStyle(color:Colors.white,fontSize:17,fontWeight:FontWeight.w900)))])));}
 Widget poinPage()=>Scaffold(appBar:AppBar(title:const Text('Poin')),body:ListView(padding:const EdgeInsets.all(16),children:[
 const Text('Saldo Poin'),
 Text(formatRupiah(saldoPoin),style:const TextStyle(fontSize:32,fontWeight:FontWeight.bold)),
 Text('Setara Rp${formatRupiah(saldoPoin)}'),
-const SizedBox(height:24),
+const SizedBox(height:24),Builder(builder:(c)=>ElevatedButton(onPressed:()=>Navigator.push(c,MaterialPageRoute(builder:(_)=>const TukarPoinPage())),style:ElevatedButton.styleFrom(backgroundColor:Colors.purple,padding:const EdgeInsets.symmetric(vertical:14)),child:const Text('Tukar Poin ke Berlian',style:TextStyle(color:Colors.white,fontWeight:FontWeight.w900)))),const SizedBox(height:24),
 const Text('Pilih metode penarikan',style:TextStyle(fontSize:18,fontWeight:FontWeight.bold)),
 const SizedBox(height:8),
 opsiTarik('DANA',Icons.account_balance_wallet,Colors.blue),
