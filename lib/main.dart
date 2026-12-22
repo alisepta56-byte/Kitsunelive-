@@ -958,7 +958,16 @@ if(sayaAdmin)
       trailing: const Icon(Icons.chevron_right),
       onTap: () {
         Navigator.push(context, MaterialPageRoute(
-          builder: (_) => const AdminDashboard(),
+          builder: (_) => AdminDashboard(
+              onAgencyTap: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) => persetujuanAgencyPage(),
+                  ),
+                );
+              },
+            ),
         ));
       },
     ),

@@ -3,7 +3,9 @@ import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 class AdminDashboard extends StatelessWidget {
-  const AdminDashboard({super.key});
+  final VoidCallback? onAgencyTap;
+
+  const AdminDashboard({super.key, this.onAgencyTap});
 
   @override
   Widget build(BuildContext context) {
@@ -39,11 +41,17 @@ class AdminDashboard extends StatelessWidget {
             color: Colors.white,
             child: InkWell(
               borderRadius: BorderRadius.circular(12),
-              onTap: item.$3 == null
-                  ? () => ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(content: Text('${item.$1} belum dipasang.')))
-                  : () => Navigator.push(context,
-                      MaterialPageRoute(builder: (_) => item.$3!)),
+              onTap: () {
+              if (item.$1 == 'Host & Agency') {
+                onAgencyTap?.call();
+              } else if (item.$3 != null) {
+                Navigator.push(context,
+                    MaterialPageRoute(builder: (_) => item.$3!));
+              } else {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(content: Text('${item.$1} belum dipasang.')));
+              }
+            },
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
