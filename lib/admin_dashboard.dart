@@ -12,8 +12,8 @@ class AdminDashboard extends StatelessWidget {
     final menu = [
       ('Top Up Manual', Icons.diamond, const AdminTopUpPage()),
       ('Lucky Gift Jackpot', Icons.card_giftcard, null),
-      ('Pengguna', Icons.people, null),
-      ('Saldo & Diamond', Icons.account_balance_wallet, null),
+      ('Pengguna', Icons.people, const AdminDataPage(mode: 'pengguna')),
+      ('Saldo & Diamond', Icons.account_balance_wallet, const AdminDataPage(mode: 'saldo')),
       ('Penarikan', Icons.payments, null),
       ('Host & Agency', Icons.groups, null),
       ('Laporan', Icons.bar_chart, null),
@@ -214,6 +214,107 @@ class _AdminTopUpPageState extends State<AdminTopUpPage> {
               child: const Text('Tambah Diamond'),
             ),
           ],
+        ],
+      ),
+    );
+  }
+}
+
+
+class AdminDataPage extends StatefulWidget {
+  final String mode;
+  const AdminDataPage({super.key, required this.mode});
+
+  @override
+  State<AdminDataPage> createState() => _AdminDataPageState();
+}
+
+class _AdminDataPageState extends State<AdminDataPage> {
+  final cari = TextEditingController();
+  final db = Supabase.instance.client;
+  List<Map<String, dynamic>> data = [];
+  bool loading = false;
+  String? error;
+
+  Future<void> muat() async {
+    setState(() {
+      loading = true;
+      error = null;
+    });
+    try {
+      final hasil = await db.rpc(
+        'cari_pengguna_topup',
+        params: {'p_cari': cari.text.trim()},
+      );
+      data = (hasil as List)
+          .map((e) => Map<String, dynamic>.from(e))
+          .toList();
+    } catch (e) {
+      error = e.toString();
+    }
+    if (mounted) setState(() => loading = false);
+  }
+
+  @override
+  void dispose() {
+    cari.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(widget.mode == 'pengguna'
+            ? 'Data Pengguna'
+            : 'Saldo & Diamond'),
+      ),
+      body: Column(
+        children: [
+          Padding(
+            padding: const EdgeInsets.all(12),
+            child: TextField(
+              controller: cari,
+              decoration: InputDecoration(
+                labelText: 'Cari ID atau nama pengguna',
+                border: const OutlineInputBorder(),
+                suffixIcon: IconButton(
+                  icon: const Icon(Icons.search),
+                  onPressed: loading ? null : muat,
+                ),
+              ),
+              onSubmitted: (_) => muat(),
+            ),
+          ),
+          if (loading) const LinearProgressIndicator(),
+          if (error != null)
+            Padding(
+              padding: const EdgeInsets.all(12),
+              child: Text('Gagal: $error',
+                  style: const TextStyle(color: Colors.red)),
+            ),
+          Expanded(
+            child: data.isEmpty && !loading
+                ? const Center(child: Text('Cari pengguna untuk melihat data.'))
+                : ListView.builder(
+                    itemCount: data.length,
+                    itemBuilder: (context, i) {
+                      final u = data[i];
+                      return Card(
+                        margin: const EdgeInsets.symmetric(
+                            horizontal: 12, vertical: 5),
+                        child: ListTile(
+                          leading: const Icon(Icons.person,
+                              color: Colors.deepPurple),
+                          title: Text('${u['nama'] ?? 'Tanpa nama'}'),
+                          subtitle: Text(
+                            'ID: ${u['id']} • Diamond: ${u['diamond'] ?? 0}',
+                          ),
+                        ),
+                      );
+                    },
+                  ),
+          ),
         ],
       ),
     );
