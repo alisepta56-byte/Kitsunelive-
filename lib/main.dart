@@ -984,14 +984,18 @@ Future<void> kirimLucky(int harga,String nama)async{
   if(hostId==null){ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('ID host tidak valid. Gift belum dikirim.')));return;}
   // p_cashback hanya penanda agar server menjalankan undian; jumlah hadiah
   // dan saldo akhir selalu mengikuti hasil RPC, bukan hitungan dari aplikasi.
-  final r=await supa('POST','rpc/kirim_gift',{
-    'p_pengirim':userIdKu,'p_harga':harga,'p_cashback':1,'p_host':hostId,
+  final r=await supa('POST','rpc/kirim_lucky_gift',{
+    'p_pengirim':userIdKu,'p_harga':harga,'p_host':hostId,
   });
   if(r is List&&r.isNotEmpty&&mounted){
     final saldoBaru=(r[0]['saldo'] as num).toInt();
     final cashback=(r[0]['cashback'] as num?)?.toInt()??0;
-    if(cashback>0)cring();
-    luckyWin=cashback;
+    final tingkat=r[0]['jackpot_tingkat']?.toString();
+    final jackpot=(r[0]['jackpot_menang'] as num?)?.toInt()??0;
+    final pemenang=r[0]['pemenang']?.toString()??'-';
+    final nilaiMenang=jackpot>0?jackpot:cashback;
+    if(cashback>0||jackpot>0)cring();
+    luckyWin=nilaiMenang;
     setState((){
       diamond=saldoBaru;
       tambahExp(harga);
@@ -999,9 +1003,9 @@ Future<void> kirimLucky(int harga,String nama)async{
       luckyKali++;
       luckyCombo++;
       luckyHarga=harga;
-      luckyBanner=cashback>0?'🍀 WIN +$cashback • ${namaProfil.value}':null;
-      giftAnim='time $cashback';
-      chat.add(cashback>0?'🍀 Lucky $harga, WIN +$cashback':'🍀 Lucky $harga, belum menang');
+      luckyBanner=jackpot>0?'🎉 $tingkat JACKPOT +$jackpot • ID PEMENANG $pemenang':cashback>0?'🍀 WIN +$cashback • ${namaProfil.value}':null;
+      giftAnim='time $nilaiMenang';
+      chat.add(jackpot>0?'🎉 $tingkat JACKPOT +$jackpot • Pemenang ID $pemenang':cashback>0?'🍀 Lucky $harga, WIN +$cashback':'🍀 Lucky $harga, belum menang');
     });
     await SharedPreferences.getInstance().then((p)=>p.setInt('diamond',diamond));
     Future.delayed(const Duration(seconds:7),(){if(mounted)setState(()=>luckyBanner=null);});
