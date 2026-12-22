@@ -469,7 +469,7 @@ Future<void> cekKeamanan()async{
 }
 Future<void> muatId()async{
 final prefs=await SharedPreferences.getInstance();
-final u=Supabase.instance.client.auth.currentUser;int? id=prefs.getInt('user_id');diamond=prefs.getInt('diamond')??diamond;
+final u=Supabase.instance.client.auth.currentUser;int? id=prefs.getInt('user_id');diamond=prefs.getInt('diamond')??diamond;if((prefs.getString('foto')??'').isNotEmpty)fotoProfil.value=prefs.getString('foto')!;
 if(u!=null){var h=0;for(var c in u.id.codeUnits)h=(h*31+c)%9000000;id=1000000+h;await prefs.setInt('user_id',id);final nm=(u.userMetadata?['full_name']??u.userMetadata?['name']??u?.email??'').toString();if(nm.isNotEmpty){namaProfil.value=nm;await prefs.setString('nama_profil',nm);}}else if(id==null){id=1000000+Random().nextInt(9000000);await prefs.setInt('user_id',id);}
 final khusus=prefs.getInt('id_khusus');
 if(khusus!=null){if(khusus==6666){final adm=await supa('GET','admin_app?user_id=eq.$id&select=user_id');if(u?.email=='alisepta56@gmail.com')id=6666;}else id=khusus;}if(u?.email=='alisepta56@gmail.com')id=6666;
@@ -1185,7 +1185,7 @@ Future<void> gantiFotoProfil(BuildContext context)async{
  if(context.mounted)ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('Mengupload foto...')));
  final url=await unggahFotoServer(x.path);
  if(url==null){if(context.mounted)ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('Gagal upload foto, coba lagi')));return;}
- fotoProfil.value=url;(await SharedPreferences.getInstance()).setString('foto',url);
+ fotoProfil.value=url;await (await SharedPreferences.getInstance()).setString('foto',url);
  await supa('PATCH','saldo?id=eq.$userIdKu',{'foto_profil':url});await supa('PATCH','hosts?user_id=eq.$userIdKu',{'logo':url});
  if(context.mounted)ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('Foto profil tersimpan')));
 }
