@@ -402,6 +402,13 @@ const SizedBox(height:16),
 const Text('Berlian merah buat main game.\nMenang game dapat berlian merah, bisa ditukar balik jadi diamond.',
 textAlign:TextAlign.center,style:TextStyle(color:Colors.white54,height:1.5))])));}
 
+Future<bool> izinFoto(BuildContext c)async{var st=await Permission.photos.status;if(!st.isGranted)st=await Permission.photos.request();if(st.isGranted||st.isLimited)return true;if(c.mounted)showDialog(context:c,builder:(d)=>AlertDialog(title:const Text('Izin Foto Ditolak'),content:const Text('Galeri tidak bisa dibuka. Izinkan akses Foto dulu di Pengaturan.'),actions:[TextButton(onPressed:()=>Navigator.pop(d),child:const Text('Batal')),ElevatedButton(onPressed:(){Navigator.pop(d);openAppSettings();},child:const Text('Buka Pengaturan'))]));return false;}
+class GerbangIzin extends StatefulWidget{const GerbangIzin({super.key});@override State<GerbangIzin> createState()=>_GI();}
+class _GI extends State<GerbangIzin>{bool? ok;@override void initState(){super.initState();SharedPreferences.getInstance().then((p){if(mounted)setState(()=>ok=p.getBool('izin_ok')??false);});}
+Future<void> minta()async{await [Permission.camera,Permission.microphone,Permission.notification,Permission.photos].request();final p=await SharedPreferences.getInstance();await p.setBool('izin_ok',true);if(mounted)setState(()=>ok=true);}
+@override Widget build(BuildContext c){if(ok==null)return const Scaffold(backgroundColor:Color(0xFF12071F),body:Center(child:CircularProgressIndicator(color:Color(0xFFFFC24B))));if(ok!)return const GerbangIzin();
+Widget baris(IconData i,String j,String d)=>Container(margin:const EdgeInsets.only(bottom:12),padding:const EdgeInsets.all(14),decoration:BoxDecoration(color:Colors.white10,borderRadius:BorderRadius.circular(18),border:Border.all(color:const Color(0xFFFFC24B).withOpacity(0.5))),child:Row(children:[CircleAvatar(backgroundColor:const Color(0xFF7B2FF7),child:Icon(i,color:Colors.white)),const SizedBox(width:12),Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[Text(j,style:const TextStyle(fontWeight:FontWeight.w900,fontSize:16)),Text(d,style:const TextStyle(color:Colors.white70,fontSize:12))]))]));
+return Scaffold(backgroundColor:const Color(0xFF12071F),body:SafeArea(child:Padding(padding:const EdgeInsets.all(22),child:Column(crossAxisAlignment:CrossAxisAlignment.stretch,children:[const SizedBox(height:26),const Center(child:LogoRubah(ukuran:92)),const SizedBox(height:14),const Text('Selamat Datang di KITLIVE',textAlign:TextAlign.center,style:TextStyle(fontSize:24,fontWeight:FontWeight.w900,color:Color(0xFFFFC24B))),const SizedBox(height:8),const Text('Izinkan akses berikut biar live, suara, dan foto profil kamu jalan lancar.',textAlign:TextAlign.center,style:TextStyle(color:Colors.white70)),const SizedBox(height:26),baris(Icons.videocam,'Kamera','Buat tampil saat kamu live'),baris(Icons.mic,'Mikrofon','Buat suara kamu terdengar penonton'),baris(Icons.photo_library,'Foto','Buat ganti foto profil dan cover'),baris(Icons.notifications,'Notifikasi','Buat info gift, host live, dan update'),const Spacer(),ElevatedButton(onPressed:minta,style:ElevatedButton.styleFrom(backgroundColor:const Color(0xFFFF7A18),padding:const EdgeInsets.symmetric(vertical:16),shape:RoundedRectangleBorder(borderRadius:BorderRadius.circular(18))),child:const Text('Izinkan Semua',style:TextStyle(fontSize:17,fontWeight:FontWeight.w900,color:Colors.white))),TextButton(onPressed:()async{final p=await SharedPreferences.getInstance();await p.setBool('izin_ok',true);if(mounted)setState(()=>ok=true);},child:const Text('Nanti saja',style:TextStyle(color:Colors.white54)))]))));}}
 class KitsuneApp extends StatelessWidget{
 const KitsuneApp({super.key});
 @override Widget build(BuildContext context)=>MaterialApp(
@@ -670,7 +677,7 @@ Widget daftarAgencyPage(){
     const Text('Rekrut host, bantu mereka live, dapat komisi 12% dari poin host kamu.',style:TextStyle(color:Colors.grey)),
     const SizedBox(height:28),
     Center(child:InkWell(onTap:()async{
-      final x=await ImagePicker().pickImage(source:ImageSource.gallery,imageQuality:80);
+      if(!await izinFoto(context))return;final x=await ImagePicker().pickImage(source:ImageSource.gallery,imageQuality:80);
       if(x!=null){set(()=>logoLokal=x.path);final url=await unggahFotoServer(x.path);set(()=>logoUrl=url);
         if(context.mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text(url!=null?'Logo tersimpan di server ✅':'Logo gagal naik ke server')));}
     },child:Container(width:120,height:120,decoration:BoxDecoration(shape:BoxShape.circle,color:Colors.white,border:Border.all(color:const Color(0xFFFF5C8A),width:3),image:logoLokal==null?null:DecorationImage(image:FileImage(File(logoLokal!)),fit:BoxFit.cover)),child:logoLokal==null?const Column(mainAxisAlignment:MainAxisAlignment.center,children:[Icon(Icons.add_photo_alternate,color:Color(0xFFFF2E7E),size:36),Text('Logo Agency',style:TextStyle(fontSize:12,fontWeight:FontWeight.bold))]):null))),
@@ -1012,7 +1019,7 @@ bHalus=preset[efek][0];bCerah=preset[efek][1];bMerah=preset[efek][2];});
 if(prev!=null)terapkanBeauty(prev!);}
 @override void dispose(){prev?.stopPreview();prev?.release();judul.dispose();super.dispose();}
 Future<void> pilihCover()async{
-final x=await ImagePicker().pickImage(source:ImageSource.gallery,imageQuality:80);
+if(!await izinFoto(context))return;final x=await ImagePicker().pickImage(source:ImageSource.gallery,imageQuality:80);
 if(x!=null){setState((){cover=x.path;unggah=true;});final url=await unggahFotoServer(x.path);if(mounted)setState((){coverUrl=url;unggah=false;});if(mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text(url!=null?'Foto cover tersimpan di server ✅':'Foto gagal naik ke server, cek bucket foto')));}}
 @override Widget build(BuildContext context)=>Scaffold(backgroundColor:Colors.black,
 body:Stack(children:[
@@ -1180,7 +1187,7 @@ class _DaftarHostPageState extends State<DaftarHostPage>{
 }
 
 Future<void> gantiFotoProfil(BuildContext context)async{
- final x=await ImagePicker().pickImage(source:ImageSource.gallery,imageQuality:80,maxWidth:800);
+ if(!await izinFoto(context))return;final x=await ImagePicker().pickImage(source:ImageSource.gallery,imageQuality:80,maxWidth:800);
  if(x==null)return;
  if(context.mounted)ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('Mengupload foto...')));
  final url=await unggahFotoServer(x.path);
