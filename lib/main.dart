@@ -4,16 +4,16 @@ import 'dart:ui' as ui;
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
-import 'dart:math' hide Column,Offset, InkWell;
+import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:audioplayers/audioplayers.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:google_sign_in/google_sign_in.dart';
-import 'package:agora_rtc_engine/agora_rtc_engine.dart' hide Column,Offset, InkWell;
+import 'package:agora_rtc_engine/agora_rtc_engine.dart';
 import 'package:url_launcher/url_launcher.dart';
-import 'package:permission_handler/permission_handler.dart' hide Column,Offset, InkWell;
+import 'package:permission_handler/permission_handler.dart';
 import 'package:image_picker/image_picker.dart';
-import 'package:shared_preferences/shared_preferences.dart' hide Column,Offset, InkWell;
+import 'package:shared_preferences/shared_preferences.dart';
 import 'fitur_panel.dart';
 const agoraAppId='bc0cc1f5c7a9486894f7b100416d5c8f';
 int luckyWin=0;
@@ -496,13 +496,139 @@ Future<void> cekKeamanan()async{
       actions:[ElevatedButton(onPressed:()=>Navigator.pop(context),child:const Text('Saya Mengerti'))]));
   }
 }
-Future<void> muatId()async{
-final prefs=await SharedPreferences.getInstance();
-final u=Supabase.instance.client.auth.currentUser;int? id=prefs.getInt('user_id');diamond=prefs.getInt('diamond')??diamond;if((prefs.getString('foto')??'').isNotEmpty)fotoProfil.value=prefs.getString('foto')!;
-if(u!=null){var h=0;for(var c in u.id.codeUnits)h=(h*31+c)%9000000;id=1000000+h;await prefs.setInt('user_id',id);final nm=(u.userMetadata?['full_name']??u.userMetadata?['name']??u?.email??'').toString();if(nm.isNotEmpty){namaProfil.value=nm;await prefs.setString('nama_profil',nm);}}else if(id==null){id=1000000+Random().nextInt(9000000);await prefs.setInt('user_id',id);}
-final khusus=prefs.getInt('id_khusus');
-if(khusus!=null){if(khusus==6666){final adm=await supa('GET','admin_app?user_id=eq.$id&select=user_id');if(u?.email=='alisepta56@gmail.com')id=6666;}else id=khusus;}if(u?.email=='alisepta56@gmail.com')id=6666;
-if(mounted)setState(()=>userId=userIdKu=id!);supa('GET','follow_user?diikuti=eq.$id&select=pengikut').then((r){if(r is List&&mounted)setState(()=>jumlahPenggemar=r.length);});supa('GET','follow_user?pengikut=eq.$id&select=diikuti').then((r){if(r is List&&mounted)setState(()=>jumlahFavorit=r.length);});supa('GET','admin_app?user_id=eq.$id&select=user_id').then((r){if(r is List&&r.isNotEmpty&&mounted)setState(()=>sayaAdmin=true);});supa('GET','agency?user_id=eq.$id&select=*').then((r){if(r is List&&r.isNotEmpty&&mounted)setState(()=>agencyKu=r[0]);});var sl=await supa('GET','saldo?id=eq.$id&select=diamond,level,exp,poin,kacang,kacang_hari_ini,nama,bio,foto_profil');if(sl is List&&sl.isEmpty){await supa('POST','saldo',{'id':id,'diamond':0});}else if(sl is List&&sl.isNotEmpty&&mounted){setState((){diamond=sl[0]['diamond'] as int;levelKu=(sl[0]['level'] as int?)??42;expKu=(sl[0]['exp'] as int?)??0;saldoPoin=(sl[0]['poin'] as int?)??0;berlianMerahKu=(sl[0]['kacang'] as int?)??1000;kacangHariIniKu=(sl[0]['kacang_hari_ini'] as int?)??0;if((sl[0]['nama'] as String?)?.isNotEmpty==true)namaProfil.value=sl[0]['nama'];if((sl[0]['bio'] as String?)?.isNotEmpty==true)bioProfil=sl[0]['bio'];if((sl[0]['foto_profil']??'').toString().isNotEmpty)fotoProfil.value=sl[0]['foto_profil'].toString();});}}
+Future<void> muatId() async {
+  final prefs = await SharedPreferences.getInstance();
+  final u = Supabase.instance.client.auth.currentUser;
+
+  if (u == null) {
+    debugPrint('muatId: pengguna belum login');
+    return;
+  }
+
+  final nm = (
+    u.userMetadata?['full_name'] ??
+    u.userMetadata?['name'] ??
+    u.email ??
+    'KITSUNE'
+  ).toString();
+
+  // Cari akun berdasarkan UUID Google Auth.
+  var rows = await supa(
+    'GET',
+    'saldo?auth_id=eq.${u.id}&select=*',
+  );
+
+  if (rows is! List) {
+    debugPrint('muatId: gagal membaca saldo');
+    return;
+  }
+
+  // Buat akun baru hanya jika UUID belum terdaftar.
+  if (rows.isEmpty) {
+    await supa('POST', 'saldo', {
+      'auth_id': u.id,
+      'diamond': 0,
+      'is_bot': false,
+      'nama': nm,
+    });
+
+    // Baca ulang agar ID berasal dari database.
+    rows = await supa(
+      'GET',
+      'saldo?auth_id=eq.${u.id}&select=*',
+    );
+  }
+
+  if (rows is! List || rows.isEmpty) {
+    debugPrint('muatId: akun belum berhasil dibuat atau ditemukan');
+    return;
+  }
+
+  final akun = Map<String, dynamic>.from(rows.first as Map);
+  final id = int.tryParse('${akun['id']}');
+
+  if (id == null || id <= 0) {
+    debugPrint('muatId: ID database tidak valid');
+    return;
+  }
+
+  // Simpan ID yang benar-benar berasal dari database.
+  await prefs.setInt('user_id', id);
+  await prefs.remove('id_khusus');
+
+  if (nm.isNotEmpty) {
+    await prefs.setString('nama_profil', nm);
+  }
+
+  final d = int.tryParse('${akun['diamond']}') ?? 0;
+  final lv = int.tryParse('${akun['level']}') ?? 42;
+  final ex = int.tryParse('${akun['exp']}') ?? 0;
+  final po = int.tryParse('${akun['poin']}') ?? 0;
+  final ka = int.tryParse('${akun['kacang']}') ?? 1000;
+  final kh = int.tryParse('${akun['kacang_hari_ini']}') ?? 0;
+
+  if (!mounted) return;
+
+  setState(() {
+    userId = id;
+    userIdKu = id;
+    diamond = d;
+    levelKu = lv;
+    expKu = ex;
+    saldoPoin = po;
+    berlianMerahKu = ka;
+    kacangHariIniKu = kh;
+    sayaAdmin = false;
+
+    if ((akun['nama'] ?? '').toString().isNotEmpty) {
+      namaProfil.value = akun['nama'].toString();
+    }
+    if ((akun['bio'] ?? '').toString().isNotEmpty) {
+      bioProfil = akun['bio'].toString();
+    }
+    if ((akun['foto_profil'] ?? '').toString().isNotEmpty) {
+      fotoProfil.value = akun['foto_profil'].toString();
+    }
+  });
+
+  await prefs.setInt('diamond', d);
+
+  final admin = await supa(
+    'GET',
+    'admin_app?user_id=eq.$id&select=user_id',
+  );
+
+  if (mounted) {
+    setState(() {
+      sayaAdmin = admin is List && admin.isNotEmpty;
+    });
+  }
+
+  final penggemar = await supa(
+    'GET',
+    'follow_user?diikuti=eq.$id&select=pengikut',
+  );
+  if (penggemar is List && mounted) {
+    setState(() => jumlahPenggemar = penggemar.length);
+  }
+
+  final favorit = await supa(
+    'GET',
+    'follow_user?pengikut=eq.$id&select=diikuti',
+  );
+  if (favorit is List && mounted) {
+    setState(() => jumlahFavorit = favorit.length);
+  }
+
+  final agency = await supa(
+    'GET',
+    'agency?user_id=eq.$id&select=*',
+  );
+  if (agency is List && agency.isNotEmpty && mounted) {
+    setState(() => agencyKu = agency.first);
+  }
+}
+
 void topUp(){showModalBottomSheet(context:context,builder:(_)=>Padding(padding:const EdgeInsets.all(16),child:Column(mainAxisSize:MainAxisSize.min,children:[
 const Text('TOP UP DIAMOND',style:TextStyle(fontSize:18,fontWeight:FontWeight.bold)),
 ListTile(title:const Text('Rp10.000 = 9.600 💎'),trailing:ElevatedButton(onPressed:()async{setState(()=>diamond+=0);(await SharedPreferences.getInstance()).setInt('diamond',diamond);Navigator.pop(context);},child:const Text('Beli'))),
@@ -612,33 +738,6 @@ Widget halamanFitur(String label)=>Builder(builder:(context){
 });
 
 
-int ketukId=0;
-Future<void> jadikanId6666()async{
-  if(!sayaAdmin)return;
-  final lama=userIdKu;
-  final cek=await supa('GET','saldo?id=eq.6666&select=id');
-  if(cek is List&&cek.isEmpty){
-    final sl=await supa('GET','saldo?id=eq.$lama&select=*');
-    if(sl is List&&sl.isNotEmpty){
-      final baris=Map<String,dynamic>.from(sl[0]);baris['id']=6666;
-      await supa('POST','saldo',baris);
-    }else{
-      await supa('POST','saldo',{'id':6666,'diamond':diamond});
-    }
-  }
-  await supa('PATCH','agency?user_id=eq.$lama',{'user_id':6666});
-  if(sayaAdmin)await supa('POST','admin_app',{'user_id':6666});
-  await supa('PATCH','gift_log?pengirim=eq.$lama',{'pengirim':6666});
-  await supa('PATCH','follow_user?pengikut=eq.$lama',{'pengikut':6666});
-  await supa('PATCH','follow_user?diikuti=eq.$lama',{'diikuti':6666});
-  await supa('PATCH','chat_room?pengirim=eq.$lama',{'pengirim':6666});
-  await supa('PATCH','penarikan?user_id=eq.$lama',{'user_id':6666});
-  await supa('PATCH','hosts?nama=eq.Host$lama',{'nama':'Host6666'});
-  await supa('PATCH','agency_host?host_id=eq.$lama',{'host_id':6666});
-  final prefs=await SharedPreferences.getInstance();
-  await prefs.setInt('id_khusus',6666);
-  await muatId();
-}
 Widget menuAgency()=>Column(children:[
 ListTile(leading:const Icon(Icons.groups,color:Color(0xFFFF2E7E)),
 title:Text(agencyKu!=null&&agencyKu!['status']=='aktif'?'Agen Saya':'My Agent'),
@@ -828,7 +927,7 @@ InkWell(onTap:()=>gantiFotoProfil(context),child:ValueListenableBuilder<String>(
 const SizedBox(width:12),
 Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
 Row(children:[Flexible(child:ValueListenableBuilder<String>(valueListenable:namaProfil,builder:(_,v,__)=>Text(v,style:const TextStyle(fontSize:26,fontWeight:FontWeight.w900,fontStyle:FontStyle.italic),overflow:TextOverflow.ellipsis))),const SizedBox(width:6),const Icon(Icons.verified,color:Color(0xFFFF4FA3),size:20)]),
-InkWell(onTap:()async{ketukId++;if(ketukId>=5){ketukId=0;await jadikanId6666();if(mounted)ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('ID akun kamu sekarang 6666 👑')));}},child:Container(padding:const EdgeInsets.symmetric(horizontal:10,vertical:3),decoration:BoxDecoration(color:Colors.black45,borderRadius:BorderRadius.circular(20),border:Border.all(color:const Color(0xFF8B3DFF))),child:Text(userId==0?'ID: membuat...':'ID: $userId'))),
+InkWell(onTap:null,child:Container(padding:const EdgeInsets.symmetric(horizontal:10,vertical:3),decoration:BoxDecoration(color:Colors.black45,borderRadius:BorderRadius.circular(20),border:Border.all(color:const Color(0xFF8B3DFF))),child:Text(userId==0?'ID: membuat...':'ID: $userId'))),
 const SizedBox(height:6),
 Wrap(spacing:6,children:[profilBadge('Lv.$levelKu',const Color(0xFF8B3DFF)),profilBadge('VIP ${vipLevel()}',const Color(0xFFFFC24B))]),
 ])),
