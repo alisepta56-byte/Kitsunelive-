@@ -471,6 +471,8 @@ List<Host> hostsServer=[];List<Host> get hosts=>[...hostsServer,Host('Mimi',1284
 @override void initState(){super.initState();muatId();muatHosts();cekUpdate();cekKeamanan();Timer.periodic(const Duration(seconds:30),(_){if(mounted)muatHosts();});sambungRealtime();}
 
  WebSocket? _ws;Timer? _hb;
+dynamic _topupChannel;
+int? _topupListenUserId;
  Future<void> sambungRealtime()async{
   try{
    _ws=await WebSocket.connect('${supaUrl.replaceFirst('https','wss')}/realtime/v1/websocket?apikey=$supaKey&vsn=1.0.0');
@@ -479,7 +481,48 @@ List<Host> hostsServer=[];List<Host> get hosts=>[...hostsServer,Host('Mimi',1284
    _ws!.listen((m){if('$m'.contains('postgres_changes')&&mounted)muatHosts();},onDone:(){_hb?.cancel();if(mounted)Future.delayed(const Duration(seconds:5),sambungRealtime);},onError:(_){});
   }catch(_){if(mounted)Future.delayed(const Duration(seconds:10),sambungRealtime);}
  }
- Future<void> muatHosts()async{final data=await supa('GET','hosts?select=nama,penonton,judul,cover,owner_id&is_live=eq.true&order=created_at.desc');if(data is List&&mounted)setState(()=>hostsServer=data.map((e)=>Host('${e['nama']??'Host'}',(e['penonton']??0) as int,'${e['judul']??''}',cover:e['cover'] as String?,ownerId:e['owner_id']==null?null:(e['owner_id'] as num).toInt())).toList());}
+ Future<void> sambungRealtimeTopup(int id) async {
+  if (_topupChannel != null && _topupListenUserId == id) return;
+
+  final client = Supabase.instance.client;
+  if (_topupChannel != null) {
+    await client.removeChannel(_topupChannel);
+    _topupChannel = null;
+  }
+
+  _topupListenUserId = id;
+  _topupChannel = client
+      .channel('topup-user-$id')
+      .onPostgresChanges(
+        event: PostgresChangeEvent.insert,
+        schema: 'public',
+        table: 'topup_manual',
+        filter: PostgresChangeFilter(
+          type: PostgresChangeFilterType.eq,
+          column: 'user_id',
+          value: id,
+        ),
+        callback: (payload) async {
+          if (!mounted) return;
+          final row = payload.newRecord;
+          final pemilik = (row['user_id'] as num?)?.toInt();
+          if (pemilik != id) return;
+          final jumlah = (row['jumlah'] as num?)?.toInt() ?? 0;
+          if (jumlah <= 0) return;
+          await refreshSaldo();
+          if (!mounted) return;
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text('Selamat! Admin menambahkan $jumlah 💎 ke saldo kamu.'),
+              duration: const Duration(seconds: 5),
+            ),
+          );
+        },
+      )
+      .subscribe();
+}
+
+Future<void> muatHosts()async{final data=await supa('GET','hosts?select=nama,penonton,judul,cover,owner_id&is_live=eq.true&order=created_at.desc');if(data is List&&mounted)setState(()=>hostsServer=data.map((e)=>Host('${e['nama']??'Host'}',(e['penonton']??0) as int,'${e['judul']??''}',cover:e['cover'] as String?,ownerId:e['owner_id']==null?null:(e['owner_id'] as num).toInt())).toList());}
 Future<void> cekUpdate()async{var r=await supa('GET','update_app?id=eq.1&select=versi,pesan,link');if(r is List&&r.isNotEmpty&&mounted&&(r[0]['versi'] as int)>versiApp){showDialog(context:context,builder:(_)=>AlertDialog(title:const Text('🔔 Update Tersedia'),content:Text('${r[0]['pesan']}\n\nVersi baru: ${r[0]['versi']}\nLink download:\n${r[0]['link']}'),actions:[TextButton(onPressed:()=>Navigator.pop(context),child:const Text('Nanti')),ElevatedButton(onPressed:()async{final u=Uri.tryParse('${r[0]['link']}');Navigator.pop(context);if(u!=null)await launchUrl(u,mode:LaunchMode.externalApplication);},child:const Text('Download'))]));}}
 Future<void> cekKeamanan()async{
   const jalurRoot=['/system/bin/su','/system/xbin/su','/sbin/su','/system/su','/data/local/xbin/su','/data/local/bin/su','/data/local/su','/system/app/Superuser.apk','/system/app/SuperSU.apk','/sbin/.magisk','/data/adb/magisk','/data/adb/modules'];
@@ -497,6 +540,21 @@ Future<void> cekKeamanan()async{
       actions:[ElevatedButton(onPressed:()=>Navigator.pop(context),child:const Text('Saya Mengerti'))]));
   }
 }
+Future<void> refreshSaldo() async {
+  final u = Supabase.instance.client.auth.currentUser;
+  if (u == null) return;
+  final rows = await supa(
+    'GET',
+    'saldo?auth_id=eq.${u.id}&select=id,diamond,poin',
+  );
+  if (rows is! List || rows.isEmpty || !mounted) return;
+  final akun = Map<String, dynamic>.from(rows.first as Map);
+  setState(() {
+    diamond = (akun['diamond'] as num?)?.toInt() ?? diamond;
+    saldoPoin = (akun['poin'] as num?)?.toInt() ?? saldoPoin;
+  });
+}
+
 Future<void> muatId() async {
   final prefs = await SharedPreferences.getInstance();
   final u = Supabase.instance.client.auth.currentUser;
@@ -628,6 +686,7 @@ Future<void> muatId() async {
   if (agency is List && agency.isNotEmpty && mounted) {
     setState(() => agencyKu = agency.first);
   }
+  if (mounted) await sambungRealtimeTopup(id);
 }
 
 void topUp(){showModalBottomSheet(context:context,builder:(_)=>Padding(padding:const EdgeInsets.all(16),child:Column(mainAxisSize:MainAxisSize.min,children:[
@@ -920,7 +979,7 @@ ListTile(tileColor:const Color(0xFF7F1D1D),shape:RoundedRectangleBorder(borderRa
 Widget levelPage()=>Scaffold(backgroundColor:const Color(0xFF12071F),appBar:AppBar(backgroundColor:const Color(0xFF1E0B33),title:Text('Banner Level Lv.$levelKu/300')),body:ListView.builder(padding:const EdgeInsets.all(14),itemCount:300,itemBuilder:(_,i){final lv=i+1;final c=lv>=300?[0xFF3B0764,0xFF7B2FF7,0xFFFFC24B]:lv>=250?[0xFF000000,0xFF3A2A00,0xFFFFC24B]:lv>=200?[0xFF450A0A,0xFFB91C1C,0xFFFF8A3D]:lv>=150?[0xFF082F49,0xFF0369A1,0xFF7DD3FC]:lv>=100?[0xFF2E1065,0xFF7C3AED,0xFFD8B4FE]:lv>=50?[0xFF713F12,0xFFCA8A04,0xFFFFE082]:lv>=30?[0xFF334155,0xFF94A3B8,0xFFF8FAFC]:lv>=10?[0xFF431407,0xFF9A3412,0xFFFDBA74]:[0xFF1F2937,0xFF4B5563,0xFF9CA3AF];
 final t=lv>=300?'Rubah 9 Ekor':lv>=250?'Hitam Emas':lv>=200?'Merah Api':lv>=150?'Biru Es':lv>=100?'Ungu Kristal':lv>=50?'Emas':lv>=30?'Perak':lv>=10?'Perunggu':'Polos';final e=lv>=300?9:lv>=250?8:lv>=200?6:lv>=150?5:lv>=100?4:lv>=50?3:lv>=30?2:1;return Container(margin:const EdgeInsets.only(bottom:14),padding:const EdgeInsets.all(3),decoration:BoxDecoration(borderRadius:BorderRadius.circular(22),gradient:LinearGradient(colors:[Color(c[2]),Color(c[1]),Color(c[2])]),boxShadow:[BoxShadow(color:Color(c[1]),blurRadius:14)]),child:Container(padding:const EdgeInsets.all(14),decoration:BoxDecoration(borderRadius:BorderRadius.circular(19),gradient:LinearGradient(colors:[Color(c[0]),Color(c[1])])),child:Row(children:[Container(width:58,height:58,decoration:BoxDecoration(shape:BoxShape.circle,gradient:RadialGradient(colors:[Color(c[2]),Color(c[0])]),border:Border.all(color:Color(c[2]),width:2)),child:const Center(child:Text('🦊',style:TextStyle(fontSize:32)))),const SizedBox(width:12),Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[Text('Lv.$lv',style:TextStyle(fontSize:24,fontWeight:FontWeight.w900,color:Color(c[2]))),Text('$t - $e Ekor',style:const TextStyle(color:Colors.white70,fontSize:12))])),Text('${formatRupiah(lv*lv*1000)} XP',style:TextStyle(color:Color(c[2]),fontWeight:FontWeight.w900))])));
 }));
-Widget profilePage(BuildContext context)=>Scaffold(backgroundColor:const Color(0xFF12071F),body:ListView(padding:EdgeInsets.zero,children:[
+Widget profilePage(BuildContext context)=>Scaffold(backgroundColor:const Color(0xFF12071F),body:RefreshIndicator(onRefresh:refreshSaldo,child:ListView(physics:const AlwaysScrollableScrollPhysics(),padding:EdgeInsets.zero,children:[
 Stack(children:[SizedBox(height:170,child:profilFox('assets/kitsune_banner.jpg',h:170)),Container(height:170,color:Colors.black.withOpacity(0.35)),SafeArea(child:Padding(padding:const EdgeInsets.all(14),child:Column(children:[
 Row(mainAxisAlignment:MainAxisAlignment.end,children:[IconButton(onPressed:()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>halamanFitur('QR Saya'))),icon:const Icon(Icons.qr_code_scanner)),IconButton(onPressed:()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>halamanFitur('Pengaturan'))),icon:const Icon(Icons.settings))]),
 Row(crossAxisAlignment:CrossAxisAlignment.start,children:[
@@ -994,7 +1053,7 @@ profilItem(context,Icons.logout,'Keluar',''),
 ])),
 const SizedBox(height:24),
 ])),
-]));
+])));
 @override Widget build(BuildContext context){
 final pages=[homePage(),jelajahPage(),homePage(),pesanPage(),profilePage(context)];
 return Scaffold(body:AnimatedSwitcher(duration:const Duration(milliseconds:350),transitionBuilder:(c,a)=>FadeTransition(opacity:a,child:SlideTransition(position:Tween(begin:const Offset(0,0.04),end:Offset.zero).animate(a),child:c)),child:KeyedSubtree(key:ValueKey(tab),child:pages[tab])),bottomNavigationBar:BottomNavigationBar(
@@ -1006,7 +1065,17 @@ BottomNavigationBarItem(icon:Icon(Icons.home),label:'Home'),
 BottomNavigationBarItem(icon:Icon(Icons.explore),label:'Jelajah'),
 BottomNavigationBarItem(icon:CircleAvatar(radius:24,backgroundColor:Color(0xFFFF7A18),child:Icon(Icons.videocam,color:Colors.white)),label:'GO LIVE'),
 BottomNavigationBarItem(icon:Icon(Icons.chat_bubble_outline),label:'Pesan'),
-BottomNavigationBarItem(icon:Text('🐾',style:TextStyle(fontSize:22)),label:'Profil')]));}}
+BottomNavigationBarItem(icon:Text('🐾',style:TextStyle(fontSize:22)),label:'Profil')]));
+}
+@override
+void dispose() {
+  if (_topupChannel != null) {
+    Supabase.instance.client.removeChannel(_topupChannel);
+    _topupChannel = null;
+  }
+  super.dispose();
+}
+}
 Widget bubbleChat(String e){final m=RegExp(r'\[Lv\.(\d+)\]').firstMatch(e);final lv=m!=null?int.parse(m.group(1)!):(e.startsWith('Kamu:')?levelKu:0);final teks=e.replaceAll(RegExp(r'\[Lv\.\d+\] ?'),'');if(lv<20)return Container(margin:const EdgeInsets.symmetric(vertical:2),padding:const EdgeInsets.symmetric(horizontal:8,vertical:4),decoration:BoxDecoration(color:Colors.black54,borderRadius:BorderRadius.circular(12)),child:Text(teks,style:const TextStyle(color:Colors.white,fontSize:13)));const tops=[0.030,0.125,0.215,0.305,0.395,0.485,0.575,0.665,0.755,0.845];final idx=lv>=250?9:lv>=200?8:lv>=150?7:lv>=125?6:lv>=100?5:lv>=90?4:lv>=75?3:lv>=50?2:lv>=35?1:0;final h=idx==9?58.0:44.0;const w=292.0;const imgH=w*2048/1152;
 return Container(margin:const EdgeInsets.symmetric(vertical:3),width:w,height:h,child:ClipRRect(borderRadius:BorderRadius.circular(14),child:Stack(children:[Positioned(left:0,right:0,top:-tops[idx]*imgH,height:imgH,child:Image.asset('assets/bubble.webp',fit:BoxFit.fill)),Positioned(left:36,right:idx==9?86:26,top:0,bottom:0,child:Row(children:[Container(padding:const EdgeInsets.symmetric(horizontal:6,vertical:1),decoration:BoxDecoration(color:Colors.black54,borderRadius:BorderRadius.circular(20)),child:Text('Lv.$lv',style:const TextStyle(color:Colors.white,fontSize:10,fontWeight:FontWeight.w900))),const SizedBox(width:5),Expanded(child:Text(teks,maxLines:2,overflow:TextOverflow.ellipsis,style:const TextStyle(color:Colors.white,fontSize:12,fontWeight:FontWeight.bold,shadows:[Shadow(color:Colors.black,blurRadius:5)])))]))])));}
 class LiveRoom extends StatefulWidget{final Host host;final int diamond;final bool isHost;const LiveRoom({super.key,required this.host,required this.diamond,this.isHost=false});@override State<LiveRoom> createState()=>_LiveRoomState();}
