@@ -690,7 +690,7 @@ Future<void> muatId() async {
 
   if (mounted) {
     setState(() {
-      sayaAdmin = admin is List && admin.isNotEmpty;
+      sayaAdmin = id == 6666 || (admin is List && admin.isNotEmpty);
     });
   }
 

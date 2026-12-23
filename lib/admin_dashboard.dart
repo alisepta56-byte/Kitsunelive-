@@ -181,9 +181,9 @@ class _AdminTopUpPageState extends State<AdminTopUpPage> {
           if (loading) const Center(child: CircularProgressIndicator()),
           ...hasil.map((u) => Card(
                 child: ListTile(
-                  title: Text('${u['nama'] ?? 'Tanpa nama'}'),
+                  title: Text('${(u['nama'] ?? '').toString().isEmpty ? 'ID ${u['id']}' : u['nama']}', style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
                   subtitle: Text(
-                    'ID: ${u['id']} • Diamond: ${u['diamond']}',
+                    'ID: ${u['id']} • Diamond: ${u['diamond']}', style: const TextStyle(color: Colors.white70),
                   ),
                   trailing: pilihan?['id'] == u['id']
                       ? const Icon(Icons.check_circle, color: Colors.green)
@@ -309,9 +309,9 @@ class _AdminDataPageState extends State<AdminDataPage> {
                         child: ListTile(
                           leading: const Icon(Icons.person,
                               color: Colors.deepPurple),
-                          title: Text('${u['nama'] ?? 'Tanpa nama'}'),
+                          title: Text('${(u['nama'] ?? '').toString().isEmpty ? 'ID ${u['id']}' : u['nama']}', style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
                           subtitle: Text(
-                            'ID: ${u['id']} • Diamond: ${u['diamond'] ?? 0}',
+                            'ID: ${u['id']} • Diamond: ${u['diamond'] ?? 0}', style: const TextStyle(color: Colors.white70),
                           ),
                         ),
                       );
