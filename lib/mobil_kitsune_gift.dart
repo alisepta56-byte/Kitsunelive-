@@ -18,7 +18,7 @@ class MobilKitsuneGift extends StatelessWidget {
             builder: (context) {
               debugPrint('[KITSUNE MOBIL] Widget tampil: memuat GIF');
               return Image.asset(
-                'assets/gift_animations/gift_mobil_kitsune_cinematic.gif',
+                'assets/gift_animations/gift_mobil_kitsune_32frame_prototype.gif',
                 width: MediaQuery.sizeOf(context).width * 0.98,
                 height: 240,
                 fit: BoxFit.contain,
