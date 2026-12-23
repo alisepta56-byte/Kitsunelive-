@@ -845,8 +845,7 @@ title:Text(agencyKu!=null&&agencyKu!['status']=='aktif'?'Agen Saya':'My Agent'),
 subtitle:Text(agencyKu==null?'Daftar jadi agency, dapat komisi dari host':agencyKu!['status']=='aktif'?'Kelola agency ${agencyKu!['nama']}':agencyKu!['status']=='menunggu'?'Pendaftaran ${agencyKu!['nama']} menunggu persetujuan admin':'Pendaftaran ditolak, ketuk buat daftar lagi'),
 trailing:const Icon(Icons.chevron_right),
 onTap:()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>agencyKu==null||agencyKu!['status']=='ditolak'?daftarAgencyPage():agencyKu!['status']=='aktif'?kelolaAgenPage():statusAgencyPage())).then((_)=>muatId())),
-if(sayaAdmin)ListTile(leading:const Icon(Icons.verified,color:Color(0xFF9333EA)),title:const Text('Persetujuan Agency'),subtitle:const Text('Admin: setujui atau tolak pendaftar agency'),trailing:const Icon(Icons.chevron_right),onTap:()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>persetujuanAgencyPage()))),
-if(sayaAdmin)ListTile(leading:const Icon(Icons.verified_user,color:Color(0xFF16A34A)),title:const Text('Persetujuan Host'),subtitle:const Text('Admin: periksa selfie dan KTP pendaftar host'),trailing:const Icon(Icons.chevron_right),onTap:()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>persetujuanHostPage()))),
+if(sayaAdmin)ListTile(leading:const Icon(Icons.admin_panel_settings,color:Color(0xFF9333EA)),title:const Text('Panel Admin'),subtitle:const Text('Persetujuan agency dan host'),trailing:const Icon(Icons.chevron_right),onTap:()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>panelAdminPage()))),
 
 ]);
 Widget statusAgencyPage()=>Scaffold(backgroundColor:const Color(0xFFFFF7FA),
@@ -1183,7 +1182,7 @@ Widget profilStat(BuildContext context,IconData i,String n,String l)=>Expanded(c
 Widget profilBanner(BuildContext context,String asset,String title,String sub,String desc,String btn,VoidCallback tap)=>GestureDetector(onTap:tap,child:ClipRRect(borderRadius:BorderRadius.circular(16),child:Stack(children:[profilFox(asset,h:110),Container(height:110,decoration:const BoxDecoration(gradient:LinearGradient(colors:[Colors.black87,Colors.transparent]))),Padding(padding:const EdgeInsets.all(14),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[Text(title,style:const TextStyle(fontSize:24,fontWeight:FontWeight.w900,color:Color(0xFFFFC24B))),if(sub.isNotEmpty)Text(sub,style:const TextStyle(fontWeight:FontWeight.bold)),Text(desc,style:const TextStyle(fontSize:12)),const SizedBox(height:6),Container(padding:const EdgeInsets.symmetric(horizontal:12,vertical:5),decoration:BoxDecoration(color:const Color(0xFFFF7A18),borderRadius:BorderRadius.circular(20)),child:Text(btn,style:const TextStyle(fontWeight:FontWeight.bold,fontSize:12)))]))])));
 Widget profilSaldo(IconData i,String l,String n,VoidCallback tap)=>GestureDetector(onTap:tap,child:Container(padding:const EdgeInsets.all(12),decoration:profilBox(),child:Row(children:[Icon(i,color:const Color(0xFFFFC24B),size:34),const SizedBox(width:8),Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[Text(l,style:const TextStyle(color:Colors.white70,fontSize:12)),FittedBox(fit:BoxFit.scaleDown,alignment:Alignment.centerLeft,child:Text(n,maxLines:1,softWrap:false,style:const TextStyle(fontSize:20,fontWeight:FontWeight.bold)))])),Container(width:34,height:34,decoration:BoxDecoration(shape:BoxShape.circle,border:Border.all(color:const Color(0xFFFFC24B))),child:const Icon(Icons.add,color:Color(0xFFFFC24B)))])));
 Widget profilMenu(BuildContext context,IconData i,String l)=>Expanded(child:GestureDetector(onTap:()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>l=='Game'?gameHubPage():halamanFitur(l))),child:Column(children:[Container(width:54,height:54,decoration:BoxDecoration(shape:BoxShape.circle,color:const Color(0xFF8B3DFF).withOpacity(0.25),border:Border.all(color:const Color(0xFF8B3DFF))),child:Icon(i,color:const Color(0xFFFFC24B),size:27)),const SizedBox(height:5),Text(l,style:const TextStyle(fontSize:12))])));
-Widget profilItem(BuildContext context,IconData i,String l,String r)=>ListTile(leading:Icon(i,color:const Color(0xFFC77DFF)),title:Text(l),trailing:Row(mainAxisSize:MainAxisSize.min,children:[Text(r,style:const TextStyle(color:Colors.white54,fontSize:12)),const Icon(Icons.chevron_right,color:Colors.white38)]),onTap:()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>l=='Edit Profil'?const EditProfilPage():l=='Level'?levelPage():halamanFitur(l))));
+Widget profilItem(BuildContext context,IconData i,String l,String r)=>ListTile(leading:Icon(i,color:const Color(0xFFC77DFF)),title:Text(l),trailing:Row(mainAxisSize:MainAxisSize.min,children:[Text(r,style:const TextStyle(color:Colors.white54,fontSize:12)),const Icon(Icons.chevron_right,color:Colors.white38)]),onTap:()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>l=='Edit Profil'?const EditProfilPage():l=='Level'?levelPage():l=='Verifikasi'?const DaftarHostPage():halamanFitur(l))));
 Widget gameHubPage()=>Scaffold(backgroundColor:const Color(0xFF12071F),appBar:AppBar(backgroundColor:const Color(0xFF1E0B33),title:const Text('🎮 Game')),body:ListView(padding:const EdgeInsets.all(16),children:[
 ListTile(tileColor:const Color(0xFF991B1B),shape:RoundedRectangleBorder(borderRadius:BorderRadius.circular(16)),leading:const Text('🐯',style:TextStyle(fontSize:28)),title:const Text('SLOT TIGER',style:TextStyle(color:Colors.white,fontWeight:FontWeight.w900)),trailing:const Text('MAIN',style:TextStyle(color:Color(0xFFFFD700),fontWeight:FontWeight.w900)),onTap:()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>const SlotPage()))),const SizedBox(height:10),
 ListTile(tileColor:const Color(0xFF365314),shape:RoundedRectangleBorder(borderRadius:BorderRadius.circular(16)),leading:const Text('🦍',style:TextStyle(fontSize:28)),title:const Text('SLOT JUNGLE HUNT',style:TextStyle(color:Colors.white,fontWeight:FontWeight.w900)),trailing:const Text('MAIN',style:TextStyle(color:Color(0xFFFFD700),fontWeight:FontWeight.w900)),onTap:()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>const JunglePage()))),const SizedBox(height:10),
@@ -1719,3 +1718,35 @@ Future<void> gantiFotoProfil(BuildContext context)async{
  await supa('PATCH','saldo?id=eq.$userIdKu',{'foto_profil':url});await supa('PATCH','hosts?user_id=eq.$userIdKu',{'logo':url});
  if(context.mounted)ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('Foto profil tersimpan')));
 }
+
+Widget panelAdminPage() => Scaffold(
+  backgroundColor: const Color(0xFFFFF7FA),
+  appBar: AppBar(
+    backgroundColor: const Color(0xFFFFF7FA),
+    elevation: 0,
+    iconTheme: const IconThemeData(color: Color(0xFF1A1A2E)),
+    title: const Text('Panel Admin',
+        style: TextStyle(color: Color(0xFF1A1A2E), fontWeight: FontWeight.w900)),
+  ),
+  body: Builder(builder: (context) => ListView(
+    padding: const EdgeInsets.all(16),
+    children: [
+      Card(color: Colors.white, child: ListTile(
+        leading: const Icon(Icons.verified, color: Color(0xFF9333EA)),
+        title: const Text('Persetujuan Agency'),
+        subtitle: const Text('Setujui atau tolak pendaftar agency'),
+        trailing: const Icon(Icons.chevron_right),
+        onTap: () => Navigator.push(context,
+            MaterialPageRoute(builder: (_) => persetujuanAgencyPage())),
+      )),
+      Card(color: Colors.white, child: ListTile(
+        leading: const Icon(Icons.verified_user, color: Color(0xFF16A34A)),
+        title: const Text('Persetujuan Host'),
+        subtitle: const Text('Periksa selfie dan KTP pendaftar host'),
+        trailing: const Icon(Icons.chevron_right),
+        onTap: () => Navigator.push(context,
+            MaterialPageRoute(builder: (_) => persetujuanHostPage())),
+      )),
+    ],
+  )),
+);
