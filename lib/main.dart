@@ -1569,9 +1569,15 @@ if(panel)Container(margin:const EdgeInsets.symmetric(horizontal:16),
 padding:const EdgeInsets.all(14),
 decoration:BoxDecoration(color:Colors.black54,borderRadius:BorderRadius.circular(20)),
 child:Column(children:[
-Wrap(spacing:8,children:['Natural','Cerah','Glowing','Soft','Pink'].asMap().entries.map((e)=>
-ChoiceChip(visualDensity:VisualDensity.compact,materialTapTargetSize:MaterialTapTargetSize.shrinkWrap,labelPadding:EdgeInsets.zero,padding:EdgeInsets.symmetric(horizontal:8),label:Text(e.value),selected:efek==e.key,
-onSelected:(_)=>pilihEfek(e.key))).toList()),
+Row(children:[const Text('Percantik',style:TextStyle(color:Colors.white,fontWeight:FontWeight.bold,fontSize:16)),const SizedBox(width:16),InkWell(onTap:()=>ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('Pilih filter dari lingkaran di bawah'))),child:const Text('Filter',style:TextStyle(color:Colors.white54,fontSize:16))),const SizedBox(width:16),InkWell(onTap:()=>ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('Stiker wajah belum dipasang'))),child:const Text('Stiker',style:TextStyle(color:Colors.white54,fontSize:16))),const Spacer(),InkWell(onTap:()=>pilihEfek(0),child:const Text('Reset',style:TextStyle(color:Colors.white54)))]),
+const SizedBox(height:14),
+Row(mainAxisAlignment:MainAxisAlignment.spaceBetween,children:[
+for(var e in [('none',Icons.block),('Smooth',Icons.face_retouching_natural),('Brighten',Icons.wb_sunny_outlined),('Sharpen',Icons.change_history),('Slim Face',Icons.face_outlined)].asMap().entries)
+InkWell(onTap:()=>pilihEfek(e.key),child:Column(children:[
+Container(width:52,height:52,decoration:BoxDecoration(shape:BoxShape.circle,color:Colors.white10,border:Border.all(color:efek==e.key?const Color(0xFFFF2E63):Colors.white38,width:efek==e.key?2:1)),child:Icon(e.value.$2,color:Colors.white,size:26)),
+const SizedBox(height:6),
+Text(e.value.$1,style:TextStyle(color:efek==e.key?Colors.white:Colors.white70,fontSize:11))]))]),
+const SizedBox(height:8),
 sliderBeauty('Kehalusan',preset[efek][0],(v)=>atur(0,v)),
 sliderBeauty('Kecerahan',preset[efek][1],(v)=>atur(1,v)),
 sliderBeauty('Kemerahan',preset[efek][2],(v)=>atur(2,v))])),
@@ -1585,8 +1591,8 @@ icon:const Icon(Icons.cameraswitch,color:Colors.white),
 label:const Text('Balik',style:TextStyle(color:Colors.white)))]),
 Padding(padding:const EdgeInsets.symmetric(horizontal:16,vertical:8),
 child:SizedBox(width:double.infinity,height:54,child:ElevatedButton(
-style:ElevatedButton.styleFrom(backgroundColor:const Color(0xFF6C2BD9),
-shape:RoundedRectangleBorder(borderRadius:BorderRadius.circular(14))),
+style:ElevatedButton.styleFrom(backgroundColor:const Color(0xFF9333EA),
+shape:RoundedRectangleBorder(borderRadius:BorderRadius.circular(28))),
 onPressed:cover==null?pilihCover:()async{
 await prev?.stopPreview();await prev?.release();prev=null;
 widget.onMulai(coverUrl??cover!,judul.text.trim().isEmpty?'Live pertamaku':judul.text.trim(),efek);},
