@@ -456,6 +456,37 @@ Future<String?> unggahFotoServer(String path)async{
   }catch(_){}
   return null;
 }
+
+Future<String?> unggahFotoVerifikasi(String path) async {
+  try {
+    final authId = Supabase.instance.client.auth.currentUser?.id;
+    final token = Supabase.instance.client.auth.currentSession?.accessToken;
+    if (authId == null || token == null) return null;
+
+    final nama = '$authId/${DateTime.now().millisecondsSinceEpoch}.jpg';
+    final client = HttpClient();
+    final req = await client.putUrl(
+      Uri.parse('$supaUrl/storage/v1/object/verifikasi-wajah/$nama'),
+    );
+    req.headers.set('apikey', supaKey);
+    req.headers.set('Authorization', 'Bearer $token');
+    req.headers.set('Content-Type', 'image/jpeg');
+    req.headers.set('x-upsert', 'false');
+    req.add(await File(path).readAsBytes());
+
+    final res = await req.close();
+    final response = await res.transform(utf8.decoder).join();
+    client.close();
+
+    if (res.statusCode >= 200 && res.statusCode < 300) return nama;
+    debugPrint('Upload verifikasi gagal: ${res.statusCode} $response');
+    return null;
+  } catch (e) {
+    debugPrint('Upload verifikasi error: $e');
+    return null;
+  }
+}
+
 class Host{final String name;final int viewers;final String title;final String? cover;final int? ownerId;const Host(this.name,this.viewers,this.title,{this.cover,this.ownerId});}
 int efekSaya=0;
 const List<List<double>> efekMatriks=[
@@ -694,7 +725,17 @@ const Text('TOP UP DIAMOND',style:TextStyle(fontSize:18,fontWeight:FontWeight.bo
 ListTile(title:const Text('Rp10.000 = 9.600 💎'),trailing:ElevatedButton(onPressed:()async{setState(()=>diamond+=0);(await SharedPreferences.getInstance()).setInt('diamond',diamond);Navigator.pop(context);},child:const Text('Beli'))),
 ListTile(title:const Text('Rp100.000 = 98.100 💎'),trailing:ElevatedButton(onPressed:()async{setState(()=>diamond+=0);(await SharedPreferences.getInstance()).setInt('diamond',diamond);Navigator.pop(context);},child:const Text('Beli'))),
 const Text('Order asli WA: 082379846686')])));}
-Future<void> bukaRoom(Host h,bool isHost)async{String? liveId;if(isHost){final bodyHost={'nama':'Host$userId','judul':h.title,'penonton':0,'is_live':true,'channel':'kitsune-Host$userIdKu','cover':(h.cover!=null&&h.cover!.startsWith('http'))?h.cover:null};bodyHost['last_seen']=DateTime.now().toUtc().toIso8601String();var res=await supa('PATCH','hosts?nama=eq.Host$userIdKu',bodyHost);if(res is! List||res.isEmpty)res=await supa('POST','hosts',bodyHost);if(res is List&&res.isNotEmpty)liveId=res.first['id'] as String?;liveIdAktif=liveId;}
+Future<void> bukaRoom(Host h,bool isHost)async{
+String? liveId;
+if(isHost){
+final authId=Supabase.instance.client.auth.currentUser?.id;
+if(authId==null)return;
+final verifikasi=await supa('GET','verifikasi_host?auth_id=eq.$authId&status=eq.disetujui&select=id');
+if(verifikasi is! List||verifikasi.isEmpty){
+if(mounted)ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('Verifikasi host belum disetujui. Silakan lakukan verifikasi terlebih dahulu.')));
+return;
+}
+final bodyHost={'nama':'Host$userId','owner_id':userId,'judul':h.title,'penonton':0,'is_live':true,'channel':'kitsune-Host$userIdKu','cover':(h.cover!=null&&h.cover!.startsWith('http'))?h.cover:null};bodyHost['last_seen']=DateTime.now().toUtc().toIso8601String();var res=await supa('PATCH','hosts?nama=eq.Host$userIdKu&owner_id=eq.$userId',bodyHost);if(res is! List||res.isEmpty)res=await supa('POST','hosts',bodyHost);if(res is List&&res.isNotEmpty)liveId=res.first['id'] as String?;liveIdAktif=liveId;}
 final sisa=await Navigator.push<int>(context,MaterialPageRoute(builder:(_)=>LiveRoom(host:h,diamond:diamond,isHost:isHost)));await muatId();if(liveId!=null){await supa('PATCH','hosts?id=eq.$liveId',{'is_live':false});await muatHosts();}
 if(sisa!=null&&mounted){setState(()=>diamond=sisa);await muatId();(await SharedPreferences.getInstance()).setInt('diamond',diamond);}}
 
@@ -805,6 +846,8 @@ subtitle:Text(agencyKu==null?'Daftar jadi agency, dapat komisi dari host':agency
 trailing:const Icon(Icons.chevron_right),
 onTap:()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>agencyKu==null||agencyKu!['status']=='ditolak'?daftarAgencyPage():agencyKu!['status']=='aktif'?kelolaAgenPage():statusAgencyPage())).then((_)=>muatId())),
 if(sayaAdmin)ListTile(leading:const Icon(Icons.verified,color:Color(0xFF9333EA)),title:const Text('Persetujuan Agency'),subtitle:const Text('Admin: setujui atau tolak pendaftar agency'),trailing:const Icon(Icons.chevron_right),onTap:()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>persetujuanAgencyPage()))),
+if(sayaAdmin)ListTile(leading:const Icon(Icons.verified_user,color:Color(0xFF16A34A)),title:const Text('Persetujuan Host'),subtitle:const Text('Admin: periksa selfie dan KTP pendaftar host'),trailing:const Icon(Icons.chevron_right),onTap:()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>persetujuanHostPage()))),
+
 ]);
 Widget statusAgencyPage()=>Scaffold(backgroundColor:const Color(0xFFFFF7FA),
 appBar:AppBar(backgroundColor:const Color(0xFFFFF7FA),elevation:0,iconTheme:const IconThemeData(color:Color(0xFF1A1A2E)),title:const Text('My Agent',style:TextStyle(color:Color(0xFF1A1A2E),fontWeight:FontWeight.w900))),
@@ -847,6 +890,176 @@ Widget persetujuanAgencyPage(){
     }).toList());
   })));
 }
+
+Widget persetujuanHostPage() {
+  int segar = 0;
+
+  Future<String?> urlFoto(String? path) async {
+    if (path == null || path.isEmpty) return null;
+    try {
+      return await Supabase.instance.client.storage
+          .from('verifikasi-wajah').createSignedUrl(path, 3600);
+    } catch (e) {
+      debugPrint('Gagal membuka foto: $e');
+      return null;
+    }
+  }
+
+  Widget foto(String judul, String? path) {
+    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      Text(judul, style: const TextStyle(fontWeight: FontWeight.bold)),
+      const SizedBox(height: 8),
+      if (path == null || path.isEmpty)
+        const Text('Foto belum tersedia')
+      else
+        FutureBuilder<String?>(
+          future: urlFoto(path),
+          builder: (context, snap) {
+            if (snap.connectionState == ConnectionState.waiting) {
+              return const SizedBox(height: 100,
+                child: Center(child: CircularProgressIndicator()));
+            }
+            if (snap.data == null) return const Text('Foto gagal dibuka');
+            return ClipRRect(
+              borderRadius: BorderRadius.circular(12),
+              child: Image.network(snap.data!, height: 190,
+                width: double.infinity, fit: BoxFit.contain,
+                errorBuilder: (_, __, ___) =>
+                  const Text('Gagal memuat foto')),
+            );
+          },
+        ),
+    ]);
+  }
+
+  return StatefulBuilder(builder: (context, set) => Scaffold(
+    backgroundColor: const Color(0xFFFFF7FA),
+    appBar: AppBar(
+      backgroundColor: const Color(0xFFFFF7FA),
+      elevation: 0,
+      iconTheme: const IconThemeData(color: Color(0xFF1A1A2E)),
+      title: const Text('Persetujuan Host',
+        style: TextStyle(color: Color(0xFF1A1A2E),
+          fontWeight: FontWeight.w900)),
+    ),
+    body: FutureBuilder(
+      key: ValueKey(segar),
+      future: supa('GET',
+        'verifikasi_host?select=id,user_id,status,nama,wa,foto_path,ktp_path&status=eq.menunggu&order=created_at.desc'),
+      builder: (context, snap) {
+        if (snap.connectionState == ConnectionState.waiting) {
+          return const Center(child: CircularProgressIndicator());
+        }
+        if (snap.data == null) {
+          return const Center(child: Text('Gagal memuat pengajuan host'));
+        }
+        final daftar = snap.data is List ? snap.data as List : [];
+        if (daftar.isEmpty) {
+          return const Center(child: Text('Belum ada pengajuan host'));
+        }
+        return ListView(
+          padding: const EdgeInsets.all(14),
+          children: daftar.map<Widget>((e) {
+            final userId = e['user_id'];
+            return Card(
+              color: Colors.white,
+              child: Padding(
+                padding: const EdgeInsets.all(14),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text('${e['nama'] ?? '-'}',
+                      style: const TextStyle(fontSize: 18,
+                        fontWeight: FontWeight.w900)),
+                    Text('ID User: $userId'),
+                    Text('WhatsApp: ${e['wa'] ?? '-'}'),
+                    const SizedBox(height: 14),
+                    foto('Foto selfie', e['foto_path'] as String?),
+                    const SizedBox(height: 14),
+                    foto('Foto KTP', e['ktp_path'] as String?),
+                    const SizedBox(height: 16),
+                    Row(children: [
+                      Expanded(child: ElevatedButton(
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: Colors.green,
+                          foregroundColor: Colors.white),
+                        onPressed: () async {
+                          final r = await supa('POST',
+                            'rpc/proses_verifikasi_host', {
+                              'p_user_id': userId,
+                              'p_status': 'disetujui',
+                              'p_alasan': null,
+                            });
+                          if (!context.mounted) return;
+                          if (r == true) {
+                            set(() => segar++);
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              const SnackBar(content: Text('Host disetujui')));
+                          } else {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              const SnackBar(content: Text('Gagal menyetujui host')));
+                          }
+                        },
+                        child: const Text('Setujui'))),
+                      const SizedBox(width: 10),
+                      Expanded(child: ElevatedButton(
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: Colors.red,
+                          foregroundColor: Colors.white),
+                        onPressed: () async {
+                          final alasan = await showDialog<String>(
+                            context: context,
+                            builder: (d) {
+                              final c = TextEditingController();
+                              return AlertDialog(
+                                title: const Text('Alasan penolakan'),
+                                content: TextField(controller: c,
+                                  maxLines: 3,
+                                  decoration: const InputDecoration(
+                                    hintText: 'Masukkan alasan penolakan')),
+                                actions: [
+                                  TextButton(
+                                    onPressed: () => Navigator.pop(d),
+                                    child: const Text('Batal')),
+                                  TextButton(
+                                    onPressed: () => Navigator.pop(d,
+                                      c.text.trim().isEmpty
+                                        ? 'Dokumen perlu diperiksa kembali'
+                                        : c.text.trim()),
+                                    child: const Text('Tolak')),
+                                ],
+                              );
+                            });
+                          if (alasan == null) return;
+                          final r = await supa('POST',
+                            'rpc/proses_verifikasi_host', {
+                              'p_user_id': userId,
+                              'p_status': 'ditolak',
+                              'p_alasan': alasan,
+                            });
+                          if (!context.mounted) return;
+                          if (r == true) {
+                            set(() => segar++);
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              const SnackBar(content: Text('Pengajuan ditolak')));
+                          } else {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              const SnackBar(content: Text('Gagal menolak pengajuan')));
+                          }
+                        },
+                        child: const Text('Tolak'))),
+                    ]),
+                  ],
+                ),
+              ),
+            );
+          }).toList(),
+        );
+      },
+    ),
+  ));
+}
+
 Widget daftarAgencyPage(){
   final nama=TextEditingController();final wa=TextEditingController();
   String? logoLokal;String? logoUrl;bool proses=false;
@@ -1430,16 +1643,48 @@ class _DaftarHostPageState extends State<DaftarHostPage>{
   if(x!=null)setState((){if(isSelfie)selfie=File(x.path);else ktp=File(x.path);});
  }
  bool get lengkap=>namaC.text.trim().isNotEmpty&&waC.text.trim().length>=9&&selfie!=null&&ktp!=null;
- Future<void> kirim()async{
-  setState(()=>proses=true);
-  final s=await unggahFotoServer(selfie!.path);
-  final k=await unggahFotoServer(ktp!.path);
-  final r=await supa('POST','pendaftaran_host',{'user_id':Supabase.instance.client.auth.currentUser?.id??'','nama':namaC.text.trim(),'wa':waC.text.trim(),'foto_selfie':s,'foto_ktp':k,'status':'pending'});
-  if(!mounted)return;
-  setState((){proses=false;if(r!=null)selesai=true;});
-  if(r==null)ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('Gagal kirim, coba lagi ya')));
- }
- Widget kotak(String judul,String sub,File? f,IconData ikon,VoidCallback tap)=>Expanded(child:InkWell(onTap:tap,child:Container(height:150,decoration:BoxDecoration(color:Colors.white,borderRadius:BorderRadius.circular(16),border:Border.all(color:Colors.pink.shade200,width:2)),child:f!=null?ClipRRect(borderRadius:BorderRadius.circular(14),child:Stack(fit:StackFit.expand,children:[Image.file(f,fit:BoxFit.cover),const Positioned(top:6,right:6,child:CircleAvatar(backgroundColor:Colors.green,radius:14,child:Icon(Icons.check,color:Colors.white,size:16)))])):Column(mainAxisAlignment:MainAxisAlignment.center,children:[Icon(ikon,size:42,color:Colors.pink),const SizedBox(height:8),Text(judul,style:const TextStyle(fontWeight:FontWeight.bold)),Text(sub,style:const TextStyle(fontSize:11,color:Colors.grey),textAlign:TextAlign.center)]))));
+ Future<void> kirim() async {
+    if (!lengkap || proses) return;
+    setState(() => proses = true);
+
+    try {
+      final selfiePath = await unggahFotoVerifikasi(selfie!.path);
+      if (selfiePath == null) {
+        throw Exception('Upload selfie gagal');
+      }
+
+      final ktpPath = await unggahFotoVerifikasi(ktp!.path);
+      if (ktpPath == null) {
+        throw Exception('Upload KTP gagal');
+      }
+
+      final r = await supa('POST', 'rpc/kirim_pengajuan_host', {
+        'p_nama': namaC.text.trim(),
+        'p_wa': waC.text.trim(),
+        'p_selfie_path': selfiePath,
+        'p_ktp_path': ktpPath,
+      });
+
+      if (r is! num) {
+        throw Exception('Pengajuan gagal disimpan');
+      }
+
+      if (!mounted) return;
+      setState(() {
+        proses = false;
+        selesai = true;
+      });
+    } catch (e) {
+      debugPrint('Pengajuan host gagal: $e');
+      if (!mounted) return;
+      setState(() => proses = false);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Gagal mengirim pendaftaran: $e')),
+      );
+    }
+  }
+
+  Widget kotak(String judul,String sub,File? f,IconData ikon,VoidCallback tap)=>Expanded(child:InkWell(onTap:tap,child:Container(height:150,decoration:BoxDecoration(color:Colors.white,borderRadius:BorderRadius.circular(16),border:Border.all(color:Colors.pink.shade200,width:2)),child:f!=null?ClipRRect(borderRadius:BorderRadius.circular(14),child:Stack(fit:StackFit.expand,children:[Image.file(f,fit:BoxFit.cover),const Positioned(top:6,right:6,child:CircleAvatar(backgroundColor:Colors.green,radius:14,child:Icon(Icons.check,color:Colors.white,size:16)))])):Column(mainAxisAlignment:MainAxisAlignment.center,children:[Icon(ikon,size:42,color:Colors.pink),const SizedBox(height:8),Text(judul,style:const TextStyle(fontWeight:FontWeight.bold)),Text(sub,style:const TextStyle(fontSize:11,color:Colors.grey),textAlign:TextAlign.center)]))));
  Widget rank(String a,String b,Color c)=>Container(margin:const EdgeInsets.only(bottom:8),padding:const EdgeInsets.symmetric(horizontal:14,vertical:12),decoration:BoxDecoration(color:c,borderRadius:BorderRadius.circular(12)),child:Row(mainAxisAlignment:MainAxisAlignment.spaceBetween,children:[Text(a,style:const TextStyle(fontWeight:FontWeight.bold)),Text('💎 $b/menit',style:const TextStyle(fontWeight:FontWeight.bold,fontSize:16))]));
  @override Widget build(BuildContext context)=>Scaffold(backgroundColor:const Color(0xFFFFF0F6),appBar:AppBar(backgroundColor:Colors.pink,foregroundColor:Colors.white,title:const Text('Jadi Host Kitsune')),body:Theme(data:ThemeData.light(),child:selesai?const Center(child:Padding(padding:EdgeInsets.all(24),child:Column(mainAxisSize:MainAxisSize.min,children:[Icon(Icons.check_circle,color:Colors.green,size:80),SizedBox(height:16),Text('Pendaftaran terkirim!',style:TextStyle(fontSize:22,fontWeight:FontWeight.bold)),SizedBox(height:8),Text('Lagi dicek admin. Hasilnya dikabari lewat WhatsApp ya.',textAlign:TextAlign.center)]))):ListView(padding:const EdgeInsets.all(16),children:[
   ClipRRect(borderRadius:BorderRadius.circular(16),child:Image.asset('assets/images/banner_join_host.jpg')),
