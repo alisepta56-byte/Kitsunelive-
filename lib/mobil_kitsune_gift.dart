@@ -14,12 +14,29 @@ class MobilKitsuneGift extends StatelessWidget {
           curve: Curves.easeOutBack,
           builder: (context, scale, child) =>
               Transform.scale(scale: scale, child: child),
-          child: Image.asset(
-            'assets/gift_animations/gift_mobil_kitsune_cinematic.gif',
-            width: MediaQuery.sizeOf(context).width * 0.98,
-            height: 240,
-            fit: BoxFit.contain,
-            filterQuality: FilterQuality.high,
+          child: Builder(
+            builder: (context) {
+              debugPrint('[KITSUNE MOBIL] Widget tampil: memuat GIF');
+              return Image.asset(
+                'assets/gift_animations/gift_mobil_kitsune_cinematic.gif',
+                width: MediaQuery.sizeOf(context).width * 0.98,
+                height: 240,
+                fit: BoxFit.contain,
+                filterQuality: FilterQuality.high,
+                errorBuilder: (context, error, stackTrace) {
+                  debugPrint('[KITSUNE MOBIL] GIF GAGAL: $error');
+                  return const Center(
+                    child: Text(
+                      'Animasi Mobil gagal dimuat',
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                  );
+                },
+              );
+            },
           ),
         ),
       ),
