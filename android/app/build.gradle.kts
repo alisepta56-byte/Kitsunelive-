@@ -10,6 +10,8 @@ android {
     packaging {
         jniLibs {
             excludes += listOf(
+                "lib/x86_64/**",
+                "lib/armeabi-v7a/**",
                 "**/libagora_lip_sync_extension.so",
                 "**/libagora_clear_vision_extension.so",
                 "**/libagora_spatial_audio_extension.so",
