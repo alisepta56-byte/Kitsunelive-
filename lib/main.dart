@@ -1572,13 +1572,204 @@ showModalBottomSheet(context:context,isScrollControlled:true,backgroundColor:Col
 final tampil=semua.where((g)=>tabGift==0||g[4]==tabGift).toList();
 return Container(decoration:const BoxDecoration(gradient:LinearGradient(begin:Alignment.topCenter,end:Alignment.bottomCenter,colors:[Color(0xFF3B145E),Color(0xFF171021)]),borderRadius:BorderRadius.vertical(top:Radius.circular(26))),padding:const EdgeInsets.fromLTRB(16,14,16,20),child:Column(mainAxisSize:MainAxisSize.min,children:[
 Container(width:44,height:4,decoration:BoxDecoration(color:Colors.white30,borderRadius:BorderRadius.circular(4))),const SizedBox(height:12),
+ClipRRect(borderRadius:BorderRadius.circular(18),child:SizedBox(height:112,width:double.infinity,child:Stack(fit:StackFit.expand,children:[Image.asset('assets/kitsune_banner.jpg',fit:BoxFit.cover),DecoratedBox(decoration:BoxDecoration(gradient:LinearGradient(begin:Alignment.centerLeft,end:Alignment.centerRight,colors:[Color(0xEE1B092E),Color(0x552B0D48),Colors.transparent]))),Padding(padding:const EdgeInsets.symmetric(horizontal:16,vertical:12),child:Row(children:[ClipOval(child:Image.asset('assets/kitsune_avatar.jpg',width:62,height:62,fit:BoxFit.cover)),const SizedBox(width:12),const Expanded(child:Column(mainAxisAlignment:MainAxisAlignment.center,crossAxisAlignment:CrossAxisAlignment.start,children:[Text('KITSUNE LIVE',style:TextStyle(color:Colors.white,fontSize:20,fontWeight:FontWeight.w900,letterSpacing:1.2,shadows:[Shadow(color:Colors.purpleAccent,blurRadius:12)])),Text('Gift with the spirit of nine tails',style:TextStyle(color:Color(0xFFFFDCA8),fontSize:11,fontWeight:FontWeight.w600))]))]))]))),const SizedBox(height:12),
 Container(padding:const EdgeInsets.symmetric(horizontal:12,vertical:10),decoration:BoxDecoration(color:Colors.white10,borderRadius:BorderRadius.circular(16)),child:Row(children:[const Text('🏅',style:TextStyle(fontSize:26)),const SizedBox(width:8),Text('Lv. $levelUser',style:const TextStyle(color:Colors.white,fontSize:17,fontWeight:FontWeight.bold)),const SizedBox(width:8),Expanded(child:ClipRRect(borderRadius:BorderRadius.circular(8),child:LinearProgressIndicator(value:(expUser/(levelUser*100)).clamp(0.0,1.0),minHeight:8,backgroundColor:Colors.white24,color:Colors.purpleAccent))),const SizedBox(width:8),Text('$expUser/${levelUser*100} EXP',style:const TextStyle(color:Colors.white60,fontSize:11))])),
 const SizedBox(height:14),
-Row(children:[for(var t in ['Hadiah','Beruntung','Seru'].asMap().entries)Padding(padding:const EdgeInsets.only(right:22),child:GestureDetector(onTap:()=>set(()=>tabGift=t.key),child:Column(children:[Text(t.value,style:TextStyle(color:tabGift==t.key?Colors.white:Colors.white54,fontSize:18,fontWeight:tabGift==t.key?FontWeight.bold:FontWeight.normal)),const SizedBox(height:4),Container(width:26,height:3,decoration:BoxDecoration(color:tabGift==t.key?Colors.purpleAccent:Colors.transparent,borderRadius:BorderRadius.circular(3)))])))]),
+Row(children:[
+  for(var t in ['Hadiah','Beruntung','Seru'].asMap().entries)
+    Expanded(child:Padding(
+      padding:const EdgeInsets.symmetric(horizontal:4),
+      child:GestureDetector(
+        onTap:()=>set(()=>tabGift=t.key),
+        child:AnimatedContainer(
+          duration:const Duration(milliseconds:220),
+          padding:const EdgeInsets.symmetric(vertical:11),
+          decoration:BoxDecoration(
+            gradient:tabGift==t.key
+              ?const LinearGradient(colors:[Color(0xFFFFD878),Color(0xFFB87928)])
+              :const LinearGradient(colors:[Color(0x553D2454),Color(0x33251635)]),
+            borderRadius:BorderRadius.circular(13),
+            border:Border.all(color:tabGift==t.key?const Color(0xFFFFE7A5):const Color(0xFF76518D)),
+            boxShadow:tabGift==t.key
+              ?[const BoxShadow(color:Color(0x66FFD878),blurRadius:12)]
+              :null,
+          ),
+          child:Center(child:Text(
+            t.value,
+            style:TextStyle(
+              color:tabGift==t.key?const Color(0xFF351442):Colors.white70,
+              fontSize:13,
+              fontWeight:FontWeight.w900,
+            ),
+          )),
+        ),
+      ),
+    )),
+]),
 const SizedBox(height:12),
-GridView.count(crossAxisCount:4,shrinkWrap:true,physics:const NeverScrollableScrollPhysics(),mainAxisSpacing:8,crossAxisSpacing:8,childAspectRatio:0.78,children:[for(var g in tampil)GestureDetector(onTap:()=>set(()=>giftPilih=g),child:AnimatedContainer(duration:const Duration(milliseconds:250),decoration:BoxDecoration(color:giftPilih?[1]==g[1]?const Color(0xFF5B21B6):Colors.white.withOpacity(.04),borderRadius:BorderRadius.circular(16),border:Border.all(width:2,color:giftPilih?[1]==g[1]?Colors.purpleAccent:Colors.transparent),boxShadow:giftPilih?[1]==g[1]?[BoxShadow(color:Colors.purpleAccent.withOpacity(.65),blurRadius:18,spreadRadius:1)]:null),child:Stack(children:[Center(child:Column(mainAxisAlignment:MainAxisAlignment.center,children:[AnimatedScale(scale:giftPilih?[1]==g[1]?1.22:1.0,duration:const Duration(milliseconds:300),curve:Curves.elasticOut,child:Image.asset('assets/gift/'+(g[1] as String).split(' ')[0].toLowerCase().replaceAll('kitsune','istana')+'.png',width:52,height:52,errorBuilder:(_,__,___)=>Text(g[0] as String,style:TextStyle(fontSize:40)))),Text(g[1] as String,maxLines:1,overflow:TextOverflow.ellipsis,style:const TextStyle(color:Colors.white,fontSize:12,fontWeight:FontWeight.w600)),Text('💎 ${g[2]}',style:const TextStyle(color:Colors.white70,fontSize:11))])),if((g[3] as String).isNotEmpty)Positioned(top:5,right:5,child:Container(padding:const EdgeInsets.symmetric(horizontal:6,vertical:2),decoration:BoxDecoration(gradient:const LinearGradient(colors:[Color(0xFF00B578),Color(0xFF7C3AED)]),borderRadius:BorderRadius.circular(8)),child:Text(g[3] as String,style:const TextStyle(color:Colors.white,fontSize:9,fontWeight:FontWeight.bold))))])))]),
+GridView.count(
+  crossAxisCount:4,
+  shrinkWrap:true,
+  physics:const NeverScrollableScrollPhysics(),
+  mainAxisSpacing:9,
+  crossAxisSpacing:9,
+  childAspectRatio:0.78,
+  children:[
+    for(var g in tampil)
+      GestureDetector(
+        onTap:()=>set(()=>giftPilih=g),
+        child:AnimatedContainer(
+          duration:const Duration(milliseconds:250),
+          decoration:BoxDecoration(
+            gradient:LinearGradient(
+              begin:Alignment.topLeft,
+              end:Alignment.bottomRight,
+              colors:giftPilih?[1]==g[1]
+                ?[const Color(0xFF8B42C8),const Color(0xFF35134F)]
+                :[const Color(0xFF39204F),const Color(0xFF21152F)],
+            ),
+            borderRadius:BorderRadius.circular(16),
+            border:Border.all(
+              width:giftPilih?[1]==g[1]?2:1,
+              color:giftPilih?[1]==g[1]
+                ?const Color(0xFFFFD780)
+                :const Color(0xFF805B9C),
+            ),
+            boxShadow:giftPilih?[1]==g[1]
+              ?[const BoxShadow(color:Color(0x99E6A9FF),blurRadius:16,spreadRadius:1)]
+              :null,
+          ),
+          child:Stack(
+            children:[
+              Center(
+                child:Column(
+                  mainAxisAlignment:MainAxisAlignment.center,
+                  children:[
+                    AnimatedScale(
+                      scale:giftPilih?[1]==g[1]?1.15:1.0,
+                      duration:const Duration(milliseconds:300),
+                      curve:Curves.elasticOut,
+                      child:Image.asset(
+                        (g[1] as String)=='Kitsune Lentera'
+                          ?'assets/images/gift_lentera.webp'
+                          :(g[1] as String)=='Kitsune Bola Api'
+                          ?'assets/images/gift_bola_api.webp'
+                          :(g[1] as String)=='Kitsune Sakura'
+                          ?'assets/images/gift_sakura.webp'
+                          :(g[1] as String)=='Kitsune Bulan'
+                          ?'assets/images/gift_bulan.webp'
+                          :(g[1] as String)=='Kitsune Torii'
+                          ?'assets/images/gift_torii.webp'
+                          :(g[1] as String)=='Kitsune Berlian'
+                          ?'assets/images/gift_berlian.webp'
+                          :'assets/gift/'+(g[1] as String).split(' ')[0].toLowerCase().replaceAll('kitsune','istana')+'.png',
+                        width:58,
+                        height:58,
+                        fit:BoxFit.contain,
+                        errorBuilder:(_,__,___)=>Text(g[0] as String,style:const TextStyle(fontSize:38)),
+                      ),
+                    ),
+                    const SizedBox(height:4),
+                    Text(
+                      g[1] as String,
+                      maxLines:1,
+                      overflow:TextOverflow.ellipsis,
+                      style:const TextStyle(color:Colors.white,fontSize:11,fontWeight:FontWeight.w700),
+                    ),
+                    Text(
+                      '💎 ${g[2]}',
+                      style:const TextStyle(color:Color(0xFFFFD98A),fontSize:11,fontWeight:FontWeight.bold),
+                    ),
+                  ],
+                ),
+              ),
+              if((g[3] as String).isNotEmpty)
+                Positioned(
+                  top:4,
+                  right:4,
+                  child:Container(
+                    padding:const EdgeInsets.symmetric(horizontal:5,vertical:2),
+                    decoration:BoxDecoration(
+                      gradient:const LinearGradient(colors:[Color(0xFFFFD66B),Color(0xFFB87928)]),
+                      borderRadius:BorderRadius.circular(7),
+                    ),
+                    child:Text(g[3] as String,style:const TextStyle(color:Color(0xFF321442),fontSize:8,fontWeight:FontWeight.w900)),
+                  ),
+                ),
+            ],
+          ),
+        ),
+      ),
+  ],
+),
 const SizedBox(height:14),
-Row(children:[const Text('💎',style:TextStyle(fontSize:18)),const SizedBox(width:4),Text('$diamond',style:const TextStyle(color:Colors.white,fontSize:17,fontWeight:FontWeight.bold)),const Spacer(),Container(padding:const EdgeInsets.all(4),decoration:BoxDecoration(color:Colors.white10,borderRadius:BorderRadius.circular(24)),child:Row(mainAxisSize:MainAxisSize.min,children:[for(var q in [1, 10, 99, 500, 1000])GestureDetector(onTap:()=>set(()=>jumlahGift=q),child:Container(padding:const EdgeInsets.symmetric(horizontal:8,vertical:7),decoration:BoxDecoration(color:jumlahGift==q?Colors.purpleAccent:Colors.transparent,borderRadius:BorderRadius.circular(20)),child:Text('$q',style:TextStyle(color:jumlahGift==q?Colors.white:Colors.white70,fontWeight:FontWeight.bold))))])),const SizedBox(width:10),ElevatedButton(style:ElevatedButton.styleFrom(backgroundColor:const Color(0xFF9333EA),padding:const EdgeInsets.symmetric(horizontal:16,vertical:12),shape:RoundedRectangleBorder(borderRadius:BorderRadius.circular(26))),onPressed:giftPilih==null?null:(){Navigator.pop(c);comboGift=giftPilih;comboHarga=(giftPilih![2] as int)*jumlahGift;comboHitung=jumlahGift;mulaiCombo();kirimGift(comboHarga,'${giftPilih![0]} ${giftPilih![1]} x$jumlahGift');},child:const Text('Kirim',style:TextStyle(color:Colors.white,fontSize:16,fontWeight:FontWeight.bold)))])
+Column(
+  children:[
+    Container(
+      width:double.infinity,
+      padding:const EdgeInsets.symmetric(horizontal:14,vertical:11),
+      decoration:BoxDecoration(
+        gradient:const LinearGradient(colors:[Color(0xFF593078),Color(0xFF291638)]),
+        borderRadius:BorderRadius.circular(14),
+        border:Border.all(color:const Color(0xFFB98A56)),
+      ),
+      child:Row(children:[
+        const Icon(Icons.diamond,color:Color(0xFFFFD878),size:25),
+        const SizedBox(width:9),
+        const Text('Saldo Diamond',style:TextStyle(color:Colors.white70,fontSize:12)),
+        const Spacer(),
+        Text('$diamond',style:const TextStyle(color:Color(0xFFFFD878),fontSize:19,fontWeight:FontWeight.w900)),
+      ]),
+    ),
+    const SizedBox(height:10),
+    Row(children:[
+      Expanded(
+        child:Container(
+          padding:const EdgeInsets.all(4),
+          decoration:BoxDecoration(color:const Color(0xFF281638),borderRadius:BorderRadius.circular(24),border:Border.all(color:const Color(0xFF76518D))),
+          child:Row(
+            mainAxisAlignment:MainAxisAlignment.spaceAround,
+            children:[
+              for(var q in [1,10,99,500,1000])
+                GestureDetector(
+                  onTap:()=>set(()=>jumlahGift=q),
+                  child:AnimatedContainer(
+                    duration:const Duration(milliseconds:180),
+                    padding:const EdgeInsets.symmetric(horizontal:7,vertical:9),
+                    decoration:BoxDecoration(
+                      gradient:jumlahGift==q?const LinearGradient(colors:[Color(0xFFFFD878),Color(0xFFB87928)]):null,
+                      borderRadius:BorderRadius.circular(18),
+                    ),
+                    child:Text('$q',style:TextStyle(color:jumlahGift==q?const Color(0xFF351442):Colors.white70,fontSize:11,fontWeight:FontWeight.w900)),
+                  ),
+                ),
+            ],
+          ),
+        ),
+      ),
+      const SizedBox(width:9),
+      ElevatedButton(
+        style:ElevatedButton.styleFrom(
+          backgroundColor:const Color(0xFFFFD36C),
+          foregroundColor:const Color(0xFF351442),
+          padding:const EdgeInsets.symmetric(horizontal:19,vertical:13),
+          elevation:8,
+          shadowColor:const Color(0xFFFFD36C),
+          shape:RoundedRectangleBorder(borderRadius:BorderRadius.circular(24)),
+        ),
+        onPressed:giftPilih==null?null:(){
+          Navigator.pop(c);
+          comboGift=giftPilih;
+          comboHarga=(giftPilih![2] as int)*jumlahGift;
+          comboHitung=jumlahGift;
+          mulaiCombo();
+          kirimGift(comboHarga,'${giftPilih![0]} ${giftPilih![1]} x$jumlahGift');
+        },
+        child:const Text('KIRIM 🦊',style:TextStyle(fontSize:13,fontWeight:FontWeight.w900)),
+      ),
+    ]),
+  ],
+),
 ]));}));
 }
 Future<void> kirimLucky(int harga,String nama)async{
