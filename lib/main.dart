@@ -439,9 +439,9 @@ debugShowCheckedModeBanner:false,title:'Kitsune Live',
 theme:ThemeData.dark().copyWith(scaffoldBackgroundColor:const Color(0xFF12081F),colorScheme:const ColorScheme.dark(primary:Color(0xFFFF7A18))),
 home:StreamBuilder<AuthState>(stream:Supabase.instance.client.auth.onAuthStateChange,builder:(ctx,snap){if(Supabase.instance.client.auth.currentSession!=null)return const MainShell();return LoginPage(onGoogle:()async{try{final g=await GoogleSignIn(serverClientId:'1087622351372-59004gle44nl3vti0ocootgio75r8stb.apps.googleusercontent.com').signIn();if(g==null)return;final auth=await g.authentication;await Supabase.instance.client.auth.signInWithIdToken(provider:OAuthProvider.google,idToken:auth.idToken!,accessToken:auth.accessToken);}catch(e){showDialog(context:ctx,builder:(d)=>AlertDialog(title:const Text('Login asli gagal'),content:Text('$e'),actions:[TextButton(onPressed:()=>Navigator.pop(d),child:const Text('OK'))]));}});; }));}
 
-Future<String?> unggahFotoServer(String path)async{
+Future<String?> unggahFotoServer(String path,[String jenis='cover'])async{
   try{
-    final nama='cover_${userIdKu}_${DateTime.now().millisecondsSinceEpoch}.jpg';
+    final nama='${jenis}_${userIdKu}.jpg';
     final client=HttpClient();
     final req=await client.putUrl(Uri.parse('$supaUrl/storage/v1/object/foto/$nama'));
     req.headers.set('apikey',supaKey);
@@ -452,7 +452,7 @@ Future<String?> unggahFotoServer(String path)async{
     final res=await req.close();
     await res.drain();
     client.close();
-    if(res.statusCode>=200&&res.statusCode<300)return '$supaUrl/storage/v1/object/public/foto/$nama';
+    if(res.statusCode>=200&&res.statusCode<300)return '$supaUrl/storage/v1/object/public/foto/$nama?v=${DateTime.now().millisecondsSinceEpoch}';
   }catch(_){}
   return null;
 }
@@ -1072,7 +1072,7 @@ Widget daftarAgencyPage(){
     const SizedBox(height:28),
     Center(child:InkWell(onTap:()async{
       if(!await izinFoto(context))return;final x=await ImagePicker().pickImage(source:ImageSource.gallery,imageQuality:80);
-      if(x!=null){set(()=>logoLokal=x.path);final url=await unggahFotoServer(x.path);set(()=>logoUrl=url);
+      if(x!=null){set(()=>logoLokal=x.path);final url=await unggahFotoServer(x.path,'logo');set(()=>logoUrl=url);
         if(context.mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text(url!=null?'Logo tersimpan di server ✅':'Logo gagal naik ke server')));}
     },child:Container(width:120,height:120,decoration:BoxDecoration(shape:BoxShape.circle,color:Colors.white,border:Border.all(color:const Color(0xFFFF5C8A),width:3),image:logoLokal==null?null:DecorationImage(image:FileImage(File(logoLokal!)),fit:BoxFit.cover)),child:logoLokal==null?const Column(mainAxisAlignment:MainAxisAlignment.center,children:[Icon(Icons.add_photo_alternate,color:Color(0xFFFF2E7E),size:36),Text('Logo Agency',style:TextStyle(fontSize:12,fontWeight:FontWeight.bold))]):null))),
     const SizedBox(height:24),
@@ -1713,7 +1713,7 @@ Future<void> gantiFotoProfil(BuildContext context)async{
  if(!await izinFoto(context))return;final x=await ImagePicker().pickImage(source:ImageSource.gallery,imageQuality:80,maxWidth:800);
  if(x==null)return;
  if(context.mounted)ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('Mengupload foto...')));
- final url=await unggahFotoServer(x.path);
+ final url=await unggahFotoServer(x.path,'profil');
  if(url==null){if(context.mounted)ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('Gagal upload foto, coba lagi')));return;}
  fotoProfil.value=url;await (await SharedPreferences.getInstance()).setString('foto',url);
  await supa('PATCH','saldo?id=eq.$userIdKu',{'foto_profil':url});await supa('PATCH','hosts?user_id=eq.$userIdKu',{'logo':url});
