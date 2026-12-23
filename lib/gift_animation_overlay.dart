@@ -31,6 +31,12 @@ class _GiftAnimationOverlayState extends State<GiftAnimationOverlay>
 
   String get _asset {
     final name = widget.giftName.toLowerCase();
+    if (name.contains('sakura')) return 'assets/images/gift_sakura.webp';
+    if (name.contains('torii')) return 'assets/images/gift_torii.webp';
+    if (name.contains('bola api')) return 'assets/images/gift_bola_api.webp';
+    if (name.contains('bulan')) return 'assets/images/gift_bulan.webp';
+    if (name.contains('lentera')) return 'assets/images/gift_lentera.webp';
+    if (name.contains('berlian') && name.contains('kitsune')) return 'assets/images/gift_berlian.webp';
     if (name.contains('berlian')) return 'assets/gift/berlian.png';
     if (name.contains('bintang')) return 'assets/gift/bintang.png';
     if (name.contains('hati')) return 'assets/gift/hati.png';
@@ -77,9 +83,13 @@ class _GiftAnimationOverlayState extends State<GiftAnimationOverlay>
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Transform.scale(
-                        scale: pulse,
-                        child: Stack(
+                      Transform.translate(
+                        offset: Offset(0, math.sin(_controller.value * math.pi * 2) * 18),
+                        child: Transform.rotate(
+                          angle: math.sin(_controller.value * math.pi * 2) * .10,
+                          child: Transform.scale(
+                            scale: .82 + pulse * .22,
+                            child: Stack(
                           alignment: Alignment.center,
                           children: [
                             Transform.rotate(
@@ -106,8 +116,8 @@ class _GiftAnimationOverlayState extends State<GiftAnimationOverlay>
                             if (_asset.isNotEmpty)
                               Image.asset(
                                 _asset,
-                                width: 190,
-                                height: 190,
+                                width: 230,
+                                height: 230,
                                 fit: BoxFit.contain,
                               )
                             else
@@ -117,6 +127,8 @@ class _GiftAnimationOverlayState extends State<GiftAnimationOverlay>
                                 color: Color(0xFFFFD76A),
                               ),
                           ],
+                            ),
+                          ),
                         ),
                       ),
                       const SizedBox(height: 24),
