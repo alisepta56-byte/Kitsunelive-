@@ -488,7 +488,20 @@ Future<String?> unggahFotoVerifikasi(String path) async {
   }
 }
 
-class Host{final String name;final int viewers;final String title;final String? cover;final int? ownerId;const Host(this.name,this.viewers,this.title,{this.cover,this.ownerId});}
+class Host{
+  final String name;
+  final int viewers;
+  final String title;
+  final String? cover;
+  final int? ownerId;
+  final bool isTestRoom;
+
+  const Host(this.name,this.viewers,this.title,{
+    this.cover,
+    this.ownerId,
+    this.isTestRoom=false,
+  });
+}
 int efekSaya=0;
 const List<List<double>> efekMatriks=[
 [1.0,0,0,0,0,0,1.0,0,0,0,0,0,1.0,0,0,0,0,0,1.0,0],
@@ -554,7 +567,25 @@ int? _topupListenUserId;
       .subscribe();
 }
 
-Future<void> muatHosts()async{final data=await supa('GET','hosts?select=nama,penonton,judul,cover,owner_id&is_live=eq.true&order=created_at.desc');if(data is List&&mounted)setState(()=>hostsServer=data.map((e)=>Host('${e['nama']??'Host'}',(e['penonton']??0) as int,'${e['judul']??''}',cover:e['cover'] as String?,ownerId:e['owner_id']==null?null:(e['owner_id'] as num).toInt())).toList());}
+Future<void> muatHosts()async{
+  final data=await supa(
+    'GET',
+    'hosts?select=nama,penonton,judul,cover,owner_id&or=(is_live.eq.true,owner_id.in.(30004486,60098895,60802083))&order=created_at.desc'
+  );
+  if(data is List&&mounted){
+    setState(()=>hostsServer=data.map((e){
+      final owner=e['owner_id']==null?null:(e['owner_id'] as num).toInt();
+      return Host(
+        '${e['nama']??'Host'}',
+        (e['penonton']??0) as int,
+        '${e['judul']??''}',
+        cover:e['cover'] as String?,
+        ownerId:owner,
+        isTestRoom:[30004486,60098895,60802083].contains(owner),
+      );
+    }).toList());
+  }
+}
 Future<void> cekUpdate()async{var r=await supa('GET','update_app?id=eq.1&select=versi,pesan,link');if(r is List&&r.isNotEmpty&&mounted&&(r[0]['versi'] as int)>versiApp){showDialog(context:context,builder:(_)=>AlertDialog(title:const Text('🔔 Update Tersedia'),content:Text('${r[0]['pesan']}\n\nVersi baru: ${r[0]['versi']}\nLink download:\n${r[0]['link']}'),actions:[TextButton(onPressed:()=>Navigator.pop(context),child:const Text('Nanti')),ElevatedButton(onPressed:()async{final u=Uri.tryParse('${r[0]['link']}');Navigator.pop(context);if(u!=null)await launchUrl(u,mode:LaunchMode.externalApplication);},child:const Text('Download'))]));}}
 Future<void> cekKeamanan()async{
   const jalurRoot=['/system/bin/su','/system/xbin/su','/sbin/su','/system/su','/data/local/xbin/su','/data/local/bin/su','/data/local/su','/system/app/Superuser.apk','/system/app/SuperSU.apk','/sbin/.magisk','/data/adb/magisk','/data/adb/modules'];
@@ -1331,7 +1362,7 @@ final input=TextEditingController();
 RtcEngine? engine;bool joined=false;int? remoteUid;bool micOn=true;
 String status='Menyambungkan ke Agora...';String? masukBanner;int tabChat=0;
 List<String> get chatTampil=>chat.where((e)=>tabChat==0||(tabChat==1?!e.contains(': '):e.contains(': '))).toList();Timer? timerMasuk;
-@override void initState(){super.initState();initAgora();mulaiHadir();muatChat();Timer.periodic(const Duration(seconds:5),(_){if(mounted)muatChat();});}
+@override void initState(){super.initState();if(!widget.host.isTestRoom)initAgora();else status='ROOM TES GIFT';mulaiHadir();muatChat();Timer.periodic(const Duration(seconds:5),(_){if(mounted)muatChat();});}
 Future<void> initAgora()async{
 try{
 if(widget.isHost){final izin=await [Permission.camera,Permission.microphone].request();
@@ -1374,6 +1405,20 @@ Future<void> mulaiHadir()async{if(!widget.isHost){await supa('DELETE','kehadiran
 Future<void> hitungHadir()async{final r=await supa('GET','kehadiran?host=eq.${Uri.encodeComponent(widget.host.name)}&select=id');if(r is List&&mounted){setState((){jmlPenonton=r.length;penontonIds=r.map((e)=>'${e['id']}').toList();});if(widget.isHost&&liveIdAktif!=null)supa('PATCH','hosts?id=eq.$liveIdAktif',{'penonton':r.length});}}
 @override void dispose(){comboTimer?.cancel();timerHadir?.cancel();if(!widget.isHost)supa('DELETE','kehadiran?id=eq.$userIdKu');if(widget.isHost&&liveIdAktif!=null)supa('PATCH','hosts?id=eq.$liveIdAktif',{'is_live':false});timerMasuk?.cancel();engine?.leaveChannel();engine?.release();input.dispose();super.dispose();}
 Widget videoArea(){
+if(widget.host.isTestRoom){
+return const Center(
+child:Column(
+mainAxisSize:MainAxisSize.min,
+children:[
+Icon(Icons.card_giftcard,color:Color(0xFFFFC24B),size:58),
+SizedBox(height:12),
+Text('ROOM TES GIFT',style:TextStyle(color:Color(0xFFFFC24B),fontSize:20,fontWeight:FontWeight.bold)),
+SizedBox(height:6),
+Text('Room pengujian hadiah dan chat.\nTidak ada siaran video.',textAlign:TextAlign.center,style:TextStyle(color:Colors.white70)),
+],
+),
+);
+}
 final e=engine;
 if(e==null||!joined)return Center(child:Text(status,textAlign:TextAlign.center));
 if(widget.isHost)return (ColorFiltered(colorFilter:ColorFilter.matrix(efekMatriks[efekSaya]),child:AgoraVideoView(controller:VideoViewController(rtcEngine:e,canvas:const VideoCanvas(uid:0)))));
