@@ -859,6 +859,39 @@ const Text('⏳ Menunggu persetujuan admin',style:TextStyle(fontSize:17,fontWeig
 const SizedBox(height:12),
 const Text('Pendaftaran agency kamu sudah masuk.\nKalau sudah disetujui, menu ini berubah jadi Agen Saya dan kamu bisa masuk Kelola Agen.',textAlign:TextAlign.center,style:TextStyle(color:Colors.grey,height:1.5)),
 ]))));
+Widget panelAdminPage() => Scaffold(
+  backgroundColor: const Color(0xFFFFF7FA),
+  appBar: AppBar(
+    backgroundColor: const Color(0xFFFFF7FA),
+    elevation: 0,
+    iconTheme: const IconThemeData(color: Color(0xFF1A1A2E)),
+    title: const Text('Panel Admin',
+        style: TextStyle(color: Color(0xFF1A1A2E), fontWeight: FontWeight.w900)),
+  ),
+  body: Builder(builder: (context) => ListView(
+    padding: const EdgeInsets.all(16),
+    children: [
+      Card(color: Colors.white, child: ListTile(
+        leading: const Icon(Icons.verified, color: Color(0xFF9333EA)),
+        title: const Text('Persetujuan Agency'),
+        subtitle: const Text('Setujui atau tolak pendaftar agency'),
+        trailing: const Icon(Icons.chevron_right),
+        onTap: () => Navigator.push(context,
+            MaterialPageRoute(builder: (_) => persetujuanAgencyPage())),
+      )),
+      Card(color: Colors.white, child: ListTile(
+        leading: const Icon(Icons.verified_user, color: Color(0xFF16A34A)),
+        title: const Text('Persetujuan Host'),
+        subtitle: const Text('Periksa selfie dan KTP pendaftar host'),
+        trailing: const Icon(Icons.chevron_right),
+        onTap: () => Navigator.push(context,
+            MaterialPageRoute(builder: (_) => persetujuanHostPage())),
+      )),
+    ],
+  )),
+);
+
+
 Widget persetujuanAgencyPage(){
   int segar=0;
   return StatefulBuilder(builder:(context,set)=>Scaffold(backgroundColor:const Color(0xFFFFF7FA),
@@ -1718,35 +1751,3 @@ Future<void> gantiFotoProfil(BuildContext context)async{
  await supa('PATCH','saldo?id=eq.$userIdKu',{'foto_profil':url});await supa('PATCH','hosts?user_id=eq.$userIdKu',{'logo':url});
  if(context.mounted)ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('Foto profil tersimpan')));
 }
-
-Widget panelAdminPage() => Scaffold(
-  backgroundColor: const Color(0xFFFFF7FA),
-  appBar: AppBar(
-    backgroundColor: const Color(0xFFFFF7FA),
-    elevation: 0,
-    iconTheme: const IconThemeData(color: Color(0xFF1A1A2E)),
-    title: const Text('Panel Admin',
-        style: TextStyle(color: Color(0xFF1A1A2E), fontWeight: FontWeight.w900)),
-  ),
-  body: Builder(builder: (context) => ListView(
-    padding: const EdgeInsets.all(16),
-    children: [
-      Card(color: Colors.white, child: ListTile(
-        leading: const Icon(Icons.verified, color: Color(0xFF9333EA)),
-        title: const Text('Persetujuan Agency'),
-        subtitle: const Text('Setujui atau tolak pendaftar agency'),
-        trailing: const Icon(Icons.chevron_right),
-        onTap: () => Navigator.push(context,
-            MaterialPageRoute(builder: (_) => persetujuanAgencyPage())),
-      )),
-      Card(color: Colors.white, child: ListTile(
-        leading: const Icon(Icons.verified_user, color: Color(0xFF16A34A)),
-        title: const Text('Persetujuan Host'),
-        subtitle: const Text('Periksa selfie dan KTP pendaftar host'),
-        trailing: const Icon(Icons.chevron_right),
-        onTap: () => Navigator.push(context,
-            MaterialPageRoute(builder: (_) => persetujuanHostPage())),
-      )),
-    ],
-  )),
-);
