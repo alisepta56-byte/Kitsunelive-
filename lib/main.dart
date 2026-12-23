@@ -63,9 +63,29 @@ r.headers.set('Prefer','return=representation');
 if(body!=null)r.write(jsonEncode(body));
 final resp=await r.close();
 final txt=await resp.transform(utf8.decoder).join();
+if(resp.statusCode<200||resp.statusCode>=300){
+  debugPrint('SUPABASE ERROR ${resp.statusCode} [$method $path]: $txt');
+  try {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString(
+      'kitsune_supabase_error',
+      'HTTP ${resp.statusCode} [$method $path]: $txt',
+    );
+  } catch (_) {}
+  try {
+    final f = File('/storage/emulated/0/Download/kitsune_supabase_error.txt');
+    await f.writeAsString(
+      'SUPABASE ERROR ${resp.statusCode} [$method $path]: $txt\n',
+      mode: FileMode.append,
+    );
+  } catch (_) {}
+}
 c.close();
 return txt.isEmpty?null:jsonDecode(txt);
-}catch(_){return null;}
+}catch(e){
+  debugPrint('SUPABASE CONNECTION ERROR [$method $path]: $e');
+  return null;
+}
 }
 
 final namaProfil=ValueNotifier<String>('KITSUNE');final fotoProfil=ValueNotifier<String>('');
@@ -1496,7 +1516,14 @@ Future<void> kirimLucky(int harga,String nama)async{
     Future.delayed(const Duration(seconds:7),(){if(mounted)setState(()=>luckyBanner=null);});
     Future.delayed(const Duration(seconds:3),(){if(mounted)setState(()=>giftAnim=null);});
   }else if(mounted){
-    ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('Lucky Gift gagal diproses. Saldo tidak diubah oleh aplikasi.')));
+    final prefs = await SharedPreferences.getInstance();
+    final err = prefs.getString('kitsune_supabase_error');
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        duration: const Duration(seconds: 12),
+        content: Text(err ?? 'Lucky Gift gagal. Tidak ada pesan error HTTP tersimpan.'),
+      ),
+    );
   }
 }
 
@@ -1522,7 +1549,14 @@ Future<void> kirimGift(int harga,String nama)async{
     await SharedPreferences.getInstance().then((p)=>p.setInt('diamond',diamond));
     Future.delayed(Duration(seconds:(nama.contains('Torii')||nama.contains('Kitsune Berlian'))?5:(nama.contains('Sakura')||nama.contains('Bulan'))?4:3),(){if(mounted&&giftAnim==nama)setState(()=>giftAnim=null);});
   }else if(mounted){
-    ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('Gift gagal diproses. Saldo tidak diubah oleh aplikasi.')));
+    final prefs = await SharedPreferences.getInstance();
+    final err = prefs.getString('kitsune_supabase_error');
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        duration: const Duration(seconds: 12),
+        content: Text(err ?? 'Gift gagal. Tidak ada pesan error HTTP tersimpan.'),
+      ),
+    );
   }
 }
 @override Widget build(BuildContext context)=>Scaffold(backgroundColor:Colors.black,body:Stack(children:[
