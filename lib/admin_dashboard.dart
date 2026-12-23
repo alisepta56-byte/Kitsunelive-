@@ -95,9 +95,11 @@ class _AdminTopUpPageState extends State<AdminTopUpPage> {
         'cari_pengguna_topup',
         params: {'p_cari': cari.text.trim()},
       );
-      hasil = (data as List)
-          .map((e) => Map<String, dynamic>.from(e))
-          .toList();
+      hasil = (data as List).map((e) {
+        final row = Map<String, dynamic>.from(e);
+        row['id'] = row['user_id'];
+        return row;
+      }).toList();
     } catch (e) {
       pesan('Pencarian gagal: $e');
     }
