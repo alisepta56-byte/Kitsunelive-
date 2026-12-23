@@ -20,6 +20,7 @@ flutter:
     - assets/
     - assets/images/
     - assets/gift/
+    - assets/gifts/
     - assets/cring.wav
     - assets/musik_slot.wav
     - assets/jungle.wav
