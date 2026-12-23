@@ -491,10 +491,10 @@ class Host{final String name;final int viewers;final String title;final String? 
 int efekSaya=0;
 const List<List<double>> efekMatriks=[
 [1.0,0,0,0,0,0,1.0,0,0,0,0,0,1.0,0,0,0,0,0,1.0,0],
-[1.1,0,0,0,15.0,0,1.1,0,0,15.0,0,0,1.1,0,15.0,0,0,0,1.0,0],
-[1.15,0.05,0,0,20.0,0,1.05,0.02,0,15.0,0,0,0.95,0,10.0,0,0,0,1.0,0],
-[0.9,0,0,0,25.0,0,0.9,0,0,25.0,0,0,0.9,0,25.0,0,0,0,1.0,0],
-[1.1,0,0.05,0,18.0,0,0.95,0,0,8.0,0.05,0,1.05,0,15.0,0,0,0,1.0,0]];
+[1.18,0,0,0,32.0,0,1.18,0,0,32.0,0,0,1.18,0,32.0,0,0,0,1.0,0],
+[1.28,0.06,0,0,42.0,0,1.14,0.03,0,34.0,0,0,1.02,0,24.0,0,0,0,1.0,0],
+[1.02,0,0,0,48.0,0,1.02,0,0,48.0,0,0,1.02,0,48.0,0,0,0,1.0,0],
+[1.22,0,0.08,0,38.0,0,1.04,0,0,20.0,0.08,0,1.16,0,32.0,0,0,0,1.0,0]];
 class MainShell extends StatefulWidget{const MainShell({super.key});@override State<MainShell> createState()=>_MainShellState();}
 class _MainShellState extends State<MainShell>{
 int tab=0;int diamond=0;int userId=0;
@@ -1515,7 +1515,7 @@ Future<void> simpan() async{if(namaC.text.trim().isEmpty)return;final p=await Sh
 @override Widget build(BuildContext context)=>Scaffold(appBar:AppBar(title:const Text('Edit Profil')),body:Padding(padding:const EdgeInsets.all(16),child:Column(children:[InkWell(onTap:()=>gantiFotoProfil(context),child:ValueListenableBuilder<String>(valueListenable:fotoProfil,builder:(_,f,__)=>CircleAvatar(radius:42,backgroundColor:Color(0xFFFFE3EE),backgroundImage:f.isEmpty?null:NetworkImage(f),child:f.isEmpty?Text('🦊',style:TextStyle(fontSize:40)):null))),const SizedBox(height:24),TextField(controller:namaC,decoration:const InputDecoration(labelText:'Nama',border:OutlineInputBorder())),const SizedBox(height:16),TextField(controller:bioC,maxLines:3,decoration:const InputDecoration(labelText:'Bio',border:OutlineInputBorder())),const SizedBox(height:24),SizedBox(width:double.infinity,child:ElevatedButton(onPressed:simpan,child:const Text('Simpan')))])));
 }
 double bHalus=.95,bCerah=.5,bMerah=.3;
-Future<void> terapkanBeauty(RtcEngine e)=>e.setBeautyEffectOptions(enabled:true,options:BeautyOptions(lighteningContrastLevel:LighteningContrastLevel.lighteningContrastNormal,lighteningLevel:1,smoothnessLevel:1,rednessLevel:1,sharpnessLevel:0));
+Future<void> terapkanBeauty(RtcEngine e)=>e.setBeautyEffectOptions(enabled:true,options:BeautyOptions(lighteningContrastLevel:LighteningContrastLevel.lighteningContrastHigh,lighteningLevel:bCerah,smoothnessLevel:bHalus,rednessLevel:bMerah,sharpnessLevel:0.6));
 Widget sliderBeauty(String l,double v,ValueChanged<double> f)=>Row(children:[SizedBox(width:95,child:Text(l,style:const TextStyle(color:Colors.white))),Expanded(child:Slider(value:v,activeColor:const Color(0xFFFF2E63),onChanged:f))]);
 class PersiapanPage extends StatefulWidget{
 const PersiapanPage({super.key,required this.onMulai});
@@ -1525,7 +1525,7 @@ class _PersiapanPageState extends State<PersiapanPage>{
 final judul=TextEditingController(text:'Live pertamaku');
 String? cover;String? coverUrl;bool unggah=false;int efek=2;bool panel=false;
 RtcEngine? prev;bool prevSiap=false;
-final preset=<List<double>>[[0,0,0],[.85,.7,.2],[.95,.55,.35],[1,.4,.2],[.9,.45,.7]];
+final preset=<List<double>>[[0,0,0],[.95,.8,.3],[1,.95,.4],[1,.7,.3],[1,.85,.6]];
 @override void initState(){super.initState();mulaiPreview();}
 Future<void> mulaiPreview()async{
 await [Permission.camera,Permission.microphone].request();
