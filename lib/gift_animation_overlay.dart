@@ -36,8 +36,9 @@ class _GiftAnimationOverlayState extends State<GiftAnimationOverlay>
     if (name.contains('bola api')) return 'assets/images/gift_bola_api.webp';
     if (name.contains('bulan')) return 'assets/images/gift_bulan.webp';
     if (name.contains('lentera')) return 'assets/images/gift_lentera.webp';
-    if (name.contains('berlian') && name.contains('kitsune')) return 'assets/images/gift_berlian.webp';
-    if (name.contains('berlian')) return 'assets/gift/berlian.png';
+    if (name.contains('mobil')) return 'assets/gift_animations/gift_mobil_neon.gif';
+    if (name.contains('kitsune') && !name.contains('sakura') && !name.contains('berlian')) return 'assets/gift_animations/gift_kitsune_neon.gif';
+    if (name.contains('berlian')) return 'assets/gift_animations/gift_berlian_neon.gif';
     if (name.contains('bintang')) return 'assets/gift/bintang.png';
     if (name.contains('hati')) return 'assets/gift/hati.png';
     if (name.contains('istana')) return 'assets/gift/istana.png';
