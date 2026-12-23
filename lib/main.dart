@@ -845,7 +845,6 @@ title:Text(agencyKu!=null&&agencyKu!['status']=='aktif'?'Agen Saya':'My Agent'),
 subtitle:Text(agencyKu==null?'Daftar jadi agency, dapat komisi dari host':agencyKu!['status']=='aktif'?'Kelola agency ${agencyKu!['nama']}':agencyKu!['status']=='menunggu'?'Pendaftaran ${agencyKu!['nama']} menunggu persetujuan admin':'Pendaftaran ditolak, ketuk buat daftar lagi'),
 trailing:const Icon(Icons.chevron_right),
 onTap:()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>agencyKu==null||agencyKu!['status']=='ditolak'?daftarAgencyPage():agencyKu!['status']=='aktif'?kelolaAgenPage():statusAgencyPage())).then((_)=>muatId())),
-if(sayaAdmin)ListTile(leading:const Icon(Icons.admin_panel_settings,color:Color(0xFF9333EA)),title:const Text('Panel Admin'),subtitle:const Text('Persetujuan agency dan host'),trailing:const Icon(Icons.chevron_right),onTap:()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>panelAdminPage()))),
 
 ]);
 Widget statusAgencyPage()=>Scaffold(backgroundColor:const Color(0xFFFFF7FA),
@@ -1258,7 +1257,7 @@ if(sayaAdmin)
       leading: const Icon(Icons.admin_panel_settings, color: Colors.deepPurple),
       title: const Text('Dashboard Admin',
           style: TextStyle(fontWeight: FontWeight.bold)),
-      subtitle: const Text('Kelola pengguna dan diamond'),
+      subtitle: const Text('Persetujuan agency, host, pengguna dan diamond', style: TextStyle(color: Colors.black54)),
       trailing: const Icon(Icons.chevron_right),
       onTap: () {
         Navigator.push(context, MaterialPageRoute(
@@ -1267,7 +1266,7 @@ if(sayaAdmin)
                 Navigator.push(
                   context,
                   MaterialPageRoute(
-                    builder: (_) => persetujuanAgencyPage(),
+                    builder: (_) => panelAdminPage(),
                   ),
                 );
               },
