@@ -1813,7 +1813,7 @@ Future<void> kirimLucky(int harga,String nama)async{
     });
     await SharedPreferences.getInstance().then((p)=>p.setInt('diamond',diamond));
     Future.delayed(const Duration(seconds:7),(){if(mounted)setState(()=>luckyBanner=null);});
-    Future.delayed(Duration(seconds:(nama.contains('Mobil')||nama.contains('Kitsune')||nama.contains('Berlian'))?4:3),(){if(mounted&&giftAnim==nama)setState(()=>giftAnim=null);});
+    Future.delayed(Duration(seconds:nama.contains('Mobil')?8:(nama.contains('Kitsune')||nama.contains('Berlian'))?4:3),(){if(mounted&&giftAnim==nama)setState(()=>giftAnim=null);});
   }else if(mounted){
     final prefs = await SharedPreferences.getInstance();
     final err = prefs.getString('kitsune_supabase_error');
@@ -1848,7 +1848,7 @@ Future<void> kirimGift(int harga,String nama)async{
     setState(()=>giftAnim=nama);
     chat.add('Kamu kirim $nama ($harga 💎)');
     await SharedPreferences.getInstance().then((p)=>p.setInt('diamond',diamond));
-    Future.delayed(Duration(seconds:(nama.contains('Mobil')||nama.contains('Kitsune')||nama.contains('Berlian'))?4:(nama.contains('Torii'))?5:(nama.contains('Sakura')||nama.contains('Bulan'))?4:3),(){if(mounted&&giftAnim==nama)setState(()=>giftAnim=null);});
+    Future.delayed(Duration(seconds:nama.contains('Mobil')?8:(nama.contains('Kitsune')||nama.contains('Berlian'))?4:(nama.contains('Torii'))?5:(nama.contains('Sakura')||nama.contains('Bulan'))?4:3),(){if(mounted&&giftAnim==nama)setState(()=>giftAnim=null);});
   }else if(mounted){
     final prefs = await SharedPreferences.getInstance();
     final err = prefs.getString('kitsune_supabase_error');
