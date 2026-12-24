@@ -19,7 +19,7 @@ jobs:
           python3 tools/proses_gift.py
           git config user.name github-actions
           git config user.email actions@github.com
-          git add assets/gift_animations/mobil_kitsune_transparan.webp
+          git add assets/gift_animations/mobil_kitsune_transparan.webp contoh_gift.png
           git commit -m "gift mobil full" || echo sama
           git push || echo gagal
       - uses: actions/setup-java@v4
