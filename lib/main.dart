@@ -1938,25 +1938,38 @@ Widget tombolEmas(String teks,IconData ikon,VoidCallback? tap){
 return GestureDetector(onTap:tap,child:Container(padding:const EdgeInsets.symmetric(horizontal:8,vertical:5),decoration:BoxDecoration(gradient:const LinearGradient(colors:[Color(0xFF4A0E8F),Color(0xFFB5179E),Color(0xFFFF7A18)]),borderRadius:BorderRadius.circular(20),border:Border.all(color:const Color(0xFFFFC24B),width:1.5)),child:Row(mainAxisSize:MainAxisSize.min,children:[Icon(ikon,color:const Color(0xFFFFD76A),size:16),const SizedBox(width:5),Text(teks,style:const TextStyle(color:Colors.white,fontWeight:FontWeight.w900,fontSize:12))])));}
 Widget lingkaran(IconData ikon,VoidCallback? tap,{String? label}){
 return GestureDetector(onTap:tap,child:Column(mainAxisSize:MainAxisSize.min,children:[Container(width:40,height:40,decoration:BoxDecoration(shape:BoxShape.circle,gradient:const LinearGradient(colors:[Color(0xFF2A0A4A),Color(0xFF6A1BFF)]),border:Border.all(color:const Color(0xFFFFC24B),width:1.5)),child:Icon(ikon,color:const Color(0xFFFFD76A),size:20)),if(label!=null)Text(label,style:const TextStyle(color:Colors.white,fontSize:10,fontWeight:FontWeight.bold))] ));}
+Widget tombolKecil(String teks,IconData ikon,VoidCallback? tap){return GestureDetector(onTap:tap,child:Container(padding:const EdgeInsets.symmetric(horizontal:10,vertical:5),decoration:BoxDecoration(color:Colors.black45,borderRadius:BorderRadius.circular(16),border:Border.all(color:Colors.white24)),child:Row(mainAxisSize:MainAxisSize.min,children:[Icon(ikon,color:const Color(0xFFFFD76A),size:15),const SizedBox(width:5),Text(teks,style:const TextStyle(color:Colors.white,fontWeight:FontWeight.bold,fontSize:12))])));}
 return Scaffold(backgroundColor:Colors.black,body:Stack(children:[
 Positioned.fill(child:videoArea()),
 const Positioned(top:0,left:0,right:0,height:200,child:DecoratedBox(decoration:BoxDecoration(gradient:LinearGradient(begin:Alignment.topCenter,end:Alignment.bottomCenter,colors:[Colors.black87,Colors.transparent])))),
 const Positioned(bottom:0,left:0,right:0,height:220,child:DecoratedBox(decoration:BoxDecoration(gradient:LinearGradient(begin:Alignment.bottomCenter,end:Alignment.topCenter,colors:[Colors.black87,Colors.transparent])))),
 SafeArea(child:Column(children:[
-SizedBox(height:36,width:double.infinity,child:Stack(fit:StackFit.expand,children:[
-Image.asset('assets/kitsune_banner.jpg',fit:BoxFit.cover,errorBuilder:(_,__,___)=>Container(color:const Color(0xFF1A0A2E))),
-const Positioned(left:12,bottom:6,child:Text('Kitsune Live',style:TextStyle(color:Color(0xFFFFD76A),fontSize:17,fontWeight:FontWeight.w900,fontStyle:FontStyle.italic,shadows:[Shadow(color:Colors.black,blurRadius:8)]))),
-])),
-Padding(padding:const EdgeInsets.fromLTRB(8,6,8,2),child:Row(children:[
-Container(padding:const EdgeInsets.only(left:3,right:8,top:3,bottom:3),decoration:BoxDecoration(color:Colors.black54,borderRadius:BorderRadius.circular(24),border:Border.all(color:const Color(0xFFFFC24B))),child:Row(mainAxisSize:MainAxisSize.min,children:[
-CircleAvatar(radius:14,backgroundColor:const Color(0xFFFF7A18),backgroundImage:(widget.host.cover!=null&&widget.host.cover!.isNotEmpty)?NetworkImage(widget.host.cover!):null,child:(widget.host.cover==null||widget.host.cover!.isEmpty)?Text(widget.host.name.isEmpty?'K':widget.host.name[0].toUpperCase(),style:const TextStyle(color:Colors.white,fontWeight:FontWeight.bold)):null),
+SizedBox(height:108,width:double.infinity,child:Stack(children:[
+Image.asset('assets/kitsune_banner.jpg',fit:BoxFit.cover,width:double.infinity,height:108,alignment:Alignment.centerRight,errorBuilder:(_,__,___)=>Container(color:const Color(0xFF1A0A2E))),
+const DecoratedBox(decoration:BoxDecoration(gradient:LinearGradient(begin:Alignment.centerLeft,end:Alignment.centerRight,colors:[Colors.black54,Colors.transparent]))),
+Padding(padding:const EdgeInsets.fromLTRB(10,8,10,4),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
+Row(children:[
+Container(decoration:BoxDecoration(shape:BoxShape.circle,border:Border.all(color:const Color(0xFFFFC24B),width:2)),child:CircleAvatar(radius:24,backgroundColor:const Color(0xFF4A0E8F),backgroundImage:(widget.host.cover!=null&&widget.host.cover!.isNotEmpty)?NetworkImage(widget.host.cover!):null,child:(widget.host.cover==null||widget.host.cover!.isEmpty)?Text(widget.host.name.isEmpty?'K':widget.host.name[0].toUpperCase(),style:const TextStyle(color:Colors.white,fontWeight:FontWeight.w900,fontSize:20)):null)),
+const SizedBox(width:9),
+Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
+Text(widget.host.name.toUpperCase(),maxLines:1,overflow:TextOverflow.ellipsis,style:const TextStyle(color:Colors.white,fontWeight:FontWeight.w900,fontSize:17,shadows:[Shadow(color:Colors.black,blurRadius:6)])),
+const SizedBox(height:3),
+Row(children:[
+Container(padding:const EdgeInsets.symmetric(horizontal:8,vertical:2),decoration:BoxDecoration(gradient:const LinearGradient(colors:[Color(0xFFFFD76A),Color(0xFFFF7A18)]),borderRadius:BorderRadius.circular(10),border:Border.all(color:const Color(0xFFFFC24B))),child:Text('Lv.$levelKu',style:const TextStyle(color:Colors.white,fontWeight:FontWeight.w900,fontSize:12))),
 const SizedBox(width:7),
-Text(widget.host.name,maxLines:1,style:const TextStyle(color:Colors.white,fontWeight:FontWeight.bold,fontSize:13)),const SizedBox(width:6),Container(padding:const EdgeInsets.symmetric(horizontal:7,vertical:2),decoration:BoxDecoration(gradient:const LinearGradient(colors:[Color(0xFFFFD76A),Color(0xFFFF7A18)]),borderRadius:BorderRadius.circular(10)),child:Row(mainAxisSize:MainAxisSize.min,children:[const Icon(Icons.workspace_premium,color:Colors.white,size:13),Text('Lv.$levelKu',style:const TextStyle(color:Colors.white,fontWeight:FontWeight.w900,fontSize:11))])),
-const SizedBox(width:7),
-Container(width:26,height:26,decoration:const BoxDecoration(gradient:LinearGradient(colors:[Color(0xFFFF2E88),Color(0xFFFF7A18)]),shape:BoxShape.circle),child:const Icon(Icons.add,color:Colors.white,size:17)),
+GestureDetector(onTap:()async{if(widget.host.ownerId==null)return;await supa('POST','follow_user',{'pengikut':userIdKu,'diikuti':widget.host.ownerId});if(mounted)ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('Mengikuti host ini')));},child:Container(padding:const EdgeInsets.symmetric(horizontal:12,vertical:4),decoration:BoxDecoration(gradient:const LinearGradient(colors:[Color(0xFFFF2E88),Color(0xFFB5179E)]),borderRadius:BorderRadius.circular(16)),child:const Text('+ Follow',style:TextStyle(color:Colors.white,fontWeight:FontWeight.w900,fontSize:12)))),
+]),
+const SizedBox(height:3),
+Text('ID ${widget.host.ownerId??''}',style:const TextStyle(color:Colors.white,fontSize:12,fontWeight:FontWeight.bold,shadows:[Shadow(color:Colors.black,blurRadius:4)])),
 ])),
-const SizedBox(width:6),
-Container(padding:const EdgeInsets.symmetric(horizontal:8,vertical:5),decoration:BoxDecoration(color:Colors.black54,borderRadius:BorderRadius.circular(16),border:Border.all(color:const Color(0xFFFFC24B))),child:const Text('Lv.32',style:TextStyle(color:Color(0xFFFFD76A),fontWeight:FontWeight.w900,fontSize:12))),
+Container(padding:const EdgeInsets.symmetric(horizontal:10,vertical:5),decoration:BoxDecoration(color:Colors.black45,borderRadius:BorderRadius.circular(16)),child:Row(mainAxisSize:MainAxisSize.min,children:[const Icon(Icons.remove_red_eye,color:Colors.white,size:16),const SizedBox(width:5),Text('$jmlPenonton',style:const TextStyle(color:Colors.white,fontWeight:FontWeight.bold,fontSize:13))])),
+const SizedBox(width:7),
+Container(decoration:const BoxDecoration(color:Colors.black45,shape:BoxShape.circle),child:IconButton(icon:const Icon(Icons.close,color:Colors.white,size:20),padding:const EdgeInsets.all(6),constraints:const BoxConstraints(),onPressed:()=>Navigator.pop(context,diamond))),
+]),
+const SizedBox(height:7),
+Row(children:[tombolKecil('Game',Icons.sports_esports,menuKotak),const SizedBox(width:7),tombolKecil('Lucky',Icons.emoji_events,panelGift),const SizedBox(width:7),tombolKecil('Ajak',Icons.group_add,(){ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('Ajak teman masuk room ini')));})]),
+])),
+])),
 const Spacer(),
 Container(padding:const EdgeInsets.symmetric(horizontal:10,vertical:6),decoration:BoxDecoration(color:Colors.black54,borderRadius:BorderRadius.circular(18),border:Border.all(color:Colors.white38)),child:Text('$jmlPenonton',style:const TextStyle(color:Colors.white,fontWeight:FontWeight.bold))),
 const SizedBox(width:6),
@@ -2000,10 +2013,7 @@ lingkaran(Icons.diamond,panelGift),
 const SizedBox(width:6),
 lingkaran(Icons.card_giftcard,panelGift),
 ])),
-SizedBox(height:22,width:double.infinity,child:Stack(fit:StackFit.expand,children:[
-Image.asset('assets/images/gift_torii.webp',fit:BoxFit.cover,errorBuilder:(_,__,___)=>Container(color:Colors.transparent)),
-const DecoratedBox(decoration:BoxDecoration(gradient:LinearGradient(colors:[Colors.transparent,Color(0x66FFC24B),Colors.transparent]))),
-])),
+const SizedBox(height:8),
 ])),
 Positioned(right:8,bottom:92,child:Column(children:[
 tombolEmas('Gabung Mic',Icons.mic,(){ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('Permintaan gabung mic dikirim')));}),
