@@ -799,13 +799,13 @@ if(sisa!=null&&mounted){setState(()=>diamond=sisa);await muatId();(await SharedP
 
 Widget homePage()=>Scaffold(
 backgroundColor:const Color(0xFFFFF7FA),
-appBar:AppBar(backgroundColor:const Color(0xFFFFF7FA),elevation:0,title:Row(mainAxisSize:MainAxisSize.min,children:[const Text('KITSUNE',style:TextStyle(color:Color(0xFF1A1A2E),fontWeight:FontWeight.w900,letterSpacing:0.5,fontSize:17)),const SizedBox(width:5),const LogoRubah(ukuran:27),const SizedBox(width:5),const Text('LIVE',style:TextStyle(color:Color(0xFFFF2E7E),fontWeight:FontWeight.w900,letterSpacing:0.5,fontSize:17))]),actions:[
-IconButton(icon:const Icon(Icons.search,color:Color(0xFF1A1A2E),size:28),onPressed:()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>cariPage()))),
-Padding(padding:const EdgeInsets.only(right:10),child:InkWell(onTap:()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>sultanPage())),child:const Text('🏆',style:TextStyle(fontSize:28)))),
+appBar:AppBar(backgroundColor:const Color(0xFFFFF7FA),elevation:0,toolbarHeight:44,title:Row(mainAxisSize:MainAxisSize.min,children:[const Text('KITSUNE',style:TextStyle(color:Color(0xFF1A1A2E),fontWeight:FontWeight.w900,letterSpacing:0.5,fontSize:15)),const SizedBox(width:5),const LogoRubah(ukuran:23),const SizedBox(width:5),const Text('LIVE',style:TextStyle(color:Color(0xFFFF2E7E),fontWeight:FontWeight.w900,letterSpacing:0.5,fontSize:15))]),actions:[
+IconButton(icon:const Icon(Icons.search,color:Color(0xFF1A1A2E),size:24),onPressed:()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>cariPage()))),
+Padding(padding:const EdgeInsets.only(right:10),child:InkWell(onTap:()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>sultanPage())),child:const Text('🏆',style:TextStyle(fontSize:24)))),
 ]),
 body:Stack(children:[Column(children:[
-SizedBox(height:46,child:ListView(scrollDirection:Axis.horizontal,padding:const EdgeInsets.symmetric(horizontal:12),children:['Semua','Musik','Ngobrol','PK','Game','Tari'].map((t)=>Padding(padding:const EdgeInsets.only(right:8),child:Container(padding:const EdgeInsets.symmetric(horizontal:18,vertical:10),decoration:BoxDecoration(borderRadius:BorderRadius.circular(16),color:t=='Semua'?null:Colors.white,gradient:t=='Semua'?const LinearGradient(colors:[Color(0xFFFF5C8A),Color(0xFFFF8A3D)]):null,border:Border.all(color:const Color(0xFFFFD6E4))),child:Text(t,style:TextStyle(color:t=='Semua'?Colors.white:const Color(0xFF555770),fontWeight:FontWeight.bold))))).toList())),
-InkWell(onTap:()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>const DaftarHostPage())),child:Container(margin:const EdgeInsets.fromLTRB(12,10,12,4),child:ClipRRect(borderRadius:BorderRadius.circular(20),child:Image.asset('assets/images/banner_join_host.jpg',width:double.infinity,fit:BoxFit.cover)))),
+SizedBox(height:36,child:ListView(scrollDirection:Axis.horizontal,padding:const EdgeInsets.symmetric(horizontal:8),children:['Semua','Musik','Ngobrol','PK','Game','Tari'].map((t)=>Padding(padding:const EdgeInsets.only(right:8),child:Container(padding:const EdgeInsets.symmetric(horizontal:14,vertical:7),decoration:BoxDecoration(borderRadius:BorderRadius.circular(16),color:t=='Semua'?null:Colors.white,gradient:t=='Semua'?const LinearGradient(colors:[Color(0xFFFF5C8A),Color(0xFFFF8A3D)]):null,border:Border.all(color:const Color(0xFFFFD6E4))),child:Text(t,style:TextStyle(color:t=='Semua'?Colors.white:const Color(0xFF555770),fontWeight:FontWeight.bold))))).toList())),
+Padding(padding:const EdgeInsets.only(top:6),child:BannerGeser(onTap:()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>const DaftarHostPage())))),
 Expanded(child:hosts.isEmpty?const Center(child:Text('Belum ada host live.\nJadilah yang pertama, tekan GO LIVE 🦊',textAlign:TextAlign.center,style:TextStyle(fontSize:16,color:Color(0xFF555770)))):GridView.builder(
 padding:const EdgeInsets.all(12),
 gridDelegate:const SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount:2,childAspectRatio:0.78,crossAxisSpacing:12,mainAxisSpacing:12),
@@ -1358,14 +1358,14 @@ const SizedBox(height:24),
 ])));
 @override Widget build(BuildContext context){
 final pages=[homePage(),jelajahPage(),homePage(),pesanPage(),profilePage(context)];
-return Scaffold(body:AnimatedSwitcher(duration:const Duration(milliseconds:350),transitionBuilder:(c,a)=>FadeTransition(opacity:a,child:SlideTransition(position:Tween(begin:const Offset(0,0.04),end:Offset.zero).animate(a),child:c)),child:KeyedSubtree(key:ValueKey(tab),child:pages[tab])),bottomNavigationBar:BottomNavigationBar(
+return Scaffold(body:AnimatedSwitcher(duration:const Duration(milliseconds:350),transitionBuilder:(c,a)=>FadeTransition(opacity:a,child:SlideTransition(position:Tween(begin:const Offset(0,0.04),end:Offset.zero).animate(a),child:c)),child:KeyedSubtree(key:ValueKey(tab),child:pages[tab])),bottomNavigationBar:BottomNavigationBar(showSelectedLabels:false,showUnselectedLabels:false,iconSize:24,
 currentIndex:tab,type:BottomNavigationBarType.fixed,backgroundColor:Colors.white,
 selectedItemColor:const Color(0xFFFF2E7E),unselectedItemColor:const Color(0xFF9A9AB0),
 onTap:(i){if(i==2){Navigator.push(context,MaterialPageRoute(builder:(_)=>PersiapanPage(onMulai:(cover,judul,efek){efekSaya=efek;Navigator.pop(context);bukaRoom(Host('Host$userIdKu',0,judul,cover:cover,ownerId:userIdKu),true);})));}else{setState(()=>tab=i);}},
 items:const[
 BottomNavigationBarItem(icon:Icon(Icons.home),label:'Home'),
 BottomNavigationBarItem(icon:Icon(Icons.explore),label:'Jelajah'),
-BottomNavigationBarItem(icon:CircleAvatar(radius:24,backgroundColor:Color(0xFFFF7A18),child:Icon(Icons.videocam,color:Colors.white)),label:'GO LIVE'),
+BottomNavigationBarItem(icon:CircleAvatar(radius:26,backgroundColor:Color(0xFFFF7A18),child:Icon(Icons.videocam,color:Colors.white)),label:'GO LIVE'),
 BottomNavigationBarItem(icon:Icon(Icons.chat_bubble_outline),label:'Pesan'),
 BottomNavigationBarItem(icon:Text('🐾',style:TextStyle(fontSize:22)),label:'Profil')]));
 }
@@ -1377,6 +1377,19 @@ void dispose() {
   }
   super.dispose();
 }
+}
+
+class BannerGeser extends StatefulWidget{final VoidCallback onTap;const BannerGeser({super.key,required this.onTap});@override State<BannerGeser> createState()=>_BannerGeserState();}
+class _BannerGeserState extends State<BannerGeser>{
+  static const daftarBanner=['assets/images/banner_join_host.jpg','assets/kitsune_banner.jpg'];
+  final _c=PageController();int _i=0;Timer? _t;
+  @override void initState(){super.initState();_t=Timer.periodic(const Duration(seconds:3),(_){if(!mounted||!_c.hasClients)return;_c.animateToPage((_i+1)%daftarBanner.length,duration:const Duration(milliseconds:450),curve:Curves.easeOut);});}
+  @override void dispose(){_t?.cancel();_c.dispose();super.dispose();}
+  @override Widget build(BuildContext context)=>Column(children:[
+    SizedBox(height:92,child:PageView.builder(controller:_c,itemCount:daftarBanner.length,onPageChanged:(i)=>setState(()=>_i=i),itemBuilder:(_,i)=>Padding(padding:const EdgeInsets.symmetric(horizontal:8),child:InkWell(onTap:widget.onTap,child:ClipRRect(borderRadius:BorderRadius.circular(14),child:Image.asset(daftarBanner[i],width:double.infinity,fit:BoxFit.cover,errorBuilder:(_,__,___)=>Container(color:const Color(0xFFFFD6E4)))))))),
+    const SizedBox(height:5),
+    Row(mainAxisAlignment:MainAxisAlignment.center,children:List.generate(daftarBanner.length,(i)=>Container(width:_i==i?14:6,height:6,margin:const EdgeInsets.symmetric(horizontal:2),decoration:BoxDecoration(color:_i==i?const Color(0xFFFF2E7E):const Color(0xFFFFC2D6),borderRadius:BorderRadius.circular(3))))),
+  ]);
 }
 Widget bubbleChat(String e){final m=RegExp(r'\[Lv\.(\d+)\]').firstMatch(e);final lv=m!=null?int.parse(m.group(1)!):(e.startsWith('Kamu:')?levelKu:0);final teks=e.replaceAll(RegExp(r'\[Lv\.\d+\] ?'),'');if(lv<20)return Container(margin:const EdgeInsets.symmetric(vertical:2),padding:const EdgeInsets.symmetric(horizontal:8,vertical:4),decoration:BoxDecoration(color:Colors.black54,borderRadius:BorderRadius.circular(12)),child:Text(teks,style:const TextStyle(color:Colors.white,fontSize:13)));const tops=[0.030,0.125,0.215,0.305,0.395,0.485,0.575,0.665,0.755,0.845];final idx=lv>=250?9:lv>=200?8:lv>=150?7:lv>=125?6:lv>=100?5:lv>=90?4:lv>=75?3:lv>=50?2:lv>=35?1:0;final h=idx==9?58.0:44.0;const w=250.0;const imgH=w*2048/1152;
 return Container(margin:const EdgeInsets.symmetric(vertical:3),width:w,height:h,child:ClipRRect(borderRadius:BorderRadius.circular(14),child:Stack(children:[Positioned(left:0,right:0,top:-tops[idx]*imgH,height:imgH,child:Image.asset('assets/bubble.webp',fit:BoxFit.fill)),Positioned(left:36,right:idx==9?86:26,top:0,bottom:0,child:Row(children:[Container(padding:const EdgeInsets.symmetric(horizontal:6,vertical:1),decoration:BoxDecoration(color:Colors.black54,borderRadius:BorderRadius.circular(20)),child:Text('Lv.$lv',style:const TextStyle(color:Colors.white,fontSize:10,fontWeight:FontWeight.w900))),const SizedBox(width:5),Expanded(child:Text(teks,maxLines:2,overflow:TextOverflow.ellipsis,style:const TextStyle(color:Colors.white,fontSize:12,fontWeight:FontWeight.bold,shadows:[Shadow(color:Colors.black,blurRadius:5)])))]))])));}
