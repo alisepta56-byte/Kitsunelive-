@@ -1621,7 +1621,7 @@ void jadwalGift(String nama,[int detik=8]){giftTimer?.cancel();giftTimer=Timer(D
 void mulaiCombo(){comboTimer?.cancel();comboSisa=15;comboTimer=Timer.periodic(const Duration(milliseconds:100),(_){if(!mounted){comboTimer?.cancel();return;}setState(()=>comboSisa-=0.1);if(comboSisa<=0){comboTimer?.cancel();setState(()=>comboGift=null);}});}
 void panelGift(){
 int tabGift=0;
-final semua=[['🍀','Lucky 10',10,'Lucky',1],['🍀','Lucky 50',50,'Lucky',1],['🍀','Lucky 100',100,'Lucky',1],['🌹','Mawar',100,'Event',0],['🚗','Mobil',1000,'Seru',2],['🦊','Kitsune',9600,'Vibe',2],['🎁','Kotak',500,'Event',0],['❤️','Hati',50,'',0],['⭐','Bintang',200,'',0],['👑','Mahkota',5000,'Seru',2],['💎','Berlian',10000,'Vibe',2],['🎂','Kue',2000,'Event',0],['✦','Kitsune Lentera',30000,'Vibe',2],['✦','Kitsune Bola Api',30000,'Vibe',2],['✦','Kitsune Sakura',50000,'Vibe',2],['✦','Kitsune Bulan',50000,'Vibe',2],['✦','Kitsune Torii',100000,'Vibe',2],['✦','Kitsune Berlian',100000,'Vibe',2],];
+final semua=[['✦','Lucky Lonceng',10,'Lucky',1],['✦','Lucky Lentera',30,'Lucky',1],['✦','Lucky Kipas',50,'Lucky',1],['✦','Lucky Bola Api',100,'Lucky',1],['✦','Lucky Cincin',300,'Lucky',1],['✦','Lucky Tas',500,'Lucky',1],['✦','Lucky Keranjang',1000,'Lucky',1],['✦','Lucky Rubah',3000,'Lucky',1],['🌹','Mawar',100,'Event',0],['🚗','Mobil',1000,'Seru',2],['🦊','Kitsune',9600,'Vibe',2],['🎁','Kotak',500,'Event',0],['❤️','Hati',50,'',0],['⭐','Bintang',200,'',0],['👑','Mahkota',5000,'Seru',2],['💎','Berlian',10000,'Vibe',2],['🎂','Kue',2000,'Event',0],['✦','Kitsune Lentera',30000,'Vibe',2],['✦','Kitsune Bola Api',30000,'Vibe',2],['✦','Kitsune Sakura',50000,'Vibe',2],['✦','Kitsune Bulan',50000,'Vibe',2],['✦','Kitsune Torii',100000,'Vibe',2],['✦','Kitsune Berlian',100000,'Vibe',2],];
 showModalBottomSheet(context:context,isScrollControlled:true,backgroundColor:Colors.transparent,builder:(c)=>StatefulBuilder(builder:(c,set){
 final tampil=semua.where((g)=>tabGift==0||g[4]==tabGift).toList();
 return Container(decoration:const BoxDecoration(gradient:LinearGradient(begin:Alignment.topCenter,end:Alignment.bottomCenter,colors:[Color(0xFF3B145E),Color(0xFF171021)]),borderRadius:BorderRadius.vertical(top:Radius.circular(26))),padding:const EdgeInsets.fromLTRB(16,14,16,20),child:Column(mainAxisSize:MainAxisSize.min,children:[
@@ -1704,7 +1704,7 @@ GridView.count(
                       duration:const Duration(milliseconds:300),
                       curve:Curves.elasticOut,
                       child:Image.asset(
-                        (g[1] as String)=='Kitsune Lentera'
+                        (g[1] as String)=='Lucky Lonceng'?'assets/images/lucky_lonceng.webp':(g[1] as String)=='Lucky Lentera'?'assets/images/lucky_lentera.webp':(g[1] as String)=='Lucky Kipas'?'assets/images/lucky_kipas.webp':(g[1] as String)=='Lucky Bola Api'?'assets/images/lucky_bola_api.webp':(g[1] as String)=='Lucky Cincin'?'assets/images/lucky_cincin.webp':(g[1] as String)=='Lucky Tas'?'assets/images/lucky_tas.webp':(g[1] as String)=='Lucky Keranjang'?'assets/images/lucky_keranjang.webp':(g[1] as String)=='Lucky Rubah'?'assets/images/lucky_rubah.webp':(g[1] as String)=='Kitsune Lentera'
                           ?'assets/images/gift_lentera.webp'
                           :(g[1] as String)=='Kitsune Bola Api'
                           ?'assets/images/gift_bola_api.webp'
