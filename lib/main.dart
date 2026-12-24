@@ -14,6 +14,8 @@ import 'package:audioplayers/audioplayers.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 import 'package:agora_rtc_engine/agora_rtc_engine.dart';
+import 'package:livekit_client/livekit_client.dart' as lk;
+const bool pakaiLiveKit=true;
 import 'package:url_launcher/url_launcher.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:image_picker/image_picker.dart';
@@ -1401,10 +1403,44 @@ RealtimeChannel? _giftChannel;
 String _giftSenderName='Kamu';
 final chat=<String>['Halo kak!','Suaranya jelas','Gift meluncur'];
 final input=TextEditingController();
-RtcEngine? engine;bool joined=false;int? remoteUid;bool micOn=true;
+RtcEngine? engine;bool joined=false;int? remoteUid;bool micOn=true;lk.Room? lkRoom;lk.VideoTrack? lkTrack;lk.EventsListener<lk.RoomEvent>? lkListener;
 String status='Menyambungkan v2 ke Agora...';String? masukBanner;int tabChat=0;
 List<String> get chatTampil=>chat.where((e)=>tabChat==0||(tabChat==1?!e.contains(': '):e.contains(': '))).toList();Timer? timerMasuk;
-@override void initState(){super.initState();if(!widget.host.isTestRoom)initAgora();else status='ROOM TES GIFT';mulaiHadir();_sambungRealtimeGift();muatChat();Timer.periodic(const Duration(seconds:5),(_){if(mounted)muatChat();});}
+@override void initState(){super.initState();if(!widget.host.isTestRoom){if(pakaiLiveKit)initLiveKit();else initAgora();}else status='ROOM TES GIFT';mulaiHadir();_sambungRealtimeGift();muatChat();Timer.periodic(const Duration(seconds:5),(_){if(mounted)muatChat();});}
+
+Future<void> initLiveKit()async{
+  try{
+    if(widget.isHost){final izin=await [Permission.camera,Permission.microphone].request();
+      if(izin[Permission.camera]!=PermissionStatus.granted||izin[Permission.microphone]!=PermissionStatus.granted){
+        if(mounted)setState(()=>status='Izin kamera/mic ditolak, aktifkan di Pengaturan HP');return;}}
+    final c=HttpClient();
+    final r=await c.postUrl(Uri.parse('$supaUrl/functions/v1/super-endpoint'));
+    r.headers.set('apikey',supaKey);
+    final sesi=Supabase.instance.client.auth.currentSession?.accessToken??supaKey;
+    r.headers.set('Authorization','Bearer $sesi');
+    r.headers.set('content-type','application/json');
+    r.write(jsonEncode({'room':'kitsune-${widget.host.name}','identity':'$userIdKu','name':namaProfil.value,'host':widget.isHost}));
+    final resp=await r.close();
+    final txt=await resp.transform(utf8.decoder).join();c.close();
+    final data=jsonDecode(txt) as Map;
+    final token=data['token']?.toString()??'';
+    final url=data['url']?.toString()??'';
+    if(token.isEmpty||url.isEmpty){if(mounted)setState(()=>status='Gagal ambil token LiveKit');return;}
+    final room=lk.Room();lkRoom=room;
+    lkListener=room.createListener()
+      ..on<lk.TrackSubscribedEvent>((e){if(e.track is lk.VideoTrack&&mounted)setState((){lkTrack=e.track as lk.VideoTrack;joined=true;status='Host tersambung';});})
+      ..on<lk.ParticipantConnectedEvent>((e){if(mounted)setState((){masukBanner=widget.isHost?'Penonton masuk':'Host masuk';timerMasuk?.cancel();timerMasuk=Timer(const Duration(seconds:4),(){if(mounted)setState(()=>masukBanner=null);});});})
+      ..on<lk.ParticipantDisconnectedEvent>((e){if(!widget.isHost&&mounted)setState((){lkTrack=null;status='Host keluar, menunggu lagi...';});});
+    await room.connect(url,token);
+    if(widget.isHost){
+      await room.localParticipant?.setCameraEnabled(true);
+      await room.localParticipant?.setMicrophoneEnabled(true);
+      final pub=room.localParticipant?.videoTrackPublications;
+      if(pub!=null&&pub.isNotEmpty&&mounted)setState(()=>lkTrack=pub.first.track);
+    }
+    if(mounted)setState((){joined=true;status=widget.isHost?'Kamu LIVE sekarang':'Tersambung, menunggu host...';});
+  }catch(err){if(mounted)setState(()=>status='LiveKit gagal nyambung, coba lagi');}
+}
 Future<void> initAgora()async{
 String langkah='awal';
 try{
@@ -1447,7 +1483,7 @@ autoSubscribeAudio:true,autoSubscribeVideo:true));
 int jmlPenonton=0;List<String> penontonIds=[];Timer? timerHadir;
 Future<void> mulaiHadir()async{if(!widget.isHost){await supa('DELETE','kehadiran?id=eq.$userIdKu');await supa('POST','kehadiran',{'id':'$userIdKu','host':widget.host.name});}hitungHadir();timerHadir=Timer.periodic(const Duration(seconds:5),(_){hitungHadir();if(widget.isHost&&liveIdAktif!=null&&++hbCountKu%6==0)supa('PATCH','hosts?id=eq.$liveIdAktif',{'last_seen':DateTime.now().toUtc().toIso8601String()});});}
 Future<void> hitungHadir()async{final r=await supa('GET','kehadiran?host=eq.${Uri.encodeComponent(widget.host.name)}&select=id');if(r is List&&mounted){setState((){jmlPenonton=r.length;penontonIds=r.map((e)=>'${e['id']}').toList();});if(widget.isHost&&liveIdAktif!=null)supa('PATCH','hosts?id=eq.$liveIdAktif',{'penonton':r.length});}}
-@override void dispose(){comboTimer?.cancel();timerHadir?.cancel();if(_giftChannel!=null){Supabase.instance.client.removeChannel(_giftChannel!);_giftChannel=null;}if(!widget.isHost)supa('DELETE','kehadiran?id=eq.$userIdKu');if(widget.isHost&&liveIdAktif!=null)supa('PATCH','hosts?id=eq.$liveIdAktif',{'is_live':false});timerMasuk?.cancel();engine?.leaveChannel();engine?.release();input.dispose();super.dispose();}
+@override void dispose(){comboTimer?.cancel();timerHadir?.cancel();if(_giftChannel!=null){Supabase.instance.client.removeChannel(_giftChannel!);_giftChannel=null;}if(!widget.isHost)supa('DELETE','kehadiran?id=eq.$userIdKu');if(widget.isHost&&liveIdAktif!=null)supa('PATCH','hosts?id=eq.$liveIdAktif',{'is_live':false});timerMasuk?.cancel();lkListener?.dispose();lkRoom?.disconnect();engine?.leaveChannel();engine?.release();input.dispose();super.dispose();}
 Widget videoArea(){
 if(widget.host.isTestRoom){
 return const Center(
@@ -1463,7 +1499,8 @@ Text('Room pengujian hadiah dan chat.\nTidak ada siaran video.',textAlign:TextAl
 ),
 );
 }
-final e=engine;
+if(pakaiLiveKit){if(lkTrack==null)return Center(child:Text(status,textAlign:TextAlign.center));final v=lk.VideoTrackRenderer(lkTrack!,fit:lk.VideoViewFit.cover);return widget.isHost?ColorFiltered(colorFilter:ColorFilter.matrix(efekMatriks[efekSaya]),child:v):v;}
+                                                       final e=engine;
 if(e==null||!joined)return Center(child:Text(status,textAlign:TextAlign.center));
 if(widget.isHost)return (ColorFiltered(colorFilter:ColorFilter.matrix(efekMatriks[efekSaya]),child:AgoraVideoView(controller:VideoViewController(rtcEngine:e,canvas:const VideoCanvas(uid:0)))));
 if(remoteUid!=null)return AgoraVideoView(controller:VideoViewController.remote(rtcEngine:e,canvas:VideoCanvas(uid:remoteUid),connection:RtcConnection(channelId:'kitsune-${widget.host.name}')));
