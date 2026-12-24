@@ -1847,7 +1847,7 @@ Future<void> kirimGift(int harga,String nama)async{
     setState(()=>diamond=saldoBaru);
     tambahExp(harga);
     giftMasuk+=harga;
-    setState(()=>giftAnim=nama);
+    setState(()=>giftAnim=nama);if(nama.contains('Mobil'))bunyiMobil();
     chat.add('Kamu kirim $nama ($harga 💎)');
     await SharedPreferences.getInstance().then((p)=>p.setInt('diamond',diamond));
     Future.delayed(Duration(seconds:nama.contains('Mobil')?8:(nama.contains('Kitsune')||nama.contains('Berlian'))?4:(nama.contains('Torii'))?5:(nama.contains('Sakura')||nama.contains('Bulan'))?4:3),(){if(mounted&&giftAnim==nama)setState(()=>giftAnim=null);});
