@@ -1404,8 +1404,8 @@ onUserJoined:(conn,uid,elapsed){if(mounted)setState((){remoteUid=uid;masukBanner
 onUserOffline:(conn,uid,reason){if(mounted)setState((){remoteUid=null;status='Host keluar, menunggu lagi...';});},
 onError:(err,msg){if(mounted)setState(()=>status='Error Agora: $err $msg');}));
 langkah='setClientRole';if(widget.isHost){await e.setClientRole(role:ClientRoleType.clientRoleBroadcaster);}else{await e.setClientRole(role:ClientRoleType.clientRoleAudience,options:const ClientRoleOptions(audienceLatencyLevel:AudienceLatencyLevelType.audienceLatencyLevelUltraLowLatency));}
-langkah='enableVideo';await e.enableVideo();langkah='beauty1';if(widget.isHost)await terapkanBeauty(e);
-langkah='startPreview';if(widget.isHost){await e.startPreview();await terapkanBeauty(e);}
+langkah='enableVideo';await e.enableVideo();langkah='beauty1';if(widget.isHost)try{await terapkanBeauty(e);}catch(_){}
+langkah='startPreview';if(widget.isHost){await e.startPreview();try{await terapkanBeauty(e);}catch(_){}}
 langkah='setVideoEncoder';if(widget.isHost)await e.setVideoEncoderConfiguration(const VideoEncoderConfiguration(dimensions:VideoDimensions(width:720,height:1280),frameRate:30,bitrate:1500,orientationMode:OrientationMode.orientationModeAdaptive));
 langkah='ambilToken';final channelKu='kitsune-${widget.host.name}';
 final uidKu=userIdKu>0?userIdKu:100000+(DateTime.now().millisecondsSinceEpoch%800000);
