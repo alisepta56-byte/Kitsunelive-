@@ -1387,7 +1387,7 @@ String _giftSenderName='Kamu';
 final chat=<String>['Halo kak!','Suaranya jelas','Gift meluncur 🔥'];
 final input=TextEditingController();
 RtcEngine? engine;bool joined=false;int? remoteUid;bool micOn=true;
-String status='Menyambungkan ke Agora...';String? masukBanner;int tabChat=0;
+String status='Menyambungkan v2 ke Agora...';String? masukBanner;int tabChat=0;
 List<String> get chatTampil=>chat.where((e)=>tabChat==0||(tabChat==1?!e.contains(': '):e.contains(': '))).toList();Timer? timerMasuk;
 @override void initState(){super.initState();if(!widget.host.isTestRoom)initAgora();else status='ROOM TES GIFT';mulaiHadir();_sambungRealtimeGift();muatChat();Timer.periodic(const Duration(seconds:5),(_){if(mounted)muatChat();});}
 Future<void> initAgora()async{
