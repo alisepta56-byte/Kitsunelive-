@@ -1485,7 +1485,7 @@ autoSubscribeAudio:true,autoSubscribeVideo:true));
 }catch(err){if(mounted)setState(()=>status='Live gagal nyambung, coba lagi');}}
 int jmlPenonton=0;List<String> penontonIds=[];Timer? timerHadir;
 Future<void> muatRankHost()async{
-if(rankTerakhir!=null&&DateTime.now().difference(rankTerakhir!).inSeconds<55)return;
+if(rankTerakhir!=null&&DateTime.now().difference(rankTerakhir!).inSeconds<10)return;
 rankTerakhir=DateTime.now();
 final sejak=DateTime.now().subtract(const Duration(minutes:1)).toUtc().toIso8601String();
 final r=await supa('GET','chat_room?select=room,pesan&nama=eq.[GIFT_EVENT]&created_at=gte.$sejak&limit=500');
@@ -1866,7 +1866,7 @@ Future<void> kirimLucky(int harga,String nama)async{
       tambahExp(harga);
       giftMasuk+=harga;
       luckyKali++;
-      luckyCombo++;
+      luckyCombo+=int.tryParse(RegExp(r'x(\d+)$').firstMatch(nama)?.group(1)??'1')??1;
       luckyHarga=harga;
       luckyBanner=jackpot>0?'🎉 $tingkat JACKPOT +$jackpot • ID PEMENANG $pemenang':cashback>0?'🍀 WIN +$cashback • ${namaProfil.value}':'🍀 Lucky $harga • ${namaProfil.value}';
       if(jackpot>0)chat.add(jackpot>0?'🎉 $tingkat JACKPOT +$jackpot • Pemenang ID $pemenang':cashback>0?'🍀 Lucky $harga, WIN +$cashback':'🍀 Lucky $harga, belum menang');
@@ -2013,7 +2013,7 @@ Image.asset('assets/images/ikon_event.png',height:54,fit:BoxFit.contain,errorBui
 const Text('EVENT',style:TextStyle(color:Colors.white,fontWeight:FontWeight.w900,fontSize:12)),
 const Text('Spirit Festival',style:TextStyle(color:Color(0xFFFFD76A),fontWeight:FontWeight.w900,fontSize:12)),
 const Divider(color:Color(0xFFFFC24B)),
-const Align(alignment:Alignment.centerLeft,child:Text('Rank Host/menit',style:TextStyle(color:Color(0xFFFFD76A),fontWeight:FontWeight.w900,fontSize:10))),if(rankHost.isEmpty)const Align(alignment:Alignment.centerLeft,child:Text('Belum ada gift',style:TextStyle(color:Colors.white54,fontSize:10))),...rankHost.asMap().entries.map((e)=>Align(alignment:Alignment.centerLeft,child:Text('${e.key+1}. ${e.value.key} ${e.value.value}',maxLines:1,overflow:TextOverflow.ellipsis,style:const TextStyle(color:Colors.white,fontSize:10,fontWeight:FontWeight.bold)))),
+const Align(alignment:Alignment.centerLeft,child:Text('Rank Host/menit',style:TextStyle(color:Color(0xFFFFD76A),fontWeight:FontWeight.w900,fontSize:10))),if(rankHost.isEmpty)const Align(alignment:Alignment.centerLeft,child:Text('Belum ada gift',style:TextStyle(color:Colors.white54,fontSize:10))),...rankHost.asMap().entries.map((e)=>Align(alignment:Alignment.centerLeft,child:Text('${e.key+1}. ${e.value.key.replaceAll('Host','')} ${e.value.value}',maxLines:1,overflow:TextOverflow.ellipsis,style:const TextStyle(color:Colors.white,fontSize:10,fontWeight:FontWeight.bold)))),
 
 
 ])),
@@ -2022,7 +2022,7 @@ if(luckyBanner!=null)Positioned(top:210,left:8,right:110,child:Container(padding
 CircleAvatar(radius:20,backgroundColor:Colors.purple,backgroundImage:fotoProfil.value.isNotEmpty?NetworkImage(fotoProfil.value):null,child:fotoProfil.value.isEmpty?const Icon(Icons.person,color:Colors.white):null),
 const SizedBox(width:8),
 Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,mainAxisSize:MainAxisSize.min,children:[Text(namaProfil.value,maxLines:1,overflow:TextOverflow.ellipsis,style:const TextStyle(color:Colors.brown,fontWeight:FontWeight.w900)),Text('Mendapat $luckyWin',style:const TextStyle(color:Colors.brown,fontSize:12,fontWeight:FontWeight.bold))])),
-const Column(mainAxisSize:MainAxisSize.min,children:[Text('WIN',style:TextStyle(color:Colors.red,fontWeight:FontWeight.w900,fontSize:16)),Text('ROOM',style:TextStyle(color:Colors.red,fontWeight:FontWeight.w900,fontSize:12))]),
+const Text('WIN',style:TextStyle(color:Colors.red,fontWeight:FontWeight.w900,fontSize:18)),
 const SizedBox(width:8),
 Text('x$luckyCombo',style:const TextStyle(color:Colors.white,fontWeight:FontWeight.w900,fontSize:24,fontStyle:FontStyle.italic,shadows:[Shadow(color:Colors.black,blurRadius:6)])),
 ]))),
@@ -2035,7 +2035,7 @@ const Icon(Icons.card_giftcard,color:Color(0xFFFFD76A),size:24),
 const SizedBox(width:4),
 Text(giftAnim!.split(' ').last,style:const TextStyle(color:Colors.white,fontSize:20,fontWeight:FontWeight.bold,fontStyle:FontStyle.italic)),
 ]))),
-if(comboGift!=null)Positioned(right:14,bottom:120,child:GestureDetector(onTap:(){comboHitung+=jumlahGift;mulaiCombo();antreCombo(comboHarga,'${comboGift![0]} ${comboGift![1]}',jumlahGift);},child:Column(mainAxisSize:MainAxisSize.min,children:[
+if(comboGift!=null)Positioned(right:108,bottom:120,child:GestureDetector(onTap:(){comboHitung+=jumlahGift;mulaiCombo();antreCombo(comboHarga,'${comboGift![0]} ${comboGift![1]}',jumlahGift);},child:Column(mainAxisSize:MainAxisSize.min,children:[
 Stack(alignment:Alignment.center,children:[
 Container(width:72,height:72,decoration:const BoxDecoration(color:Colors.black54,shape:BoxShape.circle)),
 SizedBox(width:72,height:72,child:CircularProgressIndicator(value:(comboSisa/15).clamp(0.0,1.0),strokeWidth:5,color:const Color(0xFF00E676),backgroundColor:Colors.white24)),
