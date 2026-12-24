@@ -1883,7 +1883,7 @@ void antreCombo(int harga,String nama,int jumlah){
   if(giftAnim==null||!giftAnim!.startsWith(nama)){if(giftAnim==null){setState(()=>giftAnim=nama);if(nama.contains('Mobil'))bunyiMobil();}}
   jadwalGift(giftAnim??nama);
   comboBufferTimer?.cancel();
-  comboBufferTimer=Timer(const Duration(seconds:2),(){
+  comboBufferTimer=Timer(const Duration(milliseconds:700),(){
     final totalHarga=comboBufferHarga;final totalJumlah=comboBufferJumlah;final namaGift=comboBufferNama;
     comboBufferHarga=0;comboBufferJumlah=0;comboBufferNama='';
     if(totalHarga>0)kirimGift(totalHarga,'$namaGift x$totalJumlah');
