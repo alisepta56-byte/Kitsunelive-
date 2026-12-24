@@ -15,12 +15,12 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 import 'package:agora_rtc_engine/agora_rtc_engine.dart';
 import 'package:livekit_client/livekit_client.dart' as lk;
-const bool pakaiLiveKit=true;
-import 'package:url_launcher/url_launcher.dart';
+const import 'package:url_launcher/url_launcher.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'fitur_panel.dart';
+bool pakaiLiveKit=true;
 const agoraAppId='bc0cc1f5c7a9486894f7b100416d5c8f';
 int luckyWin=0;
 final musikSlot=AudioPlayer();
@@ -1439,7 +1439,7 @@ Future<void> initLiveKit()async{
       if(pub!=null&&pub.isNotEmpty&&mounted)setState(()=>lkTrack=pub.first.track);
     }
     if(mounted)setState((){joined=true;status=widget.isHost?'Kamu LIVE sekarang':'Tersambung, menunggu host...';});
-  }catch(err){if(mounted)setState(()=>status='LiveKit gagal nyambung, coba lagi');}
+  }catch(err){if(mounted&&!joined){setState((){pakaiLiveKit=false;lkTrack=null;status='LiveKit penuh, pindah ke Agora...';});initAgora();}}
 }
 Future<void> initAgora()async{
 String langkah='awal';
