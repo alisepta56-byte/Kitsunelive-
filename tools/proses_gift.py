@@ -19,5 +19,5 @@ while True:
     frames.append(Image.fromarray(out, 'RGBA').resize((480, 355)))
 tujuan = 'assets/gift_animations/mobil_kitsune_transparan.webp'
 frames[0].save(tujuan, save_all=True, append_images=frames[1:],
-               duration=83, loop=1, quality=82, method=6)
+               duration=83, loop=0, quality=82, method=6)
 print('frame', len(frames))
