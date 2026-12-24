@@ -792,7 +792,7 @@ return;
 }
 }
 final bodyHost={'nama':'Host$userId','owner_id':userId,'judul':h.title,'penonton':0,'is_live':true,'channel':'kitsune-Host$userIdKu','cover':(h.cover!=null&&h.cover!.startsWith('http'))?h.cover:null};bodyHost['last_seen']=DateTime.now().toUtc().toIso8601String();var res=await supa('PATCH','hosts?nama=eq.Host$userIdKu&owner_id=eq.$userId',bodyHost);if(res is! List||res.isEmpty)res=await supa('POST','hosts',bodyHost);if(res is List&&res.isNotEmpty)liveId=res.first['id'] as String?;liveIdAktif=liveId;}
-final sisa=await Navigator.push<int>(context,MaterialPageRoute(builder:(_)=>LiveRoom(host:h,diamond:diamond,isHost:isHost)));await muatId();if(liveId!=null){await supa('PATCH','hosts?id=eq.$liveId',{'is_live':false});await muatHosts();}
+final hostAktif=isHost?Host("Host$userIdKu",h.viewers,h.title,cover:h.cover,ownerId:userIdKu):h;final sisa=await Navigator.push<int>(context,MaterialPageRoute(builder:(_)=>LiveRoom(host:hostAktif,diamond:diamond,isHost:isHost)));await muatId();if(liveId!=null){await supa('PATCH','hosts?id=eq.$liveId',{'is_live':false});await muatHosts();}
 if(sisa!=null&&mounted){setState(()=>diamond=sisa);await muatId();(await SharedPreferences.getInstance()).setInt('diamond',diamond);}}
 
 Widget homePage()=>Scaffold(
@@ -1359,7 +1359,7 @@ final pages=[homePage(),jelajahPage(),homePage(),pesanPage(),profilePage(context
 return Scaffold(body:AnimatedSwitcher(duration:const Duration(milliseconds:350),transitionBuilder:(c,a)=>FadeTransition(opacity:a,child:SlideTransition(position:Tween(begin:const Offset(0,0.04),end:Offset.zero).animate(a),child:c)),child:KeyedSubtree(key:ValueKey(tab),child:pages[tab])),bottomNavigationBar:BottomNavigationBar(
 currentIndex:tab,type:BottomNavigationBarType.fixed,backgroundColor:Colors.white,
 selectedItemColor:const Color(0xFFFF2E7E),unselectedItemColor:const Color(0xFF9A9AB0),
-onTap:(i){if(i==2){Navigator.push(context,MaterialPageRoute(builder:(_)=>PersiapanPage(onMulai:(cover,judul,efek){efekSaya=efek;Navigator.pop(context);bukaRoom(Host('Kamu',0,judul,cover:cover),true);})));}else{setState(()=>tab=i);}},
+onTap:(i){if(i==2){Navigator.push(context,MaterialPageRoute(builder:(_)=>PersiapanPage(onMulai:(cover,judul,efek){efekSaya=efek;Navigator.pop(context);bukaRoom(Host('Host$userIdKu',0,judul,cover:cover,ownerId:userIdKu),true);})));}else{setState(()=>tab=i);}},
 items:const[
 BottomNavigationBarItem(icon:Icon(Icons.home),label:'Home'),
 BottomNavigationBarItem(icon:Icon(Icons.explore),label:'Jelajah'),
