@@ -112,7 +112,7 @@ return AnimatedBuilder(animation:c,builder:(_,__)=>Transform.scale(scale:1+c.val
 child:Container(padding:const EdgeInsets.all(14),decoration:BoxDecoration(borderRadius:BorderRadius.circular(18),
 gradient:LinearGradient(colors:[Color.lerp(const Color(0xFF3B0764),const Color(0xFF7C3AED),c.value)!,const Color(0xFFB45309)]),
 boxShadow:[BoxShadow(color:Colors.amber.withOpacity(.35+c.value*.4),blurRadius:12+c.value*14)]),
-child:Row(children:[const Text('👑',style:TextStyle(fontSize:30)),const SizedBox(width:10),
+child:Row(children:[IkonGambar('assets/images/ikon_agen.png',ukuran:44),const SizedBox(width:10),
 Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
 Text(v==0?'SUPER VIP':'SUPER VIP $v',style:const TextStyle(color:Color(0xFFFFD700),fontSize:20,fontWeight:FontWeight.w900)),
 Text(v>=10?'Level tertinggi, sultan beneran':'${vipFmt(sisa)} lagi untuk upgrade ke VIP ${v+1}',style:const TextStyle(color:Colors.white,fontSize:12)),
@@ -1271,11 +1271,11 @@ CircleAvatar(radius:26,backgroundColor:warna,child:Icon(icon,color:Colors.white)
 Widget profilFox(String asset,{double? h})=>GambarHidup(asset,h:h);
 BoxDecoration profilBox()=>BoxDecoration(color:const Color(0xFF1E0B33),borderRadius:BorderRadius.circular(16),border:Border.all(color:const Color(0xFF8B3DFF).withOpacity(0.5)));
 Widget profilBadge(String t,Color c)=>Container(padding:const EdgeInsets.symmetric(horizontal:8,vertical:3),decoration:BoxDecoration(color:c.withOpacity(0.25),borderRadius:BorderRadius.circular(8),border:Border.all(color:c)),child:Text(t,style:TextStyle(color:c,fontWeight:FontWeight.bold,fontSize:12)));
-Widget profilStat(BuildContext context,IconData i,String n,String l)=>Expanded(child:GestureDetector(onTap:()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>halamanFitur(l))),child:Column(children:[IkonHidup(i,warna:const Color(0xFFFF5CA8)),Text(n,style:const TextStyle(fontWeight:FontWeight.bold,fontSize:16)),Text(l,style:const TextStyle(color:Colors.white60,fontSize:12))])));
+Widget profilStat(BuildContext context,IconData i,String n,String l)=>Expanded(child:GestureDetector(onTap:()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>halamanFitur(l))),child:Column(children:[IkonGambar(ikonProfil(l),ukuran:26),Text(n,style:const TextStyle(fontWeight:FontWeight.bold,fontSize:16)),Text(l,style:const TextStyle(color:Colors.white60,fontSize:12))])));
 Widget profilBanner(BuildContext context,String asset,String title,String sub,String desc,String btn,VoidCallback tap)=>GestureDetector(onTap:tap,child:ClipRRect(borderRadius:BorderRadius.circular(16),child:Stack(children:[profilFox(asset,h:110),Container(height:110,decoration:const BoxDecoration(gradient:LinearGradient(colors:[Colors.black87,Colors.transparent]))),Padding(padding:const EdgeInsets.all(14),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[Text(title,style:const TextStyle(fontSize:17,fontWeight:FontWeight.w900,color:Color(0xFFFFC24B))),if(sub.isNotEmpty)Text(sub,style:const TextStyle(fontWeight:FontWeight.bold)),Text(desc,style:const TextStyle(fontSize:12)),const SizedBox(height:6),Container(padding:const EdgeInsets.symmetric(horizontal:12,vertical:5),decoration:BoxDecoration(color:const Color(0xFFFF7A18),borderRadius:BorderRadius.circular(20)),child:Text(btn,style:const TextStyle(fontWeight:FontWeight.bold,fontSize:12)))]))])));
-Widget profilSaldo(IconData i,String l,String n,VoidCallback tap)=>GestureDetector(onTap:tap,child:Container(padding:const EdgeInsets.all(12),decoration:profilBox(),child:Row(children:[IkonHidup(i,warna:const Color(0xFFFFC24B),ukuran:34),const SizedBox(width:8),Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[Text(l,style:const TextStyle(color:Colors.white70,fontSize:12)),FittedBox(fit:BoxFit.scaleDown,alignment:Alignment.centerLeft,child:Text(n,maxLines:1,softWrap:false,style:const TextStyle(fontSize:20,fontWeight:FontWeight.bold)))])),Container(width:34,height:34,decoration:BoxDecoration(shape:BoxShape.circle,border:Border.all(color:const Color(0xFFFFC24B))),child:const Icon(Icons.add,color:Color(0xFFFFC24B)))])));
-Widget profilMenu(BuildContext context,IconData i,String l)=>Expanded(child:GestureDetector(onTap:()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>l=='Game'?gameHubPage():halamanFitur(l))),child:Column(children:[Container(width:54,height:54,decoration:BoxDecoration(shape:BoxShape.circle,color:const Color(0xFF8B3DFF).withOpacity(0.25),border:Border.all(color:const Color(0xFF8B3DFF))),child:IkonHidup(i,warna:const Color(0xFFFFC24B),ukuran:27)),const SizedBox(height:5),Text(l,style:const TextStyle(fontSize:12))])));
-Widget profilItem(BuildContext context,IconData i,String l,String r)=>ListTile(leading:IkonHidup(i,warna:const Color(0xFFFF5CA8)),title:Text(l),trailing:Row(mainAxisSize:MainAxisSize.min,children:[Text(r,style:const TextStyle(color:Colors.white54,fontSize:12)),const Icon(Icons.chevron_right,color:Colors.white38)]),onTap:()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>l=='Edit Profil'?const EditProfilPage():l=='Level'?levelPage():l=='Verifikasi'?const DaftarHostPage():halamanFitur(l))));
+Widget profilSaldo(IconData i,String l,String n,VoidCallback tap)=>GestureDetector(onTap:tap,child:Container(padding:const EdgeInsets.all(12),decoration:profilBox(),child:Row(children:[IkonGambar(ikonProfil(l),ukuran:42),const SizedBox(width:8),Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[Text(l,style:const TextStyle(color:Colors.white70,fontSize:12)),FittedBox(fit:BoxFit.scaleDown,alignment:Alignment.centerLeft,child:Text(n,maxLines:1,softWrap:false,style:const TextStyle(fontSize:20,fontWeight:FontWeight.bold)))])),Container(width:34,height:34,decoration:BoxDecoration(shape:BoxShape.circle,border:Border.all(color:const Color(0xFFFFC24B))),child:const Icon(Icons.add,color:Color(0xFFFFC24B)))])));
+Widget profilMenu(BuildContext context,IconData i,String l)=>Expanded(child:GestureDetector(onTap:()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>l=='Game'?gameHubPage():halamanFitur(l))),child:Column(children:[Container(width:54,height:54,decoration:BoxDecoration(shape:BoxShape.circle,color:Colors.transparent,border:Border.all(color:const Color(0xFFFFC24B),width:1.2)),child:IkonGambar(ikonProfil(l),ukuran:40)),const SizedBox(height:5),Text(l,style:const TextStyle(fontSize:12))])));
+Widget profilItem(BuildContext context,IconData i,String l,String r)=>ListTile(leading:['Level','Dekorku','Agen Saya','Pusat Host','Bantuan','Verifikasi'].contains(l)?IkonGambar(ikonProfil(l),ukuran:30):IkonHidup(i,warna:const Color(0xFFB388FF),ukuran:24),title:Text(l),trailing:Row(mainAxisSize:MainAxisSize.min,children:[Text(r,style:const TextStyle(color:Colors.white54,fontSize:12)),const Icon(Icons.chevron_right,color:Colors.white38)]),onTap:()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>l=='Edit Profil'?const EditProfilPage():l=='Level'?levelPage():l=='Verifikasi'?const DaftarHostPage():halamanFitur(l))));
 Widget gameHubPage()=>Scaffold(backgroundColor:const Color(0xFF12071F),appBar:AppBar(backgroundColor:const Color(0xFF1E0B33),title:const Text('🎮 Game')),body:ListView(padding:const EdgeInsets.all(16),children:[
 ListTile(tileColor:const Color(0xFF991B1B),shape:RoundedRectangleBorder(borderRadius:BorderRadius.circular(16)),leading:const Text('🐯',style:TextStyle(fontSize:28)),title:const Text('SLOT TIGER',style:TextStyle(color:Colors.white,fontWeight:FontWeight.w900)),trailing:const Text('MAIN',style:TextStyle(color:Color(0xFFFFD700),fontWeight:FontWeight.w900)),onTap:()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>const SlotPage()))),const SizedBox(height:10),
 ListTile(tileColor:const Color(0xFF365314),shape:RoundedRectangleBorder(borderRadius:BorderRadius.circular(16)),leading:const Text('🦍',style:TextStyle(fontSize:28)),title:const Text('SLOT JUNGLE HUNT',style:TextStyle(color:Colors.white,fontWeight:FontWeight.w900)),trailing:const Text('MAIN',style:TextStyle(color:Color(0xFFFFD700),fontWeight:FontWeight.w900)),onTap:()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>const JunglePage()))),const SizedBox(height:10),
@@ -1345,6 +1345,8 @@ Row(children:[profilMenu(context,Icons.shopping_bag,'Toko'),profilMenu(context,I
 const SizedBox(height:12),
 Container(decoration:profilBox(),child:Column(children:[
 profilItem(context,Icons.workspace_premium,'Level','Lv.$levelKu'),
+profilItem(context,Icons.chair,'Dekorku','Tema: Api Ungu'),
+profilItem(context,Icons.groups,'Agen Saya','Agensi Nine Tails 30%'),
 
 profilItem(context,Icons.mic,'Pusat Host','Lihat Statistik'),
 profilItem(context,Icons.help,'Bantuan',''),
@@ -1843,7 +1845,7 @@ Future<void> kirimLucky(int harga,String nama)async{
     final tingkat=r[0]['jackpot_tingkat']?.toString();
     final jackpot=(r[0]['jackpot_menang'] as num?)?.toInt()??0;
     final pemenang=r[0]['pemenang']?.toString()??'-';
-    await _kirimEventGift(namaGift:nama,harga:harga,jenis:'lucky',cashback:cashback,jackpot:jackpot,tier:tingkat??'',winner:pemenang);
+    _kirimEventGift(namaGift:nama,harga:harga,jenis:'lucky',cashback:cashback,jackpot:jackpot,tier:tingkat??'',winner:pemenang);
     _giftSenderName=namaProfil.value;
     final nilaiMenang=jackpot>0?jackpot:cashback;
     if(cashback>0||jackpot>0)cring();
@@ -1883,8 +1885,7 @@ void antreCombo(int harga,String nama,int jumlah){
   _giftSenderName=namaProfil.value;
   if(giftAnim==null||!giftAnim!.startsWith(nama)){if(giftAnim==null){setState(()=>giftAnim=nama);if(nama.contains('Mobil'))bunyiMobil();}}
   jadwalGift(giftAnim??nama);
-  comboBufferTimer?.cancel();
-  comboBufferTimer=Timer(const Duration(milliseconds:700),(){
+  if(comboBufferTimer?.isActive!=true)comboBufferTimer=Timer(const Duration(milliseconds:300),(){comboBufferTimer=null;
     final totalHarga=comboBufferHarga;final totalJumlah=comboBufferJumlah;final namaGift=comboBufferNama;
     comboBufferHarga=0;comboBufferJumlah=0;comboBufferNama='';
     if(totalHarga>0)kirimGift(totalHarga,'$namaGift x$totalJumlah');
@@ -1893,7 +1894,7 @@ void antreCombo(int harga,String nama,int jumlah){
 Future<void> kirimGift(int harga,String nama)async{
   if(widget.isHost && !sayaAdmin){ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('Tidak bisa kirim gift ke room sendiri')));return;}
   final skrg=DateTime.now();
-  if(terakhirGift!=null&&skrg.difference(terakhirGift!).inMilliseconds<400)return;
+  if(terakhirGift!=null&&skrg.difference(terakhirGift!).inMilliseconds<400&&!nama.contains('Lucky'))return;
   terakhirGift=skrg;giftTimer?.cancel();
   if(diamond<harga){ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('Saldo tidak mencukupi')));return;}
   final hostId=hostIdUntukGift;
@@ -1903,7 +1904,7 @@ Future<void> kirimGift(int harga,String nama)async{
     'p_pengirim':userIdKu,'p_harga':harga,'p_cashback':0,'p_host':hostId,
   });
   if(r is List&&r.isNotEmpty&&mounted){
-    await _kirimEventGift(namaGift:nama,harga:harga,jenis:'normal');
+    _kirimEventGift(namaGift:nama,harga:harga,jenis:'normal');
     _giftSenderName=namaProfil.value;
     final saldoBaru=(r[0]['saldo'] as num).toInt();
     setState(()=>diamond=saldoBaru);

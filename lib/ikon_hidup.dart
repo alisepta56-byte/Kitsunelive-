@@ -34,3 +34,35 @@ class _GambarHidupState extends State<GambarHidup> with SingleTickerProviderStat
       child:Image.asset(widget.asset,height:widget.h,width:double.infinity,fit:BoxFit.cover,
         errorBuilder:(_,__,___)=>Container(height:widget.h,decoration:const BoxDecoration(gradient:LinearGradient(colors:[Color(0xFF2A0A4A),Color(0xFFFF2E7E),Color(0xFFFF7A18)])))))))));
 }
+Color warnaIkon(String l)=>switch(l){
+  'Teman'=>const Color(0xFF4FC3F7),'Favorit'=>const Color(0xFFFF2E7E),
+  'Penggemar'=>const Color(0xFFFFC24B),'Pengunjung'=>const Color(0xFFB388FF),
+  'Hadiah'=>const Color(0xFFFF5CA8),'Peringkat'=>const Color(0xFFFFC24B),
+  'Undang'=>const Color(0xFF4FC3F7),'Game'=>const Color(0xFF69F0AE),
+  'Toko'=>const Color(0xFFFF7A18),'Guardian'=>const Color(0xFF40C4FF),
+  'Klub'=>const Color(0xFFB388FF),'Event'=>const Color(0xFFFF5252),
+  _=>const Color(0xFFFF5CA8)};
+String ikonProfil(String l)=>'assets/images/ikon_${switch(l){
+  'Teman'=>'teman','Favorit'=>'favorit','Penggemar'=>'penggemar','Pengunjung'=>'pengunjung',
+  'Berlian'=>'berlian','Poin'=>'poin','Hadiah'=>'hadiah','Peringkat'=>'peringkat',
+  'Undang'=>'undang','Game'=>'game','Toko'=>'toko','Guardian'=>'guardian','Klub'=>'klub',
+  'Event'=>'event','Level'=>'level','Dekorku'=>'dekorku','Agen Saya'=>'agen',
+  'Pusat Host'=>'pusat_host','Bantuan'=>'bantuan','Verifikasi'=>'verifikasi',
+  _=>'level'}}.png';
+class IkonGambar extends StatefulWidget{
+  final String asset;final double ukuran;
+  const IkonGambar(this.asset,{super.key,this.ukuran=28});
+  @override State<IkonGambar> createState()=>_IkonGambarState();
+}
+class _IkonGambarState extends State<IkonGambar> with SingleTickerProviderStateMixin{
+  late final AnimationController c;
+  @override void initState(){super.initState();
+    final fase=(widget.asset.hashCode%10).abs()/10;
+    c=AnimationController(vsync:this,duration:Duration(milliseconds:900+(widget.asset.hashCode%5).abs()*150),value:fase)..repeat(reverse:true);
+  }
+  @override void dispose(){c.dispose();super.dispose();}
+  @override Widget build(BuildContext context)=>AnimatedBuilder(animation:c,builder:(_,__)=>Transform.translate(
+    offset:Offset(0,-2*sin(c.value*pi)),
+    child:Transform.scale(scale:1+0.12*sin(c.value*pi),
+      child:Image.asset(widget.asset,width:widget.ukuran,height:widget.ukuran,fit:BoxFit.contain))));
+}
