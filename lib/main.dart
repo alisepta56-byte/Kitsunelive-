@@ -1976,6 +1976,7 @@ if(giftAnim!=null&&giftAnim!.contains('Kitsune Sakura'))Positioned.fill(child:Ki
 if(giftAnim!=null&&giftAnim!.contains('Kitsune '))const Positioned.fill(child:IgnorePointer(child:SakuraJatuh())),
 ]));}
 
+}
 class EditProfilPage extends StatefulWidget{const EditProfilPage({super.key});@override State<EditProfilPage> createState()=>_EditProfilPageState();}
 class _EditProfilPageState extends State<EditProfilPage>{
 final namaC=TextEditingController();final bioC=TextEditingController();
