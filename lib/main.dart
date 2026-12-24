@@ -1513,7 +1513,7 @@ void _sambungRealtimeGift(){
               setState(()=>luckyBanner=null);
             }
           });
-giftTimer?.cancel();giftTimer=Timer(Duration(seconds:namaGift.contains('Mobil')?8:4),(){if(mounted&&giftAnim==anim)setState(()=>giftAnim=null);});
+jadwalGift(anim);
         }catch(e){
           debugPrint('GIFT REALTIME PARSE ERROR: $e');
         }
@@ -1567,6 +1567,7 @@ sliderBeauty('Kehalusan',bHalus,(v){setSheet(()=>bHalus=v);if(engine!=null)terap
 sliderBeauty('Kecerahan',bCerah,(v){setSheet(()=>bCerah=v);if(engine!=null)terapkanBeauty(engine!);}),
 sliderBeauty('Kemerahan',bMerah,(v){setSheet(()=>bMerah=v);if(engine!=null)terapkanBeauty(engine!);})]))));}
 
+void jadwalGift(String nama,[int detik=8]){giftTimer?.cancel();giftTimer=Timer(Duration(seconds:nama.contains('Mobil')?detik:4),(){if(!mounted||giftAnim!=nama)return;if(comboGift!=null&&comboSisa>7){jadwalGift(nama,1);return;}setState(()=>giftAnim=null);});}
 void mulaiCombo(){comboTimer?.cancel();comboSisa=15;comboTimer=Timer.periodic(const Duration(milliseconds:100),(_){if(!mounted){comboTimer?.cancel();return;}setState(()=>comboSisa-=0.1);if(comboSisa<=0){comboTimer?.cancel();setState(()=>comboGift=null);}});}
 void panelGift(){
 int tabGift=0;
@@ -1809,7 +1810,7 @@ Future<void> kirimLucky(int harga,String nama)async{
     });
     await SharedPreferences.getInstance().then((p)=>p.setInt('diamond',diamond));
     Future.delayed(const Duration(seconds:7),(){if(mounted)setState(()=>luckyBanner=null);});
-    giftTimer?.cancel();giftTimer=Timer(Duration(seconds:nama.contains('Mobil')?8:4),(){if(mounted&&giftAnim==nama)setState(()=>giftAnim=null);});
+    jadwalGift(nama);
   }else if(mounted){
     final prefs = await SharedPreferences.getInstance();
     final err = prefs.getString('kitsune_supabase_error');
@@ -1844,7 +1845,7 @@ Future<void> kirimGift(int harga,String nama)async{
     setState(()=>giftAnim=nama);if(nama.contains('Mobil'))bunyiMobil();
     chat.add('Kamu kirim $nama ($harga 💎)');
     await SharedPreferences.getInstance().then((p)=>p.setInt('diamond',diamond));
-    giftTimer?.cancel();giftTimer=Timer(Duration(seconds:nama.contains('Mobil')?8:4),(){if(mounted&&giftAnim==nama)setState(()=>giftAnim=null);});
+    jadwalGift(nama);
   }else if(mounted){
     final prefs = await SharedPreferences.getInstance();
     final err = prefs.getString('kitsune_supabase_error');
