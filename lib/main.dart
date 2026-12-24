@@ -1971,7 +1971,7 @@ Column(mainAxisSize:MainAxisSize.min,children:[Text('X$comboHitung',style:const 
 const SizedBox(height:4),
 Container(padding:const EdgeInsets.symmetric(horizontal:12,vertical:4),decoration:BoxDecoration(color:Colors.black87,borderRadius:BorderRadius.circular(16)),child:Row(mainAxisSize:MainAxisSize.min,children:[const Icon(Icons.diamond,color:Colors.cyanAccent,size:16),const SizedBox(width:4),Text('$comboHarga',style:const TextStyle(color:Colors.white,fontWeight:FontWeight.bold))])),
 ]))),
-if(giftAnim!=null&&giftAnim!.toLowerCase().contains('mobil'))Positioned(left:0,right:0,bottom:125,height:240,child:MobilKitsuneGift(key:ValueKey('mobil-$giftAnim'))),
+if(giftAnim!=null&&giftAnim!.toLowerCase().contains('mobil'))Positioned(left:0,right:0,bottom:55,height:330,child:MobilKitsuneGift(key:ValueKey('mobil-$giftAnim'))),
 if(giftAnim!=null&&!giftAnim!.contains('Kitsune Sakura')&&!giftAnim!.toLowerCase().contains('mobil'))Positioned.fill(child:GiftAnimationOverlay(key:ValueKey('gift-$giftAnim'),giftName:giftAnim!,senderName:_giftSenderName,duration:const Duration(seconds:4))),
 if(giftAnim!=null&&giftAnim!.contains('Kitsune Sakura'))Positioned.fill(child:KitsuneSakuraGift(key:ValueKey(giftAnim),senderName:_giftSenderName,giftName:'Kitsune Sakura',onFinished:(){if(mounted&&giftAnim!=null&&giftAnim!.contains('Kitsune Sakura'))setState(()=>giftAnim=null);})),
 if(giftAnim!=null&&giftAnim!.contains('Kitsune '))const Positioned.fill(child:IgnorePointer(child:SakuraJatuh())),
