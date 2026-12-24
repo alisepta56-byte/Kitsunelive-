@@ -1391,22 +1391,23 @@ String status='Menyambungkan ke Agora...';String? masukBanner;int tabChat=0;
 List<String> get chatTampil=>chat.where((e)=>tabChat==0||(tabChat==1?!e.contains(': '):e.contains(': '))).toList();Timer? timerMasuk;
 @override void initState(){super.initState();if(!widget.host.isTestRoom)initAgora();else status='ROOM TES GIFT';mulaiHadir();_sambungRealtimeGift();muatChat();Timer.periodic(const Duration(seconds:5),(_){if(mounted)muatChat();});}
 Future<void> initAgora()async{
+String langkah='awal';
 try{
 if(widget.isHost){final izin=await [Permission.camera,Permission.microphone].request();
 if(izin[Permission.camera]!=PermissionStatus.granted||izin[Permission.microphone]!=PermissionStatus.granted){
 if(mounted)setState(()=>status='Izin kamera/mic ditolak, aktifkan di Pengaturan HP');return;}}
 final e=createAgoraRtcEngine();engine=e;
-await e.initialize(const RtcEngineContext(appId:agoraAppId,channelProfile:ChannelProfileType.channelProfileLiveBroadcasting));
+langkah='initialize';await e.initialize(const RtcEngineContext(appId:agoraAppId,channelProfile:ChannelProfileType.channelProfileLiveBroadcasting));
 e.registerEventHandler(RtcEngineEventHandler(
 onJoinChannelSuccess:(conn,elapsed){if(mounted)setState((){joined=true;status=widget.isHost?'Kamu LIVE sekarang':'Tersambung, menunggu host...';});},
 onUserJoined:(conn,uid,elapsed){if(mounted)setState((){remoteUid=uid;masukBanner=widget.isHost?'Penonton masuk':'Host masuk';timerMasuk?.cancel();timerMasuk=Timer(const Duration(seconds:4),(){if(mounted)setState(()=>masukBanner=null);});status='Host tersambung';});},
 onUserOffline:(conn,uid,reason){if(mounted)setState((){remoteUid=null;status='Host keluar, menunggu lagi...';});},
 onError:(err,msg){if(mounted)setState(()=>status='Error Agora: $err $msg');}));
-if(widget.isHost){await e.setClientRole(role:ClientRoleType.clientRoleBroadcaster);}else{await e.setClientRole(role:ClientRoleType.clientRoleAudience,options:const ClientRoleOptions(audienceLatencyLevel:AudienceLatencyLevelType.audienceLatencyLevelUltraLowLatency));}
-await e.enableVideo();if(widget.isHost)await terapkanBeauty(e);
-if(widget.isHost){await e.startPreview();await terapkanBeauty(e);}
-if(widget.isHost)await e.setVideoEncoderConfiguration(const VideoEncoderConfiguration(dimensions:VideoDimensions(width:720,height:1280),frameRate:30,bitrate:1500,orientationMode:OrientationMode.orientationModeAdaptive));
-final channelKu='kitsune-${widget.host.name}';
+langkah='setClientRole';if(widget.isHost){await e.setClientRole(role:ClientRoleType.clientRoleBroadcaster);}else{await e.setClientRole(role:ClientRoleType.clientRoleAudience,options:const ClientRoleOptions(audienceLatencyLevel:AudienceLatencyLevelType.audienceLatencyLevelUltraLowLatency));}
+langkah='enableVideo';await e.enableVideo();langkah='beauty1';if(widget.isHost)await terapkanBeauty(e);
+langkah='startPreview';if(widget.isHost){await e.startPreview();await terapkanBeauty(e);}
+langkah='setVideoEncoder';if(widget.isHost)await e.setVideoEncoderConfiguration(const VideoEncoderConfiguration(dimensions:VideoDimensions(width:720,height:1280),frameRate:30,bitrate:1500,orientationMode:OrientationMode.orientationModeAdaptive));
+langkah='ambilToken';final channelKu='kitsune-${widget.host.name}';
 final uidKu=userIdKu>0?userIdKu:100000+(DateTime.now().millisecondsSinceEpoch%800000);
 String tokenKu='';
 try{
@@ -1423,11 +1424,11 @@ tokenKu=(jsonDecode(txt) as Map)['token']?.toString()??'';
 }catch(_){}
 if(tokenKu.isEmpty){if(mounted)setState(()=>status='Gagal ambil token live, coba lagi');return;}
 debugPrint("CEK AGORA appIdLen=${agoraAppId.length} tokenLen=${tokenKu.length} channel=$channelKu uid=$uidKu");
-await e.joinChannel(token:tokenKu,channelId:channelKu,uid:uidKu,options:ChannelMediaOptions(
+langkah='joinChannel';await e.joinChannel(token:tokenKu,channelId:channelKu,uid:uidKu,options:ChannelMediaOptions(
 clientRoleType:widget.isHost?ClientRoleType.clientRoleBroadcaster:ClientRoleType.clientRoleAudience,
 publishCameraTrack:widget.isHost,publishMicrophoneTrack:widget.isHost,
 autoSubscribeAudio:true,autoSubscribeVideo:true));
-}catch(err){if(mounted)setState(()=>status='Gagal sambung: $err');}}
+}catch(err){if(mounted)setState(()=>status='Gagal di $langkah: $err');}}
 int jmlPenonton=0;List<String> penontonIds=[];Timer? timerHadir;
 Future<void> mulaiHadir()async{if(!widget.isHost){await supa('DELETE','kehadiran?id=eq.$userIdKu');await supa('POST','kehadiran',{'id':'$userIdKu','host':widget.host.name});}hitungHadir();timerHadir=Timer.periodic(const Duration(seconds:5),(_){hitungHadir();if(widget.isHost&&liveIdAktif!=null&&++hbCountKu%6==0)supa('PATCH','hosts?id=eq.$liveIdAktif',{'last_seen':DateTime.now().toUtc().toIso8601String()});});}
 Future<void> hitungHadir()async{final r=await supa('GET','kehadiran?host=eq.${Uri.encodeComponent(widget.host.name)}&select=id');if(r is List&&mounted){setState((){jmlPenonton=r.length;penontonIds=r.map((e)=>'${e['id']}').toList();});if(widget.isHost&&liveIdAktif!=null)supa('PATCH','hosts?id=eq.$liveIdAktif',{'penonton':r.length});}}
