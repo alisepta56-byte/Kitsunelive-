@@ -1513,13 +1513,7 @@ void _sambungRealtimeGift(){
               setState(()=>luckyBanner=null);
             }
           });
-          Future.delayed(Duration(seconds:
-            (namaGift.contains('Mobil')||namaGift.contains('Kitsune')||namaGift.contains('Berlian'))?4:
-            (namaGift.contains('Torii'))?5:
-            (namaGift.contains('Sakura')||namaGift.contains('Bulan'))?4:3
-          ),(){
-            if(mounted&&giftAnim==anim)setState(()=>giftAnim=null);
-          });
+giftTimer?.cancel();giftTimer=Timer(Duration(seconds:namaGift.contains('Mobil')?8:4),(){if(mounted&&giftAnim==anim)setState(()=>giftAnim=null);});
         }catch(e){
           debugPrint('GIFT REALTIME PARSE ERROR: $e');
         }
