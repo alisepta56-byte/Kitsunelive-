@@ -27,6 +27,8 @@ Future<void> mulaiMusikJungle()async{try{await jungleMusik.stop();await jungleMu
 void stopMusik(){try{musikSlot.stop();}catch(_){}}
 final jungleMusik=AudioPlayer();
 void cring(){try{AudioPlayer().play(AssetSource('cring.wav'));}catch(_){}}
+final mobilPlayer=AudioPlayer();
+Future<void> bunyiMobil()async{try{await mobilPlayer.stop();await mobilPlayer.play(AssetSource('mobil.mp3'));}catch(_){}}
 Future<void> bunyiSlot(double rate,double vol)async{try{final p=AudioPlayer();await p.setVolume(vol);await p.setPlaybackRate(rate);await p.play(AssetSource('cring.wav'));p.onPlayerComplete.listen((_)=>p.dispose());}catch(_){}}
 Future<void> suaraMenang(int menang,int taruhan)async{
 if(menang<=0)return;
@@ -1496,7 +1498,7 @@ void _sambungRealtimeGift(){
           if(nilaiMenang>0)cring();
           setState((){
             _giftSenderName=pengirim;
-            giftAnim=anim;
+            giftAnim=anim;if(anim.contains('Mobil'))bunyiMobil();
             if(jenis=='lucky'){
               luckyWin=nilaiMenang;
               luckyHarga=harga;
@@ -1808,7 +1810,7 @@ Future<void> kirimLucky(int harga,String nama)async{
       luckyCombo++;
       luckyHarga=harga;
       luckyBanner=jackpot>0?'🎉 $tingkat JACKPOT +$jackpot • ID PEMENANG $pemenang':cashback>0?'🍀 WIN +$cashback • ${namaProfil.value}':null;
-      giftAnim=nama;
+      giftAnim=nama;if(nama.contains('Mobil'))bunyiMobil();
       chat.add(jackpot>0?'🎉 $tingkat JACKPOT +$jackpot • Pemenang ID $pemenang':cashback>0?'🍀 Lucky $harga, WIN +$cashback':'🍀 Lucky $harga, belum menang');
     });
     await SharedPreferences.getInstance().then((p)=>p.setInt('diamond',diamond));
