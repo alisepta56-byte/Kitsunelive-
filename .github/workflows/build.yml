@@ -5,12 +5,23 @@ on:
     branches: [ main, fix-live-nyangkut ]
   workflow_dispatch:
 
+permissions:
+  contents: write
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
 
+      - name: Proses gift mobil
+        run: |
+          pip install "rembg[cpu]" pillow opencv-python-headless numpy
+          python3 tools/proses_gift.py
+          git config user.name github-actions
+          git config user.email actions@github.com
+          git add assets/gift_animations/mobil_kitsune_transparan.webp
+          git commit -m "gift mobil full" || echo sama
+          git push || echo gagal
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
