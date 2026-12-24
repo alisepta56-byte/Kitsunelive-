@@ -784,10 +784,12 @@ String? liveId;
 if(isHost){
 final authId=Supabase.instance.client.auth.currentUser?.id;
 if(authId==null)return;
+if(!sayaAdmin){
 final verifikasi=await supa('GET','verifikasi_host?auth_id=eq.$authId&status=eq.disetujui&select=id');
 if(verifikasi is! List||verifikasi.isEmpty){
 if(mounted)ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('Verifikasi host belum disetujui. Silakan lakukan verifikasi terlebih dahulu.')));
 return;
+}
 }
 final bodyHost={'nama':'Host$userId','owner_id':userId,'judul':h.title,'penonton':0,'is_live':true,'channel':'kitsune-Host$userIdKu','cover':(h.cover!=null&&h.cover!.startsWith('http'))?h.cover:null};bodyHost['last_seen']=DateTime.now().toUtc().toIso8601String();var res=await supa('PATCH','hosts?nama=eq.Host$userIdKu&owner_id=eq.$userId',bodyHost);if(res is! List||res.isEmpty)res=await supa('POST','hosts',bodyHost);if(res is List&&res.isNotEmpty)liveId=res.first['id'] as String?;liveIdAktif=liveId;}
 final sisa=await Navigator.push<int>(context,MaterialPageRoute(builder:(_)=>LiveRoom(host:h,diamond:diamond,isHost:isHost)));await muatId();if(liveId!=null){await supa('PATCH','hosts?id=eq.$liveId',{'is_live':false});await muatHosts();}
@@ -1776,7 +1778,7 @@ Column(
 ]));}));
 }
 Future<void> kirimLucky(int harga,String nama)async{
-  if(widget.isHost){ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('Tidak bisa kirim gift ke room sendiri')));return;}
+  if(widget.isHost && !sayaAdmin){ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('Tidak bisa kirim gift ke room sendiri')));return;}
   if(diamond<harga){ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('Saldo tidak mencukupi')));return;}
   final hostId=hostIdUntukGift;
   if(hostId==null){ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('ID host tidak valid. Gift belum dikirim.')));return;}
@@ -1823,7 +1825,7 @@ Future<void> kirimLucky(int harga,String nama)async{
 }
 
 Future<void> kirimGift(int harga,String nama)async{
-  if(widget.isHost){ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('Tidak bisa kirim gift ke room sendiri')));return;}
+  if(widget.isHost && !sayaAdmin){ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('Tidak bisa kirim gift ke room sendiri')));return;}
   final skrg=DateTime.now();
   if(terakhirGift!=null&&skrg.difference(terakhirGift!).inMilliseconds<800)return;
   terakhirGift=skrg;
