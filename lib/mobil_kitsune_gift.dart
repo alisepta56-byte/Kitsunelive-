@@ -15,6 +15,7 @@ class MobilKitsuneGift extends StatelessWidget {
             width: w * 1.04,
             fit: BoxFit.contain,
             gaplessPlayback: true,
+            cacheWidth: 420,
           ),
         ),
       ),
