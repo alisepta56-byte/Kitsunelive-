@@ -1396,7 +1396,7 @@ if(widget.isHost){final izin=await [Permission.camera,Permission.microphone].req
 if(izin[Permission.camera]!=PermissionStatus.granted||izin[Permission.microphone]!=PermissionStatus.granted){
 if(mounted)setState(()=>status='Izin kamera/mic ditolak, aktifkan di Pengaturan HP');return;}}
 final e=createAgoraRtcEngine();engine=e;
-await e.initialize(const RtcEngineContext(appId:agoraAppId));
+await e.initialize(const RtcEngineContext(appId:agoraAppId,channelProfile:ChannelProfileType.channelProfileLiveBroadcasting));
 e.registerEventHandler(RtcEngineEventHandler(
 onJoinChannelSuccess:(conn,elapsed){if(mounted)setState((){joined=true;status=widget.isHost?'🔴 Kamu LIVE sekarang':'Tersambung, menunggu host...';});},
 onUserJoined:(conn,uid,elapsed){if(mounted)setState((){remoteUid=uid;masukBanner=widget.isHost?'👋 Penonton masuk':'👋 Host masuk';timerMasuk?.cancel();timerMasuk=Timer(const Duration(seconds:4),(){if(mounted)setState(()=>masukBanner=null);});status='Host tersambung';});},
@@ -1422,6 +1422,7 @@ c.close();
 tokenKu=(jsonDecode(txt) as Map)['token']?.toString()??'';
 }catch(_){}
 if(tokenKu.isEmpty){if(mounted)setState(()=>status='Gagal ambil token live, coba lagi');return;}
+debugPrint("CEK AGORA appIdLen=${agoraAppId.length} tokenLen=${tokenKu.length} channel=$channelKu uid=$uidKu");
 await e.joinChannel(token:tokenKu,channelId:channelKu,uid:uidKu,options:ChannelMediaOptions(
 clientRoleType:widget.isHost?ClientRoleType.clientRoleBroadcaster:ClientRoleType.clientRoleAudience,
 publishCameraTrack:widget.isHost,publishMicrophoneTrack:widget.isHost,
@@ -1909,7 +1910,7 @@ final preset=<List<double>>[[0,0,0],[.95,.8,.3],[1,.95,.4],[1,.7,.3],[1,.85,.6]]
 Future<void> mulaiPreview()async{
 await [Permission.camera,Permission.microphone].request();
 prev=createAgoraRtcEngine();
-await prev!.initialize(const RtcEngineContext(appId:agoraAppId));
+await prev!.initialize(const RtcEngineContext(appId:agoraAppId,channelProfile:ChannelProfileType.channelProfileLiveBroadcasting));
 await prev!.enableVideo();pilihEfek(efek);
 await prev!.startPreview();pilihEfek(efek);
 if(mounted)setState(()=>prevSiap=true);}
