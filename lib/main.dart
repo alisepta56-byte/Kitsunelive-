@@ -779,11 +779,44 @@ Future<void> muatId() async {
   if (mounted) await sambungRealtimeTopup(id);
 }
 
-void topUp(){showModalBottomSheet(context:context,builder:(_)=>Padding(padding:const EdgeInsets.all(16),child:Column(mainAxisSize:MainAxisSize.min,children:[
-const Text('TOP UP DIAMOND',style:TextStyle(fontSize:18,fontWeight:FontWeight.bold)),
-ListTile(title:const Text('Rp10.000 = 9.600 💎'),trailing:ElevatedButton(onPressed:()async{setState(()=>diamond+=0);(await SharedPreferences.getInstance()).setInt('diamond',diamond);Navigator.pop(context);},child:const Text('Beli'))),
-ListTile(title:const Text('Rp100.000 = 98.100 💎'),trailing:ElevatedButton(onPressed:()async{setState(()=>diamond+=0);(await SharedPreferences.getInstance()).setInt('diamond',diamond);Navigator.pop(context);},child:const Text('Beli'))),
-const Text('Order asli WA: 082379846686')])));}
+void topUp(){Navigator.push(context,MaterialPageRoute(builder:(_)=>halamanTopUp()));}
+Widget halamanTopUp(){
+int tab=0;int metode=0;int pilih=0;
+final metodes=['QRIS','DANA','OVO','LinkAja','ShopeePay','USDT'];
+final paket=[[26000,26],[78000,78],[128000,128],[252000,252],[744000,744],[1220000,1220],[2440000,2440],[7200000,7200],[10000000,10000]];
+String fmt(int n){final t='$n';final b=StringBuffer();for(int i=0;i<t.length;i++){if(i>0&&(t.length-i)%3==0)b.write('.');b.write(t[i]);}return b.toString();}
+return StatefulBuilder(builder:(context,setSt)=>Scaffold(backgroundColor:const Color(0xFF0D0620),body:SafeArea(child:ListView(padding:const EdgeInsets.fromLTRB(14,8,14,24),children:[
+Stack(children:[
+Positioned(right:0,top:0,child:ClipRRect(borderRadius:BorderRadius.circular(16),child:Image.asset('assets/images/header_rubah.png',width:170,height:104,fit:BoxFit.cover))),
+Row(children:[
+GestureDetector(onTap:()=>Navigator.pop(context),child:Container(width:38,height:38,decoration:BoxDecoration(shape:BoxShape.circle,color:Colors.black45,border:Border.all(color:const Color(0xFFFFC24B))),child:const Icon(Icons.arrow_back_ios_new,color:Colors.white,size:18))),
+const Expanded(child:Text('Isi Ulang',textAlign:TextAlign.center,style:TextStyle(color:Color(0xFFFFE9B0),fontSize:24,fontWeight:FontWeight.bold))),
+Container(padding:const EdgeInsets.symmetric(horizontal:12,vertical:7),decoration:BoxDecoration(color:Colors.black54,borderRadius:BorderRadius.circular(20),border:Border.all(color:const Color(0xFFFFC24B))),child:Row(mainAxisSize:MainAxisSize.min,children:[Image.asset('assets/images/berlian1.png',width:22,height:22,fit:BoxFit.cover),const SizedBox(width:6),Text(fmt(diamond),style:const TextStyle(color:Colors.white,fontWeight:FontWeight.bold))])),
+]),
+const SizedBox(height:78),
+Row(children:[
+for(int i=0;i<2;i++)GestureDetector(onTap:()=>setSt(()=>tab=i),child:Container(margin:const EdgeInsets.only(right:26),padding:const EdgeInsets.only(bottom:6),decoration:BoxDecoration(border:Border(bottom:BorderSide(color:tab==i?const Color(0xFFFFC24B):Colors.transparent,width:2))),child:Text(i==0?'Promo':'Agent Reseller',style:TextStyle(color:tab==i?Colors.white:const Color(0xFF9B7ED9),fontSize:19,fontWeight:FontWeight.bold)))),
+]),
+]),
+const SizedBox(height:16),
+GridView.builder(shrinkWrap:true,physics:const NeverScrollableScrollPhysics(),itemCount:metodes.length,gridDelegate:const SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount:2,mainAxisExtent:52,crossAxisSpacing:10,mainAxisSpacing:10),itemBuilder:(_,i)=>GestureDetector(onTap:()=>setSt(()=>metode=i),child:Container(padding:const EdgeInsets.symmetric(horizontal:16),alignment:Alignment.centerLeft,decoration:BoxDecoration(borderRadius:BorderRadius.circular(26),gradient:metode==i?const LinearGradient(colors:[Color(0xFF6A1BFF),Color(0xFF9D4DFF)]):null,color:metode==i?null:const Color(0xFF170B33),border:Border.all(color:metode==i?const Color(0xFFFFC24B):const Color(0xFF5A3D99),width:metode==i?1.6:1)),child:Text(metodes[i],style:const TextStyle(color:Colors.white,fontSize:17,fontWeight:FontWeight.bold))))),
+const SizedBox(height:14),
+Container(padding:const EdgeInsets.all(12),decoration:BoxDecoration(color:const Color(0xFF1D1038),borderRadius:BorderRadius.circular(12),border:Border.all(color:const Color(0xFF8A6A2F))),child:Row(children:[const Icon(Icons.error_outline,color:Color(0xFFFFC24B)),const SizedBox(width:8),Expanded(child:Text(tab==0?'Jangan melakukan pembayaran ganda dengan kode QR yang sama.':'Beli lewat Agent Reseller resmi, pastikan ID kamu benar sebelum bayar.',style:const TextStyle(color:Color(0xFFFFE9B0))))])),
+const SizedBox(height:14),
+GridView.builder(shrinkWrap:true,physics:const NeverScrollableScrollPhysics(),itemCount:paket.length,gridDelegate:const SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount:3,mainAxisExtent:168,crossAxisSpacing:10,mainAxisSpacing:10),itemBuilder:(_,i){
+final jml=paket[i][0];final harga=paket[i][1];
+return GestureDetector(onTap:(){setSt(()=>pilih=i);showDialog(context:context,builder:(_)=>AlertDialog(backgroundColor:const Color(0xFF1D1038),title:Text('${fmt(jml)} Berlian',style:const TextStyle(color:Colors.white)),content:Text('Bayar Rp ${harga}K lewat ${metodes[metode]}${tab==1?' (Agent Reseller)':''}.
+Order asli WA: 082379846686',style:const TextStyle(color:Colors.white70)),actions:[TextButton(onPressed:()=>Navigator.pop(context),child:const Text('Tutup',style:TextStyle(color:Color(0xFFFFC24B))))]));},child:Container(padding:const EdgeInsets.all(8),decoration:BoxDecoration(color:const Color(0xFF170B33),borderRadius:BorderRadius.circular(14),border:Border.all(color:pilih==i?const Color(0xFFFFC24B):const Color(0xFF5A3D99),width:pilih==i?1.8:1)),child:Column(mainAxisAlignment:MainAxisAlignment.center,children:[
+ClipRRect(borderRadius:BorderRadius.circular(10),child:Image.asset('assets/images/berlian${i+1}.png',width:74,height:52,fit:BoxFit.cover)),
+const SizedBox(height:6),
+FittedBox(child:Text(fmt(jml),style:const TextStyle(color:Colors.white,fontSize:17,fontWeight:FontWeight.bold))),
+Text(fmt((jml*0.7).round()),style:const TextStyle(color:Color(0xFF9B7ED9),fontSize:12,decoration:TextDecoration.lineThrough)),
+const SizedBox(height:6),
+Container(padding:const EdgeInsets.symmetric(horizontal:14,vertical:5),decoration:BoxDecoration(borderRadius:BorderRadius.circular(16),gradient:const LinearGradient(colors:[Color(0xFF4A148C),Color(0xFF7B1FA2)]),border:Border.all(color:const Color(0xFF9D4DFF))),child:Text('Rp ${harga}K',style:const TextStyle(color:Color(0xFFE1BEE7),fontWeight:FontWeight.bold))),
+])));
+}),
+]))));
+}
 Future<void> bukaRoom(Host h,bool isHost)async{
 String? liveId;
 if(isHost){
