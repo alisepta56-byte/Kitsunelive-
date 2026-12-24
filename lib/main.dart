@@ -1810,7 +1810,7 @@ Future<void> kirimLucky(int harga,String nama)async{
     });
     await SharedPreferences.getInstance().then((p)=>p.setInt('diamond',diamond));
     Future.delayed(const Duration(seconds:7),(){if(mounted)setState(()=>luckyBanner=null);});
-    jadwalGift(nama);
+    jadwalGift(giftAnim??nama);
   }else if(mounted){
     final prefs = await SharedPreferences.getInstance();
     final err = prefs.getString('kitsune_supabase_error');
@@ -1823,6 +1823,22 @@ Future<void> kirimLucky(int harga,String nama)async{
   }
 }
 
+
+Timer? comboBufferTimer;int comboBufferJumlah=0;int comboBufferHarga=0;String comboBufferNama='';
+void antreCombo(int harga,String nama,int jumlah){
+  if(widget.isHost && !sayaAdmin){ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('Tidak bisa kirim gift ke room sendiri')));return;}
+  if(diamond<harga*(comboBufferJumlah+jumlah)/jumlah){ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('Saldo tidak mencukupi')));return;}
+  comboBufferNama=nama;comboBufferJumlah+=jumlah;comboBufferHarga+=harga;
+  _giftSenderName=namaProfil.value;
+  if(giftAnim==null||!giftAnim!.startsWith(nama)){if(giftAnim==null){setState(()=>giftAnim=nama);if(nama.contains('Mobil'))bunyiMobil();}}
+  jadwalGift(giftAnim??nama);
+  comboBufferTimer?.cancel();
+  comboBufferTimer=Timer(const Duration(seconds:2),(){
+    final totalHarga=comboBufferHarga;final totalJumlah=comboBufferJumlah;final namaGift=comboBufferNama;
+    comboBufferHarga=0;comboBufferJumlah=0;comboBufferNama='';
+    if(totalHarga>0)kirimGift(totalHarga,'$namaGift x$totalJumlah');
+  });
+}
 Future<void> kirimGift(int harga,String nama)async{
   if(widget.isHost && !sayaAdmin){ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('Tidak bisa kirim gift ke room sendiri')));return;}
   final skrg=DateTime.now();
@@ -1842,10 +1858,10 @@ Future<void> kirimGift(int harga,String nama)async{
     setState(()=>diamond=saldoBaru);
     tambahExp(harga);
     giftMasuk+=harga;
-    setState(()=>giftAnim=nama);if(nama.contains('Mobil'))bunyiMobil();
+    if(giftAnim==null){setState(()=>giftAnim=nama);if(nama.contains('Mobil'))bunyiMobil();}
     chat.add('Kamu kirim $nama ($harga 💎)');
     await SharedPreferences.getInstance().then((p)=>p.setInt('diamond',diamond));
-    jadwalGift(nama);
+    jadwalGift(giftAnim??nama);
   }else if(mounted){
     final prefs = await SharedPreferences.getInstance();
     final err = prefs.getString('kitsune_supabase_error');
@@ -1959,7 +1975,7 @@ const Icon(Icons.card_giftcard,color:Color(0xFFFFD76A),size:24),
 const SizedBox(width:4),
 Text(giftAnim!.split(' ').last,style:const TextStyle(color:Colors.white,fontSize:20,fontWeight:FontWeight.bold,fontStyle:FontStyle.italic)),
 ]))),
-if(comboGift!=null)Positioned(right:14,bottom:120,child:GestureDetector(onTap:(){comboHitung+=jumlahGift;mulaiCombo();kirimGift(comboHarga,'${comboGift![0]} ${comboGift![1]} x$jumlahGift');},child:Column(mainAxisSize:MainAxisSize.min,children:[
+if(comboGift!=null)Positioned(right:14,bottom:120,child:GestureDetector(onTap:(){comboHitung+=jumlahGift;mulaiCombo();antreCombo(comboHarga,'${comboGift![0]} ${comboGift![1]}',jumlahGift);},child:Column(mainAxisSize:MainAxisSize.min,children:[
 Stack(alignment:Alignment.center,children:[
 Container(width:84,height:84,decoration:const BoxDecoration(color:Colors.black54,shape:BoxShape.circle)),
 SizedBox(width:84,height:84,child:CircularProgressIndicator(value:(comboSisa/15).clamp(0.0,1.0),strokeWidth:5,color:const Color(0xFF00E676),backgroundColor:Colors.white24)),
