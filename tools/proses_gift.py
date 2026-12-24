@@ -1,7 +1,7 @@
 import cv2, numpy as np
 from PIL import Image
 from rembg import remove, new_session
-sesi = new_session('birefnet-general')
+sesi = new_session('isnet-general-use')
 cap = cv2.VideoCapture('gift_mobil.mp4')
 frames = []
 i = 0
@@ -24,7 +24,7 @@ while True:
     i += 1
 tujuan = 'assets/gift_animations/mobil_kitsune_transparan.webp'
 frames[0].save(tujuan, save_all=True, append_images=frames[1:],
-               duration=42, loop=0, quality=95, method=4)
+               duration=42, loop=0, quality=92, method=4)
 print('frame', len(frames))
 tengah = frames[len(frames) // 2]
 latar = Image.new('RGBA', tengah.size, (30, 20, 50, 255))
