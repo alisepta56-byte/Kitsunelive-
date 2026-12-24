@@ -1384,7 +1384,7 @@ late int diamond=widget.diamond;int giftMasuk=0;int levelUser=levelKu;int expUse
 static const String _giftEventPrefix='__KITLIVE_GIFT__:';
 RealtimeChannel? _giftChannel;
 String _giftSenderName='Kamu';
-final chat=<String>['Halo kak!','Suaranya jelas','Gift meluncur 🔥'];
+final chat=<String>['Halo kak!','Suaranya jelas','Gift meluncur'];
 final input=TextEditingController();
 RtcEngine? engine;bool joined=false;int? remoteUid;bool micOn=true;
 String status='Menyambungkan v2 ke Agora...';String? masukBanner;int tabChat=0;
@@ -1901,9 +1901,9 @@ tombolEmas('Game',Icons.sports_esports,menuKotak),
 const SizedBox(width:6),
 tombolEmas('04:55',Icons.card_giftcard,panelGift),
 const SizedBox(width:6),
-Expanded(child:tombolEmas('Lucky Gift Jackpot',Icons.emoji_events,panelGift)),
+Expanded(child:tombolEmas('Lucky Jackpot',Icons.emoji_events,panelGift)),
 const SizedBox(width:6),
-tombolEmas('Ajak Teman',Icons.group_add,(){ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('Ajak teman masuk room ini')));}),
+tombolEmas('Ajak',Icons.group_add,(){ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('Ajak teman masuk room ini')));}),
 ])),
 Text(status,style:const TextStyle(color:Colors.white70,fontSize:11,shadows:[Shadow(color:Colors.black,blurRadius:4)])),
 const Spacer(),

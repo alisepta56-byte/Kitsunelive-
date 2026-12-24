@@ -72,7 +72,7 @@ class _MobilKitsuneGiftState extends State<MobilKitsuneGift> {
     }
 
     final screenWidth = MediaQuery.sizeOf(context).width;
-    final videoWidth = screenWidth * 0.82;
+    final videoWidth = screenWidth * 0.98;
 
     return IgnorePointer(
       child: Align(
@@ -86,10 +86,15 @@ class _MobilKitsuneGiftState extends State<MobilKitsuneGift> {
           },
           child: SizedBox(
             width: videoWidth,
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(12),
-              child: AspectRatio(
-                aspectRatio: _controller.value.aspectRatio,
+            child: AspectRatio(
+              aspectRatio: _controller.value.aspectRatio,
+              child: ColorFiltered(
+                colorFilter: const ColorFilter.matrix(<double>[
+                  1,0,0,0,0,
+                  0,1,0,0,0,
+                  0,0,1,0,0,
+                  1.5,1.5,1.5,0,0,
+                ]),
                 child: VideoPlayer(_controller),
               ),
             ),
