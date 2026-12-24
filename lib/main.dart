@@ -1995,7 +1995,7 @@ Image.asset('assets/images/gift_torii.webp',fit:BoxFit.cover,errorBuilder:(_,__,
 const DecoratedBox(decoration:BoxDecoration(gradient:LinearGradient(colors:[Colors.transparent,Color(0x66FFC24B),Colors.transparent]))),
 ])),
 ])),
-Positioned(right:8,bottom:250,child:Column(children:[
+Positioned(right:8,bottom:92,child:Column(children:[
 tombolEmas('Gabung Mic',Icons.add,(){ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('Permintaan gabung mic dikirim')));}),
 const SizedBox(height:8),
 Container(width:76,padding:const EdgeInsets.all(6),decoration:BoxDecoration(gradient:const LinearGradient(begin:Alignment.topCenter,end:Alignment.bottomCenter,colors:[Color(0xFF5A0A2E),Color(0xFF1A0A2E)]),borderRadius:BorderRadius.circular(14),border:Border.all(color:const Color(0xFFFFC24B),width:1.5)),child:Column(children:[
