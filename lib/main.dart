@@ -1398,11 +1398,11 @@ if(mounted)setState(()=>status='Izin kamera/mic ditolak, aktifkan di Pengaturan 
 final e=createAgoraRtcEngine();engine=e;
 await e.initialize(const RtcEngineContext(appId:agoraAppId,channelProfile:ChannelProfileType.channelProfileLiveBroadcasting));
 e.registerEventHandler(RtcEngineEventHandler(
-onJoinChannelSuccess:(conn,elapsed){if(mounted)setState((){joined=true;status=widget.isHost?'🔴 Kamu LIVE sekarang':'Tersambung, menunggu host...';});},
-onUserJoined:(conn,uid,elapsed){if(mounted)setState((){remoteUid=uid;masukBanner=widget.isHost?'👋 Penonton masuk':'👋 Host masuk';timerMasuk?.cancel();timerMasuk=Timer(const Duration(seconds:4),(){if(mounted)setState(()=>masukBanner=null);});status='Host tersambung';});},
+onJoinChannelSuccess:(conn,elapsed){if(mounted)setState((){joined=true;status=widget.isHost?'Kamu LIVE sekarang':'Tersambung, menunggu host...';});},
+onUserJoined:(conn,uid,elapsed){if(mounted)setState((){remoteUid=uid;masukBanner=widget.isHost?'Penonton masuk':'Host masuk';timerMasuk?.cancel();timerMasuk=Timer(const Duration(seconds:4),(){if(mounted)setState(()=>masukBanner=null);});status='Host tersambung';});},
 onUserOffline:(conn,uid,reason){if(mounted)setState((){remoteUid=null;status='Host keluar, menunggu lagi...';});},
 onError:(err,msg){if(mounted)setState(()=>status='Error Agora: $err $msg');}));
-await e.setClientRole(role:widget.isHost?ClientRoleType.clientRoleBroadcaster:ClientRoleType.clientRoleAudience,options:const ClientRoleOptions(audienceLatencyLevel:AudienceLatencyLevelType.audienceLatencyLevelUltraLowLatency));
+if(widget.isHost){await e.setClientRole(role:ClientRoleType.clientRoleBroadcaster);}else{await e.setClientRole(role:ClientRoleType.clientRoleAudience,options:const ClientRoleOptions(audienceLatencyLevel:AudienceLatencyLevelType.audienceLatencyLevelUltraLowLatency));}
 await e.enableVideo();if(widget.isHost)await terapkanBeauty(e);
 if(widget.isHost){await e.startPreview();await terapkanBeauty(e);}
 if(widget.isHost)await e.setVideoEncoderConfiguration(const VideoEncoderConfiguration(dimensions:VideoDimensions(width:720,height:1280),frameRate:30,bitrate:1500,orientationMode:OrientationMode.orientationModeAdaptive));
