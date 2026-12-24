@@ -15,7 +15,7 @@ while True:
     frames.append(Image.fromarray(out, 'RGBA').resize((720, 533)))
 tujuan = 'assets/gift_animations/mobil_kitsune_transparan.webp'
 frames[0].save(tujuan, save_all=True, append_images=frames[1:],
-               duration=42, loop=0, quality=92, method=4)
+               duration=42, loop=1, quality=92, method=4)
 print('frame', len(frames))
 tengah = frames[len(frames) // 2]
 latar = Image.new('RGBA', (720, 900), (240, 200, 170, 255))
