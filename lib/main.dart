@@ -1832,7 +1832,7 @@ Future<void> kirimGift(int harga,String nama)async{
   if(widget.isHost && !sayaAdmin){ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('Tidak bisa kirim gift ke room sendiri')));return;}
   final skrg=DateTime.now();
   if(terakhirGift!=null&&skrg.difference(terakhirGift!).inMilliseconds<400)return;
-  terakhirGift=skrg;
+  terakhirGift=skrg;giftTimer?.cancel();
   if(diamond<harga){ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('Saldo tidak mencukupi')));return;}
   final hostId=hostIdUntukGift;
   if(hostId==null){ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('ID host tidak valid. Gift belum dikirim.')));return;}
