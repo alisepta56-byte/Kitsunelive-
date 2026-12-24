@@ -1553,16 +1553,16 @@ void _sambungRealtimeGift(){
           final tingkat=data['tier']?.toString()??'';
           final pemenang=data['winner']?.toString()??'-';
           final nilaiMenang=jackpot>0?jackpot:cashback;
-          final anim=namaGift;
+          if(pengirim==namaProfil.value)return;final anim=jenis=='lucky'?null:namaGift;
           final banner=jenis=='lucky'
             ?(jackpot>0?'🎉 $tingkat JACKPOT +$jackpot • ID PEMENANG $pemenang'
-              :cashback>0?'🦊 WIN +$cashback • $pengirim':null)
+              :cashback>0?'🦊 WIN +$cashback • $pengirim':'🍀 Lucky $harga • $pengirim')
             :null;
 
           if(nilaiMenang>0)cring();
           setState((){
             _giftSenderName=pengirim;
-            giftAnim=anim;if(anim.contains('Mobil'))bunyiMobil();
+            giftAnim=anim;if(anim!=null&&anim.contains('Mobil'))bunyiMobil();
             if(jenis=='lucky'){
               luckyWin=nilaiMenang;
               luckyHarga=harga;
@@ -1577,7 +1577,7 @@ void _sambungRealtimeGift(){
               setState(()=>luckyBanner=null);
             }
           });
-jadwalGift(anim);
+if(anim!=null)jadwalGift(anim);
         }catch(e){
           debugPrint('GIFT REALTIME PARSE ERROR: $e');
         }
@@ -1632,7 +1632,7 @@ sliderBeauty('Kecerahan',bCerah,(v){setSheet(()=>bCerah=v);if(engine!=null)terap
 sliderBeauty('Kemerahan',bMerah,(v){setSheet(()=>bMerah=v);if(engine!=null)terapkanBeauty(engine!);})]))));}
 
 void jadwalGift(String nama,[int detik=8]){giftTimer?.cancel();giftTimer=Timer(Duration(seconds:nama.contains('Mobil')?detik:4),(){if(!mounted||giftAnim!=nama)return;if(comboGift!=null&&comboSisa>7){jadwalGift(nama,1);return;}setState(()=>giftAnim=null);});}
-void mulaiCombo(){comboTimer?.cancel();comboSisa=15;comboTimer=Timer.periodic(const Duration(milliseconds:100),(_){if(!mounted){comboTimer?.cancel();return;}setState(()=>comboSisa-=0.1);if(comboSisa<=0){comboTimer?.cancel();setState(()=>comboGift=null);}});}
+void mulaiCombo(){comboTimer?.cancel();comboSisa=15;comboTimer=Timer.periodic(const Duration(milliseconds:250),(_){if(!mounted){comboTimer?.cancel();return;}setState(()=>comboSisa-=0.25);if(comboSisa<=0){comboTimer?.cancel();setState(()=>comboGift=null);}});}
 void panelGift(){
 int tabGift=0;
 final semua=[['✦','Lucky Lonceng',10,'Lucky',1],['✦','Lucky Lentera',30,'Lucky',1],['✦','Lucky Kipas',50,'Lucky',1],['✦','Lucky Bola Api',100,'Lucky',1],['✦','Lucky Cincin',300,'Lucky',1],['✦','Lucky Tas',500,'Lucky',1],['✦','Lucky Keranjang',1000,'Lucky',1],['✦','Lucky Rubah',3000,'Lucky',1],['🌹','Mawar',100,'Event',0],['🚗','Mobil',1000,'Seru',2],['🦊','Kitsune',9600,'Vibe',2],['🎁','Kotak',500,'Event',0],['❤️','Hati',50,'',0],['⭐','Bintang',200,'',0],['👑','Mahkota',5000,'Seru',2],['💎','Berlian',10000,'Vibe',2],['🎂','Kue',2000,'Event',0],['✦','Kitsune Lentera',30000,'Vibe',2],['✦','Kitsune Bola Api',30000,'Vibe',2],['✦','Kitsune Sakura',50000,'Vibe',2],['✦','Kitsune Bulan',50000,'Vibe',2],['✦','Kitsune Torii',100000,'Vibe',2],['✦','Kitsune Berlian',100000,'Vibe',2],];
@@ -1848,7 +1848,7 @@ Future<void> kirimLucky(int harga,String nama)async{
   // p_cashback hanya penanda agar server menjalankan undian; jumlah hadiah
   // dan saldo akhir selalu mengikuti hasil RPC, bukan hitungan dari aplikasi.
   final r=await supa('POST','rpc/kirim_lucky_gift',{
-    'p_pengirim':userIdKu,'p_harga':harga,'p_host':hostId,
+    'p_pengirim':userIdKu,'p_harga':harga,'p_host':hostId,'p_nama_gift':nama.replaceAll(RegExp(r' x\d+$'),'').split(' ').skip(1).join(' '),'p_jumlah':int.tryParse(RegExp(r'x(\d+)$').firstMatch(nama)?.group(1)??'1')??1,
   });
   if(r is List&&r.isNotEmpty&&mounted){
     final saldoBaru=(r[0]['saldo'] as num).toInt();
@@ -1868,13 +1868,11 @@ Future<void> kirimLucky(int harga,String nama)async{
       luckyKali++;
       luckyCombo++;
       luckyHarga=harga;
-      luckyBanner=jackpot>0?'🎉 $tingkat JACKPOT +$jackpot • ID PEMENANG $pemenang':cashback>0?'🍀 WIN +$cashback • ${namaProfil.value}':null;
-      giftAnim=nama;if(nama.contains('Mobil'))bunyiMobil();
-      chat.add(jackpot>0?'🎉 $tingkat JACKPOT +$jackpot • Pemenang ID $pemenang':cashback>0?'🍀 Lucky $harga, WIN +$cashback':'🍀 Lucky $harga, belum menang');
+      luckyBanner=jackpot>0?'🎉 $tingkat JACKPOT +$jackpot • ID PEMENANG $pemenang':cashback>0?'🍀 WIN +$cashback • ${namaProfil.value}':'🍀 Lucky $harga • ${namaProfil.value}';
+      if(jackpot>0)chat.add(jackpot>0?'🎉 $tingkat JACKPOT +$jackpot • Pemenang ID $pemenang':cashback>0?'🍀 Lucky $harga, WIN +$cashback':'🍀 Lucky $harga, belum menang');
     });
     await SharedPreferences.getInstance().then((p)=>p.setInt('diamond',diamond));
     Future.delayed(const Duration(seconds:7),(){if(mounted)setState(()=>luckyBanner=null);});
-    jadwalGift(giftAnim??nama);
   }else if(mounted){
     final prefs = await SharedPreferences.getInstance();
     final err = prefs.getString('kitsune_supabase_error');
@@ -1894,9 +1892,8 @@ void antreCombo(int harga,String nama,int jumlah){
   if(diamond<harga*(comboBufferJumlah+jumlah)/jumlah){ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('Saldo tidak mencukupi')));return;}
   comboBufferNama=nama;comboBufferJumlah+=jumlah;comboBufferHarga+=harga;
   _giftSenderName=namaProfil.value;
-  if(giftAnim==null||!giftAnim!.startsWith(nama)){if(giftAnim==null){setState(()=>giftAnim=nama);if(nama.contains('Mobil'))bunyiMobil();}}
-  jadwalGift(giftAnim??nama);
-  if(comboBufferTimer?.isActive!=true)comboBufferTimer=Timer(const Duration(milliseconds:300),(){comboBufferTimer=null;
+  if(!nama.contains('Lucky')&&giftAnim==null){setState(()=>giftAnim=nama);if(nama.contains('Mobil'))bunyiMobil();}
+  if(comboBufferTimer?.isActive!=true)comboBufferTimer=Timer(const Duration(milliseconds:700),(){comboBufferTimer=null;
     final totalHarga=comboBufferHarga;final totalJumlah=comboBufferJumlah;final namaGift=comboBufferNama;
     comboBufferHarga=0;comboBufferJumlah=0;comboBufferNama='';
     if(totalHarga>0)kirimGift(totalHarga,'$namaGift x$totalJumlah');
@@ -1912,7 +1909,7 @@ Future<void> kirimGift(int harga,String nama)async{
   if(hostId==null){ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('ID host tidak valid. Gift belum dikirim.')));return;}
   if(nama.contains('Lucky')){await kirimLucky(harga,nama);return;}
   final r=await supa('POST','rpc/kirim_gift',{
-    'p_pengirim':userIdKu,'p_harga':harga,'p_cashback':0,'p_host':hostId,
+    'p_pengirim':userIdKu,'p_harga':harga,'p_cashback':0,'p_host':hostId,'p_nama_gift':nama.replaceAll(RegExp(r' x\d+$'),'').split(' ').skip(1).join(' '),'p_jumlah':int.tryParse(RegExp(r'x(\d+)$').firstMatch(nama)?.group(1)??'1')??1,
   });
   if(r is List&&r.isNotEmpty&&mounted){
     _kirimEventGift(namaGift:nama,harga:harga,jenis:'normal');
