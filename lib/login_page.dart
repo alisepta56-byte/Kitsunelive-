@@ -7,56 +7,26 @@ class LoginPage extends StatefulWidget {
   State<LoginPage> createState() => _LoginPageState();
 }
 
-class _LoginPageState extends State<LoginPage>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _c = AnimationController(
-      vsync: this, duration: const Duration(seconds: 16))
-    ..repeat(reverse: true);
-
-  @override
-  void dispose() {
-    _c.dispose();
-    super.dispose();
-  }
-
-  Widget kolom(String foto, bool naik) {
-    return AnimatedBuilder(
-      animation: _c,
-      builder: (_, __) => Transform.translate(
-        offset: Offset(0, (naik ? -1 : 1) * 55 * _c.value),
-        child: Column(children: [
-          for (int i = 0; i < 4; i++)
-            Container(
-              width: 108,
-              height: 152,
-              margin: const EdgeInsets.all(6),
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(60),
-                image: DecorationImage(
-                    image: AssetImage(foto), fit: BoxFit.cover),
-              ),
-            ),
-        ]),
-      ),
-    );
-  }
-
-  Widget tombol(String
- teks, VoidCallback aksi) {
+class _LoginPageState extends State<LoginPage> {
+  Widget tombol(String teks, VoidCallback aksi, {bool google = false}) {
     return SizedBox(
       width: double.infinity,
-      height: 54,
+      height: 58,
       child: ElevatedButton(
         onPressed: aksi,
         style: ElevatedButton.styleFrom(
           backgroundColor: Colors.white,
-          foregroundColor: Colors.black,
-          shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(14)),
+          foregroundColor: const Color(0xFF2A0A5E),
+          elevation: 8,
+          shadowColor: const Color(0xFFFF2FB3),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
         ),
-        child: Text(teks,
-            style: const TextStyle(
-                fontSize: 17, fontWeight: FontWeight.w600)),
+        child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+          if (google) const Text('G  ', style: TextStyle(fontSize: 22, fontWeight: FontWeight.w900, color: Color(0xFFEA4335))),
+          if (!google) const Icon(Icons.account_circle, size: 26, color: Color(0xFF8E24AA)),
+          if (!google) const SizedBox(width: 8),
+          Text(teks, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
+        ]),
       ),
     );
   }
@@ -65,50 +35,34 @@ class _LoginPageState extends State<LoginPage>
   Widget build(BuildContext context) {
     return Scaffold(
       body: Stack(children: [
-        Container(
-          decoration: const BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.topCenter,
-              end: Alignment.bottomCenter,
-              colors: [Color(0xFF7B2FF7), Color(0xFF3B0A6D)],
-            ),
-          ),
-        ),
-        Positioned.fill(
-          child: Opacity(
-            opacity: 0.45,
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                kolom('assets/images/foto1.jpg', true),
-                kolom('assets/images/foto2.jpg', false),
-                kolom('assets/images/foto3.jpg', true),
-              ],
-            ),
-          ),
-        ),
+        Positioned.fill(child: Image.asset('assets/images/latar_login.webp', fit: BoxFit.cover)),
         SafeArea(
           child: Column(children: [
-            const Spacer(),
-            ClipRRect(
-              borderRadius: BorderRadius.circular(28),
-              child: Image.asset('assets/images/logo.jpg',
-                  width: 118, height: 118, fit: BoxFit.cover),
+            const Spacer(flex: 3),
+            Container(
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(36),
+                boxShadow: const [BoxShadow(color: Color(0xAAFF2FB3), blurRadius: 36, spreadRadius: 2)],
+              ),
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(36),
+                child: Image.asset('assets/images/logo_kitsune.png', width: 245, height: 245, fit: BoxFit.cover),
+              ),
             ),
-            const Spacer(),
+            const Spacer(flex: 2),
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 28),
+              padding: const EdgeInsets.symmetric(horizontal: 30),
               child: Column(children: [
-                tombol('G  Google Login', widget.onGoogle),
+                tombol('Google Login', widget.onGoogle, google: true),
                 const SizedBox(height: 14),
                 tombol('Account Login', () {}),
-                const SizedBox(height: 16),
+                const SizedBox(height: 18),
                 const Text(
-                  'Dengan masuk, kamu menyetujui Perjanjian Pengguna dan Kebijakan Privasi',
+                  'Dengan masuk, kamu menyetujui\nPerjanjian Pengguna dan Kebijakan Privasi',
                   textAlign: TextAlign.center,
-                  style: TextStyle(color: Colors.white70, fontSize: 12),
+                  style: TextStyle(color: Colors.white, fontSize: 13, height: 1.5),
                 ),
-                const SizedBox(height: 24),
+                const SizedBox(height: 22),
               ]),
             ),
           ]),
