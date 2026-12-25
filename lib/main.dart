@@ -824,7 +824,8 @@ Container(padding:const EdgeInsets.all(12),decoration:BoxDecoration(color:const 
 const SizedBox(height:14),
 GridView.builder(shrinkWrap:true,physics:const NeverScrollableScrollPhysics(),itemCount:paket.length,gridDelegate:const SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount:3,mainAxisExtent:168,crossAxisSpacing:10,mainAxisSpacing:10),itemBuilder:(_,i){
 final jml=paket[i][0];final harga=paket[i][1];
-return GestureDetector(onTap:(){setSt(()=>pilih=i);showDialog(context:context,builder:(_)=>AlertDialog(backgroundColor:const Color(0xFF1D1038),title:Text('${fmt(jml)} Berlian',style:const TextStyle(color:Colors.white)),content:Text('Bayar Rp ${harga}K lewat ${metodes[metode]}${tab==1?' (Agent Reseller)':''}.\nOrder asli WA: 082379846686',style:const TextStyle(color:Colors.white70)),actions:[TextButton(onPressed:()=>Navigator.pop(context),child:const Text('Tutup',style:TextStyle(color:Color(0xFFFFC24B))))]));},child:Container(padding:const EdgeInsets.all(8),decoration:BoxDecoration(color:const Color(0xFF170B33),borderRadius:BorderRadius.circular(14),border:Border.all(color:pilih==i?const Color(0xFFFFC24B):const Color(0xFF5A3D99),width:pilih==i?1.8:1)),child:Column(mainAxisAlignment:MainAxisAlignment.center,children:[
+return GestureDetector(onTap:()async{setSt(()=>pilih=i);final qrisKe=userIdKu%2==0?2:1;final nominal=harga*1000+userIdKu%1000;await supa('POST','topup_order',{'user_id':userIdKu,'diamond':jml,'harga':harga*1000,'nominal':nominal,'qris_ke':qrisKe,'metode':metodes[metode]});if(!context.mounted)return;showDialog(context:context,builder:(_)=>AlertDialog(backgroundColor:const Color(0xFF1D1038),title:Text('${fmt(jml)} Berlian',style:const TextStyle(color:Colors.white)),content:Column(mainAxisSize:MainAxisSize.min,children:[Image.asset('assets/images/qris$qrisKe.png',width:230,errorBuilder:(_,__,___)=>const Text('QRIS belum dipasang',style:TextStyle(color:Colors.white70))),const SizedBox(height:12),Text('Scan QRIS di atas, bayar persis
+Rp${fmt(nominal)}',textAlign:TextAlign.center,style:const TextStyle(color:Color(0xFFFFC24B),fontSize:19,fontWeight:FontWeight.bold)),const SizedBox(height:8),const Text('Nominal harus persis sampai angka terakhir, itu kode ID kamu. Diamond masuk setelah admin cocokkan mutasi. Bonus top up pertama +10% otomatis, 1x per akun.',textAlign:TextAlign.center,style:TextStyle(color:Colors.white70))]),actions:[TextButton(onPressed:()=>Navigator.pop(context),child:const Text('Saya Sudah Bayar',style:TextStyle(color:Color(0xFFFFC24B),fontWeight:FontWeight.bold)))]));},child:Container(padding:const EdgeInsets.all(8),decoration:BoxDecoration(color:const Color(0xFF170B33),borderRadius:BorderRadius.circular(14),border:Border.all(color:pilih==i?const Color(0xFFFFC24B):const Color(0xFF5A3D99),width:pilih==i?1.8:1)),child:Column(mainAxisAlignment:MainAxisAlignment.center,children:[
 ClipRRect(borderRadius:BorderRadius.circular(10),child:Image.asset('assets/images/berlian${i+1}.png',width:74,height:52,fit:BoxFit.cover)),
 const SizedBox(height:6),
 FittedBox(child:Text(fmt(jml),style:const TextStyle(color:Colors.white,fontSize:17,fontWeight:FontWeight.bold))),
@@ -971,6 +972,28 @@ const Text('⏳ Menunggu persetujuan admin',style:TextStyle(fontSize:17,fontWeig
 const SizedBox(height:12),
 const Text('Pendaftaran agency kamu sudah masuk.\nKalau sudah disetujui, menu ini berubah jadi Agen Saya dan kamu bisa masuk Kelola Agen.',textAlign:TextAlign.center,style:TextStyle(color:Colors.grey,height:1.5)),
 ]))));
+
+Widget orderTopUpPage(){
+int segar=0;
+return StatefulBuilder(builder:(context,set)=>Scaffold(backgroundColor:const Color(0xFFFFF7FA),
+appBar:AppBar(backgroundColor:const Color(0xFFFFF7FA),elevation:0,iconTheme:const IconThemeData(color:Color(0xFF1A1A2E)),title:const Text('Order Top Up',style:TextStyle(color:Color(0xFF1A1A2E),fontWeight:FontWeight.w900))),
+body:FutureBuilder(key:ValueKey(segar),future:supa('GET','topup_order?status=eq.menunggu&select=*&order=created_at.desc'),builder:(c,snap){
+if(!snap.hasData)return const Center(child:CircularProgressIndicator(color:Color(0xFF9333EA)));
+final daftar=snap.data is List?snap.data as List:[];
+if(daftar.isEmpty)return const Center(child:Text('Tidak ada order menunggu.'));
+return ListView(padding:const EdgeInsets.all(14),children:daftar.map((e)=>Card(color:Colors.white,child:Padding(padding:const EdgeInsets.all(14),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
+Text('Rp${formatRupiah(e['nominal'])}  •  QRIS ${e['qris_ke']}',style:const TextStyle(fontSize:19,fontWeight:FontWeight.w900)),
+const SizedBox(height:4),
+Text('ID ${e['user_id']} • ${formatRupiah(e['diamond'])} Berlian • paket Rp${formatRupiah(e['harga'])}',style:const TextStyle(color:Colors.grey)),
+Text('${e['created_at']}'.substring(0,16).replaceAll('T',' '),style:const TextStyle(color:Colors.grey,fontSize:12)),
+const SizedBox(height:10),
+Row(children:[
+Expanded(child:ElevatedButton(style:ElevatedButton.styleFrom(backgroundColor:Colors.green),onPressed:()async{final r=await supa('POST','rpc/setujui_topup',{'p_order_id':e['id']});if(c.mounted)ScaffoldMessenger.of(c).showSnackBar(SnackBar(content:Text('Hasil: $r')));set(()=>segar++);},child:const Text('Setujui',style:TextStyle(color:Colors.white,fontWeight:FontWeight.bold)))),
+const SizedBox(width:10),
+Expanded(child:ElevatedButton(style:ElevatedButton.styleFrom(backgroundColor:Colors.red),onPressed:()async{final r=await supa('POST','rpc/tolak_topup',{'p_order_id':e['id']});if(c.mounted)ScaffoldMessenger.of(c).showSnackBar(SnackBar(content:Text('Hasil: $r')));set(()=>segar++);},child:const Text('Tolak',style:TextStyle(color:Colors.white,fontWeight:FontWeight.bold)))),
+])])))).toList());
+})));
+}
 Widget panelAdminPage() => Scaffold(
   backgroundColor: const Color(0xFFFFF7FA),
   appBar: AppBar(
@@ -990,6 +1013,14 @@ Widget panelAdminPage() => Scaffold(
         trailing: const Icon(Icons.chevron_right),
         onTap: () => Navigator.push(context,
             MaterialPageRoute(builder: (_) => persetujuanAgencyPage())),
+      )),
+      Card(color: Colors.white, child: ListTile(
+        leading: const Icon(Icons.qr_code_2, color: Color(0xFFFF2E7E)),
+        title: const Text('Order Top Up'),
+        subtitle: const Text('Cocokkan mutasi QRIS, setujui diamond masuk'),
+        trailing: const Icon(Icons.chevron_right),
+        onTap: () => Navigator.push(context,
+            MaterialPageRoute(builder: (_) => orderTopUpPage())),
       )),
       Card(color: Colors.white, child: ListTile(
         leading: const Icon(Icons.verified_user, color: Color(0xFF16A34A)),
