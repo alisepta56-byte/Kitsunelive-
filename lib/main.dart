@@ -54,7 +54,7 @@ int levelKu=42;
 int expKu=0;
 int kacangKu=1000;
 Map? agencyKu;
-bool sayaAdmin=false;
+bool sayaAdmin=false;bool sayaHost=false;String statusHostKu='';
 int kacangHariIniKu=0;
 bool hpRoot=false;
 bool hpEmulator=false;
@@ -757,6 +757,19 @@ Future<void> muatId() async {
     });
   }
 
+  final authIdHost = Supabase.instance.client.auth.currentUser?.id;
+  if (authIdHost != null) {
+    final vh = await supa('GET',
+        'verifikasi_host?auth_id=eq.$authIdHost&select=status&order=created_at.desc&limit=1');
+    if (mounted) {
+      setState(() {
+        statusHostKu = (vh is List && vh.isNotEmpty)
+            ? (vh[0]['status'] ?? '').toString() : '';
+        sayaHost = sayaAdmin || statusHostKu == 'disetujui';
+      });
+    }
+  }
+
   final penggemar = await supa(
     'GET',
     'follow_user?diikuti=eq.$id&select=pengikut',
@@ -1386,9 +1399,8 @@ profilItem(context,Icons.workspace_premium,'Level','Lv.$levelKu'),
 profilItem(context,Icons.chair,'Dekorku','Tema: Api Ungu'),
 profilItem(context,Icons.groups,'Agen Saya','Agensi Nine Tails 30%'),
 
-profilItem(context,Icons.mic,'Pusat Host','Lihat Statistik'),
+if(sayaHost)profilItem(context,Icons.mic,'Pusat Host','Lihat Statistik'),if(!sayaHost)profilItem(context,Icons.verified_user,'Verifikasi',statusHostKu=='menunggu'?'Menunggu persetujuan':'Daftar jadi Host'),
 profilItem(context,Icons.help,'Bantuan',''),
-profilItem(context,Icons.verified_user,'Verifikasi',''),
 profilItem(context,Icons.settings,'Pengaturan',''),
 profilItem(context,Icons.language,'Bahasa','Indonesia'),
 profilItem(context,Icons.notifications,'Notifikasi',''),
@@ -1404,7 +1416,7 @@ final pages=[homePage(),jelajahPage(),homePage(),pesanPage(),profilePage(context
 return Scaffold(body:AnimatedSwitcher(duration:const Duration(milliseconds:350),transitionBuilder:(c,a)=>FadeTransition(opacity:a,child:SlideTransition(position:Tween(begin:const Offset(0,0.04),end:Offset.zero).animate(a),child:c)),child:KeyedSubtree(key:ValueKey(tab),child:pages[tab])),bottomNavigationBar:BottomNavigationBar(showSelectedLabels:false,showUnselectedLabels:false,iconSize:24,
 currentIndex:tab,type:BottomNavigationBarType.fixed,backgroundColor:Colors.white,
 selectedItemColor:const Color(0xFFFF2E7E),unselectedItemColor:const Color(0xFF9A9AB0),
-onTap:(i){if(i==2){Navigator.push(context,MaterialPageRoute(builder:(_)=>PersiapanPage(onMulai:(cover,judul,efek){efekSaya=efek;Navigator.pop(context);bukaRoom(Host('Host$userIdKu',0,judul,cover:cover,ownerId:userIdKu),true);})));}else{setState(()=>tab=i);}},
+onTap:(i){if(i==2&&!sayaHost){Navigator.push(context,MaterialPageRoute(builder:(_)=>const DaftarHostPage()));}else if(i==2){Navigator.push(context,MaterialPageRoute(builder:(_)=>PersiapanPage(onMulai:(cover,judul,efek){efekSaya=efek;Navigator.pop(context);bukaRoom(Host('Host$userIdKu',0,judul,cover:cover,ownerId:userIdKu),true);})));}else{setState(()=>tab=i);}},
 items:const[
 BottomNavigationBarItem(icon:Icon(Icons.home),label:'Home'),
 BottomNavigationBarItem(icon:Icon(Icons.explore),label:'Jelajah'),
