@@ -1212,7 +1212,7 @@ Widget daftarAgencyPage(){
   body:ListView(padding:const EdgeInsets.all(20),children:[
     const Text('🤝 Daftar Jadi Agency',style:TextStyle(fontSize:17,fontWeight:FontWeight.w900)),
     const SizedBox(height:8),
-    const Text('Rekrut host, bantu mereka live, dapat komisi 12% dari poin host kamu.',style:TextStyle(color:Colors.grey)),
+    const Text('Rekrut host, bantu mereka live, dapat komisi 4% sampai 12% dari poin host kamu, tergantung total poin host 7 hari terakhir.',style:TextStyle(color:Colors.grey)),
     const SizedBox(height:28),
     Center(child:InkWell(onTap:()async{
       if(!await izinFoto(context))return;final x=await ImagePicker().pickImage(source:ImageSource.gallery,imageQuality:80);
@@ -1232,7 +1232,7 @@ Widget daftarAgencyPage(){
       else if(nomor.length<9||nomor.length>15)salah='Nomor WhatsApp tidak valid.';
       if(salah!=null){ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text(salah)));return;}
       set(()=>proses=true);
-      final r=await supa('POST','agency',{'user_id':userIdKu,'nama':nama.text.trim(),'whatsapp':nomor,'logo':logoUrl,'status':'menunggu','komisi':12});
+      final r=await supa('POST','agency',{'user_id':userIdKu,'nama':nama.text.trim(),'whatsapp':nomor,'logo':logoUrl,'status':'menunggu','komisi':4});
       if(r is List&&r.isNotEmpty){agencyKu=r[0];
         if(context.mounted)Navigator.pushReplacement(context,MaterialPageRoute(builder:(_)=>statusAgencyPage()));
       }else{set(()=>proses=false);
@@ -1302,7 +1302,7 @@ Widget subAgencyPage(String judul)=>Scaffold(backgroundColor:const Color(0xFFFFF
         },child:Text(judul,style:const TextStyle(color:Colors.white,fontWeight:FontWeight.bold)))),
       ]));
     }
-    return Center(child:Padding(padding:const EdgeInsets.all(24),child:Text(judul=='Agen Saya'?'Agency kamu: ${agencyKu?['nama']}\nKomisi ${agencyKu?['komisi']??12}%\nWhatsApp ${agencyKu?['whatsapp']}':judul=='Perdagangan Berlian'?'Diamond diisi manual oleh admin lewat server.\nHubungi admin lewat WhatsApp agency kamu.':'Hadiah buat host agency akan muncul di sini.',textAlign:TextAlign.center,style:const TextStyle(fontSize:16,height:1.5))));
+    return Center(child:Padding(padding:const EdgeInsets.all(24),child:Text(judul=='Agen Saya'?'Agency kamu: ${agencyKu?['nama']}\nKomisi saat ini ${agencyKu?['tier_persen']??4}% (naik sampai 12%)\nWhatsApp ${agencyKu?['whatsapp']}':judul=='Perdagangan Berlian'?'Diamond diisi manual oleh admin lewat server.\nHubungi admin lewat WhatsApp agency kamu.':'Hadiah buat host agency akan muncul di sini.',textAlign:TextAlign.center,style:const TextStyle(fontSize:16,height:1.5))));
   }));
 Widget poinPage()=>Scaffold(appBar:AppBar(title:const Text('Poin')),body:ListView(padding:const EdgeInsets.all(16),children:[
 const Text('Saldo Poin'),
@@ -1358,7 +1358,7 @@ profilBanner(context,'assets/kitsune_banner.jpg','VIP','KITSUNE VIP','Nikmati fi
 const SizedBox(height:12),
 Row(children:[Expanded(child:profilSaldo(Icons.diamond,'Berlian','$diamond',topUp)),const SizedBox(width:10),Expanded(child:profilSaldo(Icons.monetization_on,'Poin',formatRupiah(saldoPoin),()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>poinPage()))))]),
 const SizedBox(height:12),
-profilBanner(context,'assets/kitsune_agency.jpg','REKRUT AGENSI','','Ajak host favoritmu & raih komisi hingga 30%','Gabung Sekarang',()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>halamanFitur('Rekrut Host')))),
+profilBanner(context,'assets/kitsune_agency.jpg','REKRUT AGENSI','','Ajak host favoritmu & raih komisi hingga 12%','Gabung Sekarang',()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>halamanFitur('Rekrut Host')))),
 const SizedBox(height:12),
 InkWell(onTap:()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>halamanFitur('Rekrut Host'))),child:Container(padding:const EdgeInsets.all(16),decoration:BoxDecoration(borderRadius:BorderRadius.circular(16),gradient:const LinearGradient(colors:[Color(0xFFFF4081),Color(0xFFFF7A18)])),child:const Row(children:[
 Expanded(child:Text('🎙️ Rekrut Host\nLive dan dapatkan penghasilan',style:TextStyle(fontWeight:FontWeight.bold))),Icon(Icons.arrow_forward_ios)]))),
@@ -1398,7 +1398,7 @@ const SizedBox(height:12),
 Container(decoration:profilBox(),child:Column(children:[
 profilItem(context,Icons.workspace_premium,'Level','Lv.$levelKu'),
 profilItem(context,Icons.chair,'Dekorku','Tema: Api Ungu'),
-profilItem(context,Icons.groups,'Agen Saya','Agensi Nine Tails 30%'),
+profilItem(context,Icons.groups,'Agen Saya','Komisi 4% sampai 12%'),
 
 if(sayaHost)profilItem(context,Icons.mic,'Pusat Host','Lihat Statistik'),if(!sayaHost)profilItem(context,Icons.verified_user,'Verifikasi',statusHostKu=='menunggu'?'Menunggu persetujuan':'Daftar jadi Host'),
 profilItem(context,Icons.help,'Bantuan',''),
