@@ -532,7 +532,7 @@ class Host{
     this.isTestRoom=false,
   });
 }
-int efekSaya=0;
+int efekSaya=0;double beautyHalus=.95,beautyCerah=.8,beautyMerah=.3;
 const List<List<double>> efekMatriks=[
 [1.0,0,0,0,0,0,1.0,0,0,0,0,0,1.0,0,0,0,0,0,1.0,0],
 [1.18,0,0,0,32.0,0,1.18,0,0,32.0,0,0,1.18,0,32.0,0,0,0,1.0,0],
@@ -1458,7 +1458,7 @@ RealtimeChannel? _giftChannel;
 String _giftSenderName='Kamu';
 final chat=<String>['Halo kak!','Suaranya jelas','Gift meluncur'];
 final input=TextEditingController();
-RtcEngine? engine;bool joined=false;int? remoteUid;bool micOn=true;double bHalus=0.5;double bCerah=0.5;double bMerah=0.1;lk.Room? lkRoom;lk.VideoTrack? lkTrack;lk.EventsListener<lk.RoomEvent>? lkListener;
+RtcEngine? engine;bool joined=false;int? remoteUid;bool micOn=true;double bHalus=beautyHalus;double bCerah=beautyCerah;double bMerah=beautyMerah;lk.Room? lkRoom;lk.VideoTrack? lkTrack;lk.EventsListener<lk.RoomEvent>? lkListener;
 String status='Menyambungkan v2 ke Agora...';String? masukBanner;int tabChat=0;
 List<String> get chatTampil=>chat.where((e)=>tabChat==0||(tabChat==1?!e.contains(': '):e.contains(': '))).toList();Timer? timerMasuk;
 @override void initState(){super.initState();if(!widget.host.isTestRoom){if(pakaiLiveKit)initLiveKit();else initAgora();}else status='ROOM TES GIFT';mulaiHadir();_sambungRealtimeGift();muatChat();Timer.periodic(const Duration(seconds:5),(_){if(mounted)muatChat();});}
@@ -1676,7 +1676,7 @@ Widget kotak(IconData i,String l,VoidCallback f)=>GestureDetector(onTap:f,child:
 Container(width:64,height:64,decoration:BoxDecoration(color:Colors.white12,borderRadius:BorderRadius.circular(18)),
 child:Icon(i,color:Colors.white,size:30)),
 const SizedBox(height:6),Text(l,style:const TextStyle(color:Colors.white,fontSize:12))]));
-Widget sliderBeauty(String label,double nilai,ValueChanged<double> onUbah)=>Row(children:[SizedBox(width:90,child:Text(label,style:const TextStyle(color:Colors.white))),Expanded(child:Slider(value:nilai,min:0,max:1,activeColor:const Color(0xFFEC407A),onChanged:onUbah)),SizedBox(width:32,child:Text('${(nilai*100).round()}',style:const TextStyle(color:Colors.white)))]);Future<void> terapkanBeauty(RtcEngine e)async{try{await e.setBeautyEffectOptions(enabled:true,options:BeautyOptions(lighteningLevel:bCerah,smoothnessLevel:bHalus,rednessLevel:bMerah,sharpnessLevel:0.3));}catch(_){}}void menuBeauty(){showModalBottomSheet(context:context,backgroundColor:const Color(0xFF1B1B22),
+Widget sliderBeauty(String label,double nilai,ValueChanged<double> onUbah)=>Row(children:[SizedBox(width:90,child:Text(label,style:const TextStyle(color:Colors.white))),Expanded(child:Slider(value:nilai,min:0,max:1,activeColor:const Color(0xFFEC407A),onChanged:onUbah)),SizedBox(width:32,child:Text('${(nilai*100).round()}',style:const TextStyle(color:Colors.white)))]);Future<void> terapkanBeauty(RtcEngine e)async{try{await e.setBeautyEffectOptions(enabled:true,options:BeautyOptions(lighteningLevel:bCerah,smoothnessLevel:bHalus,rednessLevel:bMerah,sharpnessLevel:0.1));}catch(_){}}void menuBeauty(){showModalBottomSheet(context:context,backgroundColor:const Color(0xFF1B1B22),
 builder:(c)=>StatefulBuilder(builder:(c,setSheet)=>Padding(padding:const EdgeInsets.all(20),
 child:Column(mainAxisSize:MainAxisSize.min,children:[
 sliderBeauty('Kehalusan',bHalus,(v){setSheet(()=>bHalus=v);if(engine!=null)terapkanBeauty(engine!);}),
@@ -2207,7 +2207,7 @@ Future<void> muat() async{final p=await SharedPreferences.getInstance();namaProf
 Future<void> simpan() async{if(namaC.text.trim().isEmpty)return;final p=await SharedPreferences.getInstance();await p.setString('nama',namaC.text.trim());await p.setString('bio',bioC.text.trim());namaProfil.value=namaC.text.trim();bioProfil=bioC.text.trim();supa('PATCH','saldo?id=eq.$userIdKu',{'nama':namaProfil.value,'bio':bioProfil});if(mounted){ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('Profil tersimpan')));Navigator.pop(context);}}
 @override Widget build(BuildContext context)=>Scaffold(appBar:AppBar(title:const Text('Edit Profil')),body:Padding(padding:const EdgeInsets.all(16),child:Column(children:[InkWell(onTap:()=>gantiFotoProfil(context),child:ValueListenableBuilder<String>(valueListenable:fotoProfil,builder:(_,f,__)=>CircleAvatar(radius:42,backgroundColor:Color(0xFFFFE3EE),backgroundImage:f.isEmpty?null:NetworkImage(f),child:f.isEmpty?Text('🦊',style:TextStyle(fontSize:40)):null))),const SizedBox(height:24),TextField(controller:namaC,decoration:const InputDecoration(labelText:'Nama',border:OutlineInputBorder())),const SizedBox(height:16),TextField(controller:bioC,maxLines:3,decoration:const InputDecoration(labelText:'Bio',border:OutlineInputBorder())),const SizedBox(height:24),SizedBox(width:double.infinity,child:ElevatedButton(onPressed:simpan,child:const Text('Simpan')))])));
 }
-double bHalus=.95,bCerah=.5,bMerah=.3;
+double bHalus=beautyHalus,bCerah=beautyCerah,bMerah=beautyMerah;
 Future<void> terapkanBeauty(RtcEngine e)async{try{await e.setBeautyEffectOptions(enabled:true,options:BeautyOptions(lighteningContrastLevel:LighteningContrastLevel.lighteningContrastHigh,lighteningLevel:bCerah,smoothnessLevel:bHalus,rednessLevel:bMerah,sharpnessLevel:0.6));}catch(_){}}
 Widget sliderBeauty(String l,double v,ValueChanged<double> f)=>Row(children:[SizedBox(width:95,child:Text(l,style:const TextStyle(color:Colors.white))),Expanded(child:Slider(value:v,activeColor:const Color(0xFFFF2E63),onChanged:f))]);
 class PersiapanPage extends StatefulWidget{
@@ -2227,10 +2227,10 @@ await prev!.initialize(const RtcEngineContext(appId:agoraAppId,channelProfile:Ch
 await prev!.enableVideo();pilihEfek(efek);
 await prev!.startPreview();pilihEfek(efek);
 if(mounted)setState(()=>prevSiap=true);}
-void pilihEfek(int i){setState((){efek=i;bHalus=preset[i][0];bCerah=preset[i][1];bMerah=preset[i][2];});
+void pilihEfek(int i){setState((){efek=i;bHalus=preset[i][0];bCerah=preset[i][1];bMerah=preset[i][2];beautyHalus=bHalus;beautyCerah=bCerah;beautyMerah=bMerah;});
 if(prev!=null)terapkanBeauty(prev!);}
 void atur(int idx,double v){setState((){preset[efek][idx]=v;
-bHalus=preset[efek][0];bCerah=preset[efek][1];bMerah=preset[efek][2];});
+bHalus=preset[efek][0];bCerah=preset[efek][1];bMerah=preset[efek][2];beautyHalus=bHalus;beautyCerah=bCerah;beautyMerah=bMerah;});
 if(prev!=null)terapkanBeauty(prev!);}
 @override void dispose(){prev?.stopPreview();prev?.release();judul.dispose();super.dispose();}
 Future<void> pilihCover()async{
