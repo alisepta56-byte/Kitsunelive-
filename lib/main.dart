@@ -55,7 +55,7 @@ bool sayaAdmin=false;
 int kacangHariIniKu=0;
 bool hpRoot=false;
 bool hpEmulator=false;
-const versiApp=136;
+const versiApp=137;
 const supaUrl='https://dxgccarbzmnrldtkpyoe.supabase.co';
 const supaKey='sb_publishable_zPidsMExl837ql8wuf3GVQ_ro21R_iQ';
 String? liveIdAktif;int hbCountKu=0;
@@ -613,7 +613,7 @@ Future<void> muatHosts()async{
     }).toList());
   }
 }
-Future<void> cekUpdate()async{var r=await supa('GET','update_app?id=eq.1&select=versi,pesan,link');if(r is List&&r.isNotEmpty&&mounted&&(r[0]['versi'] as int)>versiApp){showDialog(context:context,builder:(_)=>AlertDialog(title:const Text('🔔 Update Tersedia'),content:Text('${r[0]['pesan']}\n\nVersi baru: ${r[0]['versi']}\nLink download:\n${r[0]['link']}'),actions:[TextButton(onPressed:()=>Navigator.pop(context),child:const Text('Nanti')),ElevatedButton(onPressed:()async{final u=Uri.tryParse('${r[0]['link']}');Navigator.pop(context);if(u!=null)await launchUrl(u,mode:LaunchMode.externalApplication);},child:const Text('Download'))]));}}
+Future<void> cekUpdate()async{var r=await supa('GET','update_app?id=eq.1&select=versi,pesan,link');if(r is List&&r.isNotEmpty&&mounted&&(r[0]['versi'] as int)>versiApp){final pesan='${r[0]['pesan']}';final versi=r[0]['versi'];final link='${r[0]['link']}';showDialog(context:context,builder:(ctx)=>Dialog(shape:RoundedRectangleBorder(borderRadius:BorderRadius.circular(24)),clipBehavior:Clip.antiAlias,child:Column(mainAxisSize:MainAxisSize.min,children:[Stack(children:[Image.asset('assets/images/popup_update.webp',height:170,width:double.infinity,fit:BoxFit.cover,errorBuilder:(_,__,___)=>const SizedBox(height:170)),Positioned(top:6,right:6,child:GestureDetector(onTap:()=>Navigator.pop(ctx),child:Container(padding:const EdgeInsets.all(4),decoration:const BoxDecoration(color:Colors.black38,shape:BoxShape.circle),child:const Icon(Icons.close,color:Colors.white,size:20))))]),Padding(padding:const EdgeInsets.fromLTRB(20,16,20,20),child:Column(children:[const Text('Pembaruan Tersedia',style:TextStyle(fontSize:22,fontWeight:FontWeight.w900,color:Color(0xFF6A1B9A))),const SizedBox(height:8),Text(pesan,textAlign:TextAlign.center,style:const TextStyle(color:Colors.black54)),const SizedBox(height:8),Text('Versi baru: $versi',style:const TextStyle(fontWeight:FontWeight.bold,color:Color(0xFFFF8F00))),const SizedBox(height:18),GestureDetector(onTap:()async{final u=Uri.tryParse(link);Navigator.pop(ctx);if(u!=null)await launchUrl(u,mode:LaunchMode.externalApplication);},child:Container(width:double.infinity,padding:const EdgeInsets.symmetric(vertical:14),decoration:BoxDecoration(gradient:const LinearGradient(colors:[Color(0xFF8E24AA),Color(0xFFEC407A)]),borderRadius:BorderRadius.circular(28)),child:const Text('Perbarui Sekarang',textAlign:TextAlign.center,style:TextStyle(color:Colors.white,fontSize:17,fontWeight:FontWeight.w900)))),TextButton(onPressed:()=>Navigator.pop(ctx),child:const Text('Nanti saja',style:TextStyle(color:Colors.grey)))]))])));}}
 Future<void> cekKeamanan()async{
   const jalurRoot=['/system/bin/su','/system/xbin/su','/sbin/su','/system/su','/data/local/xbin/su','/data/local/bin/su','/data/local/su','/system/app/Superuser.apk','/system/app/SuperSU.apk','/sbin/.magisk','/data/adb/magisk','/data/adb/modules'];
   for(final j in jalurRoot){try{if(await File(j).exists()||await Directory(j).exists())hpRoot=true;}catch(_){}}
