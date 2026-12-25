@@ -23,6 +23,7 @@ import 'package:path_provider/path_provider.dart';
 import 'package:open_filex/open_filex.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:device_info_plus/device_info_plus.dart';
 import 'fitur_panel.dart';
 bool pakaiLiveKit=true;
 const agoraAppId='bc0cc1f5c7a9486894f7b100416d5c8f';
@@ -58,6 +59,8 @@ bool sayaAdmin=false;bool sayaHost=false;String statusHostKu='';
 int kacangHariIniKu=0;
 bool hpRoot=false;
 bool hpEmulator=false;
+String? perangkatIdKu;
+Future<String?> ambilPerangkatId()async{if(perangkatIdKu!=null)return perangkatIdKu;try{final info=await DeviceInfoPlugin().androidInfo;perangkatIdKu=info.id;}catch(_){}return perangkatIdKu;}
 const versiApp=101;
 const supaUrl='https://dxgccarbzmnrldtkpyoe.supabase.co';
 const supaKey='sb_publishable_zPidsMExl837ql8wuf3GVQ_ro21R_iQ';
@@ -683,7 +686,8 @@ Future<void> muatId() async {
       'diamond': 0,
       'is_bot': false,
       'nama': nm,
-    });
+    'perangkat_id': await ambilPerangkatId(),
+});
 
     // Baca ulang agar ID berasal dari database.
     rows = await supa(
@@ -706,7 +710,7 @@ Future<void> muatId() async {
   }
 
   // Simpan ID yang benar-benar berasal dari database.
-  await prefs.setInt('user_id', id);
+  await prefs.setInt('user_id', id);if(akun['perangkat_id']==null){final pid=await ambilPerangkatId();if(pid!=null)await supa('PATCH','saldo?id=eq.$id',{'perangkat_id':pid});}
   await prefs.remove('id_khusus');
 
   if (nm.isNotEmpty) {
