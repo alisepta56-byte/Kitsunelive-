@@ -19,7 +19,7 @@ dependencies:
   supabase_flutter: ^2.8.0
   google_sign_in: ^6.2.1
   video_player: ^2.14.1
-  livekit_client: ^2.3.4
+  livekit_client: 2.3.4
 flutter:
   uses-material-design: true
   assets:
