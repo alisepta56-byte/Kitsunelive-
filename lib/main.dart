@@ -2059,15 +2059,14 @@ const Align(alignment:Alignment.centerLeft,child:Text('Rank Host/menit',style:Te
 
 ])),
 ])),
-if(luckyBanner!=null)Positioned(top:210,left:8,right:16,child:Container(padding:const EdgeInsets.symmetric(horizontal:14,vertical:8),decoration:BoxDecoration(gradient:const LinearGradient(colors:[Color(0xFFFFB300),Color(0xFFFF8F00)]),borderRadius:BorderRadius.circular(18),border:Border.all(color:Colors.white,width:2)),child:Row(children:[
+if(luckyBanner!=null)const Positioned.fill(child:IgnorePointer(child:_Kitsunebi())),if(luckyBanner!=null)Positioned(top:210,left:8,right:16,child:_BannerRubah(child:Container(padding:const EdgeInsets.symmetric(horizontal:14,vertical:8),decoration:BoxDecoration(gradient:const LinearGradient(colors:[Color(0xFFFFB300),Color(0xFFFF8F00)]),borderRadius:BorderRadius.circular(18),border:Border.all(color:Colors.white,width:2)),child:Row(children:[
 CircleAvatar(radius:20,backgroundColor:Colors.purple,backgroundImage:fotoProfil.value.isNotEmpty?NetworkImage(fotoProfil.value):null,child:fotoProfil.value.isEmpty?const Icon(Icons.person,color:Colors.white):null),
 const SizedBox(width:8),
-Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,mainAxisSize:MainAxisSize.min,children:[Text(namaProfil.value,maxLines:1,overflow:TextOverflow.ellipsis,style:const TextStyle(color:Colors.brown,fontWeight:FontWeight.w900)),Text('Mendapat $luckyWin',maxLines:1,softWrap:false,style:const TextStyle(color:Colors.brown,fontSize:12,fontWeight:FontWeight.bold))])),
+Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,mainAxisSize:MainAxisSize.min,children:[Text(namaProfil.value,maxLines:1,overflow:TextOverflow.ellipsis,style:const TextStyle(color:Colors.brown,fontWeight:FontWeight.w900)),TweenAnimationBuilder<int>(key:ValueKey(luckyWin),tween:IntTween(begin:(luckyWin*0.7).round(),end:luckyWin),duration:const Duration(milliseconds:600),curve:Curves.easeOut,builder:(_,v,__)=>Text('Mendapat $v',maxLines:1,softWrap:false,style:const TextStyle(color:Colors.brown,fontSize:12,fontWeight:FontWeight.bold)))])),
 const Text('WIN',style:TextStyle(color:Colors.red,fontWeight:FontWeight.w900,fontSize:18)),
 const SizedBox(width:8),
 Text('x$luckyCombo',style:const TextStyle(color:Colors.white,fontWeight:FontWeight.w900,fontSize:24,fontStyle:FontStyle.italic,shadows:[Shadow(color:Colors.black,blurRadius:6)])),
-]))),
-if(giftAnim!=null&&luckyBanner==null)Positioned(left:40,top:270,child:Container(padding:const EdgeInsets.symmetric(horizontal:10,vertical:6),decoration:BoxDecoration(color:Colors.black54,borderRadius:BorderRadius.circular(24),border:Border.all(color:const Color(0xFFFFC24B))),child:Row(mainAxisSize:MainAxisSize.min,children:[
+])))),if(giftAnim!=null&&luckyBanner==null)Positioned(left:40,top:270,child:Container(padding:const EdgeInsets.symmetric(horizontal:10,vertical:6),decoration:BoxDecoration(color:Colors.black54,borderRadius:BorderRadius.circular(24),border:Border.all(color:const Color(0xFFFFC24B))),child:Row(mainAxisSize:MainAxisSize.min,children:[
 const CircleAvatar(radius:18,backgroundColor:Colors.purple,child:Icon(Icons.person,color:Colors.white,size:20)),
 const SizedBox(width:8),
 Column(crossAxisAlignment:CrossAxisAlignment.start,mainAxisSize:MainAxisSize.min,children:[Text(_giftSenderName,style:const TextStyle(color:Colors.white,fontWeight:FontWeight.bold,fontSize:14)),const Text('Dikirim ke host',style:TextStyle(color:Colors.white70,fontSize:11))]),
@@ -2092,6 +2091,81 @@ if(giftAnim!=null&&giftAnim!.contains('Kitsune '))const Positioned.fill(child:Ig
 ]));}
 
 }
+
+class _BannerRubah extends StatefulWidget {
+  final Widget child;
+  const _BannerRubah({required this.child});
+  @override State<_BannerRubah> createState() => _BannerRubahState();
+}
+class _BannerRubahState extends State<_BannerRubah>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController c = AnimationController(
+      vsync: this, duration: const Duration(milliseconds: 900))
+    ..repeat(reverse: true);
+  @override void dispose() { c.dispose(); super.dispose(); }
+  @override Widget build(BuildContext context) {
+    return AnimatedBuilder(
+      animation: c,
+      builder: (_, __) {
+        final t = c.value;
+        return Stack(clipBehavior: Clip.none, children: [
+          Transform.scale(scale: 1 + 0.03 * t, child: widget.child),
+          Positioned(right: -4, top: -38 - 6 * t,
+            child: Transform.rotate(angle: -0.08 + 0.16 * t,
+              child: Image.asset('assets/images/lucky_rubah.webp',
+                  height: 62, fit: BoxFit.contain,
+                  errorBuilder: (_, __, ___) => const SizedBox()))),
+          Positioned(left: -6, top: -20 - 10 * t,
+            child: Opacity(opacity: 0.55 + 0.45 * t,
+              child: Image.asset('assets/images/gift_bola_api.webp',
+                  height: 34, fit: BoxFit.contain,
+                  errorBuilder: (_, __, ___) => const SizedBox()))),
+        ]);
+      },
+    );
+  }
+}
+class _Kitsunebi extends StatefulWidget {
+  const _Kitsunebi();
+  @override State<_Kitsunebi> createState() => _KitsunebiState();
+}
+class _KitsunebiState extends State<_Kitsunebi>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController c = AnimationController(
+      vsync: this, duration: const Duration(seconds: 3))..repeat();
+  @override void dispose() { c.dispose(); super.dispose(); }
+  @override Widget build(BuildContext context) {
+    return LayoutBuilder(builder: (_, box) {
+      return AnimatedBuilder(
+        animation: c,
+        builder: (_, __) {
+          final items = <Widget>[];
+          for (var i = 0; i < 16; i++) {
+            final pr = (c.value + i / 16) % 1.0;
+            final x = (i * 73 % 100) / 100 * box.maxWidth;
+            final api = i.isEven;
+            items.add(Positioned(
+              left: x + 18 * (pr - 0.5) * (api ? 1 : -1),
+              top: api ? 470 - 260 * pr : 170 + 300 * pr,
+              child: Opacity(
+                opacity: (1 - (pr - 0.5).abs() * 2).clamp(0.0, 1.0),
+                child: Transform.rotate(angle: pr * 6.28,
+                  child: Image.asset(
+                    api ? 'assets/images/gift_bola_api.webp'
+                        : 'assets/images/gift_sakura.webp',
+                    width: api ? 26 : 30, height: api ? 26 : 30,
+                    fit: BoxFit.contain,
+                    errorBuilder: (_, __, ___) => const SizedBox())),
+              ),
+            ));
+          }
+          return Stack(children: items);
+        },
+      );
+    });
+  }
+}
+
 class EditProfilPage extends StatefulWidget{const EditProfilPage({super.key});@override State<EditProfilPage> createState()=>_EditProfilPageState();}
 class _EditProfilPageState extends State<EditProfilPage>{
 final namaC=TextEditingController();final bioC=TextEditingController();
