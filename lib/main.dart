@@ -845,7 +845,7 @@ SizedBox(height:36,child:ListView(scrollDirection:Axis.horizontal,padding:const 
 Padding(padding:const EdgeInsets.only(top:6),child:BannerGeser(onTap:()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>const DaftarHostPage())))),
 Expanded(child:hosts.isEmpty?const Center(child:Text('Belum ada host live.\nJadilah yang pertama, tekan GO LIVE 🦊',textAlign:TextAlign.center,style:TextStyle(fontSize:16,color:Color(0xFF555770)))):GridView.builder(
 padding:const EdgeInsets.all(12),
-gridDelegate:const SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount:2,childAspectRatio:0.78,crossAxisSpacing:12,mainAxisSpacing:12),
+gridDelegate:const SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount:2,childAspectRatio:0.92,crossAxisSpacing:12,mainAxisSpacing:12),
 itemCount:hosts.length,
 itemBuilder:(_,i){
 final h=hosts[i];
@@ -1669,14 +1669,12 @@ void jadwalGift(String nama,[int detik=8]){giftTimer?.cancel();giftTimer=Timer(D
 String gambarGift(String n){if(n=='Lucky Lonceng')return 'assets/images/lucky_lonceng.webp';if(n=='Lucky Lentera')return 'assets/images/lucky_lentera.webp';if(n=='Lucky Kipas')return 'assets/images/lucky_kipas.webp';if(n=='Lucky Bola Api')return 'assets/images/lucky_bola_api.webp';if(n=='Lucky Cincin')return 'assets/images/lucky_cincin.webp';if(n=='Lucky Tas')return 'assets/images/lucky_tas.webp';if(n=='Lucky Keranjang')return 'assets/images/lucky_keranjang.webp';if(n=='Lucky Rubah')return 'assets/images/lucky_rubah.webp';if(n=='Kitsune Lentera')return 'assets/images/gift_lentera.webp';if(n=='Kitsune Bola Api')return 'assets/images/gift_bola_api.webp';if(n=='Kitsune Sakura')return 'assets/images/gift_sakura.webp';if(n=='Kitsune Bulan')return 'assets/images/gift_bulan.webp';if(n=='Kitsune Torii')return 'assets/images/gift_torii.webp';if(n=='Kitsune Berlian')return 'assets/images/gift_berlian.webp';return 'assets/gift/'+n.split(' ')[0].toLowerCase().replaceAll('kitsune','istana')+'.png';}
 void mulaiCombo(){comboTimer?.cancel();comboSisa=15;comboSisaVN.value=15;comboTimer=Timer.periodic(const Duration(milliseconds:100),(_){if(!mounted){comboTimer?.cancel();return;}comboSisa-=0.1;comboSisaVN.value=comboSisa;if(comboSisa<=0){comboTimer?.cancel();setState(()=>comboGift=null);}});}
 void panelGift(){
-int tabGift=0;
+int tabGift=1;
 final semua=[['✦','Lucky Lonceng',10,'Lucky',1],['✦','Lucky Lentera',30,'Lucky',1],['✦','Lucky Kipas',50,'Lucky',1],['✦','Lucky Bola Api',100,'Lucky',1],['✦','Lucky Cincin',300,'Lucky',1],['✦','Lucky Tas',500,'Lucky',1],['✦','Lucky Keranjang',1000,'Lucky',1],['✦','Lucky Rubah',3000,'Lucky',1],['🌹','Mawar',100,'Event',0],['🚗','Mobil',1000,'Seru',2],['🦊','Kitsune',9600,'Vibe',2],['🎁','Kotak',500,'Event',0],['❤️','Hati',50,'',0],['⭐','Bintang',200,'',0],['👑','Mahkota',5000,'Seru',2],['💎','Berlian',10000,'Vibe',2],['🎂','Kue',2000,'Event',0],['✦','Kitsune Lentera',30000,'Vibe',2],['✦','Kitsune Bola Api',30000,'Vibe',2],['✦','Kitsune Sakura',50000,'Vibe',2],['✦','Kitsune Bulan',50000,'Vibe',2],['✦','Kitsune Torii',100000,'Vibe',2],['✦','Kitsune Berlian',100000,'Vibe',2],];
 showModalBottomSheet(context:context,isScrollControlled:true,backgroundColor:Colors.transparent,builder:(c)=>StatefulBuilder(builder:(c,set){
 final tampil=semua.where((g)=>tabGift==0||g[4]==tabGift).toList();
 return Container(decoration:const BoxDecoration(gradient:LinearGradient(begin:Alignment.topCenter,end:Alignment.bottomCenter,colors:[Color(0xFF3B145E),Color(0xFF171021)]),borderRadius:BorderRadius.vertical(top:Radius.circular(26))),padding:const EdgeInsets.fromLTRB(16,14,16,20),child:Column(mainAxisSize:MainAxisSize.min,children:[
 Container(width:44,height:4,decoration:BoxDecoration(color:Colors.white30,borderRadius:BorderRadius.circular(4))),const SizedBox(height:12),
-ClipRRect(borderRadius:BorderRadius.circular(18),child:SizedBox(height:112,width:double.infinity,child:Stack(fit:StackFit.expand,children:[Image.asset('assets/kitsune_banner.jpg',fit:BoxFit.cover),DecoratedBox(decoration:BoxDecoration(gradient:LinearGradient(begin:Alignment.centerLeft,end:Alignment.centerRight,colors:[Color(0xEE1B092E),Color(0x552B0D48),Colors.transparent]))),Padding(padding:const EdgeInsets.symmetric(horizontal:16,vertical:12),child:Row(children:[ClipOval(child:Image.asset('assets/kitsune_avatar.jpg',width:62,height:62,fit:BoxFit.cover)),const SizedBox(width:12),const Expanded(child:Column(mainAxisAlignment:MainAxisAlignment.center,crossAxisAlignment:CrossAxisAlignment.start,children:[Text('KITSUNE LIVE',style:TextStyle(color:Colors.white,fontSize:20,fontWeight:FontWeight.w900,letterSpacing:1.2,shadows:[Shadow(color:Colors.purpleAccent,blurRadius:12)])),Text('Gift with the spirit of nine tails',style:TextStyle(color:Color(0xFFFFDCA8),fontSize:11,fontWeight:FontWeight.w600))]))]))]))),const SizedBox(height:12),
-Container(padding:const EdgeInsets.symmetric(horizontal:12,vertical:10),decoration:BoxDecoration(color:Colors.white10,borderRadius:BorderRadius.circular(16)),child:Row(children:[const Text('🏅',style:TextStyle(fontSize:26)),const SizedBox(width:8),Text('Lv. $levelUser',style:const TextStyle(color:Colors.white,fontSize:17,fontWeight:FontWeight.bold)),const SizedBox(width:8),Expanded(child:ClipRRect(borderRadius:BorderRadius.circular(8),child:LinearProgressIndicator(value:(expUser/(levelUser*100)).clamp(0.0,1.0),minHeight:8,backgroundColor:Colors.white24,color:Colors.purpleAccent))),const SizedBox(width:8),Text('$expUser/${levelUser*100} EXP',style:const TextStyle(color:Colors.white60,fontSize:11))])),
 const SizedBox(height:14),
 Row(children:[
   for(var t in ['Hadiah','Beruntung','Seru'].asMap().entries)
@@ -1861,13 +1859,16 @@ Column(
           shape:RoundedRectangleBorder(borderRadius:BorderRadius.circular(24)),
         ),
         onPressed:giftPilih==null?null:(){
-          Navigator.pop(c);
-          comboGift=giftPilih;
-          comboHarga=(giftPilih![2] as int)*jumlahGift;
-          comboHitung=jumlahGift;comboHitungVN.value=comboHitung;luckyCombo=0;
-          mulaiCombo();
-          kirimGift(comboHarga,'${giftPilih![0]} ${giftPilih![1]} x$jumlahGift');
-        },
+if(comboGift==null||comboGift![1]!=giftPilih![1]){comboHitung=0;luckyCombo=0;}
+comboGift=giftPilih;
+comboHarga=(giftPilih![2] as int)*jumlahGift;
+comboHitung+=jumlahGift;comboHitungVN.value=comboHitung;
+mulaiCombo();
+antreCombo(comboHarga,'${giftPilih![0]} ${giftPilih![1]}',jumlahGift);
+set(()=>{});
+Future.delayed(const Duration(milliseconds:800),(){if(c.mounted)set(()=>{});});
+Future.delayed(const Duration(milliseconds:1800),(){if(c.mounted)set(()=>{});});
+},
         child:const Text('KIRIM 🦊',style:TextStyle(fontSize:13,fontWeight:FontWeight.w900)),
       ),
     ]),
@@ -2075,11 +2076,11 @@ const Icon(Icons.card_giftcard,color:Color(0xFFFFD76A),size:24),
 const SizedBox(width:4),
 Text(giftAnim!.split(' ').last,style:const TextStyle(color:Colors.white,fontSize:20,fontWeight:FontWeight.bold,fontStyle:FontStyle.italic)),
 ]))),
-if(comboGift!=null)Positioned(right:108,bottom:120,child:GestureDetector(onTap:(){comboHitung+=jumlahGift;comboHitungVN.value=comboHitung;if(luckyBanner!=null&&luckyCombo!=comboHitung)setState(()=>luckyCombo=comboHitung);mulaiCombo();antreCombo(comboHarga,'${comboGift![0]} ${comboGift![1]}',jumlahGift);},child:Column(mainAxisSize:MainAxisSize.min,children:[
+if(comboGift!=null)Positioned(left:8,top:285,child:GestureDetector(onTap:(){comboHitung+=jumlahGift;comboHitungVN.value=comboHitung;if(luckyBanner!=null&&luckyCombo!=comboHitung)setState(()=>luckyCombo=comboHitung);mulaiCombo();antreCombo(comboHarga,'${comboGift![0]} ${comboGift![1]}',jumlahGift);},child:Column(mainAxisSize:MainAxisSize.min,children:[
 Stack(alignment:Alignment.center,children:[
 Container(width:72,height:72,decoration:const BoxDecoration(color:Colors.black54,shape:BoxShape.circle)),
 ValueListenableBuilder<double>(valueListenable:comboSisaVN,builder:(_,v,__)=>SizedBox(width:72,height:72,child:CircularProgressIndicator(value:(v/15).clamp(0.0,1.0),strokeWidth:5,color:const Color(0xFF00E676),backgroundColor:Colors.white24))),
-Column(mainAxisSize:MainAxisSize.min,children:[ValueListenableBuilder<int>(valueListenable:comboHitungVN,builder:(_,v,__)=>Text('X$v',style:const TextStyle(color:Colors.white,fontSize:12,fontWeight:FontWeight.bold))),Image.asset(gambarGift(comboGift![1] as String),width:46,height:46,fit:BoxFit.contain,errorBuilder:(_,__,___)=>Image.asset('assets/images/logo_gift.png',width:46,height:46)),const Text('Combo',style:TextStyle(color:Colors.white70,fontSize:11,fontWeight:FontWeight.bold))]),
+Column(mainAxisSize:MainAxisSize.min,children:[ValueListenableBuilder<int>(valueListenable:comboHitungVN,builder:(_,v,__)=>Text('X$v',style:const TextStyle(color:Colors.white,fontSize:12,fontWeight:FontWeight.bold))),Image.asset(gambarGift(comboGift![1] as String),width:46,height:46,fit:BoxFit.contain,errorBuilder:(_,__,___)=>Image.asset('assets/images/logo_gift.png',width:46,height:46)),const Text('TIMES',style:TextStyle(color:Colors.white70,fontSize:11,fontWeight:FontWeight.bold))]),
 ]),
 const SizedBox(height:4),
 Container(padding:const EdgeInsets.symmetric(horizontal:12,vertical:4),decoration:BoxDecoration(color:Colors.black87,borderRadius:BorderRadius.circular(16)),child:Row(mainAxisSize:MainAxisSize.min,children:[const Icon(Icons.diamond,color:Colors.cyanAccent,size:16),const SizedBox(width:4),Text('$comboHarga',style:const TextStyle(color:Colors.white,fontWeight:FontWeight.bold))])),
