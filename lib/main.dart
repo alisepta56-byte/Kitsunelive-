@@ -1444,7 +1444,7 @@ RealtimeChannel? _giftChannel;
 String _giftSenderName='Kamu';
 final chat=<String>['Halo kak!','Suaranya jelas','Gift meluncur'];
 final input=TextEditingController();
-RtcEngine? engine;bool joined=false;int? remoteUid;bool micOn=true;lk.Room? lkRoom;lk.VideoTrack? lkTrack;lk.EventsListener<lk.RoomEvent>? lkListener;
+RtcEngine? engine;bool joined=false;int? remoteUid;bool micOn=true;double bHalus=0.5;double bCerah=0.5;double bMerah=0.1;lk.Room? lkRoom;lk.VideoTrack? lkTrack;lk.EventsListener<lk.RoomEvent>? lkListener;
 String status='Menyambungkan v2 ke Agora...';String? masukBanner;int tabChat=0;
 List<String> get chatTampil=>chat.where((e)=>tabChat==0||(tabChat==1?!e.contains(': '):e.contains(': '))).toList();Timer? timerMasuk;
 @override void initState(){super.initState();if(!widget.host.isTestRoom){if(pakaiLiveKit)initLiveKit();else initAgora();}else status='ROOM TES GIFT';mulaiHadir();_sambungRealtimeGift();muatChat();Timer.periodic(const Duration(seconds:5),(_){if(mounted)muatChat();});}
@@ -1662,7 +1662,7 @@ Widget kotak(IconData i,String l,VoidCallback f)=>GestureDetector(onTap:f,child:
 Container(width:64,height:64,decoration:BoxDecoration(color:Colors.white12,borderRadius:BorderRadius.circular(18)),
 child:Icon(i,color:Colors.white,size:30)),
 const SizedBox(height:6),Text(l,style:const TextStyle(color:Colors.white,fontSize:12))]));
-void menuBeauty(){showModalBottomSheet(context:context,backgroundColor:const Color(0xFF1B1B22),
+Widget sliderBeauty(String label,double nilai,ValueChanged<double> onUbah)=>Row(children:[SizedBox(width:90,child:Text(label,style:const TextStyle(color:Colors.white))),Expanded(child:Slider(value:nilai,min:0,max:1,activeColor:const Color(0xFFEC407A),onChanged:onUbah)),SizedBox(width:32,child:Text('${(nilai*100).round()}',style:const TextStyle(color:Colors.white)))]);Future<void> terapkanBeauty(RtcEngine e)async{try{await e.setBeautyEffectOptions(enabled:true,options:BeautyOptions(lighteningLevel:bCerah,smoothnessLevel:bHalus,rednessLevel:bMerah,sharpnessLevel:0.3));}catch(_){}}void menuBeauty(){showModalBottomSheet(context:context,backgroundColor:const Color(0xFF1B1B22),
 builder:(c)=>StatefulBuilder(builder:(c,setSheet)=>Padding(padding:const EdgeInsets.all(20),
 child:Column(mainAxisSize:MainAxisSize.min,children:[
 sliderBeauty('Kehalusan',bHalus,(v){setSheet(()=>bHalus=v);if(engine!=null)terapkanBeauty(engine!);}),
