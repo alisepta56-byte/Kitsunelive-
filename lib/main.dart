@@ -2063,13 +2063,13 @@ const Align(alignment:Alignment.centerLeft,child:Text('Rank Host/menit',style:Te
 
 ])),
 ])),
-if(luckyBanner!=null)const Positioned.fill(child:IgnorePointer(child:_Kitsunebi())),if(luckyBanner!=null)Positioned(top:210,left:8,right:16,child:_BannerRubah(child:Container(padding:const EdgeInsets.symmetric(horizontal:14,vertical:8),decoration:BoxDecoration(gradient:const LinearGradient(colors:[Color(0xFFFFB300),Color(0xFFFF8F00)]),borderRadius:BorderRadius.circular(18),border:Border.all(color:Colors.white,width:2)),child:Row(children:[
-CircleAvatar(radius:20,backgroundColor:Colors.purple,backgroundImage:fotoProfil.value.isNotEmpty?NetworkImage(fotoProfil.value):null,child:fotoProfil.value.isEmpty?const Icon(Icons.person,color:Colors.white):null),
+if(luckyBanner!=null)Positioned(top:210,left:8,right:125,child:_BannerRubah(child:Container(padding:const EdgeInsets.symmetric(horizontal:14,vertical:8),decoration:BoxDecoration(gradient:const LinearGradient(colors:[Color(0xFFFFB300),Color(0xFFFF8F00)]),borderRadius:BorderRadius.circular(18),border:Border.all(color:Colors.white,width:2)),child:Row(children:[
+CircleAvatar(radius:15,backgroundColor:Colors.purple,backgroundImage:fotoProfil.value.isNotEmpty?NetworkImage(fotoProfil.value):null,child:fotoProfil.value.isEmpty?const Icon(Icons.person,color:Colors.white):null),
 const SizedBox(width:8),
 Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,mainAxisSize:MainAxisSize.min,children:[Text(namaProfil.value,maxLines:1,overflow:TextOverflow.ellipsis,style:const TextStyle(color:Colors.brown,fontWeight:FontWeight.w900)),TweenAnimationBuilder<int>(key:ValueKey(luckyWin),tween:IntTween(begin:(luckyWin*0.7).round(),end:luckyWin),duration:const Duration(milliseconds:600),curve:Curves.easeOut,builder:(_,v,__)=>Text('Mendapat $v',maxLines:1,softWrap:false,style:const TextStyle(color:Colors.brown,fontSize:12,fontWeight:FontWeight.bold)))])),
-const Text('WIN',style:TextStyle(color:Colors.red,fontWeight:FontWeight.w900,fontSize:18)),
+const Text('WIN',style:TextStyle(color:Colors.red,fontWeight:FontWeight.w900,fontSize:13)),
 const SizedBox(width:8),
-Text('x$luckyCombo',style:const TextStyle(color:Colors.white,fontWeight:FontWeight.w900,fontSize:24,fontStyle:FontStyle.italic,shadows:[Shadow(color:Colors.black,blurRadius:6)])),
+Text('x$luckyCombo',style:const TextStyle(color:Colors.white,fontWeight:FontWeight.w900,fontSize:17,fontStyle:FontStyle.italic,shadows:[Shadow(color:Colors.black,blurRadius:6)])),
 ])))),if(giftAnim!=null&&luckyBanner==null)Positioned(left:40,top:270,child:Container(padding:const EdgeInsets.symmetric(horizontal:10,vertical:6),decoration:BoxDecoration(color:Colors.black54,borderRadius:BorderRadius.circular(24),border:Border.all(color:const Color(0xFFFFC24B))),child:Row(mainAxisSize:MainAxisSize.min,children:[
 const CircleAvatar(radius:18,backgroundColor:Colors.purple,child:Icon(Icons.person,color:Colors.white,size:20)),
 const SizedBox(width:8),
@@ -2114,160 +2114,17 @@ class _BannerRubahState extends State<_BannerRubah>
         final t = c.value;
         return Stack(clipBehavior: Clip.none, children: [
           Transform.scale(scale: 1 + 0.03 * t, child: widget.child),
-          Positioned(right: -4, top: -38 - 6 * t,
+          Positioned(right: -4, top: -25 - 4 * t,
             child: Transform.rotate(angle: -0.08 + 0.16 * t,
               child: Image.asset('assets/images/lucky_rubah.webp',
-                  height: 62, fit: BoxFit.contain,
+                  height: 38, fit: BoxFit.contain,
                   errorBuilder: (_, __, ___) => const SizedBox()))),
-          Positioned(left: -6, top: -20 - 10 * t,
-            child: Opacity(opacity: 0.55 + 0.45 * t,
-              child: Image.asset('assets/images/gift_bola_api.webp',
-                  height: 34, fit: BoxFit.contain,
-                  errorBuilder: (_, __, ___) => const SizedBox()))),
-        ]);
-      },
-    );
-  }
-}
-class _Kitsunebi extends StatefulWidget {
-  const _Kitsunebi();
-  @override State<_Kitsunebi> createState() => _KitsunebiState();
-}
-class _KitsunebiState extends State<_Kitsunebi>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController c = AnimationController(
-      vsync: this, duration: const Duration(seconds: 3))..repeat();
-  @override void dispose() { c.dispose(); super.dispose(); }
-  @override Widget build(BuildContext context) {
-    return LayoutBuilder(builder: (_, box) {
-      return AnimatedBuilder(
-        animation: c,
-        builder: (_, __) {
-          final items = <Widget>[];
-          for (var i = 0; i < 16; i++) {
-            final pr = (c.value + i / 16) % 1.0;
-            final x = (i * 73 % 100) / 100 * box.maxWidth;
-            final api = i.isEven;
-            items.add(Positioned(
-              left: x + 18 * (pr - 0.5) * (api ? 1 : -1),
-              top: api ? 470 - 260 * pr : 170 + 300 * pr,
-              child: Opacity(
-                opacity: (1 - (pr - 0.5).abs() * 2).clamp(0.0, 1.0),
-                child: Transform.rotate(angle: pr * 6.28,
-                  child: Image.asset(
-                    api ? 'assets/images/gift_bola_api.webp'
-                        : 'assets/images/gift_sakura.webp',
-                    width: api ? 26 : 30, height: api ? 26 : 30,
-                    fit: BoxFit.contain,
-                    errorBuilder: (_, __, ___) => const SizedBox())),
-              ),
-            ));
-          }
-          return Stack(children: items);
-        },
-      );
-    });
+          ]);
+          },
+        );
   }
 }
 
-class EditProfilPage extends StatefulWidget{const EditProfilPage({super.key});@override State<EditProfilPage> createState()=>_EditProfilPageState();}
-class _EditProfilPageState extends State<EditProfilPage>{
-final namaC=TextEditingController();final bioC=TextEditingController();
-@override void initState(){super.initState();muat();}
-Future<void> muat() async{final p=await SharedPreferences.getInstance();namaProfil.value=p.getString('nama')??namaProfil.value;bioProfil=p.getString('bio')??bioProfil;if((p.getString('foto')??'').isNotEmpty)fotoProfil.value=p.getString('foto')!;if(mounted)setState((){namaC.text=namaProfil.value;bioC.text=bioProfil;});}
-Future<void> simpan() async{if(namaC.text.trim().isEmpty)return;final p=await SharedPreferences.getInstance();await p.setString('nama',namaC.text.trim());await p.setString('bio',bioC.text.trim());namaProfil.value=namaC.text.trim();bioProfil=bioC.text.trim();supa('PATCH','saldo?id=eq.$userIdKu',{'nama':namaProfil.value,'bio':bioProfil});if(mounted){ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('Profil tersimpan')));Navigator.pop(context);}}
-@override Widget build(BuildContext context)=>Scaffold(appBar:AppBar(title:const Text('Edit Profil')),body:Padding(padding:const EdgeInsets.all(16),child:Column(children:[InkWell(onTap:()=>gantiFotoProfil(context),child:ValueListenableBuilder<String>(valueListenable:fotoProfil,builder:(_,f,__)=>CircleAvatar(radius:42,backgroundColor:Color(0xFFFFE3EE),backgroundImage:f.isEmpty?null:NetworkImage(f),child:f.isEmpty?Text('🦊',style:TextStyle(fontSize:40)):null))),const SizedBox(height:24),TextField(controller:namaC,decoration:const InputDecoration(labelText:'Nama',border:OutlineInputBorder())),const SizedBox(height:16),TextField(controller:bioC,maxLines:3,decoration:const InputDecoration(labelText:'Bio',border:OutlineInputBorder())),const SizedBox(height:24),SizedBox(width:double.infinity,child:ElevatedButton(onPressed:simpan,child:const Text('Simpan')))])));
-}
-double bHalus=.95,bCerah=.5,bMerah=.3;
-Future<void> terapkanBeauty(RtcEngine e)async{try{await e.setBeautyEffectOptions(enabled:true,options:BeautyOptions(lighteningContrastLevel:LighteningContrastLevel.lighteningContrastHigh,lighteningLevel:bCerah,smoothnessLevel:bHalus,rednessLevel:bMerah,sharpnessLevel:0.6));}catch(_){}}
-Widget sliderBeauty(String l,double v,ValueChanged<double> f)=>Row(children:[SizedBox(width:95,child:Text(l,style:const TextStyle(color:Colors.white))),Expanded(child:Slider(value:v,activeColor:const Color(0xFFFF2E63),onChanged:f))]);
-class PersiapanPage extends StatefulWidget{
-const PersiapanPage({super.key,required this.onMulai});
-final void Function(String,String,int) onMulai;
-@override State<PersiapanPage> createState()=>_PersiapanPageState();}
-class _PersiapanPageState extends State<PersiapanPage>{
-final judul=TextEditingController(text:'Live pertamaku');
-String? cover;String? coverUrl;bool unggah=false;int efek=2;bool panel=false;
-RtcEngine? prev;bool prevSiap=false;
-final preset=<List<double>>[[0,0,0],[.95,.8,.3],[1,.95,.4],[1,.7,.3],[1,.85,.6]];
-@override void initState(){super.initState();mulaiPreview();}
-Future<void> mulaiPreview()async{
-await [Permission.camera,Permission.microphone].request();
-prev=createAgoraRtcEngine();
-await prev!.initialize(const RtcEngineContext(appId:agoraAppId,channelProfile:ChannelProfileType.channelProfileLiveBroadcasting));
-await prev!.enableVideo();pilihEfek(efek);
-await prev!.startPreview();pilihEfek(efek);
-if(mounted)setState(()=>prevSiap=true);}
-void pilihEfek(int i){setState((){efek=i;bHalus=preset[i][0];bCerah=preset[i][1];bMerah=preset[i][2];});
-if(prev!=null)terapkanBeauty(prev!);}
-void atur(int idx,double v){setState((){preset[efek][idx]=v;
-bHalus=preset[efek][0];bCerah=preset[efek][1];bMerah=preset[efek][2];});
-if(prev!=null)terapkanBeauty(prev!);}
-@override void dispose(){prev?.stopPreview();prev?.release();judul.dispose();super.dispose();}
-Future<void> pilihCover()async{
-if(!await izinFoto(context))return;final x=await ImagePicker().pickImage(source:ImageSource.gallery,imageQuality:80);
-if(x!=null){setState((){cover=x.path;unggah=true;});final url=await unggahFotoServer(x.path);if(mounted)setState((){coverUrl=url;unggah=false;});if(mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text(url!=null?'Foto cover tersimpan di server ✅':'Foto gagal naik ke server, cek bucket foto')));}}
-@override Widget build(BuildContext context)=>Scaffold(backgroundColor:Colors.black,
-body:Stack(children:[
-Positioned.fill(child:prevSiap?(ColorFiltered(colorFilter:ColorFilter.matrix(efekMatriks[efek]),
-child:AgoraVideoView(controller:VideoViewController(rtcEngine:prev!,canvas:const VideoCanvas(uid:0))))):const Center(child:Text('Memuat kamera...',style:TextStyle(color:Colors.white70)))),
-SafeArea(child:Column(children:[
-Align(alignment:Alignment.centerLeft,child:IconButton(
-icon:const Icon(Icons.close,color:Colors.white,size:30),
-onPressed:()=>Navigator.pop(context))),
-Container(margin:const EdgeInsets.symmetric(horizontal:16),padding:const EdgeInsets.all(10),
-decoration:BoxDecoration(color:Colors.black54,borderRadius:BorderRadius.circular(16)),
-child:Row(children:[
-GestureDetector(onTap:pilihCover,child:Container(width:64,height:64,
-decoration:BoxDecoration(color:Colors.white24,borderRadius:BorderRadius.circular(12),
-image:cover==null?null:DecorationImage(image:FileImage(File(cover!)),fit:BoxFit.cover)),
-child:cover==null?const Column(mainAxisAlignment:MainAxisAlignment.center,children:[
-Icon(Icons.add_photo_alternate,color:Colors.white),Text('Cover',style:TextStyle(color:Colors.white,fontSize:11))]):null)),
-const SizedBox(width:12),
-Expanded(child:TextField(controller:judul,maxLength:60,
-style:const TextStyle(color:Colors.white,fontSize:16),
-decoration:const InputDecoration(hintText:'Tambahkan judul live',
-hintStyle:TextStyle(color:Colors.white54),border:InputBorder.none,counterText:'')))])),
-const Spacer(),
-if(panel)Container(margin:const EdgeInsets.symmetric(horizontal:16),
-padding:const EdgeInsets.all(14),
-decoration:BoxDecoration(color:Colors.black54,borderRadius:BorderRadius.circular(20)),
-child:Column(children:[
-Row(children:[const Text('Percantik',style:TextStyle(color:Colors.white,fontWeight:FontWeight.bold,fontSize:16)),const SizedBox(width:16),InkWell(onTap:()=>ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('Pilih filter dari lingkaran di bawah'))),child:const Text('Filter',style:TextStyle(color:Colors.white54,fontSize:16))),const SizedBox(width:16),InkWell(onTap:()=>ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('Stiker wajah belum dipasang'))),child:const Text('Stiker',style:TextStyle(color:Colors.white54,fontSize:16))),const Spacer(),InkWell(onTap:()=>pilihEfek(0),child:const Text('Reset',style:TextStyle(color:Colors.white54)))]),
-const SizedBox(height:14),
-Row(mainAxisAlignment:MainAxisAlignment.spaceBetween,children:[
-for(var e in [('none',Icons.block),('Smooth',Icons.face_retouching_natural),('Brighten',Icons.wb_sunny_outlined),('Sharpen',Icons.change_history),('Slim Face',Icons.face_outlined)].asMap().entries)
-InkWell(onTap:()=>pilihEfek(e.key),child:Column(children:[
-Container(width:52,height:52,decoration:BoxDecoration(shape:BoxShape.circle,color:Colors.white10,border:Border.all(color:efek==e.key?const Color(0xFFFF2E63):Colors.white38,width:efek==e.key?2:1)),child:Icon(e.value.$2,color:Colors.white,size:26)),
-const SizedBox(height:6),
-Text(e.value.$1,style:TextStyle(color:efek==e.key?Colors.white:Colors.white70,fontSize:11))]))]),
-const SizedBox(height:8),
-sliderBeauty('Kehalusan',preset[efek][0],(v)=>atur(0,v)),
-sliderBeauty('Kecerahan',preset[efek][1],(v)=>atur(1,v)),
-sliderBeauty('Kemerahan',preset[efek][2],(v)=>atur(2,v))])),
-const SizedBox(height:12),
-Row(mainAxisAlignment:MainAxisAlignment.spaceEvenly,children:[
-TextButton.icon(onPressed:()=>setState(()=>panel=!panel),
-icon:const Icon(Icons.auto_fix_high,color:Colors.white),
-label:Text('Percantik',style:TextStyle(color:panel?const Color(0xFFFF2E63):Colors.white))),
-TextButton.icon(onPressed:()=>prev?.switchCamera(),
-icon:const Icon(Icons.cameraswitch,color:Colors.white),
-label:const Text('Balik',style:TextStyle(color:Colors.white)))]),
-Padding(padding:const EdgeInsets.symmetric(horizontal:16,vertical:8),
-child:SizedBox(width:double.infinity,height:54,child:ElevatedButton(
-style:ElevatedButton.styleFrom(backgroundColor:const Color(0xFF9333EA),
-shape:RoundedRectangleBorder(borderRadius:BorderRadius.circular(28))),
-onPressed:cover==null?pilihCover:()async{
-await prev?.stopPreview();await prev?.release();prev=null;
-widget.onMulai(coverUrl??cover!,judul.text.trim().isEmpty?'Live pertamaku':judul.text.trim(),efek);},
-child:Text(cover==null?'Pilih Cover Dulu':unggah?'Mengunggah foto...':'Mulai Live',
-style:const TextStyle(color:Colors.white,fontSize:18,fontWeight:FontWeight.bold))))),
-const Row(mainAxisAlignment:MainAxisAlignment.center,children:[
-Text('Live',style:TextStyle(color:Colors.white,fontWeight:FontWeight.bold,fontSize:16)),
-SizedBox(width:28),
-Text('Pesta',style:TextStyle(color:Colors.white54,fontSize:16))]),
-const SizedBox(height:14)]))]));
-}
 
 
 class SakuraJatuh extends StatefulWidget{const SakuraJatuh({super.key});@override State<SakuraJatuh> createState()=>_SakuraJatuhState();}
