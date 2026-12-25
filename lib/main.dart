@@ -29,7 +29,7 @@ Future<void> mulaiMusik()async{try{await musikSlot.stop();await musikSlot.setRel
 Future<void> mulaiMusikJungle()async{try{await jungleMusik.stop();await jungleMusik.setReleaseMode(ReleaseMode.loop);await jungleMusik.setVolume(0.6);await jungleMusik.play(AssetSource('jungle.wav'));}catch(_){}}
 void stopMusik(){try{musikSlot.stop();}catch(_){}}
 final jungleMusik=AudioPlayer();
-void cring(){try{AudioPlayer().play(AssetSource('cring.wav'));}catch(_){}}
+final _cringPlayer=AudioPlayer();void cring(){try{_cringPlayer.stop();_cringPlayer.play(AssetSource('cring.wav'));}catch(_){}}
 final mobilPlayer=AudioPlayer();
 Future<void> bunyiMobil()async{try{if(mobilPlayer.state==PlayerState.playing)return;await mobilPlayer.play(AssetSource('mobil.mp3'));}catch(_){}}
 Future<void> bunyiSlot(double rate,double vol)async{try{final p=AudioPlayer();await p.setVolume(vol);await p.setPlaybackRate(rate);await p.play(AssetSource('cring.wav'));p.onPlayerComplete.listen((_)=>p.dispose());}catch(_){}}
@@ -1864,7 +1864,7 @@ Column(
           Navigator.pop(c);
           comboGift=giftPilih;
           comboHarga=(giftPilih![2] as int)*jumlahGift;
-          comboHitung=jumlahGift;comboHitungVN.value=comboHitung;
+          comboHitung=jumlahGift;comboHitungVN.value=comboHitung;luckyCombo=0;
           mulaiCombo();
           kirimGift(comboHarga,'${giftPilih![0]} ${giftPilih![1]} x$jumlahGift');
         },
@@ -1901,7 +1901,7 @@ Future<void> kirimLucky(int harga,String nama)async{
       tambahExp(harga);
       giftMasuk+=harga;
       luckyKali++;
-      luckyCombo+=int.tryParse(RegExp(r'x(\d+)$').firstMatch(nama)?.group(1)??'1')??1;
+      if(luckyCombo<comboHitung)luckyCombo=comboHitung;
       luckyHarga=harga;
       luckyBanner=jackpot>0?'🎉 $tingkat JACKPOT +$jackpot • ID PEMENANG $pemenang':cashback>0?'🍀 WIN +$cashback • ${namaProfil.value}':'🍀 Lucky $harga • ${namaProfil.value}';
       if(jackpot>0)chat.add(jackpot>0?'🎉 $tingkat JACKPOT +$jackpot • Pemenang ID $pemenang':cashback>0?'🍀 Lucky $harga, WIN +$cashback':'🍀 Lucky $harga, belum menang');
@@ -1928,7 +1928,7 @@ void antreCombo(int harga,String nama,int jumlah){
   comboBufferNama=nama;comboBufferJumlah+=jumlah;comboBufferHarga+=harga;
   _giftSenderName=namaProfil.value;
   if(!nama.contains('Lucky')&&giftAnim==null){setState(()=>giftAnim=nama);if(nama.contains('Mobil'))bunyiMobil();}
-  if(comboBufferTimer?.isActive!=true)comboBufferTimer=Timer(const Duration(milliseconds:900),(){comboBufferTimer=null;
+  if(comboBufferTimer?.isActive!=true)comboBufferTimer=Timer(const Duration(milliseconds:250),(){comboBufferTimer=null;
     final totalHarga=comboBufferHarga;final totalJumlah=comboBufferJumlah;final namaGift=comboBufferNama;
     comboBufferHarga=0;comboBufferJumlah=0;comboBufferNama='';
     if(totalHarga>0)kirimGift(totalHarga,'$namaGift x$totalJumlah');
@@ -2075,7 +2075,7 @@ const Icon(Icons.card_giftcard,color:Color(0xFFFFD76A),size:24),
 const SizedBox(width:4),
 Text(giftAnim!.split(' ').last,style:const TextStyle(color:Colors.white,fontSize:20,fontWeight:FontWeight.bold,fontStyle:FontStyle.italic)),
 ]))),
-if(comboGift!=null)Positioned(right:108,bottom:120,child:GestureDetector(onTap:(){comboHitung+=jumlahGift;comboHitungVN.value=comboHitung;mulaiCombo();antreCombo(comboHarga,'${comboGift![0]} ${comboGift![1]}',jumlahGift);},child:Column(mainAxisSize:MainAxisSize.min,children:[
+if(comboGift!=null)Positioned(right:108,bottom:120,child:GestureDetector(onTap:(){comboHitung+=jumlahGift;comboHitungVN.value=comboHitung;if(luckyBanner!=null&&luckyCombo!=comboHitung)setState(()=>luckyCombo=comboHitung);mulaiCombo();antreCombo(comboHarga,'${comboGift![0]} ${comboGift![1]}',jumlahGift);},child:Column(mainAxisSize:MainAxisSize.min,children:[
 Stack(alignment:Alignment.center,children:[
 Container(width:72,height:72,decoration:const BoxDecoration(color:Colors.black54,shape:BoxShape.circle)),
 ValueListenableBuilder<double>(valueListenable:comboSisaVN,builder:(_,v,__)=>SizedBox(width:72,height:72,child:CircularProgressIndicator(value:(v/15).clamp(0.0,1.0),strokeWidth:5,color:const Color(0xFF00E676),backgroundColor:Colors.white24))),
