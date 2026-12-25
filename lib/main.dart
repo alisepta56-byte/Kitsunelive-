@@ -1831,7 +1831,7 @@ Column(
           child:Row(
             mainAxisAlignment:MainAxisAlignment.spaceAround,
             children:[
-              for(var q in [1,10,99,500,1000])
+              for(var q in [1,10,99,555,1000])
                 GestureDetector(
                   onTap:()=>set(()=>jumlahGift=q),
                   child:AnimatedContainer(
@@ -1859,7 +1859,7 @@ Column(
           shape:RoundedRectangleBorder(borderRadius:BorderRadius.circular(24)),
         ),
         onPressed:giftPilih==null?null:(){
-if(comboGift==null||comboGift![1]!=giftPilih![1]){comboHitung=0;luckyCombo=0;}
+if(comboGift==null||comboGift![1]!=giftPilih![1]){comboHitung=0;luckyCombo=0;luckyWin=0;}
 comboGift=giftPilih;
 comboHarga=(giftPilih![2] as int)*jumlahGift;
 comboHitung+=jumlahGift;comboHitungVN.value=comboHitung;
@@ -1896,7 +1896,7 @@ Future<void> kirimLucky(int harga,String nama)async{
     _giftSenderName=namaProfil.value;
     final nilaiMenang=jackpot>0?jackpot:cashback;
     if(cashback>0||jackpot>0)cring();
-    luckyWin=nilaiMenang;
+    luckyWin+=nilaiMenang;
     setState((){
       diamond=saldoBaru;
       tambahExp(harga);
