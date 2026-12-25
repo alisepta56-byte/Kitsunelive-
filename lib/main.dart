@@ -1432,7 +1432,7 @@ Widget bubbleChat(String e){final m=RegExp(r'\[Lv\.(\d+)\]').firstMatch(e);final
 return Container(margin:const EdgeInsets.symmetric(vertical:3),width:w,height:h,child:ClipRRect(borderRadius:BorderRadius.circular(14),child:Stack(children:[Positioned(left:0,right:0,top:-tops[idx]*imgH,height:imgH,child:Image.asset('assets/bubble.webp',fit:BoxFit.fill)),Positioned(left:36,right:idx==9?86:26,top:0,bottom:0,child:Row(children:[Container(padding:const EdgeInsets.symmetric(horizontal:6,vertical:1),decoration:BoxDecoration(color:Colors.black54,borderRadius:BorderRadius.circular(20)),child:Text('Lv.$lv',style:const TextStyle(color:Colors.white,fontSize:10,fontWeight:FontWeight.w900))),const SizedBox(width:5),Expanded(child:Text(teks,maxLines:2,overflow:TextOverflow.ellipsis,style:const TextStyle(color:Colors.white,fontSize:12,fontWeight:FontWeight.bold,shadows:[Shadow(color:Colors.black,blurRadius:5)])))]))])));}
 class LiveRoom extends StatefulWidget{final Host host;final int diamond;final bool isHost;const LiveRoom({super.key,required this.host,required this.diamond,this.isHost=false});@override State<LiveRoom> createState()=>_LiveRoomState();}
 class _LiveRoomState extends State<LiveRoom>{
-late int diamond=widget.diamond;int giftMasuk=0;int levelUser=levelKu;int expUser=expKu;List? giftPilih;int jumlahGift=1;List? comboGift;int comboHarga=0;int comboHitung=0;double comboSisa=0;Timer? comboTimer;String? giftAnim;Timer? giftTimer;int luckyKali=0;int luckyCombo=0;int luckyHarga=0;String? luckyBanner;List<MapEntry<String,int>> rankHost=[];DateTime? rankTerakhir;DateTime? terakhirGift;
+late int diamond=widget.diamond;int giftMasuk=0;int levelUser=levelKu;int expUser=expKu;List? giftPilih;int jumlahGift=1;List? comboGift;int comboHarga=0;int comboHitung=0;double comboSisa=0;Timer? comboTimer;final comboSisaVN=ValueNotifier<double>(15);final comboHitungVN=ValueNotifier<int>(0);int luckyBannerSeq=0;String? giftAnim;Timer? giftTimer;int luckyKali=0;int luckyCombo=0;int luckyHarga=0;String? luckyBanner;List<MapEntry<String,int>> rankHost=[];DateTime? rankTerakhir;DateTime? terakhirGift;
 static const String _giftEventPrefix='__KITLIVE_GIFT__:';
 RealtimeChannel? _giftChannel;
 String _giftSenderName='Kamu';
@@ -1664,7 +1664,8 @@ sliderBeauty('Kecerahan',bCerah,(v){setSheet(()=>bCerah=v);if(engine!=null)terap
 sliderBeauty('Kemerahan',bMerah,(v){setSheet(()=>bMerah=v);if(engine!=null)terapkanBeauty(engine!);})]))));}
 
 void jadwalGift(String nama,[int detik=8]){giftTimer?.cancel();giftTimer=Timer(Duration(seconds:nama.contains('Mobil')?detik:4),(){if(!mounted||giftAnim!=nama)return;if(comboGift!=null&&comboSisa>7){jadwalGift(nama,1);return;}setState(()=>giftAnim=null);});}
-void mulaiCombo(){comboTimer?.cancel();comboSisa=15;comboTimer=Timer.periodic(const Duration(milliseconds:250),(_){if(!mounted){comboTimer?.cancel();return;}setState(()=>comboSisa-=0.25);if(comboSisa<=0){comboTimer?.cancel();setState(()=>comboGift=null);}});}
+String gambarGift(String n){if(n=='Lucky Lonceng')return 'assets/images/lucky_lonceng.webp';if(n=='Lucky Lentera')return 'assets/images/lucky_lentera.webp';if(n=='Lucky Kipas')return 'assets/images/lucky_kipas.webp';if(n=='Lucky Bola Api')return 'assets/images/lucky_bola_api.webp';if(n=='Lucky Cincin')return 'assets/images/lucky_cincin.webp';if(n=='Lucky Tas')return 'assets/images/lucky_tas.webp';if(n=='Lucky Keranjang')return 'assets/images/lucky_keranjang.webp';if(n=='Lucky Rubah')return 'assets/images/lucky_rubah.webp';if(n=='Kitsune Lentera')return 'assets/images/gift_lentera.webp';if(n=='Kitsune Bola Api')return 'assets/images/gift_bola_api.webp';if(n=='Kitsune Sakura')return 'assets/images/gift_sakura.webp';if(n=='Kitsune Bulan')return 'assets/images/gift_bulan.webp';if(n=='Kitsune Torii')return 'assets/images/gift_torii.webp';if(n=='Kitsune Berlian')return 'assets/images/gift_berlian.webp';return 'assets/gift/'+n.split(' ')[0].toLowerCase().replaceAll('kitsune','istana')+'.png';}
+void mulaiCombo(){comboTimer?.cancel();comboSisa=15;comboSisaVN.value=15;comboTimer=Timer.periodic(const Duration(milliseconds:100),(_){if(!mounted){comboTimer?.cancel();return;}comboSisa-=0.1;comboSisaVN.value=comboSisa;if(comboSisa<=0){comboTimer?.cancel();setState(()=>comboGift=null);}});}
 void panelGift(){
 int tabGift=0;
 final semua=[['✦','Lucky Lonceng',10,'Lucky',1],['✦','Lucky Lentera',30,'Lucky',1],['✦','Lucky Kipas',50,'Lucky',1],['✦','Lucky Bola Api',100,'Lucky',1],['✦','Lucky Cincin',300,'Lucky',1],['✦','Lucky Tas',500,'Lucky',1],['✦','Lucky Keranjang',1000,'Lucky',1],['✦','Lucky Rubah',3000,'Lucky',1],['🌹','Mawar',100,'Event',0],['🚗','Mobil',1000,'Seru',2],['🦊','Kitsune',9600,'Vibe',2],['🎁','Kotak',500,'Event',0],['❤️','Hati',50,'',0],['⭐','Bintang',200,'',0],['👑','Mahkota',5000,'Seru',2],['💎','Berlian',10000,'Vibe',2],['🎂','Kue',2000,'Event',0],['✦','Kitsune Lentera',30000,'Vibe',2],['✦','Kitsune Bola Api',30000,'Vibe',2],['✦','Kitsune Sakura',50000,'Vibe',2],['✦','Kitsune Bulan',50000,'Vibe',2],['✦','Kitsune Torii',100000,'Vibe',2],['✦','Kitsune Berlian',100000,'Vibe',2],];
@@ -1861,7 +1862,7 @@ Column(
           Navigator.pop(c);
           comboGift=giftPilih;
           comboHarga=(giftPilih![2] as int)*jumlahGift;
-          comboHitung=jumlahGift;
+          comboHitung=jumlahGift;comboHitungVN.value=comboHitung;
           mulaiCombo();
           kirimGift(comboHarga,'${giftPilih![0]} ${giftPilih![1]} x$jumlahGift');
         },
@@ -1904,7 +1905,7 @@ Future<void> kirimLucky(int harga,String nama)async{
       if(jackpot>0)chat.add(jackpot>0?'🎉 $tingkat JACKPOT +$jackpot • Pemenang ID $pemenang':cashback>0?'🍀 Lucky $harga, WIN +$cashback':'🍀 Lucky $harga, belum menang');
     });
     await SharedPreferences.getInstance().then((p)=>p.setInt('diamond',diamond));
-    Future.delayed(const Duration(seconds:7),(){if(mounted)setState(()=>luckyBanner=null);});
+    final seqBanner=++luckyBannerSeq;Future.delayed(const Duration(seconds:7),(){if(mounted&&seqBanner==luckyBannerSeq)setState(()=>luckyBanner=null);});
   }else if(mounted){
     final prefs = await SharedPreferences.getInstance();
     final err = prefs.getString('kitsune_supabase_error');
@@ -1925,7 +1926,7 @@ void antreCombo(int harga,String nama,int jumlah){
   comboBufferNama=nama;comboBufferJumlah+=jumlah;comboBufferHarga+=harga;
   _giftSenderName=namaProfil.value;
   if(!nama.contains('Lucky')&&giftAnim==null){setState(()=>giftAnim=nama);if(nama.contains('Mobil'))bunyiMobil();}
-  if(comboBufferTimer?.isActive!=true)comboBufferTimer=Timer(const Duration(milliseconds:700),(){comboBufferTimer=null;
+  if(comboBufferTimer?.isActive!=true)comboBufferTimer=Timer(const Duration(milliseconds:900),(){comboBufferTimer=null;
     final totalHarga=comboBufferHarga;final totalJumlah=comboBufferJumlah;final namaGift=comboBufferNama;
     comboBufferHarga=0;comboBufferJumlah=0;comboBufferNama='';
     if(totalHarga>0)kirimGift(totalHarga,'$namaGift x$totalJumlah');
@@ -2055,10 +2056,10 @@ const Align(alignment:Alignment.centerLeft,child:Text('Rank Host/menit',style:Te
 
 ])),
 ])),
-if(luckyBanner!=null)Positioned(top:210,left:8,right:110,child:Container(padding:const EdgeInsets.symmetric(horizontal:14,vertical:8),decoration:BoxDecoration(gradient:const LinearGradient(colors:[Color(0xFFFFB300),Color(0xFFFF8F00)]),borderRadius:BorderRadius.circular(18),border:Border.all(color:Colors.white,width:2)),child:Row(children:[
+if(luckyBanner!=null)Positioned(top:210,left:8,right:16,child:Container(padding:const EdgeInsets.symmetric(horizontal:14,vertical:8),decoration:BoxDecoration(gradient:const LinearGradient(colors:[Color(0xFFFFB300),Color(0xFFFF8F00)]),borderRadius:BorderRadius.circular(18),border:Border.all(color:Colors.white,width:2)),child:Row(children:[
 CircleAvatar(radius:20,backgroundColor:Colors.purple,backgroundImage:fotoProfil.value.isNotEmpty?NetworkImage(fotoProfil.value):null,child:fotoProfil.value.isEmpty?const Icon(Icons.person,color:Colors.white):null),
 const SizedBox(width:8),
-Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,mainAxisSize:MainAxisSize.min,children:[Text(namaProfil.value,maxLines:1,overflow:TextOverflow.ellipsis,style:const TextStyle(color:Colors.brown,fontWeight:FontWeight.w900)),Text('Mendapat $luckyWin',style:const TextStyle(color:Colors.brown,fontSize:12,fontWeight:FontWeight.bold))])),
+Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,mainAxisSize:MainAxisSize.min,children:[Text(namaProfil.value,maxLines:1,overflow:TextOverflow.ellipsis,style:const TextStyle(color:Colors.brown,fontWeight:FontWeight.w900)),Text('Mendapat $luckyWin',maxLines:1,softWrap:false,style:const TextStyle(color:Colors.brown,fontSize:12,fontWeight:FontWeight.bold))])),
 const Text('WIN',style:TextStyle(color:Colors.red,fontWeight:FontWeight.w900,fontSize:18)),
 const SizedBox(width:8),
 Text('x$luckyCombo',style:const TextStyle(color:Colors.white,fontWeight:FontWeight.w900,fontSize:24,fontStyle:FontStyle.italic,shadows:[Shadow(color:Colors.black,blurRadius:6)])),
@@ -2072,11 +2073,11 @@ const Icon(Icons.card_giftcard,color:Color(0xFFFFD76A),size:24),
 const SizedBox(width:4),
 Text(giftAnim!.split(' ').last,style:const TextStyle(color:Colors.white,fontSize:20,fontWeight:FontWeight.bold,fontStyle:FontStyle.italic)),
 ]))),
-if(comboGift!=null)Positioned(right:108,bottom:120,child:GestureDetector(onTap:(){comboHitung+=jumlahGift;mulaiCombo();antreCombo(comboHarga,'${comboGift![0]} ${comboGift![1]}',jumlahGift);},child:Column(mainAxisSize:MainAxisSize.min,children:[
+if(comboGift!=null)Positioned(right:108,bottom:120,child:GestureDetector(onTap:(){comboHitung+=jumlahGift;comboHitungVN.value=comboHitung;mulaiCombo();antreCombo(comboHarga,'${comboGift![0]} ${comboGift![1]}',jumlahGift);},child:Column(mainAxisSize:MainAxisSize.min,children:[
 Stack(alignment:Alignment.center,children:[
 Container(width:72,height:72,decoration:const BoxDecoration(color:Colors.black54,shape:BoxShape.circle)),
-SizedBox(width:72,height:72,child:CircularProgressIndicator(value:(comboSisa/15).clamp(0.0,1.0),strokeWidth:5,color:const Color(0xFF00E676),backgroundColor:Colors.white24)),
-Column(mainAxisSize:MainAxisSize.min,children:[Text('X$comboHitung',style:const TextStyle(color:Colors.white,fontSize:12,fontWeight:FontWeight.bold)),Image.asset('assets/images/logo_gift.png',width:46,height:46),const Text('Combo',style:TextStyle(color:Colors.white70,fontSize:11,fontWeight:FontWeight.bold))]),
+ValueListenableBuilder<double>(valueListenable:comboSisaVN,builder:(_,v,__)=>SizedBox(width:72,height:72,child:CircularProgressIndicator(value:(v/15).clamp(0.0,1.0),strokeWidth:5,color:const Color(0xFF00E676),backgroundColor:Colors.white24))),
+Column(mainAxisSize:MainAxisSize.min,children:[ValueListenableBuilder<int>(valueListenable:comboHitungVN,builder:(_,v,__)=>Text('X$v',style:const TextStyle(color:Colors.white,fontSize:12,fontWeight:FontWeight.bold))),Image.asset(gambarGift(comboGift![1] as String),width:46,height:46,fit:BoxFit.contain,errorBuilder:(_,__,___)=>Image.asset('assets/images/logo_gift.png',width:46,height:46)),const Text('Combo',style:TextStyle(color:Colors.white70,fontSize:11,fontWeight:FontWeight.bold))]),
 ]),
 const SizedBox(height:4),
 Container(padding:const EdgeInsets.symmetric(horizontal:12,vertical:4),decoration:BoxDecoration(color:Colors.black87,borderRadius:BorderRadius.circular(16)),child:Row(mainAxisSize:MainAxisSize.min,children:[const Icon(Icons.diamond,color:Colors.cyanAccent,size:16),const SizedBox(width:4),Text('$comboHarga',style:const TextStyle(color:Colors.white,fontWeight:FontWeight.bold))])),
