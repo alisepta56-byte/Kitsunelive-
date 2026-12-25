@@ -1922,7 +1922,7 @@ Future<void> kirimLucky(int harga,String nama)async{
       luckyKali++;
       if(luckyCombo<comboHitung)luckyCombo=comboHitung;
       luckyHarga=harga;
-      totalCashbackCombo+=cashback;luckyBanner=jackpot>0?'🎉 $tingkat JACKPOT +$jackpot • ID PEMENANG $pemenang':cashback>0?'🍀 WIN +$cashback • ${namaProfil.value}':'🍀 Lucky $harga • ${namaProfil.value}';
+      totalCashbackCombo+=cashback;luckyBanner=jackpot>0?'🎉 $tingkat JACKPOT +$jackpot • ID PEMENANG $pemenang':cashback>0?'🍀 WIN +$cashback • Total balik $totalCashbackCombo • ${namaProfil.value}':'🍀 Lucky $harga • ${namaProfil.value}';
       if(jackpot>0)chat.add(jackpot>0?'🎉 $tingkat JACKPOT +$jackpot • Pemenang ID $pemenang':cashback>0?'🍀 Lucky $harga, WIN +$cashback':'🍀 Lucky $harga, belum menang');
     });
     await SharedPreferences.getInstance().then((p)=>p.setInt('diamond',diamond));
