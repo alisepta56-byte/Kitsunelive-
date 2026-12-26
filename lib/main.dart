@@ -540,7 +540,7 @@ int efekSaya=2;double beautyHalus=1,beautyCerah=.85,beautyMerah=.15;
 const List<List<double>> efekMatriks=[
 [1.0,0,0,0,0,0,1.0,0,0,0,0,0,1.0,0,0,0,0,0,1.0,0],
 [1.18,0,0,0,32.0,0,1.18,0,0,32.0,0,0,1.18,0,32.0,0,0,0,1.0,0],
-[1.28,0.06,0,0,42.0,0,1.14,0.03,0,34.0,0,0,1.02,0,24.0,0,0,0,1.0,0],
+[1.10,0.02,0,0,20.0,0,1.06,0.01,0,16.0,0,0,1.08,0,20.0,0,0,0,1.0,0],
 [1.02,0,0,0,48.0,0,1.02,0,0,48.0,0,0,1.02,0,48.0,0,0,0,1.0,0],
 [1.22,0,0.08,0,38.0,0,1.04,0,0,20.0,0.08,0,1.16,0,32.0,0,0,0,1.0,0]];
 class MainShell extends StatefulWidget{const MainShell({super.key});@override State<MainShell> createState()=>_MainShellState();}
@@ -1602,7 +1602,7 @@ Text('Room pengujian hadiah dan chat.\nTidak ada siaran video.',textAlign:TextAl
 ),
 );
 }
-if(pakaiLiveKit){if(lkTrack==null)return Center(child:Text(status,textAlign:TextAlign.center));final v=lk.VideoTrackRenderer(lkTrack!,fit:rtc.RTCVideoViewObjectFit.RTCVideoViewObjectFitCover);return widget.isHost?Stack(fit:StackFit.expand,children:[ColorFiltered(colorFilter:ColorFilter.matrix(efekMatriks[efekSaya]),child:v),Opacity(opacity:.55,child:ImageFiltered(imageFilter:ui.ImageFilter.blur(sigmaX:3.2,sigmaY:3.2),child:ColorFiltered(colorFilter:ColorFilter.matrix(efekMatriks[efekSaya]),child:lk.VideoTrackRenderer(lkTrack!,fit:rtc.RTCVideoViewObjectFit.RTCVideoViewObjectFitCover))))]):v;}
+if(pakaiLiveKit){if(lkTrack==null)return Center(child:Text(status,textAlign:TextAlign.center));final v=lk.VideoTrackRenderer(lkTrack!,fit:rtc.RTCVideoViewObjectFit.RTCVideoViewObjectFitCover);return widget.isHost?Stack(fit:StackFit.expand,children:[ColorFiltered(colorFilter:ColorFilter.matrix(efekMatriks[efekSaya]),child:v),Opacity(opacity:.42,child:ImageFiltered(imageFilter:ui.ImageFilter.blur(sigmaX:2.4,sigmaY:2.4),child:ColorFiltered(colorFilter:ColorFilter.matrix(efekMatriks[efekSaya]),child:lk.VideoTrackRenderer(lkTrack!,fit:rtc.RTCVideoViewObjectFit.RTCVideoViewObjectFitCover))))]):v;}
                                                        final e=engine;
 if(e==null||!joined)return Center(child:Text(status,textAlign:TextAlign.center));
 if(widget.isHost)return (ColorFiltered(colorFilter:ColorFilter.matrix(efekMatriks[efekSaya]),child:AgoraVideoView(controller:VideoViewController(rtcEngine:e,canvas:const VideoCanvas(uid:0,renderMode:RenderModeType.renderModeHidden)))));
