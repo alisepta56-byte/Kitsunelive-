@@ -853,7 +853,7 @@ if(jeda is Map&&((jeda['sisa_menit'] as num?)??0)>0){
  if(mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text('Room kamu dimatikan sistem karena wajah tidak kelihatan / room gelap. Bisa live lagi ${jeda['sisa_menit']} menit lagi.')));
  return;
 }
-final bodyHost={'nama':'Host$userId','owner_id':userId,'judul':h.title,'nama_tampil':namaProfil.value,'penonton':0,'is_live':true,'channel':'kitsune-Host$userIdKu','cover':(h.cover!=null&&h.cover!.startsWith('http'))?h.cover:null};bodyHost['last_seen']=DateTime.now().toUtc().toIso8601String();var res=await supa('PATCH','hosts?nama=eq.Host$userIdKu&owner_id=eq.$userId',bodyHost);if(res is! List||res.isEmpty)res=await supa('POST','hosts',bodyHost);if(res is List&&res.isNotEmpty)liveId=res.first['id'] as String?;liveIdAktif=liveId;}
+final resLive=await supa('POST','rpc/mulai_live',{'p_judul':h.title,'p_nama_tampil':namaProfil.value,'p_cover':(h.cover!=null&&h.cover!.startsWith('http'))?h.cover:null});if(resLive is String){liveId=resLive;liveIdAktif=liveId;}
 final hostAktif=isHost?Host("Host$userIdKu",h.viewers,h.title,cover:h.cover,ownerId:userIdKu,namaTampil:namaProfil.value):h;final sisa=await Navigator.push<int>(context,MaterialPageRoute(builder:(_)=>LiveRoom(host:hostAktif,diamond:diamond,isHost:isHost)));await muatId();if(liveId!=null){await supa('PATCH','hosts?id=eq.$liveId',{'is_live':false});await muatHosts();}
 if(sisa!=null&&mounted){setState(()=>diamond=sisa);await muatId();(await SharedPreferences.getInstance()).setInt('diamond',diamond);}}
 
