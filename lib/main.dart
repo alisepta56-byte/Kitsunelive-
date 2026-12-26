@@ -471,7 +471,7 @@ class KitsuneApp extends StatelessWidget{
 const KitsuneApp({super.key});
 @override Widget build(BuildContext context)=>MaterialApp(
 debugShowCheckedModeBanner:false,title:'Kitsune Live',
-theme:ThemeData.dark().copyWith(scaffoldBackgroundColor:const Color(0xFF12081F),colorScheme:const ColorScheme.dark(primary:Color(0xFFFF7A18))),
+theme:ThemeData.dark().copyWith(scaffoldBackgroundColor:const Color(0xFF12081F),colorScheme:const ColorScheme.dark(primary:Color(0xFFFF7A18)),snackBarTheme:const SnackBarThemeData(backgroundColor:Color(0xFF2A1850),contentTextStyle:TextStyle(color:Colors.white),behavior:SnackBarBehavior.floating,shape:RoundedRectangleBorder(borderRadius:BorderRadius.all(Radius.circular(16))))),
 home:StreamBuilder<AuthState>(stream:Supabase.instance.client.auth.onAuthStateChange,builder:(ctx,snap){if(Supabase.instance.client.auth.currentSession!=null)return const MainShell();return LoginPage(onGoogle:()async{try{final g=await GoogleSignIn(serverClientId:'1087622351372-59004gle44nl3vti0ocootgio75r8stb.apps.googleusercontent.com').signIn();if(g==null)return;final auth=await g.authentication;await Supabase.instance.client.auth.signInWithIdToken(provider:OAuthProvider.google,idToken:auth.idToken!,accessToken:auth.accessToken);}catch(e){showDialog(context:ctx,builder:(d)=>AlertDialog(title:const Text('Login asli gagal'),content:Text('$e'),actions:[TextButton(onPressed:()=>Navigator.pop(d),child:const Text('OK'))]));}});; }));}
 
 Future<String?> unggahFotoServer(String path,[String jenis='cover'])async{
@@ -1514,7 +1514,7 @@ int giftMasuk=0;int levelUser=levelKu;int expUser=expKu;List? giftPilih;int juml
 static const String _giftEventPrefix='__KITLIVE_GIFT__:';
 RealtimeChannel? _giftChannel;
 String _giftSenderName='Kamu';
-final chat=<String>['Halo kak!','Suaranya jelas','Gift meluncur'];
+final chat=<String>[];
 final input=TextEditingController();
 RtcEngine? engine;bool joined=false;int? remoteUid;bool micOn=true;double bHalus=beautyHalus;double bCerah=beautyCerah;double bMerah=beautyMerah;lk.Room? lkRoom;lk.VideoTrack? lkTrack;lk.EventsListener<lk.RoomEvent>? lkListener;
 String status='Menyambungkan v2 ke Agora...';String? masukBanner;int tabChat=0;
@@ -2320,7 +2320,7 @@ if(panel)Container(margin:const EdgeInsets.symmetric(horizontal:16),
 padding:const EdgeInsets.all(14),
 decoration:BoxDecoration(color:Colors.black54,borderRadius:BorderRadius.circular(20)),
 child:Column(children:[
-Row(children:[const Text('Percantik',style:TextStyle(color:Colors.white,fontWeight:FontWeight.bold,fontSize:16)),const SizedBox(width:16),InkWell(onTap:()=>ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('Pilih filter dari lingkaran di bawah'))),child:const Text('Filter',style:TextStyle(color:Colors.white54,fontSize:16))),const SizedBox(width:16),InkWell(onTap:()=>ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('Stiker wajah belum dipasang'))),child:const Text('Stiker',style:TextStyle(color:Colors.white54,fontSize:16))),const Spacer(),InkWell(onTap:()=>pilihEfek(0),child:const Text('Reset',style:TextStyle(color:Colors.white54)))]),
+Row(children:[const Text('Percantik',style:TextStyle(color:Colors.white,fontWeight:FontWeight.bold,fontSize:16)),const SizedBox(width:16),InkWell(onTap:(){},child:const Text('Filter',style:TextStyle(color:Colors.white54,fontSize:16))),const SizedBox(width:16),InkWell(onTap:(){},child:const Text('Stiker',style:TextStyle(color:Colors.white54,fontSize:16))),const Spacer(),InkWell(onTap:()=>pilihEfek(0),child:const Text('Reset',style:TextStyle(color:Colors.white54)))]),
 const SizedBox(height:14),
 Row(mainAxisAlignment:MainAxisAlignment.spaceBetween,children:[
 for(var e in [('none',Icons.block),('Smooth',Icons.face_retouching_natural),('Brighten',Icons.wb_sunny_outlined),('Sharpen',Icons.change_history),('Slim Face',Icons.face_outlined)].asMap().entries)
@@ -2345,7 +2345,7 @@ child:SizedBox(width:double.infinity,height:54,child:ElevatedButton(
 style:ElevatedButton.styleFrom(backgroundColor:const Color(0xFF9333EA),
 shape:RoundedRectangleBorder(borderRadius:BorderRadius.circular(28))),
 onPressed:cover==null?pilihCover:()async{
-await prev?.stopPreview();await prev?.release();prev=null;
+ScaffoldMessenger.of(context).hideCurrentSnackBar();await prev?.stopPreview();await prev?.release();prev=null;
 widget.onMulai(coverUrl??cover!,judul.text.trim().isEmpty?'Live pertamaku':judul.text.trim(),efek);},
 child:Text(cover==null?'Pilih Cover Dulu':unggah?'Mengunggah foto...':'Mulai Live',
 style:const TextStyle(color:Colors.white,fontSize:18,fontWeight:FontWeight.bold))))),
