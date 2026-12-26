@@ -536,13 +536,8 @@ class Host{
     this.isTestRoom=false,
   });
 }
-int efekSaya=2;double beautyHalus=1,beautyCerah=.85,beautyMerah=.15;
-const List<List<double>> efekMatriks=[
-[1.0,0,0,0,0,0,1.0,0,0,0,0,0,1.0,0,0,0,0,0,1.0,0],
-[1.18,0,0,0,32.0,0,1.18,0,0,32.0,0,0,1.18,0,32.0,0,0,0,1.0,0],
-[1.10,0.02,0,0,20.0,0,1.06,0.01,0,16.0,0,0,1.08,0,20.0,0,0,0,1.0,0],
-[1.02,0,0,0,48.0,0,1.02,0,0,48.0,0,0,1.02,0,48.0,0,0,0,1.0,0],
-[1.22,0,0.08,0,38.0,0,1.04,0,0,20.0,0.08,0,1.16,0,32.0,0,0,0,1.0,0]];
+int efekSaya=2;double beautyHalus=.55,beautyCerah=.35,beautyMerah=.25;
+const List<List<double>> efekMatriks=[[1,0,0,0,0,0,1,0,0,0,0,0,1,0,0,0,0,0,1,0],[1.05,0,0,0,10,0,1.04,0,0,8,0,0,1.05,0,10,0,0,0,1,0],[1.04,0,0,0,8,0,1.02,0,0,6,0,0,1.03,0,8,0,0,0,1,0],[1.06,0,0,0,14,0,1.06,0,0,14,0,0,1.06,0,14,0,0,0,1,0],[1.05,0,.02,0,10,0,1.02,0,0,6,.02,0,1.05,0,10,0,0,0,1,0]];
 class MainShell extends StatefulWidget{const MainShell({super.key});@override State<MainShell> createState()=>_MainShellState();}
 class _MainShellState extends State<MainShell>{
 int tab=0;int diamond=0;int userId=0;
@@ -1623,7 +1618,7 @@ Text('Room pengujian hadiah dan chat.\nTidak ada siaran video.',textAlign:TextAl
 ),
 );
 }
-if(pakaiLiveKit){if(lkTrack==null)return Center(child:(status.contains('gagal')||status.contains('keluar'))?Text(status,textAlign:TextAlign.center,style:const TextStyle(color:Colors.white70)):Column(mainAxisSize:MainAxisSize.min,children:[CircularProgressIndicator(color:Color(0xFFFF2E88)),SizedBox(height:16),Text('KITSUNE LIVE',style:TextStyle(color:Colors.white,fontSize:22,fontWeight:FontWeight.w900,letterSpacing:4))]));final v=lk.VideoTrackRenderer(lkTrack!,fit:rtc.RTCVideoViewObjectFit.RTCVideoViewObjectFitCover);return widget.isHost?Stack(fit:StackFit.expand,children:[ColorFiltered(colorFilter:ColorFilter.matrix(efekMatriks[efekSaya]),child:v),Opacity(opacity:.42,child:ImageFiltered(imageFilter:ui.ImageFilter.blur(sigmaX:2.4,sigmaY:2.4),child:ColorFiltered(colorFilter:ColorFilter.matrix(efekMatriks[efekSaya]),child:lk.VideoTrackRenderer(lkTrack!,fit:rtc.RTCVideoViewObjectFit.RTCVideoViewObjectFitCover))))]):v;}
+if(pakaiLiveKit){if(lkTrack==null)return Center(child:(status.contains('gagal')||status.contains('keluar'))?Text(status,textAlign:TextAlign.center,style:const TextStyle(color:Colors.white70)):Column(mainAxisSize:MainAxisSize.min,children:[CircularProgressIndicator(color:Color(0xFFFF2E88)),SizedBox(height:16),Text('KITSUNE LIVE',style:TextStyle(color:Colors.white,fontSize:22,fontWeight:FontWeight.w900,letterSpacing:4))]));final v=lk.VideoTrackRenderer(lkTrack!,fit:rtc.RTCVideoViewObjectFit.RTCVideoViewObjectFitCover);return v;}
                                                        final e=engine;
 if(e==null||!joined)return Center(child:(status.contains('gagal')||status.contains('keluar'))?Text(status,textAlign:TextAlign.center,style:const TextStyle(color:Colors.white70)):Column(mainAxisSize:MainAxisSize.min,children:[CircularProgressIndicator(color:Color(0xFFFF2E88)),SizedBox(height:16),Text('KITSUNE LIVE',style:TextStyle(color:Colors.white,fontSize:22,fontWeight:FontWeight.w900,letterSpacing:4))]));
 if(widget.isHost)return (ColorFiltered(colorFilter:ColorFilter.matrix(efekMatriks[efekSaya]),child:AgoraVideoView(controller:VideoViewController(rtcEngine:e,canvas:const VideoCanvas(uid:0,renderMode:RenderModeType.renderModeHidden)))));
@@ -1734,7 +1729,7 @@ Widget kotak(IconData i,String l,VoidCallback f)=>GestureDetector(onTap:f,child:
 Container(width:64,height:64,decoration:BoxDecoration(color:Colors.white12,borderRadius:BorderRadius.circular(18)),
 child:Icon(i,color:Colors.white,size:30)),
 const SizedBox(height:6),Text(l,style:const TextStyle(color:Colors.white,fontSize:12))]));
-Widget sliderBeauty(String label,double nilai,ValueChanged<double> onUbah)=>Row(children:[SizedBox(width:90,child:Text(label,style:const TextStyle(color:Colors.white))),Expanded(child:Slider(value:nilai,min:0,max:1,activeColor:const Color(0xFFEC407A),onChanged:onUbah)),SizedBox(width:32,child:Text('${(nilai*100).round()}',style:const TextStyle(color:Colors.white)))]);Future<void> terapkanBeauty(RtcEngine e)async{try{await e.setBeautyEffectOptions(enabled:true,options:BeautyOptions(lighteningLevel:bCerah,smoothnessLevel:bHalus,rednessLevel:bMerah,sharpnessLevel:0));}catch(_){}}void menuBeauty(){showModalBottomSheet(context:context,backgroundColor:const Color(0xFF1B1B22),
+Widget sliderBeauty(String label,double nilai,ValueChanged<double> onUbah)=>Row(children:[SizedBox(width:90,child:Text(label,style:const TextStyle(color:Colors.white))),Expanded(child:Slider(value:nilai,min:0,max:1,activeColor:const Color(0xFFEC407A),onChanged:onUbah)),SizedBox(width:32,child:Text('${(nilai*100).round()}',style:const TextStyle(color:Colors.white)))]);Future<void> terapkanBeauty(RtcEngine e)async{try{await e.setBeautyEffectOptions(enabled:true,options:BeautyOptions(lighteningLevel:bCerah,smoothnessLevel:bHalus,rednessLevel:bMerah,sharpnessLevel:.35));}catch(_){}}void menuBeauty(){showModalBottomSheet(context:context,backgroundColor:const Color(0xFF1B1B22),
 builder:(c)=>StatefulBuilder(builder:(c,setSheet)=>Padding(padding:const EdgeInsets.all(20),
 child:Column(mainAxisSize:MainAxisSize.min,children:[
 sliderBeauty('Kehalusan',bHalus,(v){setSheet(()=>bHalus=v);if(engine!=null)terapkanBeauty(engine!);}),
@@ -2266,7 +2261,7 @@ Future<void> simpan() async{if(namaC.text.trim().isEmpty)return;final p=await Sh
 @override Widget build(BuildContext context)=>Scaffold(appBar:AppBar(title:const Text('Edit Profil')),body:Padding(padding:const EdgeInsets.all(16),child:Column(children:[InkWell(onTap:()=>gantiFotoProfil(context),child:ValueListenableBuilder<String>(valueListenable:fotoProfil,builder:(_,f,__)=>CircleAvatar(radius:42,backgroundColor:Color(0xFFFFE3EE),backgroundImage:f.isEmpty?null:NetworkImage(f),child:f.isEmpty?Text('🦊',style:TextStyle(fontSize:40)):null))),const SizedBox(height:24),TextField(controller:namaC,decoration:const InputDecoration(labelText:'Nama',border:OutlineInputBorder())),const SizedBox(height:16),TextField(controller:bioC,maxLines:3,decoration:const InputDecoration(labelText:'Bio',border:OutlineInputBorder())),const SizedBox(height:24),SizedBox(width:double.infinity,child:ElevatedButton(onPressed:simpan,child:const Text('Simpan')))])));
 }
 double bHalus=beautyHalus,bCerah=beautyCerah,bMerah=beautyMerah;
-Future<void> terapkanBeauty(RtcEngine e)async{try{await e.setBeautyEffectOptions(enabled:true,options:BeautyOptions(lighteningContrastLevel:LighteningContrastLevel.lighteningContrastHigh,lighteningLevel:bCerah,smoothnessLevel:bHalus,rednessLevel:bMerah,sharpnessLevel:0));}catch(_){}}
+Future<void> terapkanBeauty(RtcEngine e)async{try{await e.setBeautyEffectOptions(enabled:true,options:BeautyOptions(lighteningContrastLevel:LighteningContrastLevel.lighteningContrastNormal,lighteningLevel:bCerah,smoothnessLevel:bHalus,rednessLevel:bMerah,sharpnessLevel:.35));}catch(_){}}
 Widget sliderBeauty(String l,double v,ValueChanged<double> f)=>Row(children:[SizedBox(width:95,child:Text(l,style:const TextStyle(color:Colors.white))),Expanded(child:Slider(value:v,activeColor:const Color(0xFFFF2E63),onChanged:f))]);
 class PersiapanPage extends StatefulWidget{
 const PersiapanPage({super.key,required this.onMulai});
@@ -2276,7 +2271,7 @@ class _PersiapanPageState extends State<PersiapanPage>{
 final judul=TextEditingController(text:'Live pertamaku');
 String? cover;String? coverUrl;bool unggah=false;int efek=2;bool panel=false;
 RtcEngine? prev;bool prevSiap=false;
-final preset=<List<double>>[[0,0,0],[1,.85,.15],[1,.95,.2],[1,.7,.15],[1,.85,.3]];
+final preset=<List<double>>[[0,0,0],[.55,.35,.25],[.45,.55,.2],[.35,.3,.15],[.6,.4,.3]];
 @override void initState(){super.initState();mulaiPreview();}
 Future<void> mulaiPreview()async{
 await [Permission.camera,Permission.microphone].request();
@@ -2296,8 +2291,8 @@ if(!await izinFoto(context))return;final x=await ImagePicker().pickImage(source:
 if(x!=null){setState((){cover=x.path;unggah=true;});final url=await unggahFotoServer(x.path);if(mounted)setState((){coverUrl=url;unggah=false;});if(mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text(url!=null?'Foto cover tersimpan di server ✅':'Foto gagal naik ke server, cek bucket foto')));}}
 @override Widget build(BuildContext context)=>Scaffold(backgroundColor:Colors.black,
 body:Stack(children:[
-Positioned.fill(child:prevSiap?(ImageFiltered(imageFilter:ui.ImageFilter.blur(sigmaX:2.6,sigmaY:2.6),child:ColorFiltered(colorFilter:ColorFilter.matrix(efekMatriks[efek]),
-child:AgoraVideoView(controller:VideoViewController(rtcEngine:prev!,canvas:const VideoCanvas(uid:0,renderMode:RenderModeType.renderModeHidden)))))):const Center(child:Column(mainAxisSize:MainAxisSize.min,children:[CircularProgressIndicator(color:Color(0xFFFF2E88)),SizedBox(height:16),Text('KITSUNE LIVE',style:TextStyle(color:Colors.white,fontSize:22,fontWeight:FontWeight.w900,letterSpacing:4))]))),
+Positioned.fill(child:prevSiap?(ColorFiltered(colorFilter:ColorFilter.matrix(efekMatriks[efek]),
+child:AgoraVideoView(controller:VideoViewController(rtcEngine:prev!,canvas:const VideoCanvas(uid:0,renderMode:RenderModeType.renderModeHidden))))):const Center(child:Column(mainAxisSize:MainAxisSize.min,children:[CircularProgressIndicator(color:Color(0xFFFF2E88)),SizedBox(height:16),Text('KITSUNE LIVE',style:TextStyle(color:Colors.white,fontSize:22,fontWeight:FontWeight.w900,letterSpacing:4))]))),
 SafeArea(child:Column(children:[
 Align(alignment:Alignment.centerLeft,child:IconButton(
 icon:const Icon(Icons.close,color:Colors.white,size:30),
