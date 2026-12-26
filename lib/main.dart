@@ -2275,7 +2275,7 @@ if(x!=null){setState((){cover=x.path;unggah=true;});final url=await unggahFotoSe
 @override Widget build(BuildContext context)=>Scaffold(backgroundColor:Colors.black,
 body:Stack(children:[
 Positioned.fill(child:prevSiap?(ImageFiltered(imageFilter:ui.ImageFilter.blur(sigmaX:1.1,sigmaY:1.1),child:ColorFiltered(colorFilter:ColorFilter.matrix(efekMatriks[efek]),
-child:AgoraVideoView(controller:VideoViewController(rtcEngine:prev!,canvas:const VideoCanvas(uid:0))))))):const Center(child:Text('Memuat kamera...',style:TextStyle(color:Colors.white70)))),
+child:AgoraVideoView(controller:VideoViewController(rtcEngine:prev!,canvas:const VideoCanvas(uid:0)))))):const Center(child:Text('Memuat kamera...',style:TextStyle(color:Colors.white70)))),
 SafeArea(child:Column(children:[
 Align(alignment:Alignment.centerLeft,child:IconButton(
 icon:const Icon(Icons.close,color:Colors.white,size:30),
