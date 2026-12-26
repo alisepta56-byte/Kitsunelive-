@@ -1,0 +1,43 @@
+Future<List> ambilHistoriPoin()async{var r=await supa('GET','histori_poin?user_id=eq.$userIdKu&select=*&order=created_at.desc&limit=300');return r is List?r:[];}
+String tglHistori(String s){var d=DateTime.tryParse(s)?.toLocal();if(d==null)return s;String dua(int n)=>n.toString().padLeft(2,'0');return '${dua(d.day)}/${dua(d.month)}/${d.year} ${dua(d.hour)}:${dua(d.minute)}:${dua(d.second)}';}
+Widget poinPage()=>Builder(builder:(context)=>Scaffold(backgroundColor:const Color(0xFFFFF7FA),appBar:AppBar(backgroundColor:const Color(0xFFFFF7FA),elevation:0,iconTheme:const IconThemeData(color:Color(0xFF1A1A2E)),title:const Text('Poin',style:TextStyle(color:Color(0xFF1A1A2E),fontWeight:FontWeight.w900)),actions:[IconButton(icon:const Icon(Icons.receipt_long),onPressed:()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>detailPoinPage('Semua'))))]),body:FutureBuilder<List>(future:ambilHistoriPoin(),builder:(c,snap){
+var histori=snap.data??[];
+int totalKategori(String k)=>histori.where((e)=>e['kategori']==k&&(e['jumlah'] as num)>0).fold(0,(a,e)=>a+(e['jumlah'] as num).toInt());
+var totalMasuk=histori.where((e)=>(e['jumlah'] as num)>0).fold(0,(a,e)=>a+(e['jumlah'] as num).toInt());
+return ListView(padding:const EdgeInsets.all(16),children:[
+Container(padding:const EdgeInsets.all(20),decoration:BoxDecoration(borderRadius:BorderRadius.circular(20),gradient:const LinearGradient(colors:[Color(0xFFFF2E7E),Color(0xFFFF7A18)])),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
+const Text('Poin tersisa',style:TextStyle(color:Colors.white70)),
+Text(formatRupiah(saldoPoin),style:const TextStyle(color:Colors.white,fontSize:36,fontWeight:FontWeight.w900)),
+const SizedBox(height:14),
+Row(children:[Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[const Text('Total masuk',style:TextStyle(color:Colors.white70)),Text(formatRupiah(totalMasuk),style:const TextStyle(color:Colors.white,fontSize:19,fontWeight:FontWeight.w900))])),
+Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[const Text('Setara rupiah',style:TextStyle(color:Colors.white70)),Text('Rp${formatRupiah(saldoPoin~/4)}',style:const TextStyle(color:Colors.white,fontSize:19,fontWeight:FontWeight.w900))]))])])),
+const SizedBox(height:22),
+const Row(children:[Expanded(child:Text('Tugas harian',style:TextStyle(fontSize:21,fontWeight:FontWeight.w900,color:Color(0xFF1A1A2E)))),Text('30 Hari Terakhir',style:TextStyle(color:Colors.black54))]),
+const SizedBox(height:8),
+for(var k in ['Live','Pesta','Komisi','Transfer Poin','Hadiah Platform'])
+ListTile(contentPadding:EdgeInsets.zero,title:Text(k,style:const TextStyle(fontSize:17,color:Color(0xFF1A1A2E))),trailing:Row(mainAxisSize:MainAxisSize.min,children:[Text(formatRupiah(totalKategori(k)),style:const TextStyle(fontSize:17,fontWeight:FontWeight.bold)),const Icon(Icons.chevron_right,color:Colors.black38)]),onTap:()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>detailPoinPage(k)))),
+const SizedBox(height:20),
+Builder(builder:(c)=>ElevatedButton(onPressed:()=>showModalBottomSheet(context:c,builder:(_)=>Padding(padding:const EdgeInsets.all(16),child:Column(mainAxisSize:MainAxisSize.min,crossAxisAlignment:CrossAxisAlignment.start,children:[const Text('Pilih metode penarikan',style:TextStyle(fontSize:18,fontWeight:FontWeight.bold)),const SizedBox(height:8),opsiTarik('DANA',Icons.account_balance_wallet,Colors.blue),opsiTarik('OVO',Icons.account_balance_wallet,Colors.purple),opsiTarik('GoPay',Icons.account_balance_wallet,Colors.green),opsiTarik('Rekening Bank',Icons.account_balance,Colors.orange)]))),style:ElevatedButton.styleFrom(backgroundColor:const Color(0xFFFF2E7E),padding:const EdgeInsets.symmetric(vertical:16),shape:RoundedRectangleBorder(borderRadius:BorderRadius.circular(30))),child:const Text('Tarik Sekarang',style:TextStyle(color:Colors.white,fontSize:17,fontWeight:FontWeight.w900)))),
+const SizedBox(height:12),
+Builder(builder:(c)=>OutlinedButton(onPressed:()=>Navigator.push(c,MaterialPageRoute(builder:(_)=>TukarPoinPage(saldo:saldoPoin))),style:OutlinedButton.styleFrom(foregroundColor:const Color(0xFFFF7A18),side:const BorderSide(color:Color(0xFFFF7A18)),padding:const EdgeInsets.symmetric(vertical:16),shape:RoundedRectangleBorder(borderRadius:BorderRadius.circular(30))),child:const Text('Tukar Poin ke Berlian',style:TextStyle(fontSize:17,fontWeight:FontWeight.w900)))),
+]);}))); 
+Widget detailPoinPage(String awal){String filter=awal;const pilihan=['Semua','Live','Pesta','Komisi','Transfer Poin','Hadiah Platform','Tarik','Lainnya','Pendapatan > 5.000'];
+return StatefulBuilder(builder:(context,setS)=>Scaffold(backgroundColor:const Color(0xFFFFF7FA),appBar:AppBar(backgroundColor:const Color(0xFFFFF7FA),elevation:0,iconTheme:const IconThemeData(color:Color(0xFF1A1A2E)),title:const Text('Detail Poin',style:TextStyle(color:Color(0xFF1A1A2E),fontWeight:FontWeight.w900))),body:Column(children:[
+SizedBox(height:52,child:ListView(scrollDirection:Axis.horizontal,padding:const EdgeInsets.symmetric(horizontal:12,vertical:8),children:[
+for(var p in pilihan)Padding(padding:const EdgeInsets.only(right:8),child:GestureDetector(onTap:()=>setS(()=>filter=p),child:Container(padding:const EdgeInsets.symmetric(horizontal:16,vertical:8),decoration:BoxDecoration(color:filter==p?const Color(0xFF1A1A2E):Colors.white,borderRadius:BorderRadius.circular(30),border:Border.all(color:Colors.black26)),child:Text(p,style:TextStyle(color:filter==p?Colors.white:Colors.black87,fontWeight:FontWeight.bold)))))])),
+Expanded(child:FutureBuilder<List>(future:ambilHistoriPoin(),builder:(c,snap){
+if(snap.connectionState!=ConnectionState.done)return const Center(child:CircularProgressIndicator(color:Color(0xFFFF2E7E)));
+var semua=snap.data??[];
+var tampil=semua.where((e)=>filter=='Semua'?true:filter=='Pendapatan > 5.000'?(e['jumlah'] as num)>5000:e['kategori']==filter).toList();
+if(tampil.isEmpty)return const Center(child:Text('Belum ada catatan',style:TextStyle(color:Colors.black54,fontSize:16)));
+return ListView(padding:const EdgeInsets.all(16),children:[
+for(var e in tampil)Padding(padding:const EdgeInsets.only(bottom:18),child:Row(crossAxisAlignment:CrossAxisAlignment.start,children:[
+Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
+Text('${e['keterangan']}',style:const TextStyle(fontSize:16,color:Color(0xFF1A1A2E))),
+Text('${e['kategori']}',style:const TextStyle(color:Colors.black45)),
+Text(tglHistori('${e['created_at']}'),style:const TextStyle(color:Colors.black45))])),
+Column(crossAxisAlignment:CrossAxisAlignment.end,children:[
+Text('${(e['jumlah'] as num)>0?'+':''}${formatRupiah((e['jumlah'] as num).toInt())}',style:TextStyle(fontSize:17,fontWeight:FontWeight.w900,color:(e['jumlah'] as num)>0?const Color(0xFF7B1FA2):const Color(0xFFFF2E7E))),
+Text(formatRupiah((e['saldo_akhir'] as num).toInt()),style:const TextStyle(color:Colors.black45))])])),
+const Center(child:Text('Tidak ada catatan lagi',style:TextStyle(color:Colors.black45)))]);
+}))])));}
