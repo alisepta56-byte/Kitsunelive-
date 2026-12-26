@@ -478,7 +478,7 @@ Future<String?> unggahFotoServer(String path,[String jenis='cover'])async{
   try{
     final nama='${jenis}_${userIdKu}.jpg';
     final client=HttpClient();
-    final req=await client.putUrl(Uri.parse('$supaUrl/storage/v1/object/foto/$nama'));
+    final req=await client.putUrl(Uri.parse('https://live.kitsunelive.my.id/foto/$nama'));
     req.headers.set('apikey',supaKey);
     final token=Supabase.instance.client.auth.currentSession?.accessToken??supaKey;req.headers.set('Authorization','Bearer $token');
     req.headers.set('Content-Type','image/jpeg');
@@ -487,7 +487,7 @@ Future<String?> unggahFotoServer(String path,[String jenis='cover'])async{
     final res=await req.close();
     await res.drain();
     client.close();
-    if(res.statusCode>=200&&res.statusCode<300)return '$supaUrl/storage/v1/object/public/foto/$nama?v=${DateTime.now().millisecondsSinceEpoch}';
+    if(res.statusCode>=200&&res.statusCode<300)return 'https://live.kitsunelive.my.id/foto/$nama?v=${DateTime.now().millisecondsSinceEpoch}';
   }catch(_){}
   return null;
 }
