@@ -1601,7 +1601,7 @@ Text('Room pengujian hadiah dan chat.\nTidak ada siaran video.',textAlign:TextAl
 ),
 );
 }
-if(pakaiLiveKit){if(lkTrack==null)return Center(child:Text(status,textAlign:TextAlign.center));final v=lk.VideoTrackRenderer(lkTrack!);return widget.isHost?ColorFiltered(colorFilter:ColorFilter.matrix(efekMatriks[efekSaya]),child:v):v;}
+if(pakaiLiveKit){if(lkTrack==null)return Center(child:Text(status,textAlign:TextAlign.center));final v=lk.VideoTrackRenderer(lkTrack!);return widget.isHost?ImageFiltered(imageFilter:ui.ImageFilter.blur(sigmaX:0.9,sigmaY:0.9),child:ColorFiltered(colorFilter:ColorFilter.matrix(efekMatriks[efekSaya]),child:v)):v;}
                                                        final e=engine;
 if(e==null||!joined)return Center(child:Text(status,textAlign:TextAlign.center));
 if(widget.isHost)return (ColorFiltered(colorFilter:ColorFilter.matrix(efekMatriks[efekSaya]),child:AgoraVideoView(controller:VideoViewController(rtcEngine:e,canvas:const VideoCanvas(uid:0)))));
@@ -2274,8 +2274,8 @@ if(!await izinFoto(context))return;final x=await ImagePicker().pickImage(source:
 if(x!=null){setState((){cover=x.path;unggah=true;});final url=await unggahFotoServer(x.path);if(mounted)setState((){coverUrl=url;unggah=false;});if(mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text(url!=null?'Foto cover tersimpan di server ✅':'Foto gagal naik ke server, cek bucket foto')));}}
 @override Widget build(BuildContext context)=>Scaffold(backgroundColor:Colors.black,
 body:Stack(children:[
-Positioned.fill(child:prevSiap?(ColorFiltered(colorFilter:ColorFilter.matrix(efekMatriks[efek]),
-child:AgoraVideoView(controller:VideoViewController(rtcEngine:prev!,canvas:const VideoCanvas(uid:0))))):const Center(child:Text('Memuat kamera...',style:TextStyle(color:Colors.white70)))),
+Positioned.fill(child:prevSiap?(ImageFiltered(imageFilter:ui.ImageFilter.blur(sigmaX:1.1,sigmaY:1.1),child:ColorFiltered(colorFilter:ColorFilter.matrix(efekMatriks[efek]),
+child:AgoraVideoView(controller:VideoViewController(rtcEngine:prev!,canvas:const VideoCanvas(uid:0))))))):const Center(child:Text('Memuat kamera...',style:TextStyle(color:Colors.white70)))),
 SafeArea(child:Column(children:[
 Align(alignment:Alignment.centerLeft,child:IconButton(
 icon:const Icon(Icons.close,color:Colors.white,size:30),
