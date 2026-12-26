@@ -1602,7 +1602,7 @@ Future<void> initLiveKit()async{
     final data=jsonDecode(txt) as Map;
     final token=data['token']?.toString()??'';
     final url=data['url']?.toString()??'';
-    if(token.isEmpty||url.isEmpty){if(mounted)setState(()=>status='Gagal ambil token LiveKit');return;}
+    if(token.isEmpty||url.isEmpty){if(mounted)setState(()=>status='Gagal ambil token LiveKit ${resp.statusCode}: $txt');return;}
     final room=lk.Room();lkRoom=room;
     lkListener=room.createListener()
       ..on<lk.TrackSubscribedEvent>((e){if(e.track is lk.VideoTrack&&mounted)setState((){lkTrack=e.track as lk.VideoTrack;joined=true;status='Host tersambung';});})
