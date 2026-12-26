@@ -16,6 +16,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 import 'package:agora_rtc_engine/agora_rtc_engine.dart';
 import 'package:livekit_client/livekit_client.dart' as lk;
+import 'package:flutter_webrtc/flutter_webrtc.dart' as rtc;
 import 'package:url_launcher/url_launcher.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:http/http.dart' as http;
@@ -1601,7 +1602,7 @@ Text('Room pengujian hadiah dan chat.\nTidak ada siaran video.',textAlign:TextAl
 ),
 );
 }
-if(pakaiLiveKit){if(lkTrack==null)return Center(child:Text(status,textAlign:TextAlign.center));final v=lk.VideoTrackRenderer(lkTrack!,fit:lk.VideoViewFit.cover);return widget.isHost?ImageFiltered(imageFilter:ui.ImageFilter.blur(sigmaX:0.9,sigmaY:0.9),child:ColorFiltered(colorFilter:ColorFilter.matrix(efekMatriks[efekSaya]),child:v)):v;}
+if(pakaiLiveKit){if(lkTrack==null)return Center(child:Text(status,textAlign:TextAlign.center));final v=lk.VideoTrackRenderer(lkTrack!,fit:rtc.RTCVideoViewObjectFit.RTCVideoViewObjectFitCover);return widget.isHost?ImageFiltered(imageFilter:ui.ImageFilter.blur(sigmaX:0.9,sigmaY:0.9),child:ColorFiltered(colorFilter:ColorFilter.matrix(efekMatriks[efekSaya]),child:v)):v;}
                                                        final e=engine;
 if(e==null||!joined)return Center(child:Text(status,textAlign:TextAlign.center));
 if(widget.isHost)return (ColorFiltered(colorFilter:ColorFilter.matrix(efekMatriks[efekSaya]),child:AgoraVideoView(controller:VideoViewController(rtcEngine:e,canvas:const VideoCanvas(uid:0,renderMode:RenderModeType.renderModeHidden)))));
