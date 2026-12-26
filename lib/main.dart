@@ -1594,7 +1594,7 @@ Future<void> initLiveKit()async{
       ..on<lk.ParticipantDisconnectedEvent>((e){if(!widget.isHost&&mounted)setState((){lkTrack=null;status='Host keluar, menunggu lagi...';});});
     await room.connect(url,token);
     if(widget.isHost){
-      await room.localParticipant?.setCameraEnabled(true,cameraCaptureOptions:const lk.CameraCaptureOptions(params:lk.VideoParameters(dimensions:lk.VideoDimensions(540,960),encoding:lk.VideoEncoding(maxBitrate:800000,maxFramerate:24))));
+      await room.localParticipant?.setCameraEnabled(true,cameraCaptureOptions:const lk.CameraCaptureOptions(params:lk.VideoParameters(dimensions:lk.VideoDimensions(720,1280),encoding:lk.VideoEncoding(maxBitrate:800000,maxFramerate:24))));
       await room.localParticipant?.setMicrophoneEnabled(true);
       final pub=room.localParticipant?.videoTrackPublications;
       if(pub!=null&&pub.isNotEmpty&&mounted)setState(()=>lkTrack=pub.first.track);
@@ -1671,7 +1671,7 @@ Text('Room pengujian hadiah dan chat.\nTidak ada siaran video.',textAlign:TextAl
 ),
 );
 }
-if(pakaiLiveKit){if(lkTrack==null)return Center(child:(status.contains('gagal')||status.contains('keluar'))?Text(status,textAlign:TextAlign.center,style:const TextStyle(color:Colors.white70)):Column(mainAxisSize:MainAxisSize.min,children:[CircularProgressIndicator(color:Color(0xFFFF2E88)),SizedBox(height:16),Text('KITSUNE LIVE',style:TextStyle(color:Colors.white,fontSize:22,fontWeight:FontWeight.w900,letterSpacing:4))]));final v=lk.VideoTrackRenderer(lkTrack!,fit:rtc.RTCVideoViewObjectFit.RTCVideoViewObjectFitContain);return v;}
+if(pakaiLiveKit){if(lkTrack==null)return Center(child:(status.contains('gagal')||status.contains('keluar'))?Text(status,textAlign:TextAlign.center,style:const TextStyle(color:Colors.white70)):Column(mainAxisSize:MainAxisSize.min,children:[CircularProgressIndicator(color:Color(0xFFFF2E88)),SizedBox(height:16),Text('KITSUNE LIVE',style:TextStyle(color:Colors.white,fontSize:22,fontWeight:FontWeight.w900,letterSpacing:4))]));return SizedBox.expand(child:lk.VideoTrackRenderer(lkTrack!,fit:rtc.RTCVideoViewObjectFit.RTCVideoViewObjectFitCover));}
                                                        final e=engine;
 if(e==null||!joined)return Center(child:(status.contains('gagal')||status.contains('keluar'))?Text(status,textAlign:TextAlign.center,style:const TextStyle(color:Colors.white70)):Column(mainAxisSize:MainAxisSize.min,children:[CircularProgressIndicator(color:Color(0xFFFF2E88)),SizedBox(height:16),Text('KITSUNE LIVE',style:TextStyle(color:Colors.white,fontSize:22,fontWeight:FontWeight.w900,letterSpacing:4))]));
 if(widget.isHost)return (ColorFiltered(colorFilter:ColorFilter.matrix(efekMatriks[efekSaya]),child:AgoraVideoView(controller:VideoViewController(rtcEngine:e,canvas:const VideoCanvas(uid:0,renderMode:RenderModeType.renderModeHidden)))));
@@ -2329,7 +2329,7 @@ final preset=<List<double>>[[0,0,0],[.9,.25,.15],[.8,.4,.1],[.7,.2,.08],[.95,.3,
 @override void initState(){super.initState();mulaiPreview();}
 Future<void> mulaiPreview()async{
 await [Permission.camera,Permission.microphone].request();
-try{prevTrack=await lk.LocalVideoTrack.createCameraTrack(const lk.CameraCaptureOptions(params:lk.VideoParameters(dimensions:lk.VideoDimensions(540,960))));}catch(_){}
+try{prevTrack=await lk.LocalVideoTrack.createCameraTrack(const lk.CameraCaptureOptions(params:lk.VideoParameters(dimensions:lk.VideoDimensions(720,1280))));}catch(_){}
 if(mounted)setState(()=>prevSiap=prevTrack!=null);}
 void pilihEfek(int i){setState((){efek=i;bHalus=preset[i][0];bCerah=preset[i][1];bMerah=preset[i][2];beautyHalus=bHalus;beautyCerah=bCerah;beautyMerah=bMerah;});
 }
@@ -2343,7 +2343,7 @@ if(x!=null){setState((){cover=x.path;unggah=true;});final url=await unggahFotoSe
 @override Widget build(BuildContext context)=>Scaffold(backgroundColor:Colors.black,
 body:Stack(children:[
 Positioned.fill(child:prevSiap?(ColorFiltered(colorFilter:ColorFilter.matrix(efekMatriks[efek]),
-child:lk.VideoTrackRenderer(prevTrack!,fit:rtc.RTCVideoViewObjectFit.RTCVideoViewObjectFitContain))):const Center(child:Column(mainAxisSize:MainAxisSize.min,children:[CircularProgressIndicator(color:Color(0xFFFF2E88)),SizedBox(height:16),Text('KITSUNE LIVE',style:TextStyle(color:Colors.white,fontSize:22,fontWeight:FontWeight.w900,letterSpacing:4))]))),
+child:lk.VideoTrackRenderer(prevTrack!,fit:rtc.RTCVideoViewObjectFit.RTCVideoViewObjectFitCover))):const Center(child:Column(mainAxisSize:MainAxisSize.min,children:[CircularProgressIndicator(color:Color(0xFFFF2E88)),SizedBox(height:16),Text('KITSUNE LIVE',style:TextStyle(color:Colors.white,fontSize:22,fontWeight:FontWeight.w900,letterSpacing:4))]))),
 SafeArea(child:Column(children:[
 Align(alignment:Alignment.centerLeft,child:IconButton(
 icon:const Icon(Icons.close,color:Colors.white,size:30),
