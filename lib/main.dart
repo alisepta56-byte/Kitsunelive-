@@ -56,7 +56,7 @@ int levelKu=42;
 int expKu=0;
 int kacangKu=1000;
 Map? agencyKu;
-bool sayaAdmin=false;bool sayaHost=false;String statusHostKu='';
+bool sayaAdmin=false;bool sayaHost=false;String statusHostKu='';bool sayaReseller=false;int stokDiamondKu=0;
 int kacangHariIniKu=0;
 bool hpRoot=false;
 bool hpEmulator=false;
@@ -736,7 +736,7 @@ Future<void> muatId() async {
     saldoPoin = po;
     berlianMerahKu = ka;
     kacangHariIniKu = kh;
-    sayaAdmin = false;
+    sayaAdmin = false;sayaReseller=akun['is_reseller']==true;stokDiamondKu=int.tryParse('${akun['stok_diamond']}')??0;
 
     if ((akun['nama'] ?? '').toString().isNotEmpty) {
       namaProfil.value = akun['nama'].toString();
@@ -998,6 +998,24 @@ Expanded(child:ElevatedButton(style:ElevatedButton.styleFrom(backgroundColor:Col
 ])])))).toList());
 })));
 }
+Widget isiDiamondAdminPage(){final idC=TextEditingController();final jmlC=TextEditingController();bool keR=false;bool proses=false;String pesan='';
+return StatefulBuilder(builder:(context,set)=>Scaffold(appBar:AppBar(title:const Text('Isi Diamond')),body:ListView(padding:const EdgeInsets.all(16),children:[
+Row(children:[Expanded(child:ChoiceChip(label:const Text('User Biasa'),selected:!keR,onSelected:(_)=>set(()=>keR=false))),const SizedBox(width:10),Expanded(child:ChoiceChip(label:const Text('Agent Reseller'),selected:keR,onSelected:(_)=>set(()=>keR=true)))]),
+const SizedBox(height:8),Text(keR?'Masuk ke STOK reseller, akunnya jadi reseller resmi.':'Langsung masuk saldo user + notifikasi.'),
+const SizedBox(height:16),TextField(controller:idC,keyboardType:TextInputType.number,decoration:const InputDecoration(labelText:'ID tujuan',border:OutlineInputBorder())),
+const SizedBox(height:12),TextField(controller:jmlC,keyboardType:TextInputType.number,decoration:const InputDecoration(labelText:'Jumlah diamond',border:OutlineInputBorder())),
+const SizedBox(height:16),ElevatedButton(style:ElevatedButton.styleFrom(backgroundColor:const Color(0xFFFF2E7E),padding:const EdgeInsets.symmetric(vertical:16)),onPressed:proses?null:()async{final id=int.tryParse(idC.text.trim());final jml=int.tryParse(jmlC.text.trim());if(id==null||jml==null||jml<=0){set(()=>pesan='ID/jumlah harus angka di atas 0');return;}set((){proses=true;pesan='';});final r=await supa('POST','rpc/admin_isi_diamond',{'p_tujuan':id,'p_jumlah':jml,'p_ke_reseller':keR});set((){proses=false;pesan='$r'.startsWith('OK:')?'Berhasil isi $jml ke ID $id':'Gagal: $r';});},child:Text(proses?'Mengisi...':'Isi Sekarang',style:const TextStyle(color:Colors.white,fontWeight:FontWeight.bold))),
+const SizedBox(height:14),Text(pesan,style:const TextStyle(fontWeight:FontWeight.bold)),
+])));}
+Widget panelResellerPage(){final idC=TextEditingController();final jmlC=TextEditingController();bool proses=false;String pesan='';
+return StatefulBuilder(builder:(context,set)=>Scaffold(backgroundColor:const Color(0xFF12071F),appBar:AppBar(backgroundColor:const Color(0xFF1E0B33),title:const Text('Panel Agent Reseller')),body:ListView(padding:const EdgeInsets.all(16),children:[
+Container(padding:const EdgeInsets.all(18),decoration:BoxDecoration(gradient:const LinearGradient(colors:[Color(0xFF8E24AA),Color(0xFFFF2E7E)]),borderRadius:BorderRadius.circular(18)),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[const Text('Stok Diamond Kamu',style:TextStyle(color:Colors.white70)),Text('$stokDiamondKu',style:const TextStyle(color:Colors.white,fontSize:34,fontWeight:FontWeight.w900)),Text('ID kamu $userIdKu',style:const TextStyle(color:Colors.white70))])),
+const SizedBox(height:18),const Text('Isi ke User',style:TextStyle(color:Colors.white,fontSize:18,fontWeight:FontWeight.bold)),const SizedBox(height:10),
+TextField(controller:idC,keyboardType:TextInputType.number,style:const TextStyle(color:Colors.white),decoration:const InputDecoration(labelText:'ID user',labelStyle:TextStyle(color:Colors.white54),border:OutlineInputBorder())),
+const SizedBox(height:12),TextField(controller:jmlC,keyboardType:TextInputType.number,style:const TextStyle(color:Colors.white),decoration:const InputDecoration(labelText:'Jumlah diamond',labelStyle:TextStyle(color:Colors.white54),border:OutlineInputBorder())),
+const SizedBox(height:16),ElevatedButton(style:ElevatedButton.styleFrom(backgroundColor:const Color(0xFFFF2E7E),padding:const EdgeInsets.symmetric(vertical:16)),onPressed:proses?null:()async{final id=int.tryParse(idC.text.trim());final jml=int.tryParse(jmlC.text.trim());if(id==null||jml==null||jml<=0){set(()=>pesan='ID/jumlah harus angka di atas 0');return;}set((){proses=true;pesan='';});final r=await supa('POST','rpc/reseller_isi_user',{'p_tujuan':id,'p_jumlah':jml});if('$r'.startsWith('OK:'))stokDiamondKu-=jml;set((){proses=false;pesan='$r'.startsWith('OK:')?'Berhasil isi $jml ke ID $id':'Gagal: $r';});},child:Text(proses?'Mengisi...':'Isi ke User',style:const TextStyle(color:Colors.white,fontWeight:FontWeight.bold))),
+const SizedBox(height:14),Text(pesan,style:const TextStyle(color:Color(0xFFFFC24B),fontWeight:FontWeight.bold)),
+])));}
 Widget panelAdminPage() => Scaffold(
   backgroundColor: const Color(0xFFFFF7FA),
   appBar: AppBar(
@@ -1018,6 +1036,7 @@ Widget panelAdminPage() => Scaffold(
         onTap: () => Navigator.push(context,
             MaterialPageRoute(builder: (_) => persetujuanAgencyPage())),
       )),
+Card(color:Colors.white,child:ListTile(leading:const Icon(Icons.diamond,color:Color(0xFFFF2E7E)),title:const Text('Isi Diamond'),subtitle:const Text('Pilih User Biasa atau Agent Reseller'),trailing:const Icon(Icons.chevron_right),onTap:()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>isiDiamondAdminPage())))),
       Card(color: Colors.white, child: ListTile(
         leading: const Icon(Icons.qr_code_2, color: Color(0xFFFF2E7E)),
         title: const Text('Order Top Up'),
@@ -1424,6 +1443,7 @@ if(sayaAdmin)
     ),
   ),
 
+if(sayaReseller)Card(color:Colors.white,child:ListTile(leading:const Icon(Icons.storefront,color:Color(0xFFFF2E7E)),title:const Text('Panel Agent Reseller',style:TextStyle(fontWeight:FontWeight.bold)),subtitle:Text('Stok $stokDiamondKu diamond',style:const TextStyle(color:Colors.black54)),trailing:const Icon(Icons.chevron_right),onTap:()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>panelResellerPage())))),const SizedBox(height:12),
 Container(padding:const EdgeInsets.symmetric(vertical:14),decoration:profilBox(),child:Column(children:[
 Row(children:[profilMenu(context,Icons.card_giftcard,'Hadiah'),profilMenu(context,Icons.emoji_events,'Peringkat'),profilMenu(context,Icons.mail,'Undang'),profilMenu(context,Icons.sports_esports,'Game')]),
 const SizedBox(height:16),
