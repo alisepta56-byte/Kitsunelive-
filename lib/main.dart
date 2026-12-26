@@ -1602,12 +1602,12 @@ Text('Room pengujian hadiah dan chat.\nTidak ada siaran video.',textAlign:TextAl
 ),
 );
 }
-if(pakaiLiveKit){if(lkTrack==null)return Center(child:Text(status,textAlign:TextAlign.center));final v=lk.VideoTrackRenderer(lkTrack!,fit:rtc.RTCVideoViewObjectFit.RTCVideoViewObjectFitCover);return widget.isHost?Stack(fit:StackFit.expand,children:[ColorFiltered(colorFilter:ColorFilter.matrix(efekMatriks[efekSaya]),child:v),Opacity(opacity:.42,child:ImageFiltered(imageFilter:ui.ImageFilter.blur(sigmaX:2.4,sigmaY:2.4),child:ColorFiltered(colorFilter:ColorFilter.matrix(efekMatriks[efekSaya]),child:lk.VideoTrackRenderer(lkTrack!,fit:rtc.RTCVideoViewObjectFit.RTCVideoViewObjectFitCover))))]):v;}
+if(pakaiLiveKit){if(lkTrack==null)return Center(child:(status.contains('gagal')||status.contains('keluar'))?Text(status,textAlign:TextAlign.center,style:const TextStyle(color:Colors.white70)):Column(mainAxisSize:MainAxisSize.min,children:[CircularProgressIndicator(color:Color(0xFFFF2E88)),SizedBox(height:16),Text('KITSUNE LIVE',style:TextStyle(color:Colors.white,fontSize:22,fontWeight:FontWeight.w900,letterSpacing:4))]));final v=lk.VideoTrackRenderer(lkTrack!,fit:rtc.RTCVideoViewObjectFit.RTCVideoViewObjectFitCover);return widget.isHost?Stack(fit:StackFit.expand,children:[ColorFiltered(colorFilter:ColorFilter.matrix(efekMatriks[efekSaya]),child:v),Opacity(opacity:.42,child:ImageFiltered(imageFilter:ui.ImageFilter.blur(sigmaX:2.4,sigmaY:2.4),child:ColorFiltered(colorFilter:ColorFilter.matrix(efekMatriks[efekSaya]),child:lk.VideoTrackRenderer(lkTrack!,fit:rtc.RTCVideoViewObjectFit.RTCVideoViewObjectFitCover))))]):v;}
                                                        final e=engine;
-if(e==null||!joined)return Center(child:Text(status,textAlign:TextAlign.center));
+if(e==null||!joined)return Center(child:(status.contains('gagal')||status.contains('keluar'))?Text(status,textAlign:TextAlign.center,style:const TextStyle(color:Colors.white70)):Column(mainAxisSize:MainAxisSize.min,children:[CircularProgressIndicator(color:Color(0xFFFF2E88)),SizedBox(height:16),Text('KITSUNE LIVE',style:TextStyle(color:Colors.white,fontSize:22,fontWeight:FontWeight.w900,letterSpacing:4))]));
 if(widget.isHost)return (ColorFiltered(colorFilter:ColorFilter.matrix(efekMatriks[efekSaya]),child:AgoraVideoView(controller:VideoViewController(rtcEngine:e,canvas:const VideoCanvas(uid:0,renderMode:RenderModeType.renderModeHidden)))));
 if(remoteUid!=null)return AgoraVideoView(controller:VideoViewController.remote(rtcEngine:e,canvas:VideoCanvas(uid:remoteUid,renderMode:RenderModeType.renderModeHidden),connection:RtcConnection(channelId:'kitsune-${widget.host.name}')));
-return Center(child:Text(status,textAlign:TextAlign.center));}
+return Center(child:(status.contains('gagal')||status.contains('keluar'))?Text(status,textAlign:TextAlign.center,style:const TextStyle(color:Colors.white70)):Column(mainAxisSize:MainAxisSize.min,children:[CircularProgressIndicator(color:Color(0xFFFF2E88)),SizedBox(height:16),Text('KITSUNE LIVE',style:TextStyle(color:Colors.white,fontSize:22,fontWeight:FontWeight.w900,letterSpacing:4))]));}
 
 Future<void> muatChat()async{var r=await supa('GET','chat_room?room=eq.${Uri.encodeComponent(widget.host.name)}&select=nama,pesan&order=created_at.desc&limit=30');if(r is List&&r.isNotEmpty&&mounted){final baru=r.reversed.where((e)=>!(e['pesan']?.toString()??'').startsWith(_giftEventPrefix)).map((e)=>'${e['nama']}: ${e['pesan']}').toList();setState((){chat.removeWhere((e)=>e.contains(': '));chat.addAll(baru);});}} void tambahExp(int n){expUser+=n;while(expUser>=levelUser*100){expUser-=levelUser*100;levelUser++;}levelKu=levelUser;expKu=expUser;supa('POST','rpc/tambah_exp',{'p_id':userIdKu,'p_tambah':n}).then((r){if(r is List&&r.isNotEmpty&&mounted){setState((){levelUser=r[0]['level'] as int;expUser=r[0]['exp'] as int;});levelKu=levelUser;expKu=expUser;}});} int? get hostIdUntukGift => widget.host.ownerId;
 
@@ -2077,7 +2077,7 @@ Expanded(child:tombolEmas('Lucky',Icons.emoji_events,panelGift)),
 const SizedBox(width:6),
 tombolEmas('Ajak',Icons.group_add,(){ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('Ajak teman masuk room ini')));}),
 ])),
-Text(status,style:const TextStyle(color:Colors.white70,fontSize:11,shadows:[Shadow(color:Colors.black,blurRadius:4)])),
+(status.startsWith('Menyambungkan')||status.startsWith('Kamu LIVE'))?const SizedBox.shrink():Text(status,style:const TextStyle(color:Colors.white70,fontSize:11,shadows:[Shadow(color:Colors.black,blurRadius:4)])),
 const Spacer(),
 if(masukBanner!=null)Align(alignment:Alignment.centerLeft,child:Container(margin:const EdgeInsets.only(left:40,bottom:6),padding:const EdgeInsets.symmetric(horizontal:14,vertical:8),decoration:BoxDecoration(color:Colors.black54,borderRadius:BorderRadius.circular(20),border:Border.all(color:const Color(0xFFFFC24B))),child:Text(masukBanner!,style:const TextStyle(color:Colors.white,fontWeight:FontWeight.bold)))),
 Row(crossAxisAlignment:CrossAxisAlignment.end,children:[
@@ -2276,7 +2276,7 @@ if(x!=null){setState((){cover=x.path;unggah=true;});final url=await unggahFotoSe
 @override Widget build(BuildContext context)=>Scaffold(backgroundColor:Colors.black,
 body:Stack(children:[
 Positioned.fill(child:prevSiap?(ImageFiltered(imageFilter:ui.ImageFilter.blur(sigmaX:2.6,sigmaY:2.6),child:ColorFiltered(colorFilter:ColorFilter.matrix(efekMatriks[efek]),
-child:AgoraVideoView(controller:VideoViewController(rtcEngine:prev!,canvas:const VideoCanvas(uid:0,renderMode:RenderModeType.renderModeHidden)))))):const Center(child:Text('Memuat kamera...',style:TextStyle(color:Colors.white70)))),
+child:AgoraVideoView(controller:VideoViewController(rtcEngine:prev!,canvas:const VideoCanvas(uid:0,renderMode:RenderModeType.renderModeHidden)))))):const Center(child:Column(mainAxisSize:MainAxisSize.min,children:[CircularProgressIndicator(color:Color(0xFFFF2E88)),SizedBox(height:16),Text('KITSUNE LIVE',style:TextStyle(color:Colors.white,fontSize:22,fontWeight:FontWeight.w900,letterSpacing:4))]))),
 SafeArea(child:Column(children:[
 Align(alignment:Alignment.centerLeft,child:IconButton(
 icon:const Icon(Icons.close,color:Colors.white,size:30),
