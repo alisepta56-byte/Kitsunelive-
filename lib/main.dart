@@ -1524,7 +1524,7 @@ Future<void> initLiveKit()async{
       ..on<lk.ParticipantDisconnectedEvent>((e){if(!widget.isHost&&mounted)setState((){lkTrack=null;status='Host keluar, menunggu lagi...';});});
     await room.connect(url,token);
     if(widget.isHost){
-      await room.localParticipant?.setCameraEnabled(true);
+      await room.localParticipant?.setCameraEnabled(true,cameraCaptureOptions:const lk.CameraCaptureOptions(params:lk.VideoParameters(dimensions:lk.VideoDimensions(540,960),encoding:lk.VideoEncoding(maxBitrate:800000,maxFramerate:24))));
       await room.localParticipant?.setMicrophoneEnabled(true);
       final pub=room.localParticipant?.videoTrackPublications;
       if(pub!=null&&pub.isNotEmpty&&mounted)setState(()=>lkTrack=pub.first.track);
@@ -2260,7 +2260,7 @@ Future<void> mulaiPreview()async{
 await [Permission.camera,Permission.microphone].request();
 prev=createAgoraRtcEngine();
 await prev!.initialize(const RtcEngineContext(appId:agoraAppId,channelProfile:ChannelProfileType.channelProfileLiveBroadcasting));
-await prev!.enableVideo();pilihEfek(efek);
+await prev!.enableVideo();await prev!.setVideoEncoderConfiguration(const VideoEncoderConfiguration(dimensions:VideoDimensions(width:540,height:960),frameRate:24,bitrate:800,orientationMode:OrientationMode.orientationModeAdaptive));pilihEfek(efek);
 await prev!.startPreview();pilihEfek(efek);
 if(mounted)setState(()=>prevSiap=true);}
 void pilihEfek(int i){setState((){efek=i;bHalus=preset[i][0];bCerah=preset[i][1];bMerah=preset[i][2];beautyHalus=bHalus;beautyCerah=bCerah;beautyMerah=bMerah;});
