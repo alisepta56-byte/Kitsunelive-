@@ -8,7 +8,6 @@ import 'dart:math' hide Column,Offset, InkWell;
 import 'package:flutter/material.dart';
 import 'package:audioplayers/audioplayers.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
-import 'package:agora_rtc_engine/agora_rtc_engine.dart' hide Column,Offset, InkWell;
 import 'package:permission_handler/permission_handler.dart' hide Column,Offset, InkWell;
 import 'package:image_picker/image_picker.dart';
 import 'package:shared_preferences/shared_preferences.dart' hide Column,Offset, InkWell;
