@@ -2277,8 +2277,8 @@ Future<void> mulaiPreview()async{
 await [Permission.camera,Permission.microphone].request();
 prev=createAgoraRtcEngine();
 await prev!.initialize(const RtcEngineContext(appId:agoraAppId,channelProfile:ChannelProfileType.channelProfileLiveBroadcasting));
-await prev!.enableVideo();await prev!.setVideoEncoderConfiguration(const VideoEncoderConfiguration(dimensions:VideoDimensions(width:540,height:960),frameRate:24,bitrate:800,orientationMode:OrientationMode.orientationModeAdaptive));pilihEfek(efek);
-await prev!.startPreview();pilihEfek(efek);
+await prev!.enableVideo();await prev!.setClientRole(role:ClientRoleType.clientRoleBroadcaster);await prev!.setVideoEncoderConfiguration(const VideoEncoderConfiguration(dimensions:VideoDimensions(width:540,height:960),frameRate:24,bitrate:800,orientationMode:OrientationMode.orientationModeAdaptive));pilihEfek(efek);
+await prev!.startPreview();await Future.delayed(const Duration(milliseconds:600));await terapkanBeauty(prev!);
 if(mounted)setState(()=>prevSiap=true);}
 void pilihEfek(int i){setState((){efek=i;bHalus=preset[i][0];bCerah=preset[i][1];bMerah=preset[i][2];beautyHalus=bHalus;beautyCerah=bCerah;beautyMerah=bMerah;});
 if(prev!=null)terapkanBeauty(prev!);}
