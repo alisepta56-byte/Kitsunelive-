@@ -1604,8 +1604,8 @@ Text('Room pengujian hadiah dan chat.\nTidak ada siaran video.',textAlign:TextAl
 if(pakaiLiveKit){if(lkTrack==null)return Center(child:Text(status,textAlign:TextAlign.center));final v=lk.VideoTrackRenderer(lkTrack!);return widget.isHost?ImageFiltered(imageFilter:ui.ImageFilter.blur(sigmaX:0.9,sigmaY:0.9),child:ColorFiltered(colorFilter:ColorFilter.matrix(efekMatriks[efekSaya]),child:v)):v;}
                                                        final e=engine;
 if(e==null||!joined)return Center(child:Text(status,textAlign:TextAlign.center));
-if(widget.isHost)return (ColorFiltered(colorFilter:ColorFilter.matrix(efekMatriks[efekSaya]),child:AgoraVideoView(controller:VideoViewController(rtcEngine:e,canvas:const VideoCanvas(uid:0)))));
-if(remoteUid!=null)return AgoraVideoView(controller:VideoViewController.remote(rtcEngine:e,canvas:VideoCanvas(uid:remoteUid),connection:RtcConnection(channelId:'kitsune-${widget.host.name}')));
+if(widget.isHost)return (ColorFiltered(colorFilter:ColorFilter.matrix(efekMatriks[efekSaya]),child:AgoraVideoView(controller:VideoViewController(rtcEngine:e,canvas:const VideoCanvas(uid:0,renderMode:RenderModeType.renderModeHidden)))));
+if(remoteUid!=null)return AgoraVideoView(controller:VideoViewController.remote(rtcEngine:e,canvas:VideoCanvas(uid:remoteUid,renderMode:RenderModeType.renderModeHidden),connection:RtcConnection(channelId:'kitsune-${widget.host.name}')));
 return Center(child:Text(status,textAlign:TextAlign.center));}
 
 Future<void> muatChat()async{var r=await supa('GET','chat_room?room=eq.${Uri.encodeComponent(widget.host.name)}&select=nama,pesan&order=created_at.desc&limit=30');if(r is List&&r.isNotEmpty&&mounted){final baru=r.reversed.where((e)=>!(e['pesan']?.toString()??'').startsWith(_giftEventPrefix)).map((e)=>'${e['nama']}: ${e['pesan']}').toList();setState((){chat.removeWhere((e)=>e.contains(': '));chat.addAll(baru);});}} void tambahExp(int n){expUser+=n;while(expUser>=levelUser*100){expUser-=levelUser*100;levelUser++;}levelKu=levelUser;expKu=expUser;supa('POST','rpc/tambah_exp',{'p_id':userIdKu,'p_tambah':n}).then((r){if(r is List&&r.isNotEmpty&&mounted){setState((){levelUser=r[0]['level'] as int;expUser=r[0]['exp'] as int;});levelKu=levelUser;expKu=expUser;}});} int? get hostIdUntukGift => widget.host.ownerId;
@@ -2034,8 +2034,8 @@ Positioned.fill(child:videoArea()),
 const Positioned(top:0,left:0,right:0,height:200,child:DecoratedBox(decoration:BoxDecoration(gradient:LinearGradient(begin:Alignment.topCenter,end:Alignment.bottomCenter,colors:[Colors.black87,Colors.transparent])))),
 const Positioned(bottom:0,left:0,right:0,height:220,child:DecoratedBox(decoration:BoxDecoration(gradient:LinearGradient(begin:Alignment.bottomCenter,end:Alignment.topCenter,colors:[Colors.black87,Colors.transparent])))),
 SafeArea(child:Column(children:[
-SizedBox(height:108,width:double.infinity,child:Stack(children:[
-Image.asset('assets/kitsune_banner.jpg',fit:BoxFit.cover,width:double.infinity,height:108,alignment:Alignment.centerRight,errorBuilder:(_,__,___)=>Container(color:const Color(0xFF1A0A2E))),
+SizedBox(width:double.infinity,child:Stack(children:[
+
 const DecoratedBox(decoration:BoxDecoration(gradient:LinearGradient(begin:Alignment.centerLeft,end:Alignment.centerRight,colors:[Colors.black54,Colors.transparent]))),
 Padding(padding:const EdgeInsets.fromLTRB(10,8,10,4),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
 Row(children:[
@@ -2057,7 +2057,7 @@ const SizedBox(width:7),
 Container(decoration:const BoxDecoration(color:Colors.black45,shape:BoxShape.circle),child:IconButton(icon:const Icon(Icons.close,color:Colors.white,size:20),padding:const EdgeInsets.all(6),constraints:const BoxConstraints(),onPressed:()=>Navigator.pop(context,diamond))),
 ]),
 const SizedBox(height:7),
-Row(children:[tombolKecil('Game',Icons.sports_esports,menuKotak),const SizedBox(width:7),tombolKecil('Lucky',Icons.emoji_events,panelGift),const SizedBox(width:7),tombolKecil('Ajak',Icons.group_add,(){ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('Ajak teman masuk room ini')));})]),
+
 ])),
 ])),
 Padding(padding:const EdgeInsets.fromLTRB(8,4,8,2),child:Row(children:[
@@ -2275,7 +2275,7 @@ if(x!=null){setState((){cover=x.path;unggah=true;});final url=await unggahFotoSe
 @override Widget build(BuildContext context)=>Scaffold(backgroundColor:Colors.black,
 body:Stack(children:[
 Positioned.fill(child:prevSiap?(ImageFiltered(imageFilter:ui.ImageFilter.blur(sigmaX:1.1,sigmaY:1.1),child:ColorFiltered(colorFilter:ColorFilter.matrix(efekMatriks[efek]),
-child:AgoraVideoView(controller:VideoViewController(rtcEngine:prev!,canvas:const VideoCanvas(uid:0)))))):const Center(child:Text('Memuat kamera...',style:TextStyle(color:Colors.white70)))),
+child:AgoraVideoView(controller:VideoViewController(rtcEngine:prev!,canvas:const VideoCanvas(uid:0,renderMode:RenderModeType.renderModeHidden)))))):const Center(child:Text('Memuat kamera...',style:TextStyle(color:Colors.white70)))),
 SafeArea(child:Column(children:[
 Align(alignment:Alignment.centerLeft,child:IconButton(
 icon:const Icon(Icons.close,color:Colors.white,size:30),
