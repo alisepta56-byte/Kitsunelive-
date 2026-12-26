@@ -1576,12 +1576,11 @@ Future<void> initLiveKit()async{
       if(izin[Permission.camera]!=PermissionStatus.granted||izin[Permission.microphone]!=PermissionStatus.granted){
         if(mounted)setState(()=>status='Izin kamera/mic ditolak, aktifkan di Pengaturan HP');return;}}
     final c=HttpClient();
-    final r=await c.postUrl(Uri.parse('$supaUrl/functions/v1/super-endpoint'));
+    final r=await c.getUrl(Uri.parse('https://live.kitsunelive.my.id/token?room=${Uri.encodeComponent('kitsune-${widget.host.name}')}&identity=$userIdKu&name=${Uri.encodeComponent(namaProfil.value)}&host=${widget.isHost?1:0}'));
     r.headers.set('apikey',supaKey);
     final sesi=Supabase.instance.client.auth.currentSession?.accessToken??supaKey;
     r.headers.set('Authorization','Bearer $sesi');
     r.headers.set('content-type','application/json');
-    r.write(jsonEncode({'room':'kitsune-${widget.host.name}','identity':'$userIdKu','name':namaProfil.value,'host':widget.isHost}));
     final resp=await r.close();
     final txt=await resp.transform(utf8.decoder).join();c.close();
     final data=jsonDecode(txt) as Map;
@@ -1601,7 +1600,7 @@ Future<void> initLiveKit()async{
       if(pub!=null&&pub.isNotEmpty&&mounted)setState(()=>lkTrack=pub.first.track);
     }
     if(mounted)setState((){joined=true;status=widget.isHost?'Kamu LIVE sekarang':'Tersambung, menunggu host...';});
-  }catch(err){if(mounted&&!joined){setState((){pakaiLiveKit=false;lkTrack=null;status='LiveKit penuh, pindah ke Agora...';});initAgora();}}
+  }catch(err){if(mounted&&!joined){setState((){lkTrack=null;status='Gagal sambung server live, coba lagi...';});Future.delayed(const Duration(seconds:5),(){if(mounted&&!joined)initLiveKit();});}}
 }
 Future<void> initAgora()async{
 String langkah='awal';
@@ -2325,29 +2324,26 @@ final void Function(String,String,int) onMulai;
 class _PersiapanPageState extends State<PersiapanPage>{
 final judul=TextEditingController(text:'Live pertamaku');
 String? cover;String? coverUrl;bool unggah=false;int efek=2;bool panel=false;
-RtcEngine? prev;bool prevSiap=false;
+lk.LocalVideoTrack? prevTrack;bool prevSiap=false;
 final preset=<List<double>>[[0,0,0],[.9,.25,.15],[.8,.4,.1],[.7,.2,.08],[.95,.3,.2]];
 @override void initState(){super.initState();mulaiPreview();}
 Future<void> mulaiPreview()async{
 await [Permission.camera,Permission.microphone].request();
-prev=createAgoraRtcEngine();
-await prev!.initialize(const RtcEngineContext(appId:agoraAppId,channelProfile:ChannelProfileType.channelProfileLiveBroadcasting));
-await prev!.enableVideo();await prev!.setClientRole(role:ClientRoleType.clientRoleBroadcaster);await prev!.setVideoEncoderConfiguration(const VideoEncoderConfiguration(dimensions:VideoDimensions(width:540,height:960),frameRate:24,bitrate:800,orientationMode:OrientationMode.orientationModeAdaptive));pilihEfek(efek);
-await prev!.startPreview();await Future.delayed(const Duration(milliseconds:600));await terapkanBeauty(prev!);
-if(mounted)setState(()=>prevSiap=true);}
+try{prevTrack=await lk.LocalVideoTrack.createCameraTrack(const lk.CameraCaptureOptions(params:lk.VideoParameters(dimensions:lk.VideoDimensions(540,960))));}catch(_){}
+if(mounted)setState(()=>prevSiap=prevTrack!=null);}
 void pilihEfek(int i){setState((){efek=i;bHalus=preset[i][0];bCerah=preset[i][1];bMerah=preset[i][2];beautyHalus=bHalus;beautyCerah=bCerah;beautyMerah=bMerah;});
-if(prev!=null)terapkanBeauty(prev!);}
+}
 void atur(int idx,double v){setState((){preset[efek][idx]=v;
 bHalus=preset[efek][0];bCerah=preset[efek][1];bMerah=preset[efek][2];beautyHalus=bHalus;beautyCerah=bCerah;beautyMerah=bMerah;});
-if(prev!=null)terapkanBeauty(prev!);}
-@override void dispose(){prev?.stopPreview();prev?.release();judul.dispose();super.dispose();}
+}
+@override void dispose(){prevTrack?.stop();judul.dispose();super.dispose();}
 Future<void> pilihCover()async{
 if(!await izinFoto(context))return;final x=await ImagePicker().pickImage(source:ImageSource.gallery,imageQuality:80);
 if(x!=null){setState((){cover=x.path;unggah=true;});final url=await unggahFotoServer(x.path);if(mounted)setState((){coverUrl=url;unggah=false;});if(mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text(url!=null?'Foto cover tersimpan di server ✅':'Foto gagal naik ke server, cek bucket foto')));}}
 @override Widget build(BuildContext context)=>Scaffold(backgroundColor:Colors.black,
 body:Stack(children:[
 Positioned.fill(child:prevSiap?(ColorFiltered(colorFilter:ColorFilter.matrix(efekMatriks[efek]),
-child:AgoraVideoView(controller:VideoViewController(rtcEngine:prev!,canvas:const VideoCanvas(uid:0,renderMode:RenderModeType.renderModeHidden))))):const Center(child:Column(mainAxisSize:MainAxisSize.min,children:[CircularProgressIndicator(color:Color(0xFFFF2E88)),SizedBox(height:16),Text('KITSUNE LIVE',style:TextStyle(color:Colors.white,fontSize:22,fontWeight:FontWeight.w900,letterSpacing:4))]))),
+child:lk.VideoTrackRenderer(prevTrack!,fit:rtc.RTCVideoViewObjectFit.RTCVideoViewObjectFitCover)))):const Center(child:Column(mainAxisSize:MainAxisSize.min,children:[CircularProgressIndicator(color:Color(0xFFFF2E88)),SizedBox(height:16),Text('KITSUNE LIVE',style:TextStyle(color:Colors.white,fontSize:22,fontWeight:FontWeight.w900,letterSpacing:4))]))),
 SafeArea(child:Column(children:[
 Align(alignment:Alignment.centerLeft,child:IconButton(
 icon:const Icon(Icons.close,color:Colors.white,size:30),
