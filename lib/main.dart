@@ -605,8 +605,9 @@ Future<void> muatHosts()async{
   if(data is List&&mounted){
     setState(()=>hostsServer=data.map((e){
       final owner=e['owner_id']==null?null:(e['owner_id'] as num).toInt();
+      final tampil=(e['nama_tampil'] as String?)?.trim();
       return Host(
-        '${e['nama']??'Host'}',
+        (tampil!=null&&tampil.isNotEmpty)?tampil:'${e['nama']??'Host'}',
         (e['penonton']??0) as int,
         '${e['judul']??''}',
         cover:e['cover'] as String?,
@@ -1524,7 +1525,7 @@ final pages=[homePage(),jelajahPage(),homePage(),pesanPage(),profilePage(context
 return Scaffold(body:AnimatedSwitcher(duration:const Duration(milliseconds:350),transitionBuilder:(c,a)=>FadeTransition(opacity:a,child:SlideTransition(position:Tween(begin:const Offset(0,0.04),end:Offset.zero).animate(a),child:c)),child:KeyedSubtree(key:ValueKey(tab),child:pages[tab])),bottomNavigationBar:BottomNavigationBar(showSelectedLabels:false,showUnselectedLabels:false,iconSize:24,
 currentIndex:tab,type:BottomNavigationBarType.fixed,backgroundColor:Colors.white,
 selectedItemColor:const Color(0xFFFF2E7E),unselectedItemColor:const Color(0xFF9A9AB0),
-onTap:(i){if(i==2&&!sayaHost){Navigator.push(context,MaterialPageRoute(builder:(_)=>const DaftarHostPage()));}else if(i==2){Navigator.push(context,MaterialPageRoute(builder:(_)=>PersiapanPage(onMulai:(cover,judul,efek){efekSaya=efek;Navigator.pop(context);bukaRoom(Host('Host$userIdKu',0,judul,cover:cover,ownerId:userIdKu),true);})));}else{setState(()=>tab=i);}},
+onTap:(i){if(i==2&&!sayaHost){Navigator.push(context,MaterialPageRoute(builder:(_)=>const DaftarHostPage()));}else if(i==2){Navigator.push(context,MaterialPageRoute(builder:(_)=>PersiapanPage(onMulai:(cover,judul,efek){efekSaya=efek;Navigator.pop(context);bukaRoom(Host(namaProfil.value.isNotEmpty?namaProfil.value:'Host$userIdKu',0,judul,cover:cover,ownerId:userIdKu,namaTampil:namaProfil.value),true);})));}else{setState(()=>tab=i);}},
 items:const[
 BottomNavigationBarItem(icon:Icon(Icons.home),label:'Home'),
 BottomNavigationBarItem(icon:Icon(Icons.explore),label:'Jelajah'),
