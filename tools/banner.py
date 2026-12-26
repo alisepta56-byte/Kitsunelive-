@@ -1,0 +1,8 @@
+import pathlib
+p=pathlib.Path('lib/main.dart');s=p.read_text()
+i=s.find("child:_BannerRubah");j=s.find("if(giftAnim!=null",i)
+print('ketemu',i>0,j>0)
+pill="""child:Container(padding:const EdgeInsets.symmetric(horizontal:8,vertical:6),decoration:BoxDecoration(gradient:const LinearGradient(colors:[Color(0xFFFFF3C4),Color(0xFFFFC24B)]),borderRadius:BorderRadius.circular(999),boxShadow:const [BoxShadow(color:Colors.black45,blurRadius:8)]),child:Row(children:[CircleAvatar(radius:18,backgroundColor:Colors.purple,backgroundImage:luckyFoto.isNotEmpty?NetworkImage(luckyFoto):null,child:luckyFoto.isEmpty?const Icon(Icons.person,color:Colors.white,size:20):null),const SizedBox(width:8),Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,mainAxisSize:MainAxisSize.min,children:[Text('${luckyNama.isEmpty?namaProfil.value:luckyNama} Kirim',maxLines:1,overflow:TextOverflow.ellipsis,style:const TextStyle(color:Color(0xFF5A2D00),fontWeight:FontWeight.w900,fontSize:14)),Row(children:[const Text('Mendapat ',style:TextStyle(color:Color(0xFF8A5A00),fontSize:12)),const Icon(Icons.diamond,color:Color(0xFF00B8D4),size:14),Text(' ${'$luckyWin'.replaceAllMapped(RegExp(r'(\\d)(?=(\\d{3})+$)'),(m)=>'${m[1]}.')}',style:const TextStyle(color:Color(0xFF5A2D00),fontSize:13,fontWeight:FontWeight.w900))])])),const Text('WIN',style:TextStyle(color:Color(0xFFE65100),fontWeight:FontWeight.w900,fontSize:20,fontStyle:FontStyle.italic)),if(luckyTime>1)Text(' x$luckyTime',style:const TextStyle(color:Color(0xFF5A2D00),fontWeight:FontWeight.w900,fontSize:14)),const SizedBox(width:6)]))),"""
+s=s[:i]+pill+s[j:]
+s=s.replace("Positioned(bottom:330,left:8,right:70,","Positioned(bottom:245,left:8,right:90,",1)
+p.write_text(s);print('selesai','FFF3C4' in s,'banner_win' not in s)
