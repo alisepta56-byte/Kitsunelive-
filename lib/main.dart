@@ -2383,7 +2383,7 @@ Row(mainAxisAlignment:MainAxisAlignment.spaceEvenly,children:[
 TextButton.icon(onPressed:()=>setState(()=>panel=!panel),
 icon:const Icon(Icons.auto_fix_high,color:Colors.white),
 label:Text('Percantik',style:TextStyle(color:panel?const Color(0xFFFF2E63):Colors.white))),
-TextButton.icon(onPressed:()=>prev?.switchCamera(),
+TextButton.icon(onPressed:(){if(prevTrack!=null)rtc.Helper.switchCamera(prevTrack!.mediaStreamTrack);},
 icon:const Icon(Icons.cameraswitch,color:Colors.white),
 label:const Text('Balik',style:TextStyle(color:Colors.white)))]),
 Padding(padding:const EdgeInsets.symmetric(horizontal:16,vertical:8),
@@ -2391,7 +2391,7 @@ child:SizedBox(width:double.infinity,height:54,child:ElevatedButton(
 style:ElevatedButton.styleFrom(backgroundColor:const Color(0xFF9333EA),
 shape:RoundedRectangleBorder(borderRadius:BorderRadius.circular(28))),
 onPressed:cover==null?pilihCover:()async{
-ScaffoldMessenger.of(context).hideCurrentSnackBar();await prev?.stopPreview();await prev?.release();prev=null;
+ScaffoldMessenger.of(context).hideCurrentSnackBar();await prevTrack?.stop();prevTrack=null;
 widget.onMulai(coverUrl??cover!,judul.text.trim().isEmpty?'Live pertamaku':judul.text.trim(),efek);},
 child:Text(cover==null?'Pilih Cover Dulu':unggah?'Mengunggah foto...':'Mulai Live',
 style:const TextStyle(color:Colors.white,fontSize:18,fontWeight:FontWeight.bold))))),
