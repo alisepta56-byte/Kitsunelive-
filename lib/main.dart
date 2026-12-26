@@ -1601,7 +1601,7 @@ Text('Room pengujian hadiah dan chat.\nTidak ada siaran video.',textAlign:TextAl
 ),
 );
 }
-if(pakaiLiveKit){if(lkTrack==null)return Center(child:Text(status,textAlign:TextAlign.center));final v=lk.VideoTrackRenderer(lkTrack!);return widget.isHost?ImageFiltered(imageFilter:ui.ImageFilter.blur(sigmaX:0.9,sigmaY:0.9),child:ColorFiltered(colorFilter:ColorFilter.matrix(efekMatriks[efekSaya]),child:v)):v;}
+if(pakaiLiveKit){if(lkTrack==null)return Center(child:Text(status,textAlign:TextAlign.center));final v=lk.VideoTrackRenderer(lkTrack!,fit:lk.VideoViewFit.cover);return widget.isHost?ImageFiltered(imageFilter:ui.ImageFilter.blur(sigmaX:0.9,sigmaY:0.9),child:ColorFiltered(colorFilter:ColorFilter.matrix(efekMatriks[efekSaya]),child:v)):v;}
                                                        final e=engine;
 if(e==null||!joined)return Center(child:Text(status,textAlign:TextAlign.center));
 if(widget.isHost)return (ColorFiltered(colorFilter:ColorFilter.matrix(efekMatriks[efekSaya]),child:AgoraVideoView(controller:VideoViewController(rtcEngine:e,canvas:const VideoCanvas(uid:0,renderMode:RenderModeType.renderModeHidden)))));
