@@ -528,12 +528,12 @@ class Host{
   final String title;
   final String? cover;
   final int? ownerId;
-  final bool isTestRoom;
+  final bool isTestRoom;final String? namaTampil;
 
   const Host(this.name,this.viewers,this.title,{
     this.cover,
     this.ownerId,
-    this.isTestRoom=false,
+    this.isTestRoom=false,this.namaTampil,
   });
 }
 int efekSaya=2;double beautyHalus=.9,beautyCerah=.25,beautyMerah=.15;
@@ -599,7 +599,7 @@ int? _topupListenUserId;
 Future<void> muatHosts()async{
   final data=await supa(
     'GET',
-    'hosts?select=nama,penonton,judul,cover,owner_id&or=(is_live.eq.true,owner_id.in.(30004486,60098895,60802083))&order=created_at.desc'
+    'hosts?select=nama,nama_tampil,penonton,judul,cover,owner_id&or=(is_live.eq.true,owner_id.in.(30004486,60098895,60802083))&order=created_at.desc'
   );
   if(data is List&&mounted){
     setState(()=>hostsServer=data.map((e){
@@ -609,7 +609,7 @@ Future<void> muatHosts()async{
         (e['penonton']??0) as int,
         '${e['judul']??''}',
         cover:e['cover'] as String?,
-        ownerId:owner,
+        ownerId:owner,namaTampil:e['nama_tampil'] as String?,
         isTestRoom:[30004486,60098895,60802083].contains(owner),
       );
     }).toList());
@@ -847,8 +847,8 @@ if(mounted)ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Tex
 return;
 }
 }
-final bodyHost={'nama':'Host$userId','owner_id':userId,'judul':h.title,'penonton':0,'is_live':true,'channel':'kitsune-Host$userIdKu','cover':(h.cover!=null&&h.cover!.startsWith('http'))?h.cover:null};bodyHost['last_seen']=DateTime.now().toUtc().toIso8601String();var res=await supa('PATCH','hosts?nama=eq.Host$userIdKu&owner_id=eq.$userId',bodyHost);if(res is! List||res.isEmpty)res=await supa('POST','hosts',bodyHost);if(res is List&&res.isNotEmpty)liveId=res.first['id'] as String?;liveIdAktif=liveId;}
-final hostAktif=isHost?Host("Host$userIdKu",h.viewers,h.title,cover:h.cover,ownerId:userIdKu):h;final sisa=await Navigator.push<int>(context,MaterialPageRoute(builder:(_)=>LiveRoom(host:hostAktif,diamond:diamond,isHost:isHost)));await muatId();if(liveId!=null){await supa('PATCH','hosts?id=eq.$liveId',{'is_live':false});await muatHosts();}
+final bodyHost={'nama':'Host$userId','owner_id':userId,'judul':h.title,'nama_tampil':namaProfil.value,'penonton':0,'is_live':true,'channel':'kitsune-Host$userIdKu','cover':(h.cover!=null&&h.cover!.startsWith('http'))?h.cover:null};bodyHost['last_seen']=DateTime.now().toUtc().toIso8601String();var res=await supa('PATCH','hosts?nama=eq.Host$userIdKu&owner_id=eq.$userId',bodyHost);if(res is! List||res.isEmpty)res=await supa('POST','hosts',bodyHost);if(res is List&&res.isNotEmpty)liveId=res.first['id'] as String?;liveIdAktif=liveId;}
+final hostAktif=isHost?Host("Host$userIdKu",h.viewers,h.title,cover:h.cover,ownerId:userIdKu,namaTampil:namaProfil.value):h;final sisa=await Navigator.push<int>(context,MaterialPageRoute(builder:(_)=>LiveRoom(host:hostAktif,diamond:diamond,isHost:isHost)));await muatId();if(liveId!=null){await supa('PATCH','hosts?id=eq.$liveId',{'is_live':false});await muatHosts();}
 if(sisa!=null&&mounted){setState(()=>diamond=sisa);await muatId();(await SharedPreferences.getInstance()).setInt('diamond',diamond);}}
 
 Widget homePage()=>Scaffold(
@@ -2112,7 +2112,7 @@ Row(children:[
 Container(decoration:BoxDecoration(shape:BoxShape.circle,border:Border.all(color:const Color(0xFFFFC24B),width:2)),child:CircleAvatar(radius:24,backgroundColor:const Color(0xFF4A0E8F),backgroundImage:(widget.host.cover!=null&&widget.host.cover!.isNotEmpty)?NetworkImage(widget.host.cover!):null,child:(widget.host.cover==null||widget.host.cover!.isEmpty)?Text(widget.host.name.isEmpty?'K':widget.host.name[0].toUpperCase(),style:const TextStyle(color:Colors.white,fontWeight:FontWeight.w900,fontSize:20)):null)),
 const SizedBox(width:9),
 Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
-Text(widget.host.name.toUpperCase(),maxLines:1,overflow:TextOverflow.ellipsis,style:const TextStyle(color:Colors.white,fontWeight:FontWeight.w900,fontSize:17,shadows:[Shadow(color:Colors.black,blurRadius:6)])),
+Text((widget.host.namaTampil??widget.host.name).toUpperCase(),maxLines:1,overflow:TextOverflow.ellipsis,style:const TextStyle(color:Colors.white,fontWeight:FontWeight.w900,fontSize:17,shadows:[Shadow(color:Colors.black,blurRadius:6)])),
 const SizedBox(height:3),
 Row(children:[
 Container(padding:const EdgeInsets.symmetric(horizontal:8,vertical:2),decoration:BoxDecoration(gradient:const LinearGradient(colors:[Color(0xFFFFD76A),Color(0xFFFF7A18)]),borderRadius:BorderRadius.circular(10),border:Border.all(color:const Color(0xFFFFC24B))),child:Text('Lv.$levelKu',style:const TextStyle(color:Colors.white,fontWeight:FontWeight.w900,fontSize:12))),
