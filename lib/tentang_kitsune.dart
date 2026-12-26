@@ -84,7 +84,7 @@ Widget daftarHitamPage()=>_rangka('Daftar Hitam',FutureBuilder<List<String>>(
   return ListView(children:daftar.map((id)=>ListTile(title:Text('ID $id'))).toList());
  }));
 
-Widget tentangKitsune(int versi)=>_rangka('Tentang KITSUNE',Builder(builder:(context)=>ListView(children:[
+Widget tentangKitsune(int versi,{bool rangka=true}){final isi=Builder(builder:(context)=>ListView(children:[
  const SizedBox(height:36),
  Center(child:Container(width:96,height:96,decoration:BoxDecoration(
   gradient:const LinearGradient(colors:[Color(0xFFFF2E7E),Color(0xFF8B3DFF)]),
@@ -98,7 +98,9 @@ Widget tentangKitsune(int versi)=>_rangka('Tentang KITSUNE',Builder(builder:(con
   _baris(context,d[0],onTap:()=>_ke(context,_rangka(d[0],
    SingleChildScrollView(padding:const EdgeInsets.all(20),
     child:Text(d[1],style:const TextStyle(fontSize:15,height:1.55,color:_gelap)))))),
-])));
+]));
+ return rangka?_rangka('Tentang KITSUNE',isi):isi;
+}
 
 const dokumenKitsune=[
 ['Kebijakan Privasi',r'''
