@@ -11,12 +11,12 @@ class AdminDashboard extends StatelessWidget {
   Widget build(BuildContext context) {
     final menu = [
       ('Top Up Manual', Icons.diamond, const AdminTopUpPage()),
-      ('Lucky Gift Jackpot', Icons.card_giftcard, null),
+      ('Lucky Gift Jackpot', Icons.card_giftcard, const AdminJackpotPage()),
       ('Pengguna', Icons.people, const AdminDataPage(mode: 'pengguna')),
       ('Saldo & Diamond', Icons.account_balance_wallet, const AdminDataPage(mode: 'saldo')),
-      ('Penarikan', Icons.payments, null),
+      ('Penarikan', Icons.payments, const AdminPenarikanPage()),
       ('Host & Agency', Icons.groups, null),
-      ('Laporan', Icons.bar_chart, null),
+      ('Laporan', Icons.bar_chart, const AdminLaporanPage()),
       ('Riwayat Top Up', Icons.history, const AdminRiwayatTopUpPage()),
     ];
 
@@ -409,6 +409,156 @@ class _AdminRiwayatTopUpPageState extends State<AdminRiwayatTopUpPage> {
                         );
                       },
                     ),
+    );
+  }
+}
+
+class AdminJackpotPage extends StatefulWidget {
+  const AdminJackpotPage({super.key});
+  @override State<AdminJackpotPage> createState() => _AdminJackpotPageState();
+}
+class _AdminJackpotPageState extends State<AdminJackpotPage> {
+  final db = Supabase.instance.client;
+  Map<String,dynamic>? data; String? error; bool loading = true;
+  @override void initState() { super.initState(); muat(); }
+  Future<void> muat() async {
+    setState(() { loading = true; error = null; });
+    try {
+      final hasil = await db.rpc('admin_jackpot_info');
+      data = Map<String,dynamic>.from(hasil as Map);
+    } catch (e) { error = e.toString(); }
+    if (mounted) setState(() => loading = false);
+  }
+  @override Widget build(BuildContext context) {
+    final tanda = (data?['tanda'] as List?) ?? [];
+    final terakhir = (data?['terakhir'] as List?) ?? [];
+    return Scaffold(
+      appBar: AppBar(title: const Text('Lucky Gift Jackpot'),
+        actions: [IconButton(icon: const Icon(Icons.refresh), onPressed: muat)]),
+      body: loading ? const Center(child: CircularProgressIndicator())
+        : error != null ? Center(child: Text('Gagal: $error'))
+        : ListView(padding: const EdgeInsets.all(16), children: [
+            Card(color: Colors.deepPurple, child: Padding(
+              padding: const EdgeInsets.all(20),
+              child: Column(children: [
+                const Text('Pool Jackpot', style: TextStyle(color: Colors.white70)),
+                Text('${data?['pool'] ?? 0}',
+                  style: const TextStyle(color: Colors.white, fontSize: 32, fontWeight: FontWeight.bold)),
+              ]))),
+            const SizedBox(height: 16),
+            const Text('Akun Ditandai', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+            if (tanda.isEmpty) const Text('Belum ada akun ditandai.'),
+            ...tanda.map((e) { final t = Map<String,dynamic>.from(e as Map);
+              return Card(child: ListTile(
+                leading: const Icon(Icons.flag, color: Colors.deepPurple),
+                title: Text('ID ${t['user_id']}'),
+                subtitle: Text('Target: ${t['target']} - Ditandai: ${t['ditandai_at']}'),
+              )); }),
+            const SizedBox(height: 16),
+            const Text('Jackpot Terakhir', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+            if (terakhir.isEmpty) const Text('Belum ada jackpot keluar.'),
+            ...terakhir.map((e) { final t = Map<String,dynamic>.from(e as Map);
+              return Card(child: ListTile(
+                leading: const Icon(Icons.card_giftcard, color: Colors.deepPurple),
+                title: Text('${t['jackpot_tingkat']} - ${t['jackpot_menang']}'),
+                subtitle: Text('Pemenang ID ${t['pemenang']} - Pengirim ID ${t['pengirim']}'),
+              )); }),
+          ]),
+    );
+  }
+}
+
+class AdminPenarikanPage extends StatefulWidget {
+  const AdminPenarikanPage({super.key});
+  @override State<AdminPenarikanPage> createState() => _AdminPenarikanPageState();
+}
+class _AdminPenarikanPageState extends State<AdminPenarikanPage> {
+  final db = Supabase.instance.client;
+  List<Map<String,dynamic>> data = []; String? error; bool loading = true;
+  @override void initState() { super.initState(); muat(); }
+  Future<void> muat() async {
+    setState(() { loading = true; error = null; });
+    try {
+      final hasil = await db.rpc('admin_penarikan_list');
+      data = (hasil as List).map((e) => Map<String,dynamic>.from(e as Map)).toList();
+    } catch (e) { error = e.toString(); }
+    if (mounted) setState(() => loading = false);
+  }
+  Future<void> ubahStatus(int id, String status) async {
+    try {
+      await db.rpc('admin_penarikan_status', params: {'p_id': id, 'p_status': status});
+      await muat();
+    } catch (e) {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Gagal: $e')));
+    }
+  }
+  @override Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: const Text('Penarikan'),
+        actions: [IconButton(icon: const Icon(Icons.refresh), onPressed: muat)]),
+      body: loading ? const Center(child: CircularProgressIndicator())
+        : error != null ? Center(child: Text('Gagal: $error'))
+        : data.isEmpty ? const Center(child: Text('Belum ada penarikan.'))
+        : ListView.builder(itemCount: data.length, itemBuilder: (context, i) {
+            final t = data[i];
+            return Card(margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
+              child: ListTile(
+                leading: const Icon(Icons.payments, color: Colors.deepPurple),
+                title: Text('${t['jumlah']} - ${t['status']}'),
+                subtitle: Text('ID ${t['user_id']} - ${t['metode']} ${t['nomor']}\n${t['nama_penerima']} - ${t['created_at']}'),
+                isThreeLine: true,
+                trailing: Row(mainAxisSize: MainAxisSize.min, children: [
+                  IconButton(icon: const Icon(Icons.check_circle, color: Colors.green),
+                    onPressed: () => ubahStatus(t['id'] as int, 'dibayar')),
+                  IconButton(icon: const Icon(Icons.cancel, color: Colors.red),
+                    onPressed: () => ubahStatus(t['id'] as int, 'ditolak')),
+                ]),
+              ));
+          }),
+    );
+  }
+}
+
+class AdminLaporanPage extends StatefulWidget {
+  const AdminLaporanPage({super.key});
+  @override State<AdminLaporanPage> createState() => _AdminLaporanPageState();
+}
+class _AdminLaporanPageState extends State<AdminLaporanPage> {
+  final db = Supabase.instance.client;
+  Map<String,dynamic>? data; String? error; bool loading = true;
+  @override void initState() { super.initState(); muat(); }
+  Future<void> muat() async {
+    setState(() { loading = true; error = null; });
+    try {
+      final hasil = await db.rpc('admin_laporan');
+      data = Map<String,dynamic>.from(hasil as Map);
+    } catch (e) { error = e.toString(); }
+    if (mounted) setState(() => loading = false);
+  }
+  @override Widget build(BuildContext context) {
+    final baris = [
+      ('Top Up Hari Ini', 'topup_hari_ini'),
+      ('Top Up Bulan Ini', 'topup_bulan_ini'),
+      ('Volume Lucky Hari Ini', 'lucky_hari_ini'),
+      ('Volume Lucky Bulan Ini', 'lucky_bulan_ini'),
+      ('Volume Gift Bulan Ini', 'gift_bulan_ini'),
+      ('Pool Jackpot', 'pool_jackpot'),
+      ('Penarikan Pending', 'penarikan_pending'),
+      ('Total Pengguna', 'total_pengguna'),
+      ('Total Host', 'total_host'),
+    ];
+    return Scaffold(
+      appBar: AppBar(title: const Text('Laporan'),
+        actions: [IconButton(icon: const Icon(Icons.refresh), onPressed: muat)]),
+      body: loading ? const Center(child: CircularProgressIndicator())
+        : error != null ? Center(child: Text('Gagal: $error'))
+        : ListView(padding: const EdgeInsets.all(16), children: [
+            ...baris.map((b) => Card(child: ListTile(
+              title: Text(b.$1),
+              trailing: Text('${data?[b.$2] ?? 0}',
+                style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+            ))),
+          ]),
     );
   }
 }
