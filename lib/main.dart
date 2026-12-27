@@ -616,7 +616,7 @@ Future<void> muatHosts()async{
     }).toList());
   }
 }
-Future<void> unduhUpdate(BuildContext ctx,String link)async{Navigator.pop(ctx);final persen=ValueNotifier<double>(0);showDialog(context:context,barrierDismissible:false,builder:(_)=>AlertDialog(shape:RoundedRectangleBorder(borderRadius:BorderRadius.circular(24)),content:Column(mainAxisSize:MainAxisSize.min,children:[ClipRRect(borderRadius:BorderRadius.circular(16),child:Image.asset('assets/images/popup_update.webp',height:100,width:double.infinity,fit:BoxFit.cover,errorBuilder:(_,__,___)=>const SizedBox(height:100))),const SizedBox(height:14),const Text('Mengunduh Pembaruan',style:TextStyle(fontSize:18,fontWeight:FontWeight.w900,color:Color(0xFF6A1B9A))),const SizedBox(height:14),ValueListenableBuilder<double>(valueListenable:persen,builder:(_,v,__)=>Column(children:[LinearProgressIndicator(value:v>0?v:null,minHeight:10,borderRadius:BorderRadius.circular(8),color:const Color(0xFFEC407A),backgroundColor:const Color(0xFFF3E5F5)),const SizedBox(height:8),Text('${(v*100).round()}%',style:const TextStyle(fontWeight:FontWeight.bold))]))])));try{final res=await http.Client().send(http.Request('GET',Uri.parse(link)));final total=res.contentLength??0;var terima=0;final dir=await getExternalStorageDirectory()??await getApplicationDocumentsDirectory();final file=File('${dir.path}/KitsuneLive.apk');final sink=file.openWrite();await for(final potong in res.stream){terima+=potong.length;sink.add(potong);if(total>0)persen.value=terima/total;}await sink.close();if(mounted)Navigator.pop(context);await OpenFilex.open(file.path,type:'application/vnd.android.package-archive');}catch(e){if(mounted){Navigator.pop(context);ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('Gagal mengunduh, coba lagi')));}}}
+Future<void> unduhUpdate(BuildContext ctx,String link)async{Navigator.pop(ctx);final persen=ValueNotifier<double>(0);showDialog(context:context,barrierDismissible:false,builder:(_)=>AlertDialog(shape:comboHitung>0?const CircleBorder():RoundedRectangleBorder(borderRadius:BorderRadius.circular(24)),content:Column(mainAxisSize:MainAxisSize.min,children:[ClipRRect(borderRadius:BorderRadius.circular(16),child:Image.asset('assets/images/popup_update.webp',height:100,width:double.infinity,fit:BoxFit.cover,errorBuilder:(_,__,___)=>const SizedBox(height:100))),const SizedBox(height:14),const Text('Mengunduh Pembaruan',style:TextStyle(fontSize:18,fontWeight:FontWeight.w900,color:Color(0xFF6A1B9A))),const SizedBox(height:14),ValueListenableBuilder<double>(valueListenable:persen,builder:(_,v,__)=>Column(children:[LinearProgressIndicator(value:v>0?v:null,minHeight:10,borderRadius:BorderRadius.circular(8),color:const Color(0xFFEC407A),backgroundColor:const Color(0xFFF3E5F5)),const SizedBox(height:8),Text('${(v*100).round()}%',style:const TextStyle(fontWeight:FontWeight.bold))]))])));try{final res=await http.Client().send(http.Request('GET',Uri.parse(link)));final total=res.contentLength??0;var terima=0;final dir=await getExternalStorageDirectory()??await getApplicationDocumentsDirectory();final file=File('${dir.path}/KitsuneLive.apk');final sink=file.openWrite();await for(final potong in res.stream){terima+=potong.length;sink.add(potong);if(total>0)persen.value=terima/total;}await sink.close();if(mounted)Navigator.pop(context);await OpenFilex.open(file.path,type:'application/vnd.android.package-archive');}catch(e){if(mounted){Navigator.pop(context);ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('Gagal mengunduh, coba lagi')));}}}
 Future<void> cekUpdate()async{try{const buildKu=int.fromEnvironment('BUILD');if(buildKu==0)return;final r=await http.get(Uri.parse('https://api.github.com/repos/alisepta56-byte/Kitsunelive-/releases/latest'));if(r.statusCode!=200||!mounted)return;final j=jsonDecode(r.body);final baru=int.tryParse('${j['tag_name']}'.replaceAll('build-',''))??0;if(baru<=buildKu)return;final aset=(j['assets'] as List).firstWhere((e)=>'${e['name']}'.endsWith('.apk'),orElse:()=>null);if(aset==null||!mounted)return;final link='${aset['browser_download_url']}';showDialog(context:context,builder:(ctx)=>Dialog(shape:RoundedRectangleBorder(borderRadius:BorderRadius.circular(24)),clipBehavior:Clip.antiAlias,child:Column(mainAxisSize:MainAxisSize.min,children:[Image.asset('assets/images/popup_update.webp',height:170,width:double.infinity,fit:BoxFit.cover,errorBuilder:(_,__,___)=>const SizedBox(height:170)),Padding(padding:const EdgeInsets.fromLTRB(20,16,20,20),child:Column(children:[const Text('Pembaruan Tersedia',style:TextStyle(fontSize:22,fontWeight:FontWeight.w900,color:Color(0xFF6A1B9A))),const SizedBox(height:8),Text('Versi baru: build $baru',style:const TextStyle(fontWeight:FontWeight.bold,color:Color(0xFFFF8F00))),const SizedBox(height:18),GestureDetector(onTap:()=>unduhUpdate(ctx,link),child:Container(width:double.infinity,padding:const EdgeInsets.symmetric(vertical:14),decoration:BoxDecoration(gradient:const LinearGradient(colors:[Color(0xFF8E24AA),Color(0xFFEC407A)]),borderRadius:BorderRadius.circular(28)),child:const Text('Perbarui Sekarang',textAlign:TextAlign.center,style:TextStyle(color:Colors.white,fontSize:17,fontWeight:FontWeight.w900)))),TextButton(onPressed:()=>Navigator.pop(ctx),child:const Text('Nanti saja',style:TextStyle(color:Colors.grey)))]))])));}catch(_){}}
 Future<void> cekKeamanan()async{
   const jalurRoot=['/system/bin/su','/system/xbin/su','/sbin/su','/system/su','/data/local/xbin/su','/data/local/bin/su','/data/local/su','/system/app/Superuser.apk','/system/app/SuperSU.apk','/sbin/.magisk','/data/adb/magisk','/data/adb/modules'];
@@ -1983,11 +1983,9 @@ Row(children:[
           duration:const Duration(milliseconds:220),
           padding:const EdgeInsets.symmetric(vertical:11),
           decoration:BoxDecoration(
-            gradient:tabGift==t.key
-              ?const LinearGradient(colors:[Color(0xFFFFD878),Color(0xFFB87928)])
-              :const LinearGradient(colors:[Color(0x553D2454),Color(0x33251635)]),
+            gradient:null,
             borderRadius:BorderRadius.circular(13),
-            border:Border.all(color:tabGift==t.key?const Color(0xFFFFE7A5):const Color(0xFF76518D)),
+            border:Border.all(color:Colors.transparent),
             boxShadow:tabGift==t.key
               ?[const BoxShadow(color:Color(0x66FFD878),blurRadius:12)]
               :null,
@@ -1995,7 +1993,7 @@ Row(children:[
           child:Center(child:Text(
             t.value,
             style:TextStyle(
-              color:tabGift==t.key?const Color(0xFF351442):Colors.white70,
+              color:tabGift==t.key?Colors.white:Colors.white54,
               fontSize:13,
               fontWeight:FontWeight.w900,
             ),
@@ -2022,16 +2020,12 @@ GridView.count(
             gradient:LinearGradient(
               begin:Alignment.topLeft,
               end:Alignment.bottomRight,
-              colors:giftPilih?[1]==g[1]
-                ?[const Color(0xFF8B42C8),const Color(0xFF35134F)]
-                :[const Color(0xFF39204F),const Color(0xFF21152F)],
+              colors:giftPilih?[1]==g[1]?[const Color(0x33FFFFFF),const Color(0x22FFFFFF)]:[Colors.transparent,Colors.transparent],
             ),
             borderRadius:BorderRadius.circular(16),
             border:Border.all(
               width:giftPilih?[1]==g[1]?2:1,
-              color:giftPilih?[1]==g[1]
-                ?const Color(0xFFFFD780)
-                :const Color(0xFF805B9C),
+              color:giftPilih?[1]==g[1]?Colors.white24:Colors.transparent,
             ),
             boxShadow:giftPilih?[1]==g[1]
               ?[const BoxShadow(color:Color(0x99E6A9FF),blurRadius:16,spreadRadius:1)]
@@ -2149,8 +2143,8 @@ Column(
       const SizedBox(width:9),
       ElevatedButton(
         style:ElevatedButton.styleFrom(
-          backgroundColor:comboHitung>0?const Color(0xFFFF2E7E):const Color(0xFFFFD36C),
-          foregroundColor:comboHitung>0?Colors.white:const Color(0xFF351442),
+          backgroundColor:comboHitung>0?const Color(0xFFFF2E7E):const Color(0xFF7B2FFF),
+          foregroundColor:Colors.white,
           padding:EdgeInsets.symmetric(horizontal:comboHitung>0?30:19,vertical:comboHitung>0?18:13),
           elevation:8,
           shadowColor:const Color(0xFFFFD36C),
