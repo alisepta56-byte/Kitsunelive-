@@ -1887,7 +1887,7 @@ void _sambungRealtimeGift(){
             _giftSenderName=pengirim;
             giftAnim=anim;if(anim!=null&&anim.contains('Mobil'))bunyiMobil();
             if(jenis=='lucky'){
-              luckyWin=nilaiMenang;
+              if(nilaiMenang>0)luckyWin=nilaiMenang;
               luckyHarga=harga;
               luckyKali++;
               final jml=int.tryParse(RegExp(r'x(\d+)$').firstMatch(namaGift)?.group(1)??'50')??50;luckyCombo+=jml;luckyTime=(harga~/jml)>0?cashback~/(harga~/jml):0;
@@ -1972,7 +1972,7 @@ final tampil=semua.where((g)=>tabGift==0||g[4]==tabGift).toList();
 return Container(decoration:const BoxDecoration(gradient:LinearGradient(begin:Alignment.topCenter,end:Alignment.bottomCenter,colors:[Color(0xFF3B145E),Color(0xFF171021)]),borderRadius:BorderRadius.vertical(top:Radius.circular(26))),padding:const EdgeInsets.fromLTRB(16,14,16,20),child:Column(mainAxisSize:MainAxisSize.min,children:[
 Container(width:44,height:4,decoration:BoxDecoration(color:Colors.white30,borderRadius:BorderRadius.circular(4))),const SizedBox(height:12),
 const SizedBox(height:14),
-Container(margin:const EdgeInsets.only(bottom:10),padding:const EdgeInsets.symmetric(horizontal:14,vertical:10),decoration:BoxDecoration(color:const Color(0xFF2A1545),borderRadius:BorderRadius.circular(14),border:Border.all(color:const Color(0xFF76518D))),child:Row(children:[const Icon(Icons.star,color:Color(0xFFFFD76A),size:22),const SizedBox(width:8),Text('Lv.$levelKu',style:const TextStyle(color:Colors.white,fontWeight:FontWeight.w900,fontSize:15)),const SizedBox(width:12),Expanded(child:ClipRRect(borderRadius:BorderRadius.circular(6),child:LinearProgressIndicator(value:((expKu%1000)/1000).clamp(0.0,1.0),minHeight:8,backgroundColor:Colors.white24,color:const Color(0xFFB388FF)))),const SizedBox(width:8),const Icon(Icons.chevron_right,color:Colors.white54,size:18)])),
+Container(margin:const EdgeInsets.only(bottom:10),padding:const EdgeInsets.symmetric(horizontal:14,vertical:10),decoration:BoxDecoration(color:const Color(0xFF2A1545),borderRadius:BorderRadius.circular(14),border:Border.all(color:const Color(0xFF76518D))),child:Row(children:[const Icon(Icons.star,color:Color(0xFFFFD76A),size:22),const SizedBox(width:8),Text('Lv.$levelKu  +${(((giftPilih?[2] as int?)??0)/25).round()} EXP',style:const TextStyle(color:Colors.white,fontWeight:FontWeight.w900,fontSize:15)),const SizedBox(width:12),Expanded(child:ClipRRect(borderRadius:BorderRadius.circular(6),child:LinearProgressIndicator(value:((expKu%1000)/1000).clamp(0.0,1.0),minHeight:8,backgroundColor:Colors.white24,color:const Color(0xFFB388FF)))),const SizedBox(width:8),const Icon(Icons.chevron_right,color:Colors.white54,size:18)])),
 Row(children:[
   for(var t in ['Hadiah','Beruntung','Seru','Klub Penggemar'].asMap().entries)
     Expanded(child:Padding(
@@ -2082,10 +2082,10 @@ GridView.count(
                   child:Container(
                     padding:const EdgeInsets.symmetric(horizontal:5,vertical:2),
                     decoration:BoxDecoration(
-                      gradient:const LinearGradient(colors:[Color(0xFFFFD66B),Color(0xFFB87928)]),
+                      color:Colors.transparent,
                       borderRadius:BorderRadius.circular(7),
                     ),
-                    child:Text(g[3] as String,style:const TextStyle(color:Color(0xFF321442),fontSize:8,fontWeight:FontWeight.w900)),
+                    child:Column(crossAxisAlignment:CrossAxisAlignment.end,children:[Container(padding:const EdgeInsets.symmetric(horizontal:5,vertical:2),decoration:BoxDecoration(color:const Color(0xFF9B30FF),borderRadius:BorderRadius.circular(4)),child:Text(g[3] as String,style:const TextStyle(color:Colors.white,fontSize:8,fontWeight:FontWeight.w900))),if(g[3]=='Lucky')Container(margin:const EdgeInsets.only(top:2),padding:const EdgeInsets.symmetric(horizontal:5,vertical:2),decoration:BoxDecoration(color:(g[2] as int)>=300?const Color(0xFFFF7A00):const Color(0xFF00BFA5),borderRadius:BorderRadius.circular(4)),child:Text((g[2] as int)>=300?'↑5x':'↑3x',style:const TextStyle(color:Colors.white,fontSize:8,fontWeight:FontWeight.w900)))]),
                   ),
                 ),
             ],
@@ -2123,7 +2123,7 @@ Column(
           child:Row(
             mainAxisAlignment:MainAxisAlignment.spaceAround,
             children:[
-              for(var q in ((giftPilih!=null&&giftPilih![3]=='Lucky')?[1,10,100]:[1,10,99,555,1000]))
+              for(var q in ((giftPilih!=null&&giftPilih![3]=='Lucky')?[1,10,100,666]:[1,10,99,555,1000]))
                 GestureDetector(
                   onTap:()=>set(()=>jumlahGift=q),
                   child:AnimatedContainer(
@@ -2196,7 +2196,7 @@ Future<void> kirimLucky(int harga,String nama)async{
       luckyKali++;
       if(luckyCombo<comboHitung)luckyCombo=comboHitung;
       luckyHarga=harga;
-      final jmlKirim=int.tryParse(RegExp(r'x(\d+)$').firstMatch(nama)?.group(1)??'50')??50;luckyTime=(harga~/jmlKirim)>0?cashback~/(harga~/jmlKirim):0;totalCashbackCombo+=cashback;luckyNama=namaProfil.value;luckyFoto=fotoProfil.value;luckyBanner=jackpot>0?'🎉 $tingkat JACKPOT +$jackpot • ID PEMENANG $pemenang':cashback>0?'WIN ◆ x$cashback':'🍀 Lucky $harga • ${namaProfil.value}';panelSet?.call((){});
+      final jmlKirim=int.tryParse(RegExp(r'x(\d+)$').firstMatch(nama)?.group(1)??'50')??50;luckyTime=(harga~/jmlKirim)>0?cashback~/(harga~/jmlKirim):0;totalCashbackCombo+=cashback;luckyNama=namaProfil.value;luckyFoto=fotoProfil.value;luckyBanner=jackpot>0?'🎉 $tingkat JACKPOT +$jackpot • ID PEMENANG $pemenang':cashback>0?'WIN ◆ x$cashback':luckyBanner;panelSet?.call((){});
       if(jackpot>0)chat.add(jackpot>0?'🎉 $tingkat JACKPOT +$jackpot • Pemenang ID $pemenang':cashback>0?'🍀 Lucky $harga, WIN +$cashback':'🍀 Lucky $harga, belum menang');
     });
     await SharedPreferences.getInstance().then((p)=>p.setInt('diamond',diamond));
