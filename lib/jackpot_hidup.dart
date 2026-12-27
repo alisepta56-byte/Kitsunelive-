@@ -3,8 +3,9 @@ import 'package:flutter/material.dart';
 
 class JackpotHidup extends StatefulWidget {
   final int jumlah;
-  final String gambar;
-  const JackpotHidup({super.key, required this.jumlah, this.gambar = 'assets/images/jackpot_super.png'});
+  final String nama;
+  final String foto;
+  const JackpotHidup({super.key, required this.jumlah, this.nama = '', this.foto = ''});
   @override
   State<JackpotHidup> createState() => _JackpotHidupState();
 }
@@ -25,9 +26,9 @@ class _JackpotHidupState extends State<JackpotHidup> with TickerProviderStateMix
   @override
   Widget build(BuildContext context) {
     final lebar = MediaQuery.of(context).size.width;
+    final bw = lebar * 0.92;
     return IgnorePointer(
       child: Stack(alignment: Alignment.center, children: [
-        // koin + sakura jatuh
         Positioned.fill(child: AnimatedBuilder(animation: jatuh, builder: (_, __) {
           return Stack(children: partikel.map((p) {
             final t = (jatuh.value * p[2] + p[1]) % 1.0;
@@ -44,7 +45,6 @@ class _JackpotHidupState extends State<JackpotHidup> with TickerProviderStateMix
             );
           }).toList());
         })),
-        // banner membal + goyang + glow
         AnimatedBuilder(animation: Listenable.merge([masuk, goyang]), builder: (_, child) {
           final skalaMasuk = 0.3 + 0.7 * Curves.elasticOut.transform(masuk.value);
           final napas = 1 + sin(goyang.value * pi) * 0.025;
@@ -58,24 +58,39 @@ class _JackpotHidupState extends State<JackpotHidup> with TickerProviderStateMix
               ),
             ),
           );
-        }, child: Stack(alignment: Alignment.center, children: [
-          Image.asset(widget.gambar, width: lebar * 0.96, fit: BoxFit.contain),
-          // kilau menyapu
-          Positioned.fill(child: AnimatedBuilder(animation: sapu, builder: (_, __) {
-            final x = -1.2 + sapu.value * 2.4;
-            return ClipRect(child: Align(alignment: Alignment(x, 0), child: Transform.rotate(angle: 0.5, child: Container(width: 55, height: 420, decoration: const BoxDecoration(gradient: LinearGradient(colors: [Colors.transparent, Color(0x66FFFFFF), Colors.transparent]))))));
-          })),
-          // angka WIN ngitung naik
-          Positioned(bottom: lebar * 0.055, child: TweenAnimationBuilder<int>(
+        }, child: Column(mainAxisSize: MainAxisSize.min, children: [
+          Stack(alignment: Alignment.topCenter, children: [
+            Image.asset('assets/images/jackpot_super.webp', width: bw, fit: BoxFit.contain),
+            Positioned.fill(child: AnimatedBuilder(animation: sapu, builder: (_, __) {
+              final x = -1.2 + sapu.value * 2.4;
+              return ClipRect(child: Align(alignment: Alignment(x, 0), child: Transform.rotate(angle: 0.5, child: Container(width: 55, height: 460, decoration: const BoxDecoration(gradient: LinearGradient(colors: [Colors.transparent, Color(0x55FFFFFF), Colors.transparent]))))));
+            })),
+            // foto pemenang, di bawah dagu rubah
+            Positioned(top: bw * 0.30, child: Container(
+              width: bw * 0.20, height: bw * 0.20,
+              decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: const Color(0xFFFFC24B), width: 4), gradient: const LinearGradient(colors: [Color(0xFFFF5FA2), Color(0xFF7B2FF7)]), boxShadow: const [BoxShadow(color: Color(0xAAFFB300), blurRadius: 18)]),
+              child: widget.foto.startsWith('http')
+                  ? ClipOval(child: Image.network(widget.foto, fit: BoxFit.cover, errorBuilder: (_, __, ___) => Center(child: Text(widget.nama.isEmpty ? 'K' : widget.nama[0].toUpperCase(), style: const TextStyle(color: Colors.white, fontSize: 30, fontWeight: FontWeight.w900)))))
+                  : Center(child: Text(widget.nama.isEmpty ? 'K' : widget.nama[0].toUpperCase(), style: const TextStyle(color: Colors.white, fontSize: 30, fontWeight: FontWeight.w900))),
+            )),
+          ]),
+          if (widget.nama.isNotEmpty) Container(
+            margin: const EdgeInsets.only(top: 2),
+            padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 5),
+            decoration: BoxDecoration(gradient: const LinearGradient(colors: [Color(0xFF7B2FF7), Color(0xFF4A148C)]), borderRadius: BorderRadius.circular(20), border: Border.all(color: const Color(0xFFFFC24B), width: 1.5)),
+            child: Text('✦ ${widget.nama} ✦', style: const TextStyle(color: Colors.white, fontSize: 19, fontWeight: FontWeight.w900, shadows: [Shadow(color: Colors.black54, blurRadius: 4)])),
+          ),
+          const SizedBox(height: 4),
+          TweenAnimationBuilder<int>(
             tween: IntTween(begin: 0, end: widget.jumlah),
             duration: const Duration(milliseconds: 1500),
             curve: Curves.easeOut,
             builder: (_, v, __) => Row(mainAxisSize: MainAxisSize.min, children: [
-              const Text('WIN ', style: TextStyle(color: Colors.white, fontSize: 27, fontWeight: FontWeight.w900, fontStyle: FontStyle.italic, shadows: [Shadow(color: Colors.black54, blurRadius: 4)])),
-              const Icon(Icons.diamond, color: Color(0xFF4DD8FF), size: 26),
-              Text(' ${fmt(v)}', style: const TextStyle(color: Colors.white, fontSize: 27, fontWeight: FontWeight.w900, fontStyle: FontStyle.italic, shadows: [Shadow(color: Colors.black54, blurRadius: 4)])),
+              const Text('WIN ', style: TextStyle(color: Colors.white, fontSize: 28, fontWeight: FontWeight.w900, fontStyle: FontStyle.italic, shadows: [Shadow(color: Colors.black, blurRadius: 6)])),
+              const Icon(Icons.diamond, color: Color(0xFF4DD8FF), size: 27),
+              Text(' ${fmt(v)}', style: const TextStyle(color: Colors.white, fontSize: 28, fontWeight: FontWeight.w900, fontStyle: FontStyle.italic, shadows: [Shadow(color: Colors.black, blurRadius: 6)])),
             ]),
-          )),
+          ),
         ])),
       ]),
     );
