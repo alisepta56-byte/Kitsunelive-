@@ -1972,8 +1972,9 @@ final tampil=semua.where((g)=>tabGift==0||g[4]==tabGift).toList();
 return Container(decoration:const BoxDecoration(gradient:LinearGradient(begin:Alignment.topCenter,end:Alignment.bottomCenter,colors:[Color(0xFF3B145E),Color(0xFF171021)]),borderRadius:BorderRadius.vertical(top:Radius.circular(26))),padding:const EdgeInsets.fromLTRB(16,14,16,20),child:Column(mainAxisSize:MainAxisSize.min,children:[
 Container(width:44,height:4,decoration:BoxDecoration(color:Colors.white30,borderRadius:BorderRadius.circular(4))),const SizedBox(height:12),
 const SizedBox(height:14),
+Container(margin:const EdgeInsets.only(bottom:10),padding:const EdgeInsets.symmetric(horizontal:14,vertical:10),decoration:BoxDecoration(color:const Color(0xFF2A1545),borderRadius:BorderRadius.circular(14),border:Border.all(color:const Color(0xFF76518D))),child:Row(children:[const Icon(Icons.star,color:Color(0xFFFFD76A),size:22),const SizedBox(width:8),Text('Lv.$levelKu',style:const TextStyle(color:Colors.white,fontWeight:FontWeight.w900,fontSize:15)),const SizedBox(width:12),Expanded(child:ClipRRect(borderRadius:BorderRadius.circular(6),child:LinearProgressIndicator(value:((expKu%1000)/1000).clamp(0.0,1.0),minHeight:8,backgroundColor:Colors.white24,color:const Color(0xFFB388FF)))),const SizedBox(width:8),const Icon(Icons.chevron_right,color:Colors.white54,size:18)])),
 Row(children:[
-  for(var t in ['Hadiah','Beruntung','Seru'].asMap().entries)
+  for(var t in ['Hadiah','Beruntung','Seru','Klub Penggemar'].asMap().entries)
     Expanded(child:Padding(
       padding:const EdgeInsets.symmetric(horizontal:4),
       child:GestureDetector(
@@ -2004,10 +2005,6 @@ Row(children:[
     )),
 ]),
 const SizedBox(height:12),
-if(tabGift==1)Container(width:double.infinity,margin:const EdgeInsets.only(bottom:12),padding:const EdgeInsets.symmetric(horizontal:14,vertical:10),decoration:BoxDecoration(gradient:const LinearGradient(colors:[Color(0xFFFF2E7E),Color(0xFFFF7A18),Color(0xFFFFB800)]),borderRadius:BorderRadius.circular(16)),child:const Column(children:[
-Text('CASHBACK LUCKY S/D 1000x',style:TextStyle(color:Colors.white,fontSize:19,fontWeight:FontWeight.w900,shadows:[Shadow(color:Colors.black38,blurRadius:4)])),
-Text('Diamond balik lagi + peluang Jackpot, host tetap dapat poin',style:TextStyle(color:Colors.white,fontSize:11,fontWeight:FontWeight.bold)),
-])),
 GridView.count(
   crossAxisCount:4,
   shrinkWrap:true,
@@ -2108,7 +2105,7 @@ Column(
   children:[
     Container(
       width:double.infinity,
-      padding:const EdgeInsets.symmetric(horizontal:14,vertical:11),
+      padding:const EdgeInsets.symmetric(horizontal:14,vertical:6),
       decoration:BoxDecoration(
         gradient:const LinearGradient(colors:[Color(0xFF593078),Color(0xFF291638)]),
         borderRadius:BorderRadius.circular(14),
@@ -2117,7 +2114,6 @@ Column(
       child:Row(children:[
         const Icon(Icons.diamond,color:Color(0xFFFFD878),size:25),
         const SizedBox(width:9),
-        const Text('Saldo Diamond',style:TextStyle(color:Colors.white70,fontSize:12)),
         const Spacer(),
         Text('$diamond',style:const TextStyle(color:Color(0xFFFFD878),fontSize:19,fontWeight:FontWeight.w900)),
       ]),
@@ -2153,9 +2149,9 @@ Column(
       const SizedBox(width:9),
       ElevatedButton(
         style:ElevatedButton.styleFrom(
-          backgroundColor:const Color(0xFFFFD36C),
-          foregroundColor:const Color(0xFF351442),
-          padding:const EdgeInsets.symmetric(horizontal:19,vertical:13),
+          backgroundColor:comboHitung>0?const Color(0xFFFF2E7E):const Color(0xFFFFD36C),
+          foregroundColor:comboHitung>0?Colors.white:const Color(0xFF351442),
+          padding:EdgeInsets.symmetric(horizontal:comboHitung>0?30:19,vertical:comboHitung>0?18:13),
           elevation:8,
           shadowColor:const Color(0xFFFFD36C),
           shape:RoundedRectangleBorder(borderRadius:BorderRadius.circular(24)),
@@ -2171,7 +2167,7 @@ set(()=>{});
 Future.delayed(const Duration(milliseconds:800),(){if(c.mounted)set(()=>{});});
 Future.delayed(const Duration(milliseconds:1800),(){if(c.mounted)set(()=>{});});
 },
-        child:const Text('KIRIM 🦊',style:TextStyle(fontSize:13,fontWeight:FontWeight.w900)),
+        child:Text(comboHitung>0?'Combo':'KIRIM',style:TextStyle(fontSize:comboHitung>0?17:13,fontWeight:FontWeight.w900)),
       ),
     ]),
   ],
