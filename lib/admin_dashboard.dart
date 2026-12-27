@@ -61,7 +61,7 @@ class AdminDashboard extends StatelessWidget {
                   const SizedBox(height: 10),
                   Text(item.$1,
                       textAlign: TextAlign.center,
-                      style: const TextStyle(fontWeight: FontWeight.bold)),
+                      style: const TextStyle(fontWeight: FontWeight.bold, color: Color(0xFF1A1A2E), fontSize: 15)),
                 ],
               ),
             ),

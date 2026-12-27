@@ -904,7 +904,7 @@ Row(children:[Container(padding:const EdgeInsets.symmetric(horizontal:8,vertical
 ]))),
 ]))));
 }))]),const Positioned.fill(child:IgnorePointer(child:SakuraJatuh()))]));
-Widget placeholder(String teks)=>Scaffold(appBar:AppBar(title:Text(teks)),body:Center(child:Text('$teks\nsegera hadir',textAlign:TextAlign.center)));
+Widget placeholder(String teks)=>Scaffold(backgroundColor:const Color(0xFF12071F),appBar:AppBar(backgroundColor:const Color(0xFF12071F),iconTheme:const IconThemeData(color:Colors.white),title:Text(teks,style:const TextStyle(color:Colors.white,fontWeight:FontWeight.w900))),body:Center(child:Text('$teks\nsegera hadir',textAlign:TextAlign.center,style:const TextStyle(color:Colors.white70,fontSize:16))));
 int saldoPoin=0;int jumlahPenggemar=0;int jumlahFavorit=0;
 String formatRupiah(int n){final t=n.toString();final b=StringBuffer();for(int i=0;i<t.length;i++){if(i>0&&(t.length-i)%3==0)b.write('.');b.write(t[i]);}return b.toString();}
 final botToken=String.fromEnvironment('BOT_TOKEN');
@@ -1063,7 +1063,7 @@ Widget halamanFitur(String label)=>Builder(builder:(context){
   else if(label=='Kebijakan Host'){isi=const SingleChildScrollView(padding:EdgeInsets.all(20),child:Text('KEBIJAKAN HOST KITSUNE LIVE\n\nDiamond adalah mata uang buat kirim gift dan main game. Poin adalah penghasilan host dari gift, bisa ditarik jadi uang.\n\nNILAI POIN\n1 poin = Rp0,25.\n\nKOMISI GIFT\nLucky Gift: host dapat 2,5% dari nilai gift, masuk sebagai poin.\nLuxury Gift: host dapat 70% dari nilai gift, masuk sebagai poin.\nContoh: Luxury Gift total 1.000.000 diamond, poin masuk 1.000.000 poin = Rp250.000.\n\nPAKET TOP UP\nRp5.000 = 17.500 diamond\nRp10.000 = 35.000 diamond\nRp20.000 = 70.000 + bonus 1.500 diamond\nRp50.000 = 175.000 + bonus 5.000 diamond\nRp100.000 = 350.000 + bonus 12.000 diamond\nBonus top up pertama +10%, otomatis masuk, hanya 1x per akun.\n\nPENARIKAN\nPenarikan pertama minimal 1.000.000 poin (Rp250.000).\nSetelah pernah narik dan berhasil, minimal turun otomatis jadi 400.000 poin (Rp100.000).\nMaksimal 1x penarikan per hari per akun.\nNama rekening atau e-wallet harus sama dengan nama pemilik akun. Beda nama, penarikan ditolak dan poin dikembalikan.\n\nATURAN HOST\nHost wajib verifikasi wajah sebelum bisa narik.\nDilarang live sambil tidur, layar kosong, atau memutar rekaman. Poin hari itu bisa dibatalkan.\nDilarang minta penonton transfer di luar aplikasi. Akun bisa diblokir dan poin hangus.\nPoin dari gift hasil kecurangan, akun palsu, atau pembayaran yang dibatalkan akan ditarik kembali.\nAkun host tidak aktif live 90 hari, poin yang belum ditarik hangus.\n\nAGENCY\nKomisi agency dihitung dari poin host di bawahnya dan dibayar terpisah oleh Kitsune Live, tidak memotong poin host.',style:TextStyle(fontSize:15,height:1.5)));}
   else if(label=='Keluar'){isi=Center(child:Column(mainAxisSize:MainAxisSize.min,children:[const Text('Keluar dari akun?',style:TextStyle(fontSize:20,fontWeight:FontWeight.bold)),const SizedBox(height:20),ElevatedButton(style:ElevatedButton.styleFrom(backgroundColor:const Color(0xFFFF2E7E)),onPressed:()async{await Supabase.instance.client.auth.signOut();if(context.mounted)Navigator.pop(context);},child:const Text('Ya, Keluar',style:TextStyle(color:Colors.white)))]));}
   else if(label=='Hadiah'){isi=pusatRewardPage();}else if(label=='Pusat Host'){return pusatHostPage();}else{isi=Center(child:Text(label));}
-  return Scaffold(backgroundColor:const Color(0xFFFFF7FA),appBar:AppBar(backgroundColor:const Color(0xFFFFF7FA),elevation:0,iconTheme:const IconThemeData(color:Color(0xFF1A1A2E)),title:Text(label=='Hadiah'?'Pusat Reward':label,style:const TextStyle(color:Color(0xFF1A1A2E),fontWeight:FontWeight.w900))),body:isi);
+  return Scaffold(backgroundColor:const Color(0xFFFFF7FA),appBar:AppBar(backgroundColor:const Color(0xFFFFF7FA),elevation:0,iconTheme:const IconThemeData(color:Color(0xFF1A1A2E)),title:Text(label=='Hadiah'?'Pusat Reward':label,style:const TextStyle(color:Color(0xFF1A1A2E),fontWeight:FontWeight.w900))),body:DefaultTextStyle(style:const TextStyle(color:Color(0xFF1A1A2E)),child:isi));
 });
 
 
@@ -1575,7 +1575,7 @@ Row(crossAxisAlignment:CrossAxisAlignment.start,children:[
 InkWell(onTap:()=>gantiFotoProfil(context),child:ValueListenableBuilder<String>(valueListenable:fotoProfil,builder:(_,f,__)=>Container(width:86,height:86,decoration:BoxDecoration(shape:BoxShape.circle,border:Border.all(color:const Color(0xFFFFC24B),width:3),gradient:const LinearGradient(colors:[Color(0xFF7B2FF7),Color(0xFFFF7A18)])),child:f.startsWith('http')?ClipOval(child:Image.network(f,width:86,height:86,fit:BoxFit.cover,errorBuilder:(_,__,___)=>const Center(child:LogoRubah(ukuran:62)))):const Center(child:LogoRubah(ukuran:62))))),
 const SizedBox(width:12),
 Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
-Row(children:[Flexible(child:ValueListenableBuilder<String>(valueListenable:namaProfil,builder:(_,v,__)=>Text(v,style:const TextStyle(fontSize:26,fontWeight:FontWeight.w900,fontStyle:FontStyle.italic),overflow:TextOverflow.ellipsis))),const SizedBox(width:6),const Icon(Icons.verified,color:Color(0xFFFF4FA3),size:20)]),
+Row(children:[Flexible(child:ValueListenableBuilder<String>(valueListenable:namaProfil,builder:(_,v,__)=>Text(v,style:const TextStyle(fontSize:22,fontWeight:FontWeight.w900,fontStyle:FontStyle.italic),overflow:TextOverflow.ellipsis))),const SizedBox(width:6),const Icon(Icons.verified,color:Color(0xFFFF4FA3),size:20)]),
 InkWell(onTap:null,child:Container(padding:const EdgeInsets.symmetric(horizontal:10,vertical:3),decoration:BoxDecoration(color:Colors.black45,borderRadius:BorderRadius.circular(20),border:Border.all(color:const Color(0xFF8B3DFF))),child:Text(userId==0?'ID: membuat...':'ID: $userId'))),
 const SizedBox(height:6),
 Wrap(spacing:6,children:[profilBadge('Lv.$levelKu',const Color(0xFF8B3DFF)),profilBadge('VIP ${vipLevel()}',const Color(0xFFFFC24B))]),
@@ -1588,7 +1588,7 @@ Row(children:[profilStat(context,Icons.people,'0','Teman'),profilStat(context,Ic
 const SizedBox(height:12),
 profilBanner(context,'assets/kitsune_banner.jpg','VIP','KITSUNE VIP','Nikmati fitur eksklusif & lencana spesial','Aktif',()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>halamanFitur('VIP')))),
 const SizedBox(height:12),
-Row(children:[Expanded(child:profilSaldo(Icons.diamond,'Berlian','$diamond',topUp)),const SizedBox(width:10),Expanded(child:profilSaldo(Icons.monetization_on,'Poin',formatRupiah(saldoPoin),()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>poinPage()))))]),
+Row(children:[Expanded(child:profilSaldo(Icons.diamond,'Berlian',formatRupiah(diamond),topUp)),const SizedBox(width:10),Expanded(child:profilSaldo(Icons.monetization_on,'Poin',formatRupiah(saldoPoin),()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>poinPage()))))]),
 const SizedBox(height:12),
 profilBanner(context,'assets/kitsune_agency.jpg','REKRUT AGENSI','','Ajak host favoritmu & raih komisi hingga 12%','Gabung Sekarang',()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>halamanFitur('Rekrut Host')))),
 const SizedBox(height:12),
