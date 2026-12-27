@@ -681,6 +681,12 @@ Future<void> muatId() async {
     await supa('POST', 'saldo', {
       'auth_id': u.id,
       'diamond': 0,
+      'level': 1,
+      'exp': 0,
+      'poin': 0,
+      'kacang': 0,
+      'kacang_hari_ini': 0,
+      'bonus_diamond': 0,
       'is_bot': false,
       'nama': nm,
     'perangkat_id': await ambilPerangkatId(),
