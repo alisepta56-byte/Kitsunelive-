@@ -36,7 +36,7 @@ Future<void> mulaiMusik()async{try{await musikSlot.stop();await musikSlot.setRel
 Future<void> mulaiMusikJungle()async{try{await jungleMusik.stop();await jungleMusik.setReleaseMode(ReleaseMode.loop);await jungleMusik.setVolume(0.6);await jungleMusik.play(AssetSource('jungle.wav'));}catch(_){}}
 void stopMusik(){try{musikSlot.stop();}catch(_){}}
 final jungleMusik=AudioPlayer();
-final _cringPlayer=AudioPlayer();final _jackpotPlayer=AudioPlayer();void suaraJackpot(){try{_jackpotPlayer.stop();_jackpotPlayer.play(AssetSource('jackpot.wav'));}catch(_){}}void cring(){try{_cringPlayer.stop();_cringPlayer.play(AssetSource('cring.wav'));}catch(_){}}
+final _cringPlayer=AudioPlayer();final _jackpotPlayer=AudioPlayer();int _jpKe=0;final _jpPool=List.generate(4,(_)=>AudioPlayer());void suaraJackpot(){try{final p=_jpPool[_jpKe++%4];p.stop();p.play(AssetSource('jackpot.mp3'));}catch(_){}}void cring(){try{_cringPlayer.stop();_cringPlayer.play(AssetSource('cring.wav'));}catch(_){}}
 final mobilPlayer=AudioPlayer();
 Future<void> bunyiMobil()async{try{if(mobilPlayer.state==PlayerState.playing)return;await mobilPlayer.play(AssetSource('mobil.mp3'));}catch(_){}}
 Future<void> bunyiSlot(double rate,double vol)async{try{final p=AudioPlayer();await p.setVolume(vol);await p.setPlaybackRate(rate);await p.play(AssetSource('cring.wav'));p.onPlayerComplete.listen((_)=>p.dispose());}catch(_){}}
