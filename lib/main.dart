@@ -1883,7 +1883,7 @@ void _sambungRealtimeGift(){
           if(nilaiMenang>0)cring();if(jackpot>0)tampilJackpot(jackpot);
           setState((){
             _giftSenderName=pengirim;
-            giftAnim=anim;if(anim!=null&&anim.contains('Mobil'))bunyiMobil();
+            giftAnim=(anim!=null&&giftLucky(anim))?null:anim;if(anim!=null&&anim.contains('Mobil'))bunyiMobil();
             if(jenis=='lucky'){
               if(nilaiMenang>0)luckyWin=nilaiMenang;
               luckyHarga=harga;
@@ -1960,6 +1960,7 @@ sliderBeauty('Kecerahan',bCerah,(v){setSheet(()=>bCerah=v);}),
 sliderBeauty('Kemerahan',bMerah,(v){setSheet(()=>bMerah=v);})]))));}
 
 void jadwalGift(String nama,[int detik=8]){giftTimer?.cancel();giftTimer=Timer(Duration(seconds:nama.contains('Mobil')?detik:4),(){if(!mounted||giftAnim!=nama)return;if(comboGift!=null&&comboSisa>7){jadwalGift(nama,1);return;}setState(()=>giftAnim=null);});}
+bool giftLucky(String n)=>['Dompet Hoki','Hujan Rezeki','Meteorit','Bintang Laut','Kerang','Kepiting','Penyu','Gurita','Lobster','Lumba-lumba','Hiu Paus','Kelapa','Mangga','Pisang','Buah Naga','Nanas','Manggis','Rambutan','Durian','Matahari','Bulan'].any((e)=>n.contains(e))||n.contains('Lucky');
 String gambarGift(String n){if(n=='Lucky Lonceng')return 'assets/images/lucky_lonceng.webp';if(n=='Lucky Lentera')return 'assets/images/lucky_lentera.webp';if(n=='Lucky Kipas')return 'assets/images/lucky_kipas.webp';if(n=='Lucky Bola Api')return 'assets/images/lucky_bola_api.webp';if(n=='Lucky Cincin')return 'assets/images/lucky_cincin.webp';if(n=='Lucky Tas')return 'assets/images/lucky_tas.webp';if(n=='Lucky Keranjang')return 'assets/images/lucky_keranjang.webp';if(n=='Lucky Rubah')return 'assets/images/lucky_rubah.webp';if(n=='Kitsune Lentera')return 'assets/images/gift_lentera.webp';if(n=='Kitsune Bola Api')return 'assets/images/gift_bola_api.webp';if(n=='Kitsune Sakura')return 'assets/images/gift_sakura.webp';if(n=='Kitsune Bulan')return 'assets/images/gift_bulan.webp';if(n=='Kitsune Torii')return 'assets/images/gift_torii.webp';if(n=='Kitsune Berlian')return 'assets/images/gift_berlian.webp';const _peta={'Dompet Hoki':'assets/images/lucky_tas.webp','Hujan Rezeki':'assets/images/lucky_keranjang.webp','Meteorit':'assets/images/lucky_bola_api.webp','Bintang':'assets/gift/bintang.png','Bulan':'assets/images/gift_bulan.webp','Matahari':'assets/images/lucky_lentera.webp','Bintang Laut':'assets/gift/hati.png','Kerang':'assets/gift/kotak.png','Kepiting':'assets/images/lucky_kipas.webp','Penyu':'assets/images/lucky_lonceng.webp','Gurita':'assets/gift/istana.png','Lobster':'assets/gift/mobil.png','Lumba-lumba':'assets/images/gift_sakura.webp','Hiu Paus':'assets/images/lucky_rubah.webp','Kelapa':'assets/gift/kue.png','Mangga':'assets/gift/mawar.png','Pisang':'assets/images/lucky_cincin.webp','Buah Naga':'assets/images/gift_torii.webp','Nanas':'assets/gift/mahkota.png','Manggis':'assets/images/gift_lentera.webp','Rambutan':'assets/images/gift_bola_api.webp','Durian':'assets/gift/berlian.png'};if(_peta.containsKey(n))return _peta[n]!;return 'assets/gift/'+n.split(' ')[0].toLowerCase().replaceAll('kitsune','istana')+'.png';}
 void mulaiCombo(){comboTimer?.cancel();comboSisa=15;comboSisaVN.value=15;comboTimer=Timer.periodic(const Duration(milliseconds:100),(_){if(!mounted){comboTimer?.cancel();return;}comboSisa-=0.1;comboSisaVN.value=comboSisa;if(comboSisa<=0){comboTimer?.cancel();setState(()=>comboGift=null);}});}
 void panelGift(){
@@ -2216,7 +2217,7 @@ void antreCombo(int harga,String nama,int jumlah){
   if(diamond<harga*(comboBufferJumlah+jumlah)/jumlah){popupTopUp();return;}
   comboBufferNama=nama;comboBufferJumlah+=jumlah;comboBufferHarga+=harga;
   _giftSenderName=namaProfil.value;
-  if(!nama.contains('Lucky')&&giftAnim==null){setState(()=>giftAnim=nama);if(nama.contains('Mobil'))bunyiMobil();}
+  if(!giftLucky(nama)&&giftAnim==null){setState(()=>giftAnim=nama);if(nama.contains('Mobil'))bunyiMobil();}
   if(comboBufferTimer?.isActive!=true)comboBufferTimer=Timer(const Duration(milliseconds:250),(){comboBufferTimer=null;
     final totalHarga=comboBufferHarga;final totalJumlah=comboBufferJumlah;final namaGift=comboBufferNama;
     comboBufferHarga=0;comboBufferJumlah=0;comboBufferNama='';
@@ -2226,12 +2227,12 @@ void antreCombo(int harga,String nama,int jumlah){
 Future<void> kirimGift(int harga,String nama)async{
   if(widget.isHost && !sayaAdmin){ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('Tidak bisa kirim gift ke room sendiri')));return;}
   final skrg=DateTime.now();
-  if(terakhirGift!=null&&skrg.difference(terakhirGift!).inMilliseconds<400&&!nama.contains('Lucky'))return;
+  if(terakhirGift!=null&&skrg.difference(terakhirGift!).inMilliseconds<400&&!giftLucky(nama))return;
   terakhirGift=skrg;giftTimer?.cancel();
   if(diamond<harga){popupTopUp();return;}
   final hostId=hostIdUntukGift;
   if(hostId==null){ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('ID host tidak valid. Gift belum dikirim.')));return;}
-  if(nama.contains('Lucky')){await kirimLucky(harga,nama);return;}
+  if(giftLucky(nama)){await kirimLucky(harga,nama);return;}
   final r=await supa('POST','rpc/kirim_gift',{
     'p_pengirim':userIdKu,'p_harga':harga,'p_cashback':0,'p_host':hostId,'p_nama_gift':nama.replaceAll(RegExp(r' x\d+$'),'').split(' ').skip(1).join(' '),'p_jumlah':int.tryParse(RegExp(r'x(\d+)$').firstMatch(nama)?.group(1)??'1')??1,
   });
