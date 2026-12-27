@@ -2123,7 +2123,7 @@ Column(
       ]),
     ),
     const SizedBox(height:10),
-    if(luckyBanner!=null)Padding(padding:const EdgeInsets.only(bottom:10),child:Container(width:double.infinity,padding:const EdgeInsets.symmetric(horizontal:12,vertical:9),decoration:BoxDecoration(gradient:const LinearGradient(colors:[Color(0xFFFF4D8D),Color(0xFFFF9F1C)]),borderRadius:BorderRadius.circular(14)),child:Text(luckyBanner!,textAlign:TextAlign.center,style:const TextStyle(color:Colors.white,fontSize:14,fontWeight:FontWeight.w900)))), // WIN di panel
+    if(luckyBanner!=null)Padding(padding:const EdgeInsets.only(bottom:8),child:Align(alignment:Alignment.centerLeft,child:Container(padding:const EdgeInsets.symmetric(horizontal:18,vertical:8),decoration:BoxDecoration(gradient:const LinearGradient(colors:[Color(0xFF7B2FFF),Color(0xFF3B0A6D)]),borderRadius:BorderRadius.circular(999),border:Border.all(color:const Color(0xFFFFC24B))),child:Text(luckyBanner!,style:const TextStyle(color:Color(0xFFFFD76A),fontSize:16,fontWeight:FontWeight.w900,fontStyle:FontStyle.italic))))),const Padding(padding:EdgeInsets.only(bottom:10,left:4),child:Align(alignment:Alignment.centerLeft,child:Text('RTP 96% • Saat hadiah ini dikirim, host memperoleh 4% dari keuntungan.',style:TextStyle(color:Colors.white54,fontSize:11)))), // WIN di panel
     Row(children:[
       Expanded(
         child:Container(
@@ -2205,7 +2205,7 @@ Future<void> kirimLucky(int harga,String nama)async{
       luckyKali++;
       if(luckyCombo<comboHitung)luckyCombo=comboHitung;
       luckyHarga=harga;
-      final jmlKirim=int.tryParse(RegExp(r'x(\d+)$').firstMatch(nama)?.group(1)??'50')??50;luckyTime=(harga~/jmlKirim)>0?cashback~/(harga~/jmlKirim):0;totalCashbackCombo+=cashback;luckyNama=namaProfil.value;luckyFoto=fotoProfil.value;luckyBanner=jackpot>0?'🎉 $tingkat JACKPOT +$jackpot • ID PEMENANG $pemenang':cashback>0?'TIME $cashback • x$comboHitung • ${namaProfil.value}':'🍀 Lucky $harga • ${namaProfil.value}';
+      final jmlKirim=int.tryParse(RegExp(r'x(\d+)$').firstMatch(nama)?.group(1)??'50')??50;luckyTime=(harga~/jmlKirim)>0?cashback~/(harga~/jmlKirim):0;totalCashbackCombo+=cashback;luckyNama=namaProfil.value;luckyFoto=fotoProfil.value;luckyBanner=jackpot>0?'🎉 $tingkat JACKPOT +$jackpot • ID PEMENANG $pemenang':cashback>0?'WIN ◆ x$cashback':'🍀 Lucky $harga • ${namaProfil.value}';
       if(jackpot>0)chat.add(jackpot>0?'🎉 $tingkat JACKPOT +$jackpot • Pemenang ID $pemenang':cashback>0?'🍀 Lucky $harga, WIN +$cashback':'🍀 Lucky $harga, belum menang');
     });
     await SharedPreferences.getInstance().then((p)=>p.setInt('diamond',diamond));
