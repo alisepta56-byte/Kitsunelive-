@@ -47,8 +47,8 @@ String ikonProfil(String l)=>'assets/images/ikon_${switch(l){
   'Berlian'=>'berlian','Poin'=>'poin','Hadiah'=>'hadiah','Peringkat'=>'peringkat',
   'Undang'=>'undang','Game'=>'game','Toko'=>'toko','Guardian'=>'guardian','Klub'=>'klub',
   'Event'=>'event','Level'=>'level','Dekorku'=>'dekorku','Agen Saya'=>'agen','My Agent'=>'agen',
-  'Pusat Host'=>'pusat_host','Bantuan'=>'bantuan','Verifikasi'=>'verifikasi',
-  _=>'level'}}.png';
+  'Pusat Host'=>'pusat_host','Bantuan'=>'bantuan','Verifikasi'=>'verifikasi','Kebijakan Host'=>'verifikasi',
+  _=>'tidak_ada'}}.png';
 class IkonGambar extends StatefulWidget{
   final String asset;final double ukuran;final IconData cadangan;
   const IkonGambar(this.asset,{super.key,this.ukuran=28,this.cadangan=Icons.star});
