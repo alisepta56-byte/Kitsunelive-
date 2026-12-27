@@ -2003,7 +2003,7 @@ Row(children:[
 const SizedBox(height:12),
 SizedBox(height:340,child:GridView.count(
   crossAxisCount:4,
-  shrinkWrap:true,
+  shrinkWrap:false,
   physics:const ClampingScrollPhysics(),
   mainAxisSpacing:9,
   crossAxisSpacing:9,
@@ -2091,9 +2091,7 @@ SizedBox(height:340,child:GridView.count(
         ),
       ),
   ],
-),
-const SizedBox(height:14),
-Column(
+)),const SizedBox(height:14),Column(
   children:[
     Container(
       width:double.infinity,
@@ -2528,7 +2526,8 @@ if(panel)Container(margin:const EdgeInsets.symmetric(horizontal:16),
 padding:const EdgeInsets.all(14),
 decoration:BoxDecoration(color:Colors.black54,borderRadius:BorderRadius.circular(20)),
 child:Column(children:[
-Row(children:[const Text('Percantik',style:TextStyle(color:Colors.white,fontWeight:FontWeight.bold,fontSize:16)),const SizedBox(width:16),InkWell(onTap:(){},child:const Text('Filter',style:TextStyle(color:Colors.white54,fontSize:16))),const SizedBox(width:16),InkWell(onTap:(){},child:const Text('Stiker',style:TextStyle(color:Colors.white54,fontSize:16))),const Spacer(),InkWell(onTap:()=>pilihEfek(0),child:const Text('Reset',style:TextStyle(color:Colors.white54)))])),const SizedBox(height:14),
+Row(children:[const Text('Percantik',style:TextStyle(color:Colors.white,fontWeight:FontWeight.bold,fontSize:16)),const SizedBox(width:16),InkWell(onTap:(){},child:const Text('Filter',style:TextStyle(color:Colors.white54,fontSize:16))),const SizedBox(width:16),InkWell(onTap:(){},child:const Text('Stiker',style:TextStyle(color:Colors.white54,fontSize:16))),const Spacer(),InkWell(onTap:()=>pilihEfek(0),child:const Text('Reset',style:TextStyle(color:Colors.white54)))])),
+const SizedBox(height:14),
 Row(mainAxisAlignment:MainAxisAlignment.spaceBetween,children:[
 for(var e in [('none',Icons.block),('Smooth',Icons.face_retouching_natural),('Brighten',Icons.wb_sunny_outlined),('Sharpen',Icons.change_history),('Slim Face',Icons.face_outlined)].asMap().entries)
 InkWell(onTap:()=>pilihEfek(e.key),child:Column(children:[
