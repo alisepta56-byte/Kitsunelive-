@@ -1617,7 +1617,6 @@ Widget profilePage(BuildContext context){
    baris(Icons.help_outline,'Bantuan',()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>halamanFitur('Bantuan')))),
   ])),
   const SizedBox(height:12),
-  menuAgency(),
   if(sayaAdmin) ...[
    const SizedBox(height:12),
    Card(color:Colors.white,child:ListTile(leading:const Icon(Icons.admin_panel_settings,color:Colors.deepPurple),title:const Text('Dashboard Admin',style:TextStyle(color:Color(0xFF1A1A2E),fontWeight:FontWeight.bold)),subtitle:const Text('Persetujuan agency, host, pengguna dan diamond',style:TextStyle(color:Colors.black54)),trailing:const Icon(Icons.chevron_right),onTap:()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>const AdminDashboard())))),
