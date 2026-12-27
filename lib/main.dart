@@ -1568,137 +1568,62 @@ ListTile(tileColor:const Color(0xFF7F1D1D),shape:RoundedRectangleBorder(borderRa
 Widget levelPage()=>Scaffold(backgroundColor:const Color(0xFF12071F),appBar:AppBar(backgroundColor:const Color(0xFF1E0B33),title:Text('Banner Level Lv.$levelKu/300')),body:ListView.builder(padding:const EdgeInsets.all(14),itemCount:300,itemBuilder:(_,i){final lv=i+1;final c=lv>=300?[0xFF3B0764,0xFF7B2FF7,0xFFFFC24B]:lv>=250?[0xFF000000,0xFF3A2A00,0xFFFFC24B]:lv>=200?[0xFF450A0A,0xFFB91C1C,0xFFFF8A3D]:lv>=150?[0xFF082F49,0xFF0369A1,0xFF7DD3FC]:lv>=100?[0xFF2E1065,0xFF7C3AED,0xFFD8B4FE]:lv>=50?[0xFF713F12,0xFFCA8A04,0xFFFFE082]:lv>=30?[0xFF334155,0xFF94A3B8,0xFFF8FAFC]:lv>=10?[0xFF431407,0xFF9A3412,0xFFFDBA74]:[0xFF1F2937,0xFF4B5563,0xFF9CA3AF];
 final t=lv>=300?'Rubah 9 Ekor':lv>=250?'Hitam Emas':lv>=200?'Merah Api':lv>=150?'Biru Es':lv>=100?'Ungu Kristal':lv>=50?'Emas':lv>=30?'Perak':lv>=10?'Perunggu':'Polos';final e=lv>=300?9:lv>=250?8:lv>=200?6:lv>=150?5:lv>=100?4:lv>=50?3:lv>=30?2:1;return Container(margin:const EdgeInsets.only(bottom:14),padding:const EdgeInsets.all(3),decoration:BoxDecoration(borderRadius:BorderRadius.circular(22),gradient:LinearGradient(colors:[Color(c[2]),Color(c[1]),Color(c[2])]),boxShadow:[BoxShadow(color:Color(c[1]),blurRadius:14)]),child:Container(padding:const EdgeInsets.all(14),decoration:BoxDecoration(borderRadius:BorderRadius.circular(19),gradient:LinearGradient(colors:[Color(c[0]),Color(c[1])])),child:Row(children:[Container(width:58,height:58,decoration:BoxDecoration(shape:BoxShape.circle,gradient:RadialGradient(colors:[Color(c[2]),Color(c[0])]),border:Border.all(color:Color(c[2]),width:2)),child:const Center(child:Text('🦊',style:TextStyle(fontSize:32)))),const SizedBox(width:12),Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[Text('Lv.$lv',style:TextStyle(fontSize:17,fontWeight:FontWeight.w900,color:Color(c[2]))),Text('$t - $e Ekor',style:const TextStyle(color:Colors.white70,fontSize:12))])),Text('${formatRupiah(lv*lv*1000)} XP',style:TextStyle(color:Color(c[2]),fontWeight:FontWeight.w900))])));
 }));
-Widget profilePage(BuildContext context)=>Scaffold(backgroundColor:const Color(0xFF12071F),body:RefreshIndicator(onRefresh:refreshSaldo,child:ListView(physics:const AlwaysScrollableScrollPhysics(),padding:EdgeInsets.zero,children:[
-Stack(children:[SizedBox(height:170,child:profilFox('assets/kitsune_banner.jpg',h:170)),Container(height:170,color:Colors.black.withOpacity(0.35)),SafeArea(child:Padding(padding:const EdgeInsets.all(14),child:Column(children:[
-Row(mainAxisAlignment:MainAxisAlignment.end,children:[IconButton(onPressed:()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>halamanFitur('QR Saya'))),icon:const Icon(Icons.qr_code_scanner)),IconButton(onPressed:()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>halamanFitur('Pengaturan'))),icon:const Icon(Icons.settings))]),
-Row(crossAxisAlignment:CrossAxisAlignment.start,children:[
-InkWell(onTap:()=>gantiFotoProfil(context),child:ValueListenableBuilder<String>(valueListenable:fotoProfil,builder:(_,f,__)=>Container(width:86,height:86,decoration:BoxDecoration(shape:BoxShape.circle,border:Border.all(color:const Color(0xFFFFC24B),width:3),gradient:const LinearGradient(colors:[Color(0xFF7B2FF7),Color(0xFFFF7A18)])),child:f.startsWith('http')?ClipOval(child:Image.network(f,width:86,height:86,fit:BoxFit.cover,errorBuilder:(_,__,___)=>const Center(child:LogoRubah(ukuran:62)))):const Center(child:LogoRubah(ukuran:62))))),
-const SizedBox(width:12),
-Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
-Row(children:[Flexible(child:ValueListenableBuilder<String>(valueListenable:namaProfil,builder:(_,v,__)=>Text(v,style:const TextStyle(fontSize:22,fontWeight:FontWeight.w900,fontStyle:FontStyle.italic),overflow:TextOverflow.ellipsis))),const SizedBox(width:6),const Icon(Icons.verified,color:Color(0xFFFF4FA3),size:20)]),
-InkWell(onTap:null,child:Container(padding:const EdgeInsets.symmetric(horizontal:10,vertical:3),decoration:BoxDecoration(color:Colors.black45,borderRadius:BorderRadius.circular(20),border:Border.all(color:const Color(0xFF8B3DFF))),child:Text(userId==0?'ID: membuat...':'ID: $userId'))),
-const SizedBox(height:6),
-Wrap(spacing:6,children:[profilBadge('Lv.$levelKu',const Color(0xFF8B3DFF)),profilBadge('VIP ${vipLevel()}',const Color(0xFFFFC24B))]),
-])),
-OutlinedButton(onPressed:()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>EditProfilPage())),style:OutlinedButton.styleFrom(foregroundColor:Colors.white),child:const Text('Edit Profil')),
-])])))]),
-Padding(padding:const EdgeInsets.all(12),child:Column(children:[
-const VipBanner(),const SizedBox(height:12),
-Row(children:[profilStat(context,Icons.people,'0','Teman'),profilStat(context,Icons.favorite,'$jumlahFavorit','Favorit'),profilStat(context,Icons.star,'$jumlahPenggemar','Penggemar'),profilStat(context,Icons.remove_red_eye,'0','Pengunjung')]),
-const SizedBox(height:12),
-profilBanner(context,'assets/kitsune_banner.jpg','VIP','KITSUNE VIP','Nikmati fitur eksklusif & lencana spesial','Aktif',()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>halamanFitur('VIP')))),
-const SizedBox(height:12),
-Row(children:[Expanded(child:profilSaldo(Icons.diamond,'Berlian',formatRupiah(diamond),topUp)),const SizedBox(width:10),Expanded(child:profilSaldo(Icons.monetization_on,'Poin',formatRupiah(saldoPoin),()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>poinPage()))))]),
-const SizedBox(height:12),
-profilBanner(context,'assets/kitsune_agency.jpg','REKRUT AGENSI','','Ajak host favoritmu & raih komisi hingga 12%','Gabung Sekarang',()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>halamanFitur('Rekrut Host')))),
-const SizedBox(height:12),
-InkWell(onTap:()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>halamanFitur('Rekrut Host'))),child:Container(padding:const EdgeInsets.all(16),decoration:BoxDecoration(borderRadius:BorderRadius.circular(16),gradient:const LinearGradient(colors:[Color(0xFFFF4081),Color(0xFFFF7A18)])),child:const Row(children:[
-Expanded(child:Text('🎙️ Rekrut Host\nLive dan dapatkan penghasilan',style:TextStyle(fontWeight:FontWeight.bold))),Icon(Icons.arrow_forward_ios)]))),
-const SizedBox(height:8),menuAgency(),const SizedBox(height:12),
-if(sayaAdmin)
-  Card(
-    color: Colors.white,
-    child: ListTile(
-      leading: const Icon(Icons.admin_panel_settings, color: Colors.deepPurple),
-      title: const Text('Dashboard Admin',
-          style: TextStyle(fontWeight: FontWeight.bold)),
-      subtitle: const Text('Persetujuan agency, host, pengguna dan diamond', style: TextStyle(color: Colors.black54)),
-      trailing: const Icon(Icons.chevron_right),
-      onTap: () {
-        Navigator.push(context, MaterialPageRoute(
-          builder: (_) => AdminDashboard(
-              onAgencyTap: () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (_) => panelAdminPage(),
-                  ),
-                );
-              },
-            ),
-        ));
-      },
-    ),
-  ),
-
-if(!sayaReseller)Card(color:Colors.white,child:ListTile(leading:const Icon(Icons.storefront,color:Color(0xFFFF2E7E)),title:const Text('Jadi Agent Reseller',style:TextStyle(fontWeight:FontWeight.bold)),subtitle:const Text('Deposit Rp2.500.000 ke admin, panel reseller langsung muncul',style:TextStyle(color:Colors.black54)),trailing:const Icon(Icons.chevron_right),onTap:()=>showDialog(context:context,builder:(_)=>Dialog(backgroundColor:const Color(0xFF1D1038),insetPadding:const EdgeInsets.all(14),shape:RoundedRectangleBorder(borderRadius:BorderRadius.circular(24)),child:SingleChildScrollView(padding:const EdgeInsets.all(16),child:Column(mainAxisSize:MainAxisSize.min,children:[
-const Text('Jadi Agent Reseller',style:TextStyle(color:Colors.white,fontSize:22,fontWeight:FontWeight.bold)),
-const SizedBox(height:8),
-Container(padding:const EdgeInsets.symmetric(horizontal:12,vertical:6),decoration:BoxDecoration(gradient:const LinearGradient(colors:[Color(0xFFB91C1C),Color(0xFFF59E0B)]),borderRadius:BorderRadius.circular(20)),child:const Text('KUOTA TERBATAS: HANYA 6 RESELLER',style:TextStyle(color:Colors.white,fontWeight:FontWeight.bold,fontSize:12))),
-const SizedBox(height:12),
-Container(width:double.infinity,padding:const EdgeInsets.all(14),decoration:BoxDecoration(gradient:const LinearGradient(colors:[Color(0xFFFF2E7E),Color(0xFFFF7A18)]),borderRadius:BorderRadius.circular(18)),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
-const Center(child:Text('KEUNTUNGAN RESELLER',style:TextStyle(color:Colors.white,fontSize:17,fontWeight:FontWeight.bold))),
-const SizedBox(height:10),
-for(var t in ['Untung Rp350.000 dari setiap deposit','Panel Reseller otomatis muncul di profil','Stok diamond langsung diisi admin','WAJIB jual sesuai harga user, dilarang banting harga'])
-Padding(padding:const EdgeInsets.only(bottom:7),child:Row(crossAxisAlignment:CrossAxisAlignment.start,children:[const Icon(Icons.check_circle,color:Colors.white,size:18),const SizedBox(width:8),Expanded(child:Text(t,style:const TextStyle(color:Colors.white,fontSize:13)))])),
-])),
-const SizedBox(height:12),
-const Text('HARGA DIAMOND',style:TextStyle(color:Colors.white,fontWeight:FontWeight.bold)),
-const SizedBox(height:6),
-Table(border:TableBorder.all(color:Colors.white24),children:[
-const TableRow(children:[Padding(padding:EdgeInsets.all(7),child:Text('Diamond',style:TextStyle(color:Colors.white,fontWeight:FontWeight.bold,fontSize:12))),Padding(padding:EdgeInsets.all(7),child:Text('Harga User',style:TextStyle(color:Colors.white,fontWeight:FontWeight.bold,fontSize:12))),Padding(padding:EdgeInsets.all(7),child:Text('Harga Reseller',style:TextStyle(color:Colors.greenAccent,fontWeight:FontWeight.bold,fontSize:12)))]),
-for(var r in [['17.500','Rp5.000','Rp4.375'],['35.000','Rp10.000','Rp8.750'],['71.500','Rp20.000','Rp17.500'],['180.000','Rp50.000','Rp43.750'],['362.000','Rp100.000','Rp87.500']])
-TableRow(children:[Padding(padding:const EdgeInsets.all(7),child:Text(r[0],style:const TextStyle(color:Colors.white,fontSize:12))),Padding(padding:const EdgeInsets.all(7),child:Text(r[1],style:const TextStyle(color:Colors.white54,fontSize:12,decoration:TextDecoration.lineThrough))),Padding(padding:const EdgeInsets.all(7),child:Text(r[2],style:const TextStyle(color:Colors.greenAccent,fontWeight:FontWeight.bold,fontSize:12)))]),
-]),
-const SizedBox(height:12),
-Container(width:double.infinity,padding:const EdgeInsets.all(14),decoration:BoxDecoration(color:const Color(0xFF2A1650),borderRadius:BorderRadius.circular(18),border:Border.all(color:const Color(0xFFFF2E7E))),child:const Column(children:[
-Text('DEPOSIT RESELLER',style:TextStyle(color:Colors.pinkAccent,fontWeight:FontWeight.bold,fontSize:12)),
-Text('Rp2.500.000',style:TextStyle(color:Colors.white,fontSize:30,fontWeight:FontWeight.bold)),
-Text('langsung dapat stok 10.300.000 diamond',style:TextStyle(color:Colors.white70,fontSize:12)),
-Text('nilai jual Rp2.850.000, untung Rp350.000',style:TextStyle(color:Colors.greenAccent,fontSize:12,fontWeight:FontWeight.bold)),
-])),
-const SizedBox(height:14),
-SizedBox(width:double.infinity,height:50,child:ElevatedButton(style:ElevatedButton.styleFrom(backgroundColor:const Color(0xFFFF2E7E),shape:RoundedRectangleBorder(borderRadius:BorderRadius.circular(25))),onPressed:()=>launchUrl(Uri.parse('https://wa.me/6282379846686?text=Halo admin, saya mau jadi Agent Reseller. ID saya: $userIdKu'),mode:LaunchMode.externalApplication),child:const Text('Hubungi Admin WA 082379846686',style:TextStyle(color:Colors.white,fontWeight:FontWeight.bold)))),
-const SizedBox(height:8),
-Text('Sebutkan ID kamu: $userIdKu',style:const TextStyle(color:Colors.white70,fontSize:12)),
-Align(alignment:Alignment.centerRight,child:TextButton(onPressed:()=>Navigator.pop(context),child:const Text('Tutup',style:TextStyle(color:Colors.orange)))),
-])))))),const SizedBox(height:12),
-if(sayaReseller)Card(color:Colors.white,child:ListTile(leading:const Icon(Icons.storefront,color:Color(0xFFFF2E7E)),title:const Text('Panel Agent Reseller',style:TextStyle(fontWeight:FontWeight.bold)),subtitle:Text('Stok $stokDiamondKu diamond',style:const TextStyle(color:Colors.black54)),trailing:const Icon(Icons.chevron_right),onTap:()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>panelResellerPage())))),const SizedBox(height:12),
-Container(padding:const EdgeInsets.symmetric(vertical:14),decoration:profilBox(),child:Column(children:[
-Row(children:[profilMenu(context,Icons.card_giftcard,'Hadiah'),profilMenu(context,Icons.emoji_events,'Peringkat'),profilMenu(context,Icons.mail,'Undang'),profilMenu(context,Icons.sports_esports,'Game')]),
-const SizedBox(height:16),
-Row(children:[profilMenu(context,Icons.shopping_bag,'Toko'),profilMenu(context,Icons.shield,'Guardian'),profilMenu(context,Icons.groups,'Klub'),profilMenu(context,Icons.local_fire_department,'Event')]),
-])),
-const SizedBox(height:12),
-Container(decoration:profilBox(),child:Column(children:[
-profilItem(context,Icons.workspace_premium,'Level','Lv.$levelKu'),
-profilItem(context,Icons.chair,'Dekorku','Tema: Api Ungu'),
-profilItem(context,Icons.groups,'My Agent','Komisi 4% sampai 12%'),
-
-if(sayaHost)profilItem(context,Icons.mic,'Pusat Host','Lihat Statistik'),if(!sayaHost)profilItem(context,Icons.verified_user,'Verifikasi',statusHostKu=='menunggu'?'Menunggu persetujuan':'Daftar jadi Host'),
-profilItem(context,Icons.help,'Bantuan',''),
-profilItem(context,Icons.policy,'Kebijakan Host',''),
-profilItem(context,Icons.settings,'Pengaturan',''),
-profilItem(context,Icons.language,'Bahasa','Indonesia'),
-profilItem(context,Icons.notifications,'Notifikasi',''),
-profilItem(context,Icons.lock,'Privasi',''),
-])),
-const SizedBox(height:24),
-])),
-])));
-@override Widget build(BuildContext context){
-final pages=[homePage(),jelajahPage(),homePage(),pesanPage(),profilePage(context)];
-return Scaffold(body:AnimatedSwitcher(duration:const Duration(milliseconds:350),transitionBuilder:(c,a)=>FadeTransition(opacity:a,child:SlideTransition(position:Tween(begin:const Offset(0,0.04),end:Offset.zero).animate(a),child:c)),child:KeyedSubtree(key:ValueKey(tab),child:pages[tab])),bottomNavigationBar:BottomNavigationBar(showSelectedLabels:false,showUnselectedLabels:false,iconSize:24,
-currentIndex:tab,type:BottomNavigationBarType.fixed,backgroundColor:Colors.white,
-selectedItemColor:const Color(0xFFFF2E7E),unselectedItemColor:const Color(0xFF9A9AB0),
-onTap:(i){if(i==2&&!sayaHost){Navigator.push(context,MaterialPageRoute(builder:(_)=>DaftarHostPage()));}else if(i==2){Navigator.push(context,MaterialPageRoute(builder:(_)=>PersiapanPage(onMulai:(cover,judul,efek){efekSaya=efek;Navigator.pop(context);bukaRoom(Host(namaProfil.value.isNotEmpty?namaProfil.value:'Host$userIdKu',0,judul,cover:cover,ownerId:userIdKu,namaTampil:namaProfil.value),true);})));}else{setState(()=>tab=i);}},
-items:const[
-BottomNavigationBarItem(icon:Icon(Icons.home),label:'Home'),
-BottomNavigationBarItem(icon:Icon(Icons.explore),label:'Jelajah'),
-BottomNavigationBarItem(icon:CircleAvatar(radius:26,backgroundColor:Color(0xFFFF7A18),child:Icon(Icons.videocam,color:Colors.white)),label:'GO LIVE'),
-BottomNavigationBarItem(icon:Icon(Icons.chat_bubble_outline),label:'Pesan'),
-BottomNavigationBarItem(icon:Text('🐾',style:TextStyle(fontSize:22)),label:'Profil')]));
+Widget profilePage(BuildContext context){
+ Widget angka(String n,String l)=>Expanded(child:GestureDetector(onTap:()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>halamanFitur(l))),child:Column(children:[Text(n,style:const TextStyle(color:Color(0xFF1A1A2E),fontSize:20,fontWeight:FontWeight.w900)),const SizedBox(height:2),Text(l,style:const TextStyle(color:Colors.black54,fontSize:13))])));
+ Widget menu(IconData i,String l,Color c)=>Expanded(child:GestureDetector(onTap:()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>l=='Game'?gameHubPage():halamanFitur(l))),child:Column(children:[Container(width:52,height:52,decoration:BoxDecoration(color:c.withOpacity(0.15),borderRadius:BorderRadius.circular(16)),child:Icon(i,color:c,size:30)),const SizedBox(height:5),Text(l,textAlign:TextAlign.center,style:const TextStyle(color:Color(0xFF1A1A2E),fontSize:12))])));
+ Widget baris(IconData i,String l,VoidCallback tap)=>InkWell(onTap:tap,child:SizedBox(height:56,child:Row(children:[Icon(i,color:Colors.black54,size:24),const SizedBox(width:14),Expanded(child:Text(l,style:const TextStyle(color:Color(0xFF1A1A2E),fontSize:16))),const Icon(Icons.chevron_right,color:Colors.black38)])));
+ return Scaffold(backgroundColor:const Color(0xFFFDF6F8),body:RefreshIndicator(onRefresh:refreshSaldo,child:ListView(physics:const AlwaysScrollableScrollPhysics(),padding:const EdgeInsets.fromLTRB(16,0,16,24),children:[
+  SafeArea(bottom:false,child:Row(mainAxisAlignment:MainAxisAlignment.end,children:[IconButton(onPressed:()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>EditProfilPage())),icon:const Icon(Icons.edit_outlined,color:Color(0xFF1A1A2E))),IconButton(onPressed:()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>halamanFitur('Pengaturan'))),icon:const Icon(Icons.settings_outlined,color:Color(0xFF1A1A2E)))])),
+  Row(children:[
+   InkWell(onTap:()=>gantiFotoProfil(context),child:ValueListenableBuilder<String>(valueListenable:fotoProfil,builder:(_,f,__)=>Container(width:76,height:76,decoration:const BoxDecoration(shape:BoxShape.circle,gradient:LinearGradient(colors:[Color(0xFF7B2FF7),Color(0xFFFF7A18)])),child:f.startsWith('http')?ClipOval(child:Image.network(f,width:76,height:76,fit:BoxFit.cover,errorBuilder:(_,__,___)=>const Center(child:LogoRubah(ukuran:54)))):const Center(child:LogoRubah(ukuran:54))))),
+   const SizedBox(width:14),
+   Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
+    ValueListenableBuilder<String>(valueListenable:namaProfil,builder:(_,v,__)=>Text(v,maxLines:1,overflow:TextOverflow.ellipsis,style:const TextStyle(color:Color(0xFF1A1A2E),fontSize:22,fontWeight:FontWeight.w900))),
+    const SizedBox(height:4),
+    Text(userId==0?'ID: membuat...':'ID: $userId',style:const TextStyle(color:Colors.black54,fontSize:14)),
+    const SizedBox(height:6),
+    Wrap(spacing:6,children:[profilBadge('Lv.$levelKu',const Color(0xFF8B3DFF)),profilBadge('VIP ${vipLevel()}',const Color(0xFFFF9800))]),
+   ])),
+   IconButton(onPressed:()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>EditProfilPage())),icon:const Icon(Icons.chevron_right,color:Colors.black54)),
+  ]),
+  const SizedBox(height:22),
+  Row(children:[angka('0','Teman'),angka('$jumlahFavorit','Favorit'),angka('$jumlahPenggemar','Penggemar'),angka('0','Pengunjung')]),
+  const SizedBox(height:18),
+  GestureDetector(onTap:()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>halamanFitur('VIP'))),child:Container(padding:const EdgeInsets.symmetric(horizontal:16,vertical:14),decoration:BoxDecoration(color:const Color(0xFFFFE8C7),borderRadius:BorderRadius.circular(14)),child:const Row(children:[Icon(Icons.diamond,color:Color(0xFFB26A00)),SizedBox(width:10),Expanded(child:Text('Buka VIP untuk dapatkan koin harian',style:TextStyle(color:Color(0xFF7A4A00),fontWeight:FontWeight.bold))),Icon(Icons.chevron_right,color:Color(0xFFB26A00))]))),
+  const SizedBox(height:12),
+  Row(children:[
+   Expanded(child:GestureDetector(onTap:()=>topUp(),child:Container(height:84,padding:const EdgeInsets.all(14),decoration:BoxDecoration(gradient:const LinearGradient(colors:[Color(0xFF9D4DFF),Color(0xFFC86BFF)]),borderRadius:BorderRadius.circular(16)),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[FittedBox(fit:BoxFit.scaleDown,alignment:Alignment.centerLeft,child:Text(formatRupiah(diamond),style:const TextStyle(color:Colors.white,fontSize:24,fontWeight:FontWeight.w900))),const SizedBox(height:4),const Text('Berlian',style:TextStyle(color:Colors.white70))])))),
+   const SizedBox(width:12),
+   Expanded(child:GestureDetector(onTap:()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>poinPage())),child:Container(height:84,padding:const EdgeInsets.all(14),decoration:BoxDecoration(gradient:const LinearGradient(colors:[Color(0xFFFF9800),Color(0xFFFFB300)]),borderRadius:BorderRadius.circular(16)),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[FittedBox(fit:BoxFit.scaleDown,alignment:Alignment.centerLeft,child:Text(formatRupiah(saldoPoin),style:const TextStyle(color:Colors.white,fontSize:24,fontWeight:FontWeight.w900))),const SizedBox(height:4),const Text('Poin',style:TextStyle(color:Colors.white70))])))),
+  ]),
+  const SizedBox(height:12),
+  GestureDetector(onTap:()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>halamanFitur('Rekrut Host'))),child:Container(padding:const EdgeInsets.all(16),decoration:BoxDecoration(gradient:const LinearGradient(colors:[Color(0xFFFF9A3D),Color(0xFFFFB25E)]),borderRadius:BorderRadius.circular(16)),child:const Row(children:[Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[Text('Rekrut Agensi',style:TextStyle(color:Colors.white,fontSize:18,fontWeight:FontWeight.w900)),SizedBox(height:3),Text('Semakin tinggi hasil, makin besar hadiah.',style:TextStyle(color:Colors.white))])),Icon(Icons.handshake,color:Colors.white,size:44)]))),
+  const SizedBox(height:12),
+  Container(padding:const EdgeInsets.symmetric(horizontal:8,vertical:18),decoration:BoxDecoration(color:Colors.white,borderRadius:BorderRadius.circular(18)),child:Column(children:[
+   Row(children:[menu(Icons.card_giftcard,'Hadiah',Colors.purple),menu(Icons.emoji_events,'Peringkat',Colors.amber),menu(Icons.mail,'Undang',Colors.pink),menu(Icons.nightlight_round,'Lentera Dzikir',Colors.teal)]),
+   const SizedBox(height:18),
+   Row(children:[menu(Icons.shopping_bag,'Toko',Colors.deepPurple),menu(Icons.favorite,'Guardian',Colors.red),menu(Icons.volunteer_activism,'Klub',Colors.pinkAccent),menu(Icons.sports_esports,'Game',Colors.blue)]),
+  ])),
+  const SizedBox(height:12),
+  Container(padding:const EdgeInsets.symmetric(horizontal:16,vertical:6),decoration:BoxDecoration(color:Colors.white,borderRadius:BorderRadius.circular(18)),child:Column(children:[
+   baris(Icons.workspace_premium_outlined,'Level',()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>levelPage()))),
+   const Divider(height:1),
+   baris(Icons.checkroom_outlined,'Dekorku',()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>halamanFitur('Dekorku')))),
+   const Divider(height:1),
+   baris(Icons.groups_outlined,'My Agent',()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>agenSayaPage()))),
+   const Divider(height:1),
+   baris(Icons.verified_outlined,'Verifikasi',()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>DaftarHostPage()))),
+   const Divider(height:1),
+   baris(Icons.help_outline,'Bantuan',()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>halamanFitur('Bantuan')))),
+  ])),
+  const SizedBox(height:12),
+  menuAgency(),
+  if(sayaAdmin) ...[
+   const SizedBox(height:12),
+   Card(color:Colors.white,child:ListTile(leading:const Icon(Icons.admin_panel_settings,color:Colors.deepPurple),title:const Text('Dashboard Admin',style:TextStyle(color:Color(0xFF1A1A2E),fontWeight:FontWeight.bold)),subtitle:const Text('Persetujuan agency, host, pengguna dan diamond',style:TextStyle(color:Colors.black54)),trailing:const Icon(Icons.chevron_right),onTap:()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>const AdminDashboard())))),
+  ],
+ ])));
 }
-@override
-void dispose() {
-  if (_topupChannel != null) {
-    Supabase.instance.client.removeChannel(_topupChannel);
-    _topupChannel = null;
-  }
-  super.dispose();
-}
-}
-
 class BannerGeser extends StatefulWidget{final VoidCallback onTap;const BannerGeser({super.key,required this.onTap});@override State<BannerGeser> createState()=>_BannerGeserState();}
 class _BannerGeserState extends State<BannerGeser>{
   static const daftarBanner=['assets/images/banner_join_host.jpg','assets/kitsune_banner.jpg'];
@@ -2474,7 +2399,7 @@ final namaC=TextEditingController();final bioC=TextEditingController();
 @override void initState(){super.initState();muat();}
 Future<void> muat() async{final p=await SharedPreferences.getInstance();namaProfil.value=p.getString('nama')??namaProfil.value;bioProfil=p.getString('bio')??bioProfil;if((p.getString('foto')??'').isNotEmpty)fotoProfil.value=p.getString('foto')!;if(mounted)setState((){namaC.text=namaProfil.value;bioC.text=bioProfil;});}
 Future<void> simpan() async{if(namaC.text.trim().isEmpty)return;final p=await SharedPreferences.getInstance();await p.setString('nama',namaC.text.trim());await p.setString('bio',bioC.text.trim());namaProfil.value=namaC.text.trim();bioProfil=bioC.text.trim();supa('PATCH','saldo?id=eq.$userIdKu',{'nama':namaProfil.value,'bio':bioProfil});if(mounted){ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('Profil tersimpan')));Navigator.pop(context);}}
-@override Widget build(BuildContext context)=>Scaffold(appBar:AppBar(title:const Text('Edit Profil')),body:Padding(padding:const EdgeInsets.all(16),child:Column(children:[InkWell(onTap:()=>gantiFotoProfil(context),child:ValueListenableBuilder<String>(valueListenable:fotoProfil,builder:(_,f,__)=>CircleAvatar(radius:42,backgroundColor:Color(0xFFFFE3EE),backgroundImage:f.isEmpty?null:NetworkImage(f),child:f.isEmpty?Text('🦊',style:TextStyle(fontSize:40)):null))),const SizedBox(height:24),TextField(controller:namaC,decoration:const InputDecoration(labelText:'Nama',border:OutlineInputBorder())),const SizedBox(height:16),TextField(controller:bioC,maxLines:3,decoration:const InputDecoration(labelText:'Bio',border:OutlineInputBorder())),const SizedBox(height:24),SizedBox(width:double.infinity,child:ElevatedButton(onPressed:simpan,child:const Text('Simpan')))])));
+@override Widget build(BuildContext context)=>Scaffold(appBar:AppBar(title:const Text('Edit Profil')),body:Padding(padding:const EdgeInsets.all(16),child:Column(children:[InkWell(onTap:()=>gantiFotoProfil(context),child:ValueListenableBuilder<String>(valueListenable:fotoProfil,builder:(_,f,__)=>Container(height:190,width:double.infinity,decoration:BoxDecoration(color:Colors.white,borderRadius:BorderRadius.circular(16),image:f.startsWith('http')?DecorationImage(image:NetworkImage(f),fit:BoxFit.cover):null),child:f.startsWith('http')?null:const Center(child:LogoRubah(ukuran:80))))),const SizedBox(height:24),TextField(controller:namaC,style:const TextStyle(color:Color(0xFF1A1A2E)),decoration:const InputDecoration(labelText:'Nama',labelStyle:TextStyle(color:Colors.black54),filled:true,fillColor:Colors.white,border:OutlineInputBorder())),const SizedBox(height:16),TextField(controller:bioC,maxLines:3,style:const TextStyle(color:Color(0xFF1A1A2E)),decoration:const InputDecoration(labelText:'Tentang Saya',labelStyle:TextStyle(color:Colors.black54),filled:true,fillColor:Colors.white,border:OutlineInputBorder())),const SizedBox(height:24),SizedBox(width:double.infinity,child:ElevatedButton(onPressed:simpan,style:ElevatedButton.styleFrom(backgroundColor:const Color(0xFFFF4FA3),foregroundColor:Colors.white,padding:const EdgeInsets.symmetric(vertical:16)),child:const Text('Simpan',style:TextStyle(fontWeight:FontWeight.bold))))])));
 }
 double bHalus=beautyHalus,bCerah=beautyCerah,bMerah=beautyMerah;
 
