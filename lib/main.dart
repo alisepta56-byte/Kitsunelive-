@@ -1598,7 +1598,10 @@ class _BannerGeserState extends State<BannerGeser>{
   @override void initState(){super.initState();_t=Timer.periodic(const Duration(seconds:3),(_){if(!mounted||!_c.hasClients)return;_c.animateToPage((_i+1)%daftarBanner.length,duration:const Duration(milliseconds:450),curve:Curves.easeOut);});}
   @override void dispose(){_t?.cancel();_c.dispose();super.dispose();}
   @override Widget build(BuildContext context)=>Column(children:[
-    SizedBox(height:92,child:PageView.builder(controller:_c,itemCount:daftarBanner.length,onPageChanged:(i)=>setState(()=>_i=i),itemBuilder:(_,i)=>Padding(padding:const EdgeInsets.symmetric(horizontal:8),child:InkWell(onTap:widget.onTap,child:ClipRRect(borderRadius:BorderRadius.circular(14),child:Image.asset(daftarBanner[i],width:double.infinity,fit:BoxFit.cover,errorBuilder:(_,__,___)=>Container(color:const Color(0xFFFFD6E4)))))))),
+    SizedBox(height:92,child:PageView.builder(controller:_c,itemCount:daftarBanner.length,onPageChanged:(i)=>setState(()=>_i=i),itemBuilder:(_,i)=>Padding(padding:const EdgeInsets.symmetric(horizontal:8),child:InkWell(onTap:widget.onTap,child:ClipRRect(borderRadius:BorderRadius.circular(14),child:i==1?Container(width:double.infinity,decoration:const BoxDecoration(gradient:LinearGradient(colors:[Color(0xFFFF2E7E),Color(0xFFFF7A18),Color(0xFFFFB800)])),child:const Column(mainAxisAlignment:MainAxisAlignment.center,children:[
+Text('CASHBACK LUCKY S/D 1000x',style:TextStyle(color:Colors.white,fontSize:24,fontWeight:FontWeight.w900,shadows:[Shadow(color:Colors.black38,blurRadius:5)])),
+Text('Kirim Lucky Gift, diamond balik lagi + peluang Jackpot',style:TextStyle(color:Colors.white,fontSize:12,fontWeight:FontWeight.bold)),
+])):Image.asset(daftarBanner[i],width:double.infinity,fit:BoxFit.cover,errorBuilder:(_,__,___)=>Container(color:const Color(0xFFFFD6E4)))))))),
     const SizedBox(height:5),
     Row(mainAxisAlignment:MainAxisAlignment.center,children:List.generate(daftarBanner.length,(i)=>Container(width:_i==i?14:6,height:6,margin:const EdgeInsets.symmetric(horizontal:2),decoration:BoxDecoration(color:_i==i?const Color(0xFFFF2E7E):const Color(0xFFFFC2D6),borderRadius:BorderRadius.circular(3))))),
   ]);
@@ -1892,6 +1895,10 @@ Row(children:[
     )),
 ]),
 const SizedBox(height:12),
+if(tabGift==1)Container(width:double.infinity,margin:const EdgeInsets.only(bottom:12),padding:const EdgeInsets.symmetric(horizontal:14,vertical:10),decoration:BoxDecoration(gradient:const LinearGradient(colors:[Color(0xFFFF2E7E),Color(0xFFFF7A18),Color(0xFFFFB800)]),borderRadius:BorderRadius.circular(16)),child:const Column(children:[
+Text('CASHBACK LUCKY S/D 1000x',style:TextStyle(color:Colors.white,fontSize:19,fontWeight:FontWeight.w900,shadows:[Shadow(color:Colors.black38,blurRadius:4)])),
+Text('Diamond balik lagi + peluang Jackpot, host tetap dapat poin',style:TextStyle(color:Colors.white,fontSize:11,fontWeight:FontWeight.bold)),
+])),
 GridView.count(
   crossAxisCount:4,
   shrinkWrap:true,
