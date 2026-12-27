@@ -678,7 +678,10 @@ Future<void> muatId() async {
 
   // Buat akun baru hanya jika UUID belum terdaftar.
   if (rows.isEmpty) {
-    await supa('POST', 'saldo', {
+          final jk=await showDialog<String>(context:context,barrierDismissible:false,builder:(ctx){String? pilih;Widget opsi(String nilai,IconData ikon,List<Color> warna,String label,void Function(void Function()) ubah)=>GestureDetector(onTap:()=>ubah(()=>pilih=nilai),child:Column(children:[Container(width:96,height:96,decoration:BoxDecoration(gradient:LinearGradient(colors:warna),borderRadius:BorderRadius.circular(28),border:Border.all(color:pilih==nilai?Colors.black:Colors.transparent,width:3)),child:Icon(ikon,color:Colors.white,size:56)),const SizedBox(height:10),Row(mainAxisSize:MainAxisSize.min,children:[Icon(pilih==nilai?Icons.radio_button_checked:Icons.radio_button_unchecked,color:pilih==nilai?Colors.black:Colors.grey,size:20),const SizedBox(width:4),Text(label,style:TextStyle(color:pilih==nilai?Colors.black:Colors.grey,fontSize:16))])]));
+return StatefulBuilder(builder:(ctx,setDlg)=>Dialog(insetPadding:EdgeInsets.zero,child:Container(width:double.infinity,height:double.infinity,decoration:const BoxDecoration(gradient:LinearGradient(begin:Alignment.topCenter,end:Alignment.bottomCenter,colors:[Color(0xFFF3E8FF),Colors.white,Colors.white])),child:SafeArea(child:Column(children:[Align(alignment:Alignment.centerLeft,child:IconButton(icon:const Icon(Icons.arrow_back_ios,color:Colors.black),onPressed:()=>Navigator.pop(ctx))),const SizedBox(height:40),const Text('Pilih Jenis Kelamin',style:TextStyle(fontSize:26,fontWeight:FontWeight.w900)),const SizedBox(height:8),const Text('Setelah dipilih, jenis kelamin tidak bisa diubah.',style:TextStyle(color:Colors.grey)),const SizedBox(height:50),Row(mainAxisAlignment:MainAxisAlignment.spaceEvenly,children:[opsi('Wanita',Icons.female,const [Color(0xFFFF5FA2),Color(0xFFFF2E9A)],'Wanita',setDlg),opsi('Pria',Icons.male,const [Color(0xFF29C5F5),Color(0xFF1E8CFF)],'Pria',setDlg)]),const Spacer(),Padding(padding:const EdgeInsets.all(20),child:SizedBox(width:double.infinity,height:56,child:ElevatedButton(style:ElevatedButton.styleFrom(backgroundColor:const Color(0xFFB388FF),disabledBackgroundColor:const Color(0xFFE6D9FF),shape:RoundedRectangleBorder(borderRadius:BorderRadius.circular(28))),onPressed:pilih==null?null:()=>Navigator.pop(ctx,pilih),child:const Text('Mulai Sekarang',style:TextStyle(color:Colors.white,fontSize:17,fontWeight:FontWeight.bold)))))])))));});
+      if(jk==null||!mounted)return;
+      await supa('POST', 'saldo', {
       'auth_id': u.id,
       'diamond': 0,
       'level': 1,
@@ -689,7 +692,8 @@ Future<void> muatId() async {
       'bonus_diamond': 0,
       'is_bot': false,
       'nama': nm,
-    'perangkat_id': await ambilPerangkatId(),
+    'jenis_kelamin': jk,
+      'perangkat_id': await ambilPerangkatId(),
 });
 
     // Baca ulang agar ID berasal dari database.
