@@ -433,9 +433,9 @@ class _AdminJackpotPageState extends State<AdminJackpotPage> {
   final turunCtrl = TextEditingController(text: '80000');
   final menitCtrl = TextEditingController(text: '5');
   int hadiah = 50000;
-  Map<String,dynamic>? data; String? error; bool loading = true; bool simpan = false;
-  @override void initState() { super.initState(); muat(); }
-  @override void dispose() { idCtrl.dispose(); menitCtrl.dispose(); namaCtrl.dispose(); saldoCtrl.dispose(); menitNaikCtrl.dispose(); naikCtrl.dispose(); menitTurunCtrl.dispose(); turunCtrl.dispose(); super.dispose(); }
+  Map<String,dynamic>? data; String? error; bool loading = true; bool simpan = false; Timer? timer; int? terpilih;
+  @override void initState() { super.initState(); muat(); timer = Timer.periodic(const Duration(seconds: 10), (_) => muatDiam()); }
+  @override void dispose() { timer?.cancel(); idCtrl.dispose(); menitCtrl.dispose(); namaCtrl.dispose(); saldoCtrl.dispose(); menitNaikCtrl.dispose(); naikCtrl.dispose(); menitTurunCtrl.dispose(); turunCtrl.dispose(); super.dispose(); }
   Future<void> muat() async {
     setState(() { loading = true; error = null; });
     try {
@@ -528,6 +528,7 @@ class _AdminJackpotPageState extends State<AdminJackpotPage> {
     final tanda = (data?['tanda'] as List?) ?? [];
     final terakhir = (data?['terakhir'] as List?) ?? [];
     final jadwal = (data?['jadwal'] as List?) ?? [];
+    final pengguna = (data?['pengguna'] as List?) ?? [];
     return Scaffold(
       appBar: AppBar(title: const Text('Lucky Gift Jackpot'),
         actions: [IconButton(icon: const Icon(Icons.refresh), onPressed: muat)]),
@@ -609,6 +610,10 @@ class _AdminJackpotPageState extends State<AdminJackpotPage> {
               onPressed: simpan ? null : buatId,
               style: ElevatedButton.styleFrom(backgroundColor: Colors.deepPurple, foregroundColor: Colors.white),
               child: Text(simpan ? 'Menyimpan...' : 'Buat ID Akun')),
+            const SizedBox(height: 8),
+            OutlinedButton(
+              onPressed: simpan ? null : jadwalTerpilih,
+              child: const Text('Pasang Jadwal ke ID Terpilih')),
             const SizedBox(height: 16),
             const Text('Akun Ditandai', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
             if (tanda.isEmpty) const Text('Belum ada akun ditandai.'),
