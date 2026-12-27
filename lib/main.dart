@@ -1197,6 +1197,30 @@ const SizedBox(height:12),TextField(controller:jmlC,keyboardType:TextInputType.n
 const SizedBox(height:16),ElevatedButton(style:ElevatedButton.styleFrom(backgroundColor:const Color(0xFFFF2E7E),padding:const EdgeInsets.symmetric(vertical:16)),onPressed:proses?null:()async{final id=int.tryParse(idC.text.trim());final jml=int.tryParse(jmlC.text.trim());if(id==null||jml==null||jml<=0){set(()=>pesan='ID/jumlah harus angka di atas 0');return;}set((){proses=true;pesan='';});final r=await supa('POST','rpc/reseller_isi_user',{'p_tujuan':id,'p_jumlah':jml});if('$r'.startsWith('OK:'))stokDiamondKu-=jml;set((){proses=false;pesan='$r'.startsWith('OK:')?'Berhasil isi $jml ke ID $id':'Gagal: $r';});},child:Text(proses?'Mengisi...':'Isi ke User',style:const TextStyle(color:Colors.white,fontWeight:FontWeight.bold))),
 const SizedBox(height:14),Text(pesan,style:const TextStyle(color:Color(0xFFFFC24B),fontWeight:FontWeight.bold)),
 ])));}
+Widget halamanKirimPengumuman(){
+ final judulC=TextEditingController();final isiC=TextEditingController();final idC=TextEditingController();bool proses=false;String pesan='';
+ return StatefulBuilder(builder:(context,set)=>Scaffold(backgroundColor:const Color(0xFFFFF7FA),appBar:AppBar(backgroundColor:const Color(0xFFFFF7FA),elevation:0,iconTheme:const IconThemeData(color:Color(0xFF1A1A2E)),title:const Text('Kirim Pengumuman',style:TextStyle(color:Color(0xFF1A1A2E),fontWeight:FontWeight.w900))),
+ body:ListView(padding:const EdgeInsets.all(16),children:[
+  const Text('Pengumuman masuk ke kotak Notifikasi Sistem di halaman Pesan. ID tujuan dikosongkan artinya kirim ke semua akun.',style:TextStyle(color:Colors.black54,height:1.4)),
+  const SizedBox(height:16),
+  TextField(controller:judulC,decoration:InputDecoration(labelText:'Judul',filled:true,fillColor:Colors.white,border:OutlineInputBorder(borderRadius:BorderRadius.circular(14)))),
+  const SizedBox(height:12),
+  TextField(controller:isiC,maxLines:5,decoration:InputDecoration(labelText:'Isi pengumuman',filled:true,fillColor:Colors.white,border:OutlineInputBorder(borderRadius:BorderRadius.circular(14)))),
+  const SizedBox(height:12),
+  TextField(controller:idC,keyboardType:TextInputType.number,decoration:InputDecoration(labelText:'ID tujuan (kosong = semua akun)',filled:true,fillColor:Colors.white,border:OutlineInputBorder(borderRadius:BorderRadius.circular(14)))),
+  const SizedBox(height:16),
+  ElevatedButton(style:ElevatedButton.styleFrom(backgroundColor:const Color(0xFF7B1FA2),padding:const EdgeInsets.symmetric(vertical:16),shape:RoundedRectangleBorder(borderRadius:BorderRadius.circular(14))),onPressed:proses?null:()async{
+   final judul=judulC.text.trim();final isi=isiC.text.trim();final id=int.tryParse(idC.text.trim());
+   if(judul.isEmpty||isi.isEmpty){set(()=>pesan='Judul dan isi wajib diisi');return;}
+   if(idC.text.trim().isNotEmpty&&id==null){set(()=>pesan='ID tujuan harus angka');return;}
+   set((){proses=true;pesan='';});
+   await supa('POST','rpc/admin_kirim_pengumuman',{'p_judul':judul,'p_isi':isi,'p_user':id});
+   set((){proses=false;pesan=id==null?'Pengumuman terkirim ke semua akun':'Pengumuman terkirim ke ID $id';});
+  },child:Text(proses?'Mengirim...':'Kirim Pengumuman',style:const TextStyle(color:Colors.white,fontWeight:FontWeight.bold,fontSize:16))),
+  const SizedBox(height:14),
+  Text(pesan,style:const TextStyle(fontWeight:FontWeight.bold,color:Color(0xFF7B1FA2))),
+ ])));
+}
 Widget panelAdminPage() => Scaffold(
   backgroundColor: const Color(0xFFFFF7FA),
   appBar: AppBar(
@@ -1234,7 +1258,8 @@ Card(color:Colors.white,child:ListTile(leading:const Icon(Icons.diamond,color:Co
         onTap: () => Navigator.push(context,
             MaterialPageRoute(builder: (_) => persetujuanHostPage())),
       )),
-    ],
+    Card(color:Colors.white,child:ListTile(leading:const Icon(Icons.campaign,color:Color(0xFF7B1FA2)),title:const Text('Kirim Pengumuman'),subtitle:const Text('Masuk ke Notifikasi Sistem semua akun atau ID tertentu'),trailing:const Icon(Icons.chevron_right),onTap:()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>halamanKirimPengumuman())))),
+],
   )),
 );
 
