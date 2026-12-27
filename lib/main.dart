@@ -1879,7 +1879,7 @@ void _sambungRealtimeGift(){
           if(pengirim==namaProfil.value)return;final anim=jenis=='lucky'?null:namaGift;
           final banner=jenis=='lucky'
             ?(jackpot>0?'🎉 $tingkat JACKPOT +$jackpot • ID PEMENANG $pemenang'
-              :cashback>0?'🦊 WIN +$cashback • $pengirim':'🍀 Lucky $harga • $pengirim')
+              :cashback>0?'WIN ◆ x$cashback':'🍀 Lucky $harga • $pengirim')
             :null;
 
           if(nilaiMenang>0)cring();
@@ -2018,7 +2018,7 @@ GridView.count(
   children:[
     for(var g in tampil)
       GestureDetector(
-        onTap:()=>set((){giftPilih=g;if(g[3]=='Lucky'&&jumlahGift<50)jumlahGift=50;}),
+        onTap:()=>set((){giftPilih=g;if(g[3]=='Lucky')jumlahGift=1;}),
         child:AnimatedContainer(
           duration:const Duration(milliseconds:250),
           decoration:BoxDecoration(
@@ -2133,7 +2133,7 @@ Column(
           child:Row(
             mainAxisAlignment:MainAxisAlignment.spaceAround,
             children:[
-              for(var q in ((giftPilih!=null&&giftPilih![3]=='Lucky')?[50,99,555,1000]:[1,10,99,555,1000]))
+              for(var q in ((giftPilih!=null&&giftPilih![3]=='Lucky')?[1,10,100]:[1,10,99,555,1000]))
                 GestureDetector(
                   onTap:()=>set(()=>jumlahGift=q),
                   child:AnimatedContainer(
@@ -2162,7 +2162,7 @@ Column(
         ),
         onPressed:giftPilih==null?null:(){
 if(comboGift==null||comboGift![1]!=giftPilih![1]){comboHitung=0;luckyCombo=0;luckyWin=0;totalCashbackCombo=0;}
-if(giftPilih![3]=='Lucky'&&jumlahGift<50)jumlahGift=50;comboGift=giftPilih;
+comboGift=giftPilih;
 comboHarga=(giftPilih![2] as int)*jumlahGift;
 comboHitung+=jumlahGift;comboHitungVN.value=comboHitung;
 mulaiCombo();
@@ -2357,7 +2357,7 @@ const Align(alignment:Alignment.centerLeft,child:Text('Rank Host',style:TextStyl
 
 ])),
 ])),
-if(luckyBanner!=null&&luckyWin>0)Positioned(bottom:212,left:40,right:90,child:TweenAnimationBuilder<double>(tween:Tween(begin:0,end:1),duration:const Duration(milliseconds:350),curve:Curves.easeOutCubic,builder:(_,v,anak)=>Transform.translate(offset:Offset(-70*(1-v),0),child:Opacity(opacity:v.clamp(0.0,1.0),child:anak)),child:Container(padding:const EdgeInsets.symmetric(horizontal:18,vertical:10),decoration:BoxDecoration(image:DecorationImage(image:AssetImage(luckyCombo>=99?'assets/images/banner_win_99.png':luckyCombo>=50?'assets/images/banner_win_50.png':luckyCombo>=10?'assets/images/banner_win_10.png':'assets/images/banner_win_1.png'),fit:BoxFit.cover),borderRadius:BorderRadius.circular(999),boxShadow:const [BoxShadow(color:Colors.black45,blurRadius:8)]),child:Row(children:[CircleAvatar(radius:18,backgroundColor:Colors.purple,backgroundImage:luckyFoto.isNotEmpty?NetworkImage(luckyFoto):null,child:luckyFoto.isEmpty?const Icon(Icons.person,color:Colors.white,size:20):null),const SizedBox(width:8),Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,mainAxisSize:MainAxisSize.min,children:[Text('${luckyNama.isEmpty?namaProfil.value:luckyNama} Kirim',maxLines:1,overflow:TextOverflow.ellipsis,style:const TextStyle(color:Colors.white,fontWeight:FontWeight.w900,fontSize:14)),Row(children:[const Text('TIME ',style:TextStyle(color:Color(0xFFFFD76A),fontSize:12,fontWeight:FontWeight.w900)),const Icon(Icons.diamond,color:Color(0xFF00B8D4),size:14),Text(' ${'$luckyWin'.replaceAllMapped(RegExp(r'(\d)(?=(\d{3})+$)'),(m)=>'${m[1]}.')}',style:const TextStyle(color:Colors.white,fontSize:13,fontWeight:FontWeight.w900))])])),Text('x$luckyCombo',style:const TextStyle(color:Color(0xFFB388FF),fontWeight:FontWeight.w900,fontSize:22,fontStyle:FontStyle.italic,shadows:[Shadow(color:Colors.black,blurRadius:4)])),const SizedBox(width:6)])))),if(giftAnim!=null&&luckyBanner==null)Positioned(left:40,bottom:212,right:90,child:Container(padding:const EdgeInsets.symmetric(horizontal:10,vertical:6),decoration:BoxDecoration(color:Colors.black54,borderRadius:BorderRadius.circular(24),border:Border.all(color:const Color(0xFFFFC24B))),child:Row(mainAxisSize:MainAxisSize.min,children:[
+if(luckyBanner!=null&&luckyWin>0)Positioned(bottom:212,left:40,right:90,child:TweenAnimationBuilder<double>(tween:Tween(begin:0,end:1),duration:const Duration(milliseconds:350),curve:Curves.easeOutCubic,builder:(_,v,anak)=>Transform.translate(offset:Offset(-70*(1-v),0),child:Opacity(opacity:v.clamp(0.0,1.0),child:anak)),child:Container(padding:const EdgeInsets.symmetric(horizontal:18,vertical:10),decoration:BoxDecoration(image:DecorationImage(image:AssetImage(luckyCombo>=99?'assets/images/banner_win_99.png':luckyCombo>=50?'assets/images/banner_win_50.png':luckyCombo>=10?'assets/images/banner_win_10.png':'assets/images/banner_win_1.png'),fit:BoxFit.cover),borderRadius:BorderRadius.circular(999),boxShadow:const [BoxShadow(color:Colors.black45,blurRadius:8)]),child:Row(children:[CircleAvatar(radius:18,backgroundColor:Colors.purple,backgroundImage:luckyFoto.isNotEmpty?NetworkImage(luckyFoto):null,child:luckyFoto.isEmpty?const Icon(Icons.person,color:Colors.white,size:20):null),const SizedBox(width:8),Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,mainAxisSize:MainAxisSize.min,children:[Text('${luckyNama.isEmpty?namaProfil.value:luckyNama} Kirim',maxLines:1,overflow:TextOverflow.ellipsis,style:const TextStyle(color:Colors.white,fontWeight:FontWeight.w900,fontSize:14)),Row(children:[const Text('WIN ◆ ',style:TextStyle(color:Color(0xFFFFD76A),fontSize:12,fontWeight:FontWeight.w900)),const Icon(Icons.diamond,color:Color(0xFF00B8D4),size:14),Text(' ${'$luckyWin'.replaceAllMapped(RegExp(r'(\d)(?=(\d{3})+$)'),(m)=>'${m[1]}.')}',style:const TextStyle(color:Colors.white,fontSize:13,fontWeight:FontWeight.w900))])])),Text('x$luckyCombo',style:const TextStyle(color:Color(0xFFB388FF),fontWeight:FontWeight.w900,fontSize:22,fontStyle:FontStyle.italic,shadows:[Shadow(color:Colors.black,blurRadius:4)])),const SizedBox(width:6)])))),if(giftAnim!=null&&luckyBanner==null)Positioned(left:40,bottom:212,right:90,child:Container(padding:const EdgeInsets.symmetric(horizontal:10,vertical:6),decoration:BoxDecoration(color:Colors.black54,borderRadius:BorderRadius.circular(24),border:Border.all(color:const Color(0xFFFFC24B))),child:Row(mainAxisSize:MainAxisSize.min,children:[
 const CircleAvatar(radius:18,backgroundColor:Colors.purple,child:Icon(Icons.person,color:Colors.white,size:20)),
 const SizedBox(width:8),
 Column(crossAxisAlignment:CrossAxisAlignment.start,mainAxisSize:MainAxisSize.min,children:[Text(_giftSenderName,style:const TextStyle(color:Colors.white,fontWeight:FontWeight.bold,fontSize:14)),const Text('Dikirim ke host',style:TextStyle(color:Colors.white70,fontSize:11))]),
