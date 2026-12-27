@@ -1,0 +1,7 @@
+-keep class org.webrtc.** { *; }
+-keep class io.livekit.** { *; }
+-keep class com.google.mlkit.** { *; }
+-keep class com.google.android.gms.** { *; }
+-keepattributes Signature,InnerClasses,EnclosingMethod,*Annotation*
+-dontwarn org.webrtc.**
+-dontwarn io.livekit.**
