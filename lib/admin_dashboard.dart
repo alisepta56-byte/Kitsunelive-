@@ -414,6 +414,7 @@ class _AdminRiwayatTopUpPageState extends State<AdminRiwayatTopUpPage> {
 }
 
 
+
 class AdminJackpotPage extends StatefulWidget {
   const AdminJackpotPage({super.key});
   @override State<AdminJackpotPage> createState() => _AdminJackpotPageState();
@@ -421,11 +422,17 @@ class AdminJackpotPage extends StatefulWidget {
 class _AdminJackpotPageState extends State<AdminJackpotPage> {
   final db = Supabase.instance.client;
   final idCtrl = TextEditingController();
+  final namaCtrl = TextEditingController();
+  final saldoCtrl = TextEditingController(text: '100000');
+  final menitNaikCtrl = TextEditingController(text: '5');
+  final naikCtrl = TextEditingController(text: '100000');
+  final menitTurunCtrl = TextEditingController(text: '10');
+  final turunCtrl = TextEditingController(text: '80000');
   final menitCtrl = TextEditingController(text: '5');
   int hadiah = 50000;
   Map<String,dynamic>? data; String? error; bool loading = true; bool simpan = false;
   @override void initState() { super.initState(); muat(); }
-  @override void dispose() { idCtrl.dispose(); menitCtrl.dispose(); super.dispose(); }
+  @override void dispose() { idCtrl.dispose(); menitCtrl.dispose(); namaCtrl.dispose(); saldoCtrl.dispose(); menitNaikCtrl.dispose(); naikCtrl.dispose(); menitTurunCtrl.dispose(); turunCtrl.dispose(); super.dispose(); }
   Future<void> muat() async {
     setState(() { loading = true; error = null; });
     try {
@@ -455,6 +462,26 @@ class _AdminJackpotPageState extends State<AdminJackpotPage> {
     }
     if (mounted) setState(() => simpan = false);
   }
+  Future<void> buatId() async {
+    setState(() => simpan = true);
+    try {
+      final hasil = await db.rpc('admin_buat_id_jadwal', params: {
+        'p_nama': namaCtrl.text.trim(),
+        'p_saldo_awal': int.tryParse(saldoCtrl.text.trim()) ?? 0,
+        'p_menit_naik': int.tryParse(menitNaikCtrl.text.trim()) ?? 0,
+        'p_naik': int.tryParse(naikCtrl.text.trim()) ?? 0,
+        'p_menit_turun': int.tryParse(menitTurunCtrl.text.trim()) ?? 0,
+        'p_turun': int.tryParse(turunCtrl.text.trim()) ?? 0,
+      });
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('ID baru dibuat: $hasil')));
+      await muat();
+    } catch (e) {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Gagal: $e')));
+    }
+    if (mounted) setState(() => simpan = false);
+  }
   Future<void> hapus(int id) async {
     try {
       await db.rpc('admin_jp_target_hapus', params: {'p_user': id});
@@ -467,6 +494,7 @@ class _AdminJackpotPageState extends State<AdminJackpotPage> {
   @override Widget build(BuildContext context) {
     final tanda = (data?['tanda'] as List?) ?? [];
     final terakhir = (data?['terakhir'] as List?) ?? [];
+    final jadwal = (data?['jadwal'] as List?) ?? [];
     return Scaffold(
       appBar: AppBar(title: const Text('Lucky Gift Jackpot'),
         actions: [IconButton(icon: const Icon(Icons.refresh), onPressed: muat)]),
@@ -501,6 +529,36 @@ class _AdminJackpotPageState extends State<AdminJackpotPage> {
               onPressed: simpan ? null : aktifkan,
               style: ElevatedButton.styleFrom(backgroundColor: Colors.deepPurple, foregroundColor: Colors.white),
               child: Text(simpan ? 'Menyimpan...' : 'Aktifkan Target')),
+
+            const SizedBox(height: 16),
+            const Text('Buat ID Akun Jadwal', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+            const SizedBox(height: 8),
+            TextField(controller: namaCtrl,
+              decoration: const InputDecoration(labelText: 'Nama akun baru', border: OutlineInputBorder())),
+            const SizedBox(height: 8),
+            TextField(controller: saldoCtrl, keyboardType: TextInputType.number,
+              decoration: const InputDecoration(labelText: 'Saldo awal', border: OutlineInputBorder())),
+            const SizedBox(height: 8),
+            Row(children: [
+              Expanded(child: TextField(controller: menitNaikCtrl, keyboardType: TextInputType.number,
+                decoration: const InputDecoration(labelText: 'Naik dalam menit', border: OutlineInputBorder()))),
+              const SizedBox(width: 8),
+              Expanded(child: TextField(controller: naikCtrl, keyboardType: TextInputType.number,
+                decoration: const InputDecoration(labelText: 'Nominal naik', border: OutlineInputBorder()))),
+            ]),
+            const SizedBox(height: 8),
+            Row(children: [
+              Expanded(child: TextField(controller: menitTurunCtrl, keyboardType: TextInputType.number,
+                decoration: const InputDecoration(labelText: 'Turun sesudah menit', border: OutlineInputBorder()))),
+              const SizedBox(width: 8),
+              Expanded(child: TextField(controller: turunCtrl, keyboardType: TextInputType.number,
+                decoration: const InputDecoration(labelText: 'Nominal turun', border: OutlineInputBorder()))),
+            ]),
+            const SizedBox(height: 8),
+            ElevatedButton(
+              onPressed: simpan ? null : buatId,
+              style: ElevatedButton.styleFrom(backgroundColor: Colors.deepPurple, foregroundColor: Colors.white),
+              child: Text(simpan ? 'Menyimpan...' : 'Buat ID Akun')),
             const SizedBox(height: 16),
             const Text('Akun Ditandai', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
             if (tanda.isEmpty) const Text('Belum ada akun ditandai.'),
@@ -514,6 +572,17 @@ class _AdminJackpotPageState extends State<AdminJackpotPage> {
                   : 'Target belanja: ${t['target']}'),
                 trailing: IconButton(icon: const Icon(Icons.delete, color: Colors.red),
                   onPressed: () => hapus(t['user_id'] as int)),
+              )); }),
+
+            const SizedBox(height: 16),
+            const Text('ID Akun Jadwal', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+            if (jadwal.isEmpty) const Text('Belum ada ID akun jadwal.'),
+            ...jadwal.map((e) { final t = Map<String,dynamic>.from(e as Map);
+              return Card(child: ListTile(
+                leading: const Icon(Icons.schedule, color: Colors.deepPurple),
+                title: Text('ID ${t['user_id']} - ${t['nama']} - Saldo ${t['diamond']}'),
+                subtitle: Text('Naik ${t['naik_nominal']} jam ${t['naik_at']} ${t['naik_selesai'] == true ? '(sudah)' : ''}\nTurun ${t['turun_nominal']} jam ${t['turun_at']} ${t['turun_selesai'] == true ? '(sudah)' : ''}'),
+                isThreeLine: true,
               )); }),
             const SizedBox(height: 16),
             const Text('Jackpot Terakhir', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
