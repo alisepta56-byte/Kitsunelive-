@@ -35,7 +35,7 @@ Future<void> mulaiMusik()async{try{await musikSlot.stop();await musikSlot.setRel
 Future<void> mulaiMusikJungle()async{try{await jungleMusik.stop();await jungleMusik.setReleaseMode(ReleaseMode.loop);await jungleMusik.setVolume(0.6);await jungleMusik.play(AssetSource('jungle.wav'));}catch(_){}}
 void stopMusik(){try{musikSlot.stop();}catch(_){}}
 final jungleMusik=AudioPlayer();
-final _cringPlayer=AudioPlayer();void cring(){try{_cringPlayer.stop();_cringPlayer.play(AssetSource('cring.wav'));}catch(_){}}
+final _cringPlayer=AudioPlayer();final _jackpotPlayer=AudioPlayer();void suaraJackpot(){try{_jackpotPlayer.stop();_jackpotPlayer.play(AssetSource('jackpot.wav'));}catch(_){}}void cring(){try{_cringPlayer.stop();_cringPlayer.play(AssetSource('cring.wav'));}catch(_){}}
 final mobilPlayer=AudioPlayer();
 Future<void> bunyiMobil()async{try{if(mobilPlayer.state==PlayerState.playing)return;await mobilPlayer.play(AssetSource('mobil.mp3'));}catch(_){}}
 Future<void> bunyiSlot(double rate,double vol)async{try{final p=AudioPlayer();await p.setVolume(vol);await p.setPlaybackRate(rate);await p.play(AssetSource('cring.wav'));p.onPlayerComplete.listen((_)=>p.dispose());}catch(_){}}
@@ -1719,7 +1719,7 @@ class LiveRoom extends StatefulWidget{final Host host;final int diamond;final bo
 class _LiveRoomState extends State<LiveRoom>{
 late int diamond=widget.diamond;void popupTopUp(){final paket=[[17500,5],[35000,10],[71500,20],[180000,50],[362000,100]];showModalBottomSheet(context:context,backgroundColor:Colors.transparent,builder:(_)=>Container(decoration:const BoxDecoration(color:Color(0xFF1D1038),borderRadius:BorderRadius.vertical(top:Radius.circular(24))),padding:const EdgeInsets.fromLTRB(16,16,16,24),child:Column(mainAxisSize:MainAxisSize.min,children:[Container(width:double.infinity,padding:const EdgeInsets.all(12),decoration:BoxDecoration(gradient:const LinearGradient(colors:[Color(0xFFFF5FA2),Color(0xFF7B2FF7)]),borderRadius:BorderRadius.circular(16)),child:const Text('Diamond Kurang\nBONUS TOP UP PERTAMA +10%, 1x per akun',textAlign:TextAlign.center,style:TextStyle(color:Colors.white,fontSize:18,fontWeight:FontWeight.bold))),const SizedBox(height:10),Text('Saldo kamu $diamond diamond',style:const TextStyle(color:Colors.white70)),const SizedBox(height:12),GridView.count(crossAxisCount:2,shrinkWrap:true,physics:const NeverScrollableScrollPhysics(),childAspectRatio:2.4,mainAxisSpacing:10,crossAxisSpacing:10,children:[for(final pk in paket)InkWell(onTap:()=>showDialog(context:context,builder:(_)=>AlertDialog(backgroundColor:const Color(0xFF1D1038),title:Text('${pk[0]} Diamond',style:const TextStyle(color:Colors.white)),content:Text('Bayar Rp ${pk[1]}K.\nOrder WA: 082379846686\nSebutkan ID kamu. Bonus pertama +10% otomatis masuk, hanya 1x per akun.',style:const TextStyle(color:Colors.white70)),actions:[TextButton(onPressed:()=>Navigator.pop(context),child:const Text('Tutup'))])),child:Container(decoration:BoxDecoration(color:const Color(0xFF2A1850),borderRadius:BorderRadius.circular(14),border:Border.all(color:const Color(0xFFFF5FA2))),child:Column(mainAxisAlignment:MainAxisAlignment.center,children:[Text('${pk[0]} Diamond',style:const TextStyle(color:Colors.white,fontWeight:FontWeight.bold)),Text('Rp ${pk[1]}K',style:const TextStyle(color:Color(0xFFFFC24B),fontWeight:FontWeight.bold))])))]),const SizedBox(height:8),TextButton(onPressed:()=>Navigator.pop(context),child:const Text('Nanti',style:TextStyle(color:Color(0xFFFF8A3D))))]))); }
 int totalCashbackCombo=0;
-int giftMasuk=0;int levelUser=levelKu;int expUser=expKu;List? giftPilih;int jumlahGift=1;List? comboGift;int comboHarga=0;int comboHitung=0;double comboSisa=0;Timer? comboTimer;final comboSisaVN=ValueNotifier<double>(15);final comboHitungVN=ValueNotifier<int>(0);int luckyBannerSeq=0;void Function(void Function())? panelSet;String? giftAnim;Timer? giftTimer;int luckyKali=0;int luckyCombo=0;int luckyTime=0;bool eventTampil=true;int luckyHarga=0;String? luckyBanner;String luckyNama='';String luckyFoto='';List<MapEntry<String,int>> rankHost=[];DateTime? rankTerakhir;DateTime? terakhirGift;
+int giftMasuk=0;int levelUser=levelKu;int expUser=expKu;List? giftPilih;int jumlahGift=1;List? comboGift;int comboHarga=0;int comboHitung=0;double comboSisa=0;Timer? comboTimer;final comboSisaVN=ValueNotifier<double>(15);final comboHitungVN=ValueNotifier<int>(0);int luckyBannerSeq=0;void Function(void Function())? panelSet;String? giftAnim;Timer? giftTimer;int jackpotSuper=0;Timer? jackpotTimer;void tampilJackpot(int nilai){if(nilai<=0)return;jackpotTimer?.cancel();setState(()=>jackpotSuper=nilai);suaraJackpot();jackpotTimer=Timer(const Duration(seconds:5),(){if(mounted)setState(()=>jackpotSuper=0);});}int luckyKali=0;int luckyCombo=0;int luckyTime=0;bool eventTampil=true;int luckyHarga=0;String? luckyBanner;String luckyNama='';String luckyFoto='';List<MapEntry<String,int>> rankHost=[];DateTime? rankTerakhir;DateTime? terakhirGift;
 static const String _giftEventPrefix='__KITLIVE_GIFT__:';
 RealtimeChannel? _giftChannel;
 String _giftSenderName='Kamu';
@@ -1880,7 +1880,7 @@ void _sambungRealtimeGift(){
               :cashback>0?'WIN ◆ x$cashback':'🍀 Lucky $harga • $pengirim')
             :null;
 
-          if(nilaiMenang>0)cring();
+          if(nilaiMenang>0)cring();if(jackpot>0)tampilJackpot(jackpot);
           setState((){
             _giftSenderName=pengirim;
             giftAnim=anim;if(anim!=null&&anim.contains('Mobil'))bunyiMobil();
@@ -2185,7 +2185,7 @@ Future<void> kirimLucky(int harga,String nama)async{
     _kirimEventGift(namaGift:nama,harga:harga,jenis:'lucky',cashback:cashback,jackpot:jackpot,tier:tingkat??'',winner:pemenang);
     _giftSenderName=namaProfil.value;
     final nilaiMenang=jackpot>0?jackpot:cashback;
-    if(cashback>0||jackpot>0)cring();
+    if(cashback>0||jackpot>0)cring();if(jackpot>0)tampilJackpot(jackpot);
     luckyWin=nilaiMenang;
     setState((){
       diamond=saldoBaru;
@@ -2363,7 +2363,7 @@ Column(mainAxisSize:MainAxisSize.min,children:[ValueListenableBuilder<int>(value
 const SizedBox(height:4),
 Container(padding:const EdgeInsets.symmetric(horizontal:12,vertical:4),decoration:BoxDecoration(color:Colors.black87,borderRadius:BorderRadius.circular(16)),child:Row(mainAxisSize:MainAxisSize.min,children:[const Icon(Icons.diamond,color:Colors.cyanAccent,size:16),const SizedBox(width:4),Text('${diamond}',style:const TextStyle(color:Colors.white,fontWeight:FontWeight.bold))])),
 ]))),
-if(giftAnim!=null&&giftAnim!.toLowerCase().contains('mobil'))Positioned(left:0,right:0,bottom:55,height:330,child:MobilKitsuneGift(key:ValueKey('mobil-$giftAnim'))),
+if(jackpotSuper>0)Positioned.fill(child:IgnorePointer(child:Center(child:TweenAnimationBuilder<double>(tween:Tween(begin:0,end:1),duration:const Duration(milliseconds:600),curve:Curves.elasticOut,builder:(_,v,anak)=>Transform.scale(scale:v,child:anak),child:Stack(alignment:Alignment.center,children:[Image.asset('assets/images/jackpot_super.png',width:350,fit:BoxFit.contain,errorBuilder:(_,__,___)=>const Text('JACKPOT SUPER',style:TextStyle(color:Color(0xFFFFD76A),fontSize:42,fontWeight:FontWeight.w900))),Positioned(bottom:16,child:Row(mainAxisSize:MainAxisSize.min,children:[const Text('WIN ',style:TextStyle(color:Colors.white,fontSize:24,fontWeight:FontWeight.w900,fontStyle:FontStyle.italic,shadows:[Shadow(color:Colors.black,blurRadius:6)])),const Icon(Icons.diamond,color:Color(0xFF4DD0E1),size:26),Text(' ${'$jackpotSuper'.replaceAllMapped(RegExp(r'(\d)(?=(\d{3})+$)'),(m)=>'${m[1]}.')}',style:const TextStyle(color:Colors.white,fontSize:28,fontWeight:FontWeight.w900,fontStyle:FontStyle.italic,shadows:[Shadow(color:Colors.black,blurRadius:6)]))]))]))))),if(giftAnim!=null&&giftAnim!.toLowerCase().contains('mobil'))Positioned(left:0,right:0,bottom:55,height:330,child:MobilKitsuneGift(key:ValueKey('mobil-$giftAnim'))),
  if(giftAnim!=null&&giftAnim!.contains('Lentera'))Positioned(left:0,right:0,bottom:110,child:IgnorePointer(child:Center(child:Image.asset('assets/gift_animations/gift_lentera.webp',height:520,fit:BoxFit.contain,gaplessPlayback:true)))),
 if(giftAnim!=null&&!giftAnim!.contains('Kitsune Sakura')&&!giftAnim!.toLowerCase().contains('mobil')&&!giftAnim!.contains('Lentera'))Positioned.fill(child:GiftAnimationOverlay(key:ValueKey('gift-$giftAnim'),giftName:giftAnim!,senderName:_giftSenderName,duration:const Duration(seconds:4))),
 if(giftAnim!=null&&giftAnim!.contains('Kitsune Sakura'))Positioned.fill(child:KitsuneSakuraGift(key:ValueKey(giftAnim),senderName:_giftSenderName,giftName:'Kitsune Sakura',onFinished:(){if(mounted&&giftAnim!=null&&giftAnim!.contains('Kitsune Sakura'))setState(()=>giftAnim=null);})),
