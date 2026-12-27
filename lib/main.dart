@@ -458,7 +458,7 @@ const SizedBox(height:16),
 Row(children:[Expanded(child:ChoiceChip(label:const Center(child:Text('Untuk Saya')),selected:untukSaya,onSelected:(_)=>setState(()=>untukSaya=true))),const SizedBox(width:10),Expanded(child:ChoiceChip(label:const Center(child:Text('Untuk Orang Lain')),selected:!untukSaya,onSelected:(_)=>setState(()=>untukSaya=false)))]),
 if(!untukSaya)Padding(padding:const EdgeInsets.only(top:14),child:TextField(controller:uid,keyboardType:TextInputType.number,style:const TextStyle(color:Colors.black),decoration:InputDecoration(hintText:'Masukkan UID tujuan',filled:true,fillColor:Colors.grey.shade100,border:OutlineInputBorder(borderRadius:BorderRadius.circular(16),borderSide:BorderSide.none)))),
 const SizedBox(height:16),
-SizedBox(height:340,child:GridView.count(crossAxisCount:2,shrinkWrap:true,physics:const NeverScrollableScrollPhysics(),mainAxisSpacing:12,crossAxisSpacing:12,childAspectRatio:1.7,children:[opsi(80000),opsi(100000),opsi(200000),opsi(500000)]),
+GridView.count(crossAxisCount:2,shrinkWrap:true,physics:const NeverScrollableScrollPhysics(),mainAxisSpacing:12,crossAxisSpacing:12,childAspectRatio:1.7,children:[opsi(80000),opsi(100000),opsi(200000),opsi(500000)]),
 const SizedBox(height:12),
 GestureDetector(onTap:()=>setState(()=>kustom=true),child:Container(padding:const EdgeInsets.all(14),decoration:BoxDecoration(color:kustom?const Color(0xFFF3E8FF):Colors.grey.shade100,borderRadius:BorderRadius.circular(16),border:Border.all(color:kustom?Colors.purple:Colors.transparent,width:2)),child:kustom?TextField(controller:jumlah,keyboardType:TextInputType.number,autofocus:true,onChanged:(_)=>setState((){}),style:const TextStyle(color:Colors.black,fontWeight:FontWeight.bold),decoration:const InputDecoration(hintText:'Kustom, minimal 80.000',border:InputBorder.none)):const Center(child:Text('Kustom >',style:TextStyle(color:Colors.purple,fontWeight:FontWeight.bold))))),
 const SizedBox(height:16),
@@ -2001,7 +2001,7 @@ Row(children:[
     )),
 ]),
 const SizedBox(height:12),
-GridView.count(
+SizedBox(height:340,child:GridView.count(
   crossAxisCount:4,
   shrinkWrap:true,
   physics:const ClampingScrollPhysics(),
