@@ -458,7 +458,7 @@ const SizedBox(height:16),
 Row(children:[Expanded(child:ChoiceChip(label:const Center(child:Text('Untuk Saya')),selected:untukSaya,onSelected:(_)=>setState(()=>untukSaya=true))),const SizedBox(width:10),Expanded(child:ChoiceChip(label:const Center(child:Text('Untuk Orang Lain')),selected:!untukSaya,onSelected:(_)=>setState(()=>untukSaya=false)))]),
 if(!untukSaya)Padding(padding:const EdgeInsets.only(top:14),child:TextField(controller:uid,keyboardType:TextInputType.number,style:const TextStyle(color:Colors.black),decoration:InputDecoration(hintText:'Masukkan UID tujuan',filled:true,fillColor:Colors.grey.shade100,border:OutlineInputBorder(borderRadius:BorderRadius.circular(16),borderSide:BorderSide.none)))),
 const SizedBox(height:16),
-GridView.count(crossAxisCount:2,shrinkWrap:true,physics:const NeverScrollableScrollPhysics(),mainAxisSpacing:12,crossAxisSpacing:12,childAspectRatio:1.7,children:[opsi(80000),opsi(100000),opsi(200000),opsi(500000)]),
+SizedBox(height:340,child:GridView.count(crossAxisCount:2,shrinkWrap:true,physics:const NeverScrollableScrollPhysics(),mainAxisSpacing:12,crossAxisSpacing:12,childAspectRatio:1.7,children:[opsi(80000),opsi(100000),opsi(200000),opsi(500000)]),
 const SizedBox(height:12),
 GestureDetector(onTap:()=>setState(()=>kustom=true),child:Container(padding:const EdgeInsets.all(14),decoration:BoxDecoration(color:kustom?const Color(0xFFF3E8FF):Colors.grey.shade100,borderRadius:BorderRadius.circular(16),border:Border.all(color:kustom?Colors.purple:Colors.transparent,width:2)),child:kustom?TextField(controller:jumlah,keyboardType:TextInputType.number,autofocus:true,onChanged:(_)=>setState((){}),style:const TextStyle(color:Colors.black,fontWeight:FontWeight.bold),decoration:const InputDecoration(hintText:'Kustom, minimal 80.000',border:InputBorder.none)):const Center(child:Text('Kustom >',style:TextStyle(color:Colors.purple,fontWeight:FontWeight.bold))))),
 const SizedBox(height:16),
@@ -1960,7 +1960,7 @@ sliderBeauty('Kecerahan',bCerah,(v){setSheet(()=>bCerah=v);}),
 sliderBeauty('Kemerahan',bMerah,(v){setSheet(()=>bMerah=v);})]))));}
 
 void jadwalGift(String nama,[int detik=8]){giftTimer?.cancel();giftTimer=Timer(Duration(seconds:nama.contains('Mobil')?detik:4),(){if(!mounted||giftAnim!=nama)return;if(comboGift!=null&&comboSisa>7){jadwalGift(nama,1);return;}setState(()=>giftAnim=null);});}
-String gambarGift(String n){if(n=='Lucky Lonceng')return 'assets/images/lucky_lonceng.webp';if(n=='Lucky Lentera')return 'assets/images/lucky_lentera.webp';if(n=='Lucky Kipas')return 'assets/images/lucky_kipas.webp';if(n=='Lucky Bola Api')return 'assets/images/lucky_bola_api.webp';if(n=='Lucky Cincin')return 'assets/images/lucky_cincin.webp';if(n=='Lucky Tas')return 'assets/images/lucky_tas.webp';if(n=='Lucky Keranjang')return 'assets/images/lucky_keranjang.webp';if(n=='Lucky Rubah')return 'assets/images/lucky_rubah.webp';if(n=='Kitsune Lentera')return 'assets/images/gift_lentera.webp';if(n=='Kitsune Bola Api')return 'assets/images/gift_bola_api.webp';if(n=='Kitsune Sakura')return 'assets/images/gift_sakura.webp';if(n=='Kitsune Bulan')return 'assets/images/gift_bulan.webp';if(n=='Kitsune Torii')return 'assets/images/gift_torii.webp';if(n=='Kitsune Berlian')return 'assets/images/gift_berlian.webp';return 'assets/gift/'+n.split(' ')[0].toLowerCase().replaceAll('kitsune','istana')+'.png';}
+String gambarGift(String n){if(n=='Lucky Lonceng')return 'assets/images/lucky_lonceng.webp';if(n=='Lucky Lentera')return 'assets/images/lucky_lentera.webp';if(n=='Lucky Kipas')return 'assets/images/lucky_kipas.webp';if(n=='Lucky Bola Api')return 'assets/images/lucky_bola_api.webp';if(n=='Lucky Cincin')return 'assets/images/lucky_cincin.webp';if(n=='Lucky Tas')return 'assets/images/lucky_tas.webp';if(n=='Lucky Keranjang')return 'assets/images/lucky_keranjang.webp';if(n=='Lucky Rubah')return 'assets/images/lucky_rubah.webp';if(n=='Kitsune Lentera')return 'assets/images/gift_lentera.webp';if(n=='Kitsune Bola Api')return 'assets/images/gift_bola_api.webp';if(n=='Kitsune Sakura')return 'assets/images/gift_sakura.webp';if(n=='Kitsune Bulan')return 'assets/images/gift_bulan.webp';if(n=='Kitsune Torii')return 'assets/images/gift_torii.webp';if(n=='Kitsune Berlian')return 'assets/images/gift_berlian.webp';const _peta={'Dompet Hoki':'assets/images/lucky_tas.webp','Hujan Rezeki':'assets/images/lucky_keranjang.webp','Meteorit':'assets/images/lucky_bola_api.webp','Bintang':'assets/gift/bintang.png','Bulan':'assets/images/gift_bulan.webp','Matahari':'assets/images/lucky_lentera.webp','Bintang Laut':'assets/gift/hati.png','Kerang':'assets/gift/kotak.png','Kepiting':'assets/images/lucky_kipas.webp','Penyu':'assets/images/lucky_lonceng.webp','Gurita':'assets/gift/istana.png','Lobster':'assets/gift/mobil.png','Lumba-lumba':'assets/images/gift_sakura.webp','Hiu Paus':'assets/images/lucky_rubah.webp','Kelapa':'assets/gift/kue.png','Mangga':'assets/gift/mawar.png','Pisang':'assets/images/lucky_cincin.webp','Buah Naga':'assets/images/gift_torii.webp','Nanas':'assets/gift/mahkota.png','Manggis':'assets/images/gift_lentera.webp','Rambutan':'assets/images/gift_bola_api.webp','Durian':'assets/gift/berlian.png'};if(_peta.containsKey(n))return _peta[n]!;return 'assets/gift/'+n.split(' ')[0].toLowerCase().replaceAll('kitsune','istana')+'.png';}
 void mulaiCombo(){comboTimer?.cancel();comboSisa=15;comboSisaVN.value=15;comboTimer=Timer.periodic(const Duration(milliseconds:100),(_){if(!mounted){comboTimer?.cancel();return;}comboSisa-=0.1;comboSisaVN.value=comboSisa;if(comboSisa<=0){comboTimer?.cancel();setState(()=>comboGift=null);}});}
 void panelGift(){
 int tabGift=1;
@@ -2004,7 +2004,7 @@ const SizedBox(height:12),
 GridView.count(
   crossAxisCount:4,
   shrinkWrap:true,
-  physics:const NeverScrollableScrollPhysics(),
+  physics:const ClampingScrollPhysics(),
   mainAxisSpacing:9,
   crossAxisSpacing:9,
   childAspectRatio:0.78,
@@ -2052,7 +2052,7 @@ GridView.count(
                           ?'assets/images/gift_torii.webp'
                           :(g[1] as String)=='Kitsune Berlian'
                           ?'assets/images/gift_berlian.webp'
-                           :g[3]=='Lucky'?'assets/images/lucky_rubah.webp':'assets/gift/'+(g[1] as String).split(' ')[0].toLowerCase().replaceAll('kitsune','istana')+'.png',
+                           :g[3]=='Lucky'?gambarGift(g[1] as String):'assets/gift/'+(g[1] as String).split(' ')[0].toLowerCase().replaceAll('kitsune','istana')+'.png',
                         width:58,
                         height:58,
                         fit:BoxFit.contain,
@@ -2528,8 +2528,7 @@ if(panel)Container(margin:const EdgeInsets.symmetric(horizontal:16),
 padding:const EdgeInsets.all(14),
 decoration:BoxDecoration(color:Colors.black54,borderRadius:BorderRadius.circular(20)),
 child:Column(children:[
-Row(children:[const Text('Percantik',style:TextStyle(color:Colors.white,fontWeight:FontWeight.bold,fontSize:16)),const SizedBox(width:16),InkWell(onTap:(){},child:const Text('Filter',style:TextStyle(color:Colors.white54,fontSize:16))),const SizedBox(width:16),InkWell(onTap:(){},child:const Text('Stiker',style:TextStyle(color:Colors.white54,fontSize:16))),const Spacer(),InkWell(onTap:()=>pilihEfek(0),child:const Text('Reset',style:TextStyle(color:Colors.white54)))]),
-const SizedBox(height:14),
+Row(children:[const Text('Percantik',style:TextStyle(color:Colors.white,fontWeight:FontWeight.bold,fontSize:16)),const SizedBox(width:16),InkWell(onTap:(){},child:const Text('Filter',style:TextStyle(color:Colors.white54,fontSize:16))),const SizedBox(width:16),InkWell(onTap:(){},child:const Text('Stiker',style:TextStyle(color:Colors.white54,fontSize:16))),const Spacer(),InkWell(onTap:()=>pilihEfek(0),child:const Text('Reset',style:TextStyle(color:Colors.white54)))])),const SizedBox(height:14),
 Row(mainAxisAlignment:MainAxisAlignment.spaceBetween,children:[
 for(var e in [('none',Icons.block),('Smooth',Icons.face_retouching_natural),('Brighten',Icons.wb_sunny_outlined),('Sharpen',Icons.change_history),('Slim Face',Icons.face_outlined)].asMap().entries)
 InkWell(onTap:()=>pilihEfek(e.key),child:Column(children:[
