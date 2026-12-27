@@ -1649,7 +1649,7 @@ const SizedBox(height:12),
 Container(decoration:profilBox(),child:Column(children:[
 profilItem(context,Icons.workspace_premium,'Level','Lv.$levelKu'),
 profilItem(context,Icons.chair,'Dekorku','Tema: Api Ungu'),
-profilItem(context,Icons.groups,'Agen Saya','Komisi 4% sampai 12%'),
+profilItem(context,Icons.groups,'My Agent','Komisi 4% sampai 12%'),
 
 if(sayaHost)profilItem(context,Icons.mic,'Pusat Host','Lihat Statistik'),if(!sayaHost)profilItem(context,Icons.verified_user,'Verifikasi',statusHostKu=='menunggu'?'Menunggu persetujuan':'Daftar jadi Host'),
 profilItem(context,Icons.help,'Bantuan',''),
