@@ -2526,7 +2526,7 @@ if(panel)Container(margin:const EdgeInsets.symmetric(horizontal:16),
 padding:const EdgeInsets.all(14),
 decoration:BoxDecoration(color:Colors.black54,borderRadius:BorderRadius.circular(20)),
 child:Column(children:[
-Row(children:[const Text('Percantik',style:TextStyle(color:Colors.white,fontWeight:FontWeight.bold,fontSize:16)),const SizedBox(width:16),InkWell(onTap:(){},child:const Text('Filter',style:TextStyle(color:Colors.white54,fontSize:16))),const SizedBox(width:16),InkWell(onTap:(){},child:const Text('Stiker',style:TextStyle(color:Colors.white54,fontSize:16))),const Spacer(),InkWell(onTap:()=>pilihEfek(0),child:const Text('Reset',style:TextStyle(color:Colors.white54)))])),
+Row(children:[const Text('Percantik',style:TextStyle(color:Colors.white,fontWeight:FontWeight.bold,fontSize:16)),const SizedBox(width:16),InkWell(onTap:(){},child:const Text('Filter',style:TextStyle(color:Colors.white54,fontSize:16))),const SizedBox(width:16),InkWell(onTap:(){},child:const Text('Stiker',style:TextStyle(color:Colors.white54,fontSize:16))),const Spacer(),InkWell(onTap:()=>pilihEfek(0),child:const Text('Reset',style:TextStyle(color:Colors.white54)))]),
 const SizedBox(height:14),
 Row(mainAxisAlignment:MainAxisAlignment.spaceBetween,children:[
 for(var e in [('none',Icons.block),('Smooth',Icons.face_retouching_natural),('Brighten',Icons.wb_sunny_outlined),('Sharpen',Icons.change_history),('Slim Face',Icons.face_outlined)].asMap().entries)
