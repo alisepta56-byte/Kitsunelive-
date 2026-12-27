@@ -571,8 +571,8 @@ class _AdminJackpotPageState extends State<AdminJackpotPage> {
             DropdownButtonFormField<int>(
               value: hadiah,
               decoration: const InputDecoration(labelText: 'Nominal Jackpot', border: OutlineInputBorder()),
-              items: [50000,100000,200000,500000,1000000,5000000]
-                .map((n) => DropdownMenuItem(value: n, child: Text('$n'))).toList(),
+              items: [0,50000,100000,200000,500000,1000000,5000000]
+                .map((n) => DropdownMenuItem(value: n, child: Text(n == 0 ? '0 - Normal, Lucky saja' : '$n'))).toList(),
               onChanged: (v) => setState(() => hadiah = v ?? 50000),
             ),
             const SizedBox(height: 8),
