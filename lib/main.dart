@@ -12,6 +12,7 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:math';
 import 'package:flutter/material.dart';
+import 'jackpot_hidup.dart';
 import 'package:flutter/services.dart';
 import 'package:audioplayers/audioplayers.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -1980,7 +1981,7 @@ Row(children:[
         onTap:()=>set(()=>tabGift=t.key),
         child:AnimatedContainer(
           duration:const Duration(milliseconds:220),
-          padding:const EdgeInsets.symmetric(vertical:11),
+          padding:const EdgeInsets.symmetric(vertical:8),
           decoration:BoxDecoration(
             gradient:null,
             borderRadius:BorderRadius.circular(13),
@@ -2002,7 +2003,7 @@ Row(children:[
     )),
 ]),
 const SizedBox(height:12),
-SizedBox(height:340,child:GridView.count(
+SizedBox(height:235,child:GridView.count(
   crossAxisCount:4,
   shrinkWrap:false,
   physics:const ClampingScrollPhysics(),
@@ -2362,7 +2363,7 @@ Column(mainAxisSize:MainAxisSize.min,children:[ValueListenableBuilder<int>(value
 const SizedBox(height:4),
 Container(padding:const EdgeInsets.symmetric(horizontal:12,vertical:4),decoration:BoxDecoration(color:Colors.black87,borderRadius:BorderRadius.circular(16)),child:Row(mainAxisSize:MainAxisSize.min,children:[const Icon(Icons.diamond,color:Colors.cyanAccent,size:16),const SizedBox(width:4),Text('${diamond}',style:const TextStyle(color:Colors.white,fontWeight:FontWeight.bold))])),
 ]))),
-if(jackpotSuper>0)Positioned.fill(child:IgnorePointer(child:Center(child:TweenAnimationBuilder<double>(tween:Tween(begin:0,end:1),duration:const Duration(milliseconds:600),curve:Curves.elasticOut,builder:(_,v,anak)=>Transform.scale(scale:v,child:anak),child:Stack(alignment:Alignment.center,children:[Image.asset('assets/images/jackpot_super.png',width:350,fit:BoxFit.contain,errorBuilder:(_,__,___)=>const Text('JACKPOT SUPER',style:TextStyle(color:Color(0xFFFFD76A),fontSize:42,fontWeight:FontWeight.w900))),Positioned(bottom:16,child:Row(mainAxisSize:MainAxisSize.min,children:[const Text('WIN ',style:TextStyle(color:Colors.white,fontSize:24,fontWeight:FontWeight.w900,fontStyle:FontStyle.italic,shadows:[Shadow(color:Colors.black,blurRadius:6)])),const Icon(Icons.diamond,color:Color(0xFF4DD0E1),size:26),Text(' ${'$jackpotSuper'.replaceAllMapped(RegExp(r'(\d)(?=(\d{3})+$)'),(m)=>'${m[1]}.')}',style:const TextStyle(color:Colors.white,fontSize:28,fontWeight:FontWeight.w900,fontStyle:FontStyle.italic,shadows:[Shadow(color:Colors.black,blurRadius:6)]))]))]))))),if(giftAnim!=null&&giftAnim!.toLowerCase().contains('mobil'))Positioned(left:0,right:0,bottom:55,height:330,child:MobilKitsuneGift(key:ValueKey('mobil-$giftAnim'))),
+if(jackpotSuper>0)Positioned.fill(child:JackpotHidup(key:ValueKey(jackpotSuper),jumlah:jackpotSuper)),if(giftAnim!=null&&giftAnim!.toLowerCase().contains('mobil'))Positioned(left:0,right:0,bottom:55,height:330,child:MobilKitsuneGift(key:ValueKey('mobil-$giftAnim'))),
  if(giftAnim!=null&&giftAnim!.contains('Lentera'))Positioned(left:0,right:0,bottom:110,child:IgnorePointer(child:Center(child:Image.asset('assets/gift_animations/gift_lentera.webp',height:520,fit:BoxFit.contain,gaplessPlayback:true)))),
 if(giftAnim!=null&&!giftAnim!.contains('Kitsune Sakura')&&!giftAnim!.toLowerCase().contains('mobil')&&!giftAnim!.contains('Lentera'))Positioned.fill(child:GiftAnimationOverlay(key:ValueKey('gift-$giftAnim'),giftName:giftAnim!,senderName:_giftSenderName,duration:const Duration(seconds:4))),
 if(giftAnim!=null&&giftAnim!.contains('Kitsune Sakura'))Positioned.fill(child:KitsuneSakuraGift(key:ValueKey(giftAnim),senderName:_giftSenderName,giftName:'Kitsune Sakura',onFinished:(){if(mounted&&giftAnim!=null&&giftAnim!.contains('Kitsune Sakura'))setState(()=>giftAnim=null);})),
