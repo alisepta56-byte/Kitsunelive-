@@ -1428,9 +1428,9 @@ Widget daftarAgencyPage(){
 }
 Widget kelolaAgenPage(){
   final a=agencyKu!;
-  Widget menu(IconData i,String t)=>ListTile(leading:Icon(i,color:const Color(0xFF555770)),title:Text(t),trailing:const Icon(Icons.chevron_right,color:Colors.grey),onTap:()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>subAgencyPage(t))));
+  Widget menu(IconData i,String t)=>ListTile(leading:Icon(i,color:const Color(0xFF555770)),title:Text(t),trailing:const Icon(Icons.chevron_right,color:Colors.grey),onTap:()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>t=='Gabung Agency'?gabungAgencyPage():subAgencyPage(t))));
   return Scaffold(backgroundColor:Colors.white,
-  appBar:AppBar(backgroundColor:Colors.white,elevation:0,iconTheme:const IconThemeData(color:Color(0xFF1A1A2E)),title:const Text('Kelola Agen',style:TextStyle(color:Color(0xFF1A1A2E),fontWeight:FontWeight.w900)),actions:[const Padding(padding:EdgeInsets.only(right:14),child:Center(child:Text('🏆\nAgen',textAlign:TextAlign.center,style:TextStyle(fontSize:11,fontWeight:FontWeight.bold))))]),
+  appBar:AppBar(backgroundColor:Colors.white,elevation:0,iconTheme:const IconThemeData(color:Color(0xFF1A1A2E)),title:const Text('My Agent',style:TextStyle(color:Color(0xFF1A1A2E),fontWeight:FontWeight.w900)),actions:[const Padding(padding:EdgeInsets.only(right:14),child:Center(child:Text('🏆\nAgen',textAlign:TextAlign.center,style:TextStyle(fontSize:11,fontWeight:FontWeight.bold))))]),
   body:ListView(padding:const EdgeInsets.all(14),children:[
     Container(padding:const EdgeInsets.all(16),decoration:BoxDecoration(borderRadius:BorderRadius.circular(18),gradient:const LinearGradient(colors:[Color(0xFFB388FF),Color(0xFF7B2FF7),Color(0xFF5E17EB)])),
     child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
@@ -1440,6 +1440,7 @@ Widget kelolaAgenPage(){
         Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
           Text('${a['nama']}',style:const TextStyle(color:Colors.white,fontSize:19,fontWeight:FontWeight.w900)),
           Text('Komisi ${a['komisi']??12}%',style:const TextStyle(color:Colors.white70)),
+          Text('Kode ID Agency: $userIdKu',style:const TextStyle(color:Colors.white,fontWeight:FontWeight.bold)),
           Text('WA: ${a['whatsapp']}',style:const TextStyle(color:Colors.white70,fontSize:12)),
         ])),
         Container(padding:const EdgeInsets.symmetric(horizontal:10,vertical:4),decoration:BoxDecoration(color:const Color(0xFFFFC93D),borderRadius:BorderRadius.circular(12)),child:const Text('B',style:TextStyle(fontWeight:FontWeight.w900))),
@@ -1453,6 +1454,7 @@ Widget kelolaAgenPage(){
     ])),
     const SizedBox(height:20),
     const Text('Manajemen',style:TextStyle(color:Colors.grey,fontSize:16)),
+    menu(Icons.key,'Gabung Agency'),
     menu(Icons.list,'Daftar Anchor'),
     menu(Icons.person_add,'Tambah Host'),
     menu(Icons.groups,'Agen Saya'),
