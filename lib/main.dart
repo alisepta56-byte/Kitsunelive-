@@ -1090,7 +1090,7 @@ Widget gabungAgencyPage(){
 
 Widget menuAgency()=>Column(children:[
 ListTile(leading:const Icon(Icons.key,color:Color(0xFFFF7A18)),title:const Text('Gabung Agency'),subtitle:const Text('Host masukin kode ID agency di sini'),trailing:const Icon(Icons.chevron_right),onTap:()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>gabungAgencyPage()))),
-ListTile(leading:const Icon(Icons.groups,color:Color(0xFFFF2E7E)),
+if(!(agencyKu!=null&&agencyKu!['status']=='aktif'))ListTile(leading:const Icon(Icons.groups,color:Color(0xFFFF2E7E)),
 title:Text(agencyKu!=null&&agencyKu!['status']=='aktif'?'Kelola Agency':'Daftar Jadi Agency'),
 subtitle:Text(agencyKu==null?'Daftar jadi agency, dapat komisi dari host':agencyKu!['status']=='aktif'?'Kelola agency ${agencyKu!['nama']}':agencyKu!['status']=='menunggu'?'Pendaftaran ${agencyKu!['nama']} menunggu persetujuan admin':'Pendaftaran ditolak, ketuk buat daftar lagi'),
 trailing:const Icon(Icons.chevron_right),
