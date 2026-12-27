@@ -1624,6 +1624,29 @@ Widget profilePage(BuildContext context){
   ],
  ])));
 }
+@override Widget build(BuildContext context){
+final pages=[homePage(),jelajahPage(),homePage(),pesanPage(),profilePage(context)];
+return Scaffold(body:AnimatedSwitcher(duration:const Duration(milliseconds:350),transitionBuilder:(c,a)=>FadeTransition(opacity:a,child:SlideTransition(position:Tween(begin:const Offset(0,0.04),end:Offset.zero).animate(a),child:c)),child:KeyedSubtree(key:ValueKey(tab),child:pages[tab])),bottomNavigationBar:BottomNavigationBar(showSelectedLabels:false,showUnselectedLabels:false,iconSize:24,
+currentIndex:tab,type:BottomNavigationBarType.fixed,backgroundColor:Colors.white,
+selectedItemColor:const Color(0xFFFF2E7E),unselectedItemColor:const Color(0xFF9A9AB0),
+onTap:(i){if(i==2&&!sayaHost){Navigator.push(context,MaterialPageRoute(builder:(_)=>DaftarHostPage()));}else if(i==2){Navigator.push(context,MaterialPageRoute(builder:(_)=>PersiapanPage(onMulai:(cover,judul,efek){efekSaya=efek;Navigator.pop(context);bukaRoom(Host(namaProfil.value.isNotEmpty?namaProfil.value:'Host$userIdKu',0,judul,cover:cover,ownerId:userIdKu,namaTampil:namaProfil.value),true);})));}else{setState(()=>tab=i);}},
+items:const[
+BottomNavigationBarItem(icon:Icon(Icons.home),label:'Home'),
+BottomNavigationBarItem(icon:Icon(Icons.explore),label:'Jelajah'),
+BottomNavigationBarItem(icon:CircleAvatar(radius:26,backgroundColor:Color(0xFFFF7A18),child:Icon(Icons.videocam,color:Colors.white)),label:'GO LIVE'),
+BottomNavigationBarItem(icon:Icon(Icons.chat_bubble_outline),label:'Pesan'),
+BottomNavigationBarItem(icon:Icon(Icons.person),label:'Profil')]));
+}
+@override
+void dispose() {
+  if (_topupChannel != null) {
+    Supabase.instance.client.removeChannel(_topupChannel);
+    _topupChannel = null;
+  }
+  super.dispose();
+}
+}
+
 class BannerGeser extends StatefulWidget{final VoidCallback onTap;const BannerGeser({super.key,required this.onTap});@override State<BannerGeser> createState()=>_BannerGeserState();}
 class _BannerGeserState extends State<BannerGeser>{
   static const daftarBanner=['assets/images/banner_join_host.jpg','assets/kitsune_banner.jpg'];
