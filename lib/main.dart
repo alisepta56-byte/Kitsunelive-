@@ -701,6 +701,8 @@ Future<void> muatId() async {
 
   if (rows is! List || rows.isEmpty) {
     debugPrint('muatId: akun belum berhasil dibuat atau ditemukan');
+    final err=(await SharedPreferences.getInstance()).getString('kitsune_supabase_error');
+    if(mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(duration:const Duration(seconds:15),content:Text('Gagal buat akun: ${err??'tidak ada error'}')));
     return;
   }
 
