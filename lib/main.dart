@@ -1511,7 +1511,38 @@ if(sayaAdmin)
     ),
   ),
 
-if(!sayaReseller)Card(color:Colors.white,child:ListTile(leading:const Icon(Icons.storefront,color:Color(0xFFFF2E7E)),title:const Text('Jadi Agent Reseller',style:TextStyle(fontWeight:FontWeight.bold)),subtitle:const Text('Deposit Rp2.500.000 ke admin, panel reseller langsung muncul',style:TextStyle(color:Colors.black54)),trailing:const Icon(Icons.chevron_right),onTap:()=>showDialog(context:context,builder:(_)=>AlertDialog(title:const Text('Jadi Agent Reseller'),content:Text('Syaratnya deposit Rp2.500.000 ke admin.\n\nSetelah deposit, admin isi stok diamond ke akun kamu dan Panel Agent Reseller otomatis muncul di profil. Dari panel itu kamu bisa isi diamond ke user biasa, stok kamu yang berkurang.\n\nHubungi admin WA 082379846686, sebutkan ID kamu: $userIdKu'),actions:[TextButton(onPressed:()=>Navigator.pop(context),child:const Text('Tutup'))])))),const SizedBox(height:12),
+if(!sayaReseller)Card(color:Colors.white,child:ListTile(leading:const Icon(Icons.storefront,color:Color(0xFFFF2E7E)),title:const Text('Jadi Agent Reseller',style:TextStyle(fontWeight:FontWeight.bold)),subtitle:const Text('Deposit Rp2.500.000 ke admin, panel reseller langsung muncul',style:TextStyle(color:Colors.black54)),trailing:const Icon(Icons.chevron_right),onTap:()=>showDialog(context:context,builder:(_)=>Dialog(backgroundColor:const Color(0xFF1D1038),insetPadding:const EdgeInsets.all(14),shape:RoundedRectangleBorder(borderRadius:BorderRadius.circular(24)),child:SingleChildScrollView(padding:const EdgeInsets.all(16),child:Column(mainAxisSize:MainAxisSize.min,children:[
+const Text('Jadi Agent Reseller',style:TextStyle(color:Colors.white,fontSize:22,fontWeight:FontWeight.bold)),
+const SizedBox(height:8),
+Container(padding:const EdgeInsets.symmetric(horizontal:12,vertical:6),decoration:BoxDecoration(gradient:const LinearGradient(colors:[Color(0xFFB91C1C),Color(0xFFF59E0B)]),borderRadius:BorderRadius.circular(20)),child:const Text('KUOTA TERBATAS: HANYA 6 RESELLER',style:TextStyle(color:Colors.white,fontWeight:FontWeight.bold,fontSize:12))),
+const SizedBox(height:12),
+Container(width:double.infinity,padding:const EdgeInsets.all(14),decoration:BoxDecoration(gradient:const LinearGradient(colors:[Color(0xFFFF2E7E),Color(0xFFFF7A18)]),borderRadius:BorderRadius.circular(18)),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
+const Center(child:Text('KEUNTUNGAN RESELLER',style:TextStyle(color:Colors.white,fontSize:17,fontWeight:FontWeight.bold))),
+const SizedBox(height:10),
+for(var t in ['Untung Rp350.000 dari setiap deposit','Panel Reseller otomatis muncul di profil','Stok diamond langsung diisi admin','WAJIB jual sesuai harga user, dilarang banting harga'])
+Padding(padding:const EdgeInsets.only(bottom:7),child:Row(crossAxisAlignment:CrossAxisAlignment.start,children:[const Icon(Icons.check_circle,color:Colors.white,size:18),const SizedBox(width:8),Expanded(child:Text(t,style:const TextStyle(color:Colors.white,fontSize:13)))])),
+])),
+const SizedBox(height:12),
+const Text('HARGA DIAMOND',style:TextStyle(color:Colors.white,fontWeight:FontWeight.bold)),
+const SizedBox(height:6),
+Table(border:TableBorder.all(color:Colors.white24),children:[
+const TableRow(children:[Padding(padding:EdgeInsets.all(7),child:Text('Diamond',style:TextStyle(color:Colors.white,fontWeight:FontWeight.bold,fontSize:12))),Padding(padding:EdgeInsets.all(7),child:Text('Harga User',style:TextStyle(color:Colors.white,fontWeight:FontWeight.bold,fontSize:12))),Padding(padding:EdgeInsets.all(7),child:Text('Harga Reseller',style:TextStyle(color:Colors.greenAccent,fontWeight:FontWeight.bold,fontSize:12)))]),
+for(var r in [['17.500','Rp5.000','Rp4.375'],['35.000','Rp10.000','Rp8.750'],['71.500','Rp20.000','Rp17.500'],['180.000','Rp50.000','Rp43.750'],['362.000','Rp100.000','Rp87.500']])
+TableRow(children:[Padding(padding:const EdgeInsets.all(7),child:Text(r[0],style:const TextStyle(color:Colors.white,fontSize:12))),Padding(padding:const EdgeInsets.all(7),child:Text(r[1],style:const TextStyle(color:Colors.white54,fontSize:12,decoration:TextDecoration.lineThrough))),Padding(padding:const EdgeInsets.all(7),child:Text(r[2],style:const TextStyle(color:Colors.greenAccent,fontWeight:FontWeight.bold,fontSize:12)))]),
+]),
+const SizedBox(height:12),
+Container(width:double.infinity,padding:const EdgeInsets.all(14),decoration:BoxDecoration(color:const Color(0xFF2A1650),borderRadius:BorderRadius.circular(18),border:Border.all(color:const Color(0xFFFF2E7E))),child:const Column(children:[
+Text('DEPOSIT RESELLER',style:TextStyle(color:Colors.pinkAccent,fontWeight:FontWeight.bold,fontSize:12)),
+Text('Rp2.500.000',style:TextStyle(color:Colors.white,fontSize:30,fontWeight:FontWeight.bold)),
+Text('langsung dapat stok 10.300.000 diamond',style:TextStyle(color:Colors.white70,fontSize:12)),
+Text('nilai jual Rp2.850.000, untung Rp350.000',style:TextStyle(color:Colors.greenAccent,fontSize:12,fontWeight:FontWeight.bold)),
+])),
+const SizedBox(height:14),
+SizedBox(width:double.infinity,height:50,child:ElevatedButton(style:ElevatedButton.styleFrom(backgroundColor:const Color(0xFFFF2E7E),shape:RoundedRectangleBorder(borderRadius:BorderRadius.circular(25))),onPressed:()=>launchUrl(Uri.parse('https://wa.me/6282379846686?text=Halo admin, saya mau jadi Agent Reseller. ID saya: $userIdKu'),mode:LaunchMode.externalApplication),child:const Text('Hubungi Admin WA 082379846686',style:TextStyle(color:Colors.white,fontWeight:FontWeight.bold)))),
+const SizedBox(height:8),
+Text('Sebutkan ID kamu: $userIdKu',style:const TextStyle(color:Colors.white70,fontSize:12)),
+Align(alignment:Alignment.centerRight,child:TextButton(onPressed:()=>Navigator.pop(context),child:const Text('Tutup',style:TextStyle(color:Colors.orange)))),
+])))))),const SizedBox(height:12),
 if(sayaReseller)Card(color:Colors.white,child:ListTile(leading:const Icon(Icons.storefront,color:Color(0xFFFF2E7E)),title:const Text('Panel Agent Reseller',style:TextStyle(fontWeight:FontWeight.bold)),subtitle:Text('Stok $stokDiamondKu diamond',style:const TextStyle(color:Colors.black54)),trailing:const Icon(Icons.chevron_right),onTap:()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>panelResellerPage())))),const SizedBox(height:12),
 Container(padding:const EdgeInsets.symmetric(vertical:14),decoration:profilBox(),child:Column(children:[
 Row(children:[profilMenu(context,Icons.card_giftcard,'Hadiah'),profilMenu(context,Icons.emoji_events,'Peringkat'),profilMenu(context,Icons.mail,'Undang'),profilMenu(context,Icons.sports_esports,'Game')]),
