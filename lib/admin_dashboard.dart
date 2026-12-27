@@ -621,10 +621,11 @@ class _AdminJackpotPageState extends State<AdminJackpotPage> {
               final targetAt = t['target_at'];
               return Card(child: ListTile(
                 leading: const Icon(Icons.flag, color: Colors.deepPurple),
-                title: Text('ID ${t['user_id']}'),
+                title: Text('ID ${t['user_id']} - ${t['nama'] ?? ''}'),
                 subtitle: Text(targetAt != null
                   ? 'TARGET ${t['hadiah_target']} turun: $targetAt'
-                  : 'Target belanja: ${t['target']}'),
+                  : 'Belanja ${t['belanja'] ?? 0} dari ${t['target']} - sisa ${t['sisa'] ?? 0} (${t['persen'] ?? 0}%)'),
+                isThreeLine: true,
                 trailing: IconButton(icon: const Icon(Icons.delete, color: Colors.red),
                   onPressed: () => hapus(t['user_id'] as int)),
               )); }),
