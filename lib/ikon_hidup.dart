@@ -50,8 +50,8 @@ String ikonProfil(String l)=>'assets/images/ikon_${switch(l){
   'Pusat Host'=>'pusat_host','Bantuan'=>'bantuan','Verifikasi'=>'verifikasi','Kebijakan Host'=>'verifikasi',
   _=>'tidak_ada'}}.png';
 class IkonGambar extends StatefulWidget{
-  final String asset;final double ukuran;final IconData cadangan;
-  const IkonGambar(this.asset,{super.key,this.ukuran=28,this.cadangan=Icons.star});
+  final String asset;final double ukuran;final IconData cadangan;final Color warna;
+  const IkonGambar(this.asset,{super.key,this.ukuran=28,this.cadangan=Icons.star,this.warna=const Color(0xFFFF5CA8)});
   @override State<IkonGambar> createState()=>_IkonGambarState();
 }
 class _IkonGambarState extends State<IkonGambar> with SingleTickerProviderStateMixin{
@@ -64,5 +64,5 @@ class _IkonGambarState extends State<IkonGambar> with SingleTickerProviderStateM
   @override Widget build(BuildContext context)=>AnimatedBuilder(animation:c,builder:(_,__)=>Transform.translate(
     offset:Offset(0,-2*sin(c.value*pi)),
     child:Transform.scale(scale:1+0.12*sin(c.value*pi),
-      child:SizedBox(width:widget.ukuran,height:widget.ukuran,child:Image.asset(widget.asset,width:widget.ukuran,height:widget.ukuran,fit:BoxFit.contain,errorBuilder:(_,__,___)=>Icon(widget.cadangan,color:const Color(0xFFFF5CA8),size:widget.ukuran*0.8))))));
+      child:SizedBox(width:widget.ukuran,height:widget.ukuran,child:Image.asset(widget.asset,width:widget.ukuran,height:widget.ukuran,fit:BoxFit.contain,errorBuilder:(_,__,___)=>Icon(widget.cadangan,color:widget.warna,size:widget.ukuran*0.8))))));
 }
