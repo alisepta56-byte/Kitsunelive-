@@ -1799,7 +1799,13 @@ Row(mainAxisAlignment:MainAxisAlignment.spaceEvenly,children:[
 kotak(micOn?Icons.mic:Icons.mic_off,micOn?'Mic on':'Mic off',()async{micOn=!micOn;await lkRoom?.localParticipant?.setMicrophoneEnabled(micOn);setSheet((){});setState((){});}),
 kotak(Icons.cameraswitch,'Balik kamera',()async{try{await (lkTrack as dynamic).switchCamera();}catch(_){}if(c.mounted)Navigator.pop(c);}),
 kotak(Icons.auto_fix_high,'Percantik',(){Navigator.pop(c);menuBeauty();}),
-kotak(Icons.filter_vintage,'Efek',(){setState(()=>efekSaya=(efekSaya+1)%5);Navigator.pop(c);})])]))));}
+kotak(Icons.filter_vintage,'Efek',(){setState(()=>efekSaya=(efekSaya+1)%5);Navigator.pop(c);})]),
+const SizedBox(height:16),
+Row(mainAxisAlignment:MainAxisAlignment.spaceEvenly,children:[
+kotak(Icons.sports_esports,'Game',(){Navigator.pop(c);Navigator.push(context,MaterialPageRoute(builder:(_)=>const SlotPage()));}),
+kotak(Icons.emoji_events,'Lucky',(){Navigator.pop(c);panelGift();}),
+kotak(Icons.group_add,'Ajak',(){Navigator.pop(c);ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('Ajak teman masuk room ini')));}),
+const SizedBox(width:64)])]))));}
 Widget kotak(IconData i,String l,VoidCallback f)=>GestureDetector(onTap:f,child:Column(children:[
 Container(width:64,height:64,decoration:BoxDecoration(color:Colors.white12,borderRadius:BorderRadius.circular(18)),
 child:Icon(i,color:Colors.white,size:30)),
@@ -2162,13 +2168,7 @@ const SizedBox(width:8),
 Text('ID: ${widget.host.ownerId??''}',style:const TextStyle(color:Colors.white,fontSize:12,fontWeight:FontWeight.bold,shadows:[Shadow(color:Colors.black,blurRadius:4)])),
 ])),
 Padding(padding:const EdgeInsets.fromLTRB(8,6,8,2),child:Row(children:[
-tombolEmas('Game',Icons.sports_esports,menuKotak),
-const SizedBox(width:6),
 tombolEmas('04:55',Icons.card_giftcard,panelGift),
-const SizedBox(width:6),
-Expanded(child:tombolEmas('Lucky',Icons.emoji_events,panelGift)),
-const SizedBox(width:6),
-tombolEmas('Ajak',Icons.group_add,(){ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('Ajak teman masuk room ini')));}),
 ])),
 if(!widget.isHost)Padding(padding:const EdgeInsets.fromLTRB(8,4,8,2),child:Align(alignment:Alignment.centerLeft,child:tombolEmas(sudahCekin?'Sudah Check-in':jumlahCekin>=10?'Check-in Penuh':'Check-in $jumlahCekin/10',Icons.calendar_month,(sudahCekin||jumlahCekin>=10)?null:cekinRoom))),
 (status.startsWith('Menyambungkan')||status.startsWith('Kamu LIVE'))?const SizedBox.shrink():Text(status,style:const TextStyle(color:Colors.white70,fontSize:11,shadows:[Shadow(color:Colors.black,blurRadius:4)])),
