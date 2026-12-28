@@ -1751,8 +1751,28 @@ ListTile(tileColor:const Color(0xFF991B1B),shape:RoundedRectangleBorder(borderRa
 ListTile(tileColor:const Color(0xFF365314),shape:RoundedRectangleBorder(borderRadius:BorderRadius.circular(16)),leading:const Text('🦍',style:TextStyle(fontSize:28)),title:const Text('SLOT JUNGLE HUNT',style:TextStyle(color:Colors.white,fontWeight:FontWeight.w900)),trailing:const Text('MAIN',style:TextStyle(color:Color(0xFFFFD700),fontWeight:FontWeight.w900)),onTap:()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>const JunglePage()))),const SizedBox(height:10),
 ListTile(tileColor:const Color(0xFF7F1D1D),shape:RoundedRectangleBorder(borderRadius:BorderRadius.circular(16)),leading:const Text('💎',style:TextStyle(fontSize:28)),title:const Text('TUKAR BERLIAN MERAH',style:TextStyle(color:Colors.white,fontWeight:FontWeight.w900)),trailing:const Text('MAIN',style:TextStyle(color:Color(0xFFFFD700),fontWeight:FontWeight.w900)),onTap:()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>const TukarPage()))),
 ]));
-Widget levelPage()=>Scaffold(backgroundColor:const Color(0xFF12071F),appBar:AppBar(backgroundColor:const Color(0xFF1E0B33),title:Text('Banner Level Lv.$levelKu/300')),body:ListView.builder(padding:const EdgeInsets.all(14),itemCount:300,itemBuilder:(_,i){final lv=i+1;final c=lv>=300?[0xFF3B0764,0xFF7B2FF7,0xFFFFC24B]:lv>=250?[0xFF000000,0xFF3A2A00,0xFFFFC24B]:lv>=200?[0xFF450A0A,0xFFB91C1C,0xFFFF8A3D]:lv>=150?[0xFF082F49,0xFF0369A1,0xFF7DD3FC]:lv>=100?[0xFF2E1065,0xFF7C3AED,0xFFD8B4FE]:lv>=50?[0xFF713F12,0xFFCA8A04,0xFFFFE082]:lv>=30?[0xFF334155,0xFF94A3B8,0xFFF8FAFC]:lv>=10?[0xFF431407,0xFF9A3412,0xFFFDBA74]:[0xFF1F2937,0xFF4B5563,0xFF9CA3AF];
-final t=lv>=300?'Rubah 9 Ekor':lv>=250?'Hitam Emas':lv>=200?'Merah Api':lv>=150?'Biru Es':lv>=100?'Ungu Kristal':lv>=50?'Emas':lv>=30?'Perak':lv>=10?'Perunggu':'Polos';final e=lv>=300?9:lv>=250?8:lv>=200?6:lv>=150?5:lv>=100?4:lv>=50?3:lv>=30?2:1;return Container(margin:const EdgeInsets.only(bottom:14),padding:const EdgeInsets.all(3),decoration:BoxDecoration(borderRadius:BorderRadius.circular(22),gradient:LinearGradient(colors:[Color(c[2]),Color(c[1]),Color(c[2])]),boxShadow:[BoxShadow(color:Color(c[1]),blurRadius:14)]),child:Container(padding:const EdgeInsets.all(14),decoration:BoxDecoration(borderRadius:BorderRadius.circular(19),gradient:LinearGradient(colors:[Color(c[0]),Color(c[1])])),child:Row(children:[Container(width:58,height:58,decoration:BoxDecoration(shape:BoxShape.circle,gradient:RadialGradient(colors:[Color(c[2]),Color(c[0])]),border:Border.all(color:Color(c[2]),width:2)),child:const Center(child:Text('🦊',style:TextStyle(fontSize:32)))),const SizedBox(width:12),Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[Text('Lv.$lv',style:TextStyle(fontSize:17,fontWeight:FontWeight.w900,color:Color(c[2]))),Text('$t - $e Ekor',style:const TextStyle(color:Colors.white70,fontSize:12))])),Text('${formatRupiah(lv*lv*1000)} XP',style:TextStyle(color:Color(c[2]),fontWeight:FontWeight.w900))])));
+
+int totalExpLevel(int lv){
+  if(lv<=1)return 0;
+  if(lv<=10)return (122*pow(lv,2.69)).round();
+  return (59753*pow(lv/10,2.85)).round();
+}
+String assetLevel(int lv)=>lv>=250?'assets/images/level_hitam_emas.png'
+  :lv>=200?'assets/images/level_merah.png'
+  :lv>=100?'assets/images/level_biru.png'
+  :lv>=50?'assets/images/level_emas.png'
+  :lv>=10?'assets/images/level_perak.png'
+  :'assets/images/level_perunggu.png';
+String namaTierLevel(int lv)=>lv>=300?'Hitam Emas Legendaris'
+  :lv>=280?'Hitam Ungu':lv>=250?'Ungu Gelap':lv>=200?'Merah Api'
+  :lv>=150?'Merah Muda Kristal':lv>=100?'Biru Kristal':lv>=50?'Emas'
+  :lv>=10?'Perak':'Perunggu';
+int ekorLevel(int lv)=>lv>=300?9:lv>=280?8:lv>=250?7:lv>=200?6
+  :lv>=150?5:lv>=100?4:lv>=50?3:lv>=10?2:1;
+Color warnaLevel(int lv)=>HSLColor.fromAHSL(1,(lv*1.2)%360,0.78,0.56).toColor();
+
+Widget levelPage()=>Scaffold(backgroundColor:const Color(0xFF12071F),appBar:AppBar(backgroundColor:const Color(0xFF1E0B33),title:Text('Banner Level Lv.$levelKu/300')),body:ListView.builder(padding:const EdgeInsets.all(14),itemCount:300,itemBuilder:(_,i){final lv=i+1;final c=[0xFF12071F,warnaLevel(lv).value,warnaLevel(lv).value];
+final t=namaTierLevel(lv);final e=ekorLevel(lv);return Container(margin:const EdgeInsets.only(bottom:14),padding:const EdgeInsets.all(3),decoration:BoxDecoration(borderRadius:BorderRadius.circular(22),gradient:LinearGradient(colors:[Color(c[2]),Color(c[1]),Color(c[2])]),boxShadow:[BoxShadow(color:Color(c[1]),blurRadius:14)]),child:Container(padding:const EdgeInsets.all(14),decoration:BoxDecoration(borderRadius:BorderRadius.circular(19),gradient:LinearGradient(colors:[Color(c[0]),Color(c[1])])),child:Row(children:[Container(width:58,height:58,decoration:BoxDecoration(shape:BoxShape.circle,gradient:RadialGradient(colors:[Color(c[2]),Color(c[0])]),border:Border.all(color:Color(c[2]),width:2)),child:ClipOval(child:Image.asset(assetLevel(lv),fit:BoxFit.cover))),const SizedBox(width:12),Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[Text('Lv.$lv',style:TextStyle(fontSize:17,fontWeight:FontWeight.w900,color:Color(c[2]))),Text('$t - $e Ekor',style:const TextStyle(color:Colors.white70,fontSize:12))])),Text('${formatRupiah(totalExpLevel(lv))} EXP',style:TextStyle(color:Color(c[2]),fontWeight:FontWeight.w900))])));
 }));
 Widget profilePage(BuildContext context)=>Scaffold(backgroundColor:const Color(0xFF12071F),body:RefreshIndicator(onRefresh:refreshSaldo,child:ListView(physics:const AlwaysScrollableScrollPhysics(),padding:EdgeInsets.zero,children:[
 Stack(children:[SizedBox(height:170,child:profilFox('assets/kitsune_banner.jpg',h:170)),Container(height:170,color:Colors.black.withOpacity(0.35)),SafeArea(child:Padding(padding:const EdgeInsets.all(14),child:Column(children:[
