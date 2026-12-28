@@ -1523,10 +1523,6 @@ Future<void> klaimTugasReward(BuildContext context,String judul,int mode)async{
 }
 
 
-int angkaStar(dynamic v)=>v is num?v.toInt():(int.tryParse('${v??''}')??0);
-bool boolStar(dynamic v)=>v==true||v=='true';
-String teksStar(dynamic v)=>v?.toString()??'';
-Map<String,dynamic>? mapStar(dynamic r){if(r is Map)return Map<String,dynamic>.from(r);if(r is List&&r.isNotEmpty&&r.first is Map)return Map<String,dynamic>.from(r.first as Map);return null;
 
 
 
@@ -2453,6 +2449,11 @@ void dispose() {
 }
 }
 
+
+int angkaStar(dynamic v)=>v is num?v.toInt():(int.tryParse('${v??''}')??0);
+bool boolStar(dynamic v)=>v==true||v=='true';
+String teksStar(dynamic v)=>v?.toString()??'';
+Map<String,dynamic>? mapStar(dynamic r){if(r is Map)return Map<String,dynamic>.from(r);if(r is List&&r.isNotEmpty&&r.first is Map)return Map<String,dynamic>.from(r.first as Map);return null;}
 
 Widget bannerHostStar(BuildContext context)=>GestureDetector(
   onTap:()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>const HostStarPage())),
