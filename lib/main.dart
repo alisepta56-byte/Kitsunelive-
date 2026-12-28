@@ -769,6 +769,7 @@ return StatefulBuilder(builder:(ctx,setDlg)=>Dialog(insetPadding:EdgeInsets.zero
   if (mounted) {
     setState(() {
       sayaAdmin = id == 6666 || (admin is List && admin.isNotEmpty);
+          peranAdminKu=sayaAdmin;
     });
   }
 
@@ -781,6 +782,7 @@ return StatefulBuilder(builder:(ctx,setDlg)=>Dialog(insetPadding:EdgeInsets.zero
         statusHostKu = (vh is List && vh.isNotEmpty)
             ? (vh[0]['status'] ?? '').toString() : '';
         sayaHost = sayaAdmin || statusHostKu == 'disetujui';
+            peranHostKu=statusHostKu=='disetujui';
       });
     }
   }
@@ -1167,7 +1169,7 @@ Widget pusatHostPage()=>StatefulBuilder(builder:(context,setS){
   Container(padding:const EdgeInsets.all(14),decoration:BoxDecoration(color:const Color(0xFF1E0B33),borderRadius:BorderRadius.circular(18),border:Border.all(color:const Color(0xFFFF2E7E).withOpacity(.5))),child:Row(children:[
    CircleAvatar(radius:28,backgroundColor:const Color(0xFF3A1459),backgroundImage:fotoProfil.value.isNotEmpty?NetworkImage(fotoProfil.value):null,child:fotoProfil.value.isEmpty?const Icon(Icons.person,color:Colors.white):null),
    const SizedBox(width:12),Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
-    Text(namaProfil.value,style:const TextStyle(color:Colors.white,fontSize:18,fontWeight:FontWeight.w900)),
+    Row(mainAxisSize:MainAxisSize.min,children:[Flexible(child:Text(namaProfil.value,maxLines:1,overflow:TextOverflow.ellipsis,style:const TextStyle(color:Colors.white,fontSize:18,fontWeight:FontWeight.w900))),badgePeran()]),
     Text('ID $userIdKu',style:const TextStyle(color:Colors.white54,fontSize:12)),
     const SizedBox(height:6),Row(children:[Chip(label:Text('Host',style:TextStyle(fontSize:11)),visualDensity:VisualDensity.compact),SizedBox(width:6),Chip(label:Text('Level $levelKu',style:TextStyle(fontSize:11)),visualDensity:VisualDensity.compact)])
    ]))])),
@@ -1770,6 +1772,32 @@ String namaTierLevel(int lv)=>lv>=300?'Hitam Emas Legendaris'
 int ekorLevel(int lv)=>lv>=300?9:lv>=280?8:lv>=250?7:lv>=200?6
   :lv>=150?5:lv>=100?4:lv>=50?3:lv>=10?2:1;
 Color warnaLevel(int lv)=>HSLColor.fromAHSL(1,(lv*1.2)%360,0.78,0.56).toColor();
+
+
+bool peranAdminKu=false;
+bool peranHostKu=false;
+Widget badgePeran({bool? admin,bool? host}){
+  final a=admin??peranAdminKu;
+  final h=host??peranHostKu;
+  if(!a&&!h)return const SizedBox.shrink();
+  return Container(
+    margin:const EdgeInsets.only(left:6),
+    padding:const EdgeInsets.symmetric(horizontal:9,vertical:2),
+    decoration:BoxDecoration(
+      gradient:LinearGradient(colors:a
+        ?const [Color(0xFF7A0C0C),Color(0xFFE53935),Color(0xFFFFC24B)]
+        :const [Color(0xFF2A0A5E),Color(0xFF6A1BFF),Color(0xFF00B8FF)]),
+      borderRadius:const BorderRadius.only(
+        topLeft:Radius.circular(3),topRight:Radius.circular(10),
+        bottomLeft:Radius.circular(10),bottomRight:Radius.circular(3)),
+      border:Border.all(color:a?const Color(0xFFFFD76A):const Color(0xFFB388FF),width:1),
+      boxShadow:const [BoxShadow(color:Colors.black45,blurRadius:4)],
+    ),
+    child:Text(a?'SUPER ADMIN':'HOST',
+      style:const TextStyle(color:Colors.white,fontSize:10,
+        fontWeight:FontWeight.w900,fontStyle:FontStyle.italic,letterSpacing:0.5)),
+  );
+}
 
 Widget levelPage()=>Scaffold(backgroundColor:const Color(0xFF12071F),appBar:AppBar(backgroundColor:const Color(0xFF1E0B33),title:Text('Banner Level Lv.$levelKu/300')),body:ListView.builder(padding:const EdgeInsets.all(14),itemCount:300,itemBuilder:(_,i){final lv=i+1;final c=[0xFF12071F,warnaLevel(lv).value,warnaLevel(lv).value];
 final t=namaTierLevel(lv);final e=ekorLevel(lv);return Container(margin:const EdgeInsets.only(bottom:14),padding:const EdgeInsets.all(3),decoration:BoxDecoration(borderRadius:BorderRadius.circular(22),gradient:LinearGradient(colors:[Color(c[2]),Color(c[1]),Color(c[2])]),boxShadow:[BoxShadow(color:Color(c[1]),blurRadius:14)]),child:Container(padding:const EdgeInsets.all(14),decoration:BoxDecoration(borderRadius:BorderRadius.circular(19),gradient:LinearGradient(colors:[Color(c[0]),Color(c[1])])),child:Row(children:[Container(width:58,height:58,decoration:BoxDecoration(shape:BoxShape.circle,gradient:RadialGradient(colors:[Color(c[2]),Color(c[0])]),border:Border.all(color:Color(c[2]),width:2)),child:ClipOval(child:Image.asset(assetLevel(lv),fit:BoxFit.cover))),const SizedBox(width:12),Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[Text('Lv.$lv',style:TextStyle(fontSize:17,fontWeight:FontWeight.w900,color:Color(c[2]))),Text('$t - $e Ekor',style:const TextStyle(color:Colors.white70,fontSize:12))])),Text('${formatRupiah(totalExpLevel(lv))} EXP',style:TextStyle(color:Color(c[2]),fontWeight:FontWeight.w900))])));
@@ -2669,7 +2697,7 @@ Row(children:[
 Container(decoration:BoxDecoration(shape:BoxShape.circle,border:Border.all(color:const Color(0xFFFFC24B),width:2)),child:CircleAvatar(radius:24,backgroundColor:const Color(0xFF4A0E8F),backgroundImage:(widget.host.cover!=null&&widget.host.cover!.isNotEmpty)?NetworkImage(widget.host.cover!):null,child:(widget.host.cover==null||widget.host.cover!.isEmpty)?Text(widget.host.name.isEmpty?'K':widget.host.name[0].toUpperCase(),style:const TextStyle(color:Colors.white,fontWeight:FontWeight.w900,fontSize:20)):null)),
 const SizedBox(width:9),
 Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
-Text((widget.host.namaTampil??widget.host.name).toUpperCase(),maxLines:1,overflow:TextOverflow.ellipsis,style:const TextStyle(color:Colors.white,fontWeight:FontWeight.w900,fontSize:17,shadows:[Shadow(color:Colors.black,blurRadius:6)])),
+Row(mainAxisSize:MainAxisSize.min,children:[Flexible(child:Text((widget.host.namaTampil??widget.host.name).toUpperCase(),maxLines:1,overflow:TextOverflow.ellipsis,style:const TextStyle(color:Colors.white,fontWeight:FontWeight.w900,fontSize:17,shadows:[Shadow(color:Colors.black,blurRadius:6)]))),badgePeran(admin:widget.host.ownerId==6666,host:true)]),
 const SizedBox(height:3),
 Row(children:[
 Container(padding:const EdgeInsets.symmetric(horizontal:8,vertical:2),decoration:BoxDecoration(gradient:const LinearGradient(colors:[Color(0xFFFFD76A),Color(0xFFFF7A18)]),borderRadius:BorderRadius.circular(10),border:Border.all(color:const Color(0xFFFFC24B))),child:Text('Lv.$levelKu',style:const TextStyle(color:Colors.white,fontWeight:FontWeight.w900,fontSize:12))),
@@ -2708,7 +2736,7 @@ Expanded(child:SizedBox(height:168,child:ListView.builder(reverse:true,itemCount
 const SizedBox(width:84),
 ]),
 Padding(padding:const EdgeInsets.fromLTRB(8,6,8,2),child:Row(children:[
-Expanded(child:TextField(controller:input,style:const TextStyle(color:Colors.white),decoration:InputDecoration(hintText:'Ketik...',hintStyle:const TextStyle(color:Colors.white70),filled:true,fillColor:Colors.black54,border:OutlineInputBorder(borderRadius:BorderRadius.circular(24),borderSide:const BorderSide(color:Color(0xFFFFC24B))),enabledBorder:OutlineInputBorder(borderRadius:BorderRadius.circular(24),borderSide:const BorderSide(color:Color(0xFFFFC24B))),contentPadding:const EdgeInsets.symmetric(horizontal:14,vertical:8)),onSubmitted:(_){if(input.text.trim().isEmpty)return;final pesan=input.text.trim();setState(()=>chat.add('Kamu: $pesan'));supa('POST','chat_room',{'room':widget.host.name,'pengirim':userIdKu,'nama':'[Lv.$levelKu] ${namaProfil.value}','pesan':pesan});input.clear();})),
+Expanded(child:TextField(controller:input,style:const TextStyle(color:Colors.white),decoration:InputDecoration(hintText:'Ketik...',hintStyle:const TextStyle(color:Colors.white70),filled:true,fillColor:Colors.black54,border:OutlineInputBorder(borderRadius:BorderRadius.circular(24),borderSide:const BorderSide(color:Color(0xFFFFC24B))),enabledBorder:OutlineInputBorder(borderRadius:BorderRadius.circular(24),borderSide:const BorderSide(color:Color(0xFFFFC24B))),contentPadding:const EdgeInsets.symmetric(horizontal:14,vertical:8)),onSubmitted:(_){if(input.text.trim().isEmpty)return;final pesan=input.text.trim();setState(()=>chat.add('Kamu: $pesan'));supa('POST','chat_room',{'room':widget.host.name,'pengirim':userIdKu,'nama':'[Lv.$levelKu]${peranAdminKu?' [SUPER ADMIN]':peranHostKu?' [HOST]':''} ${namaProfil.value}','pesan':pesan});input.clear();})),
 const SizedBox(width:6),
 lingkaran(Icons.grid_view_rounded,menuKotak,gambar:'assets/images/ikon_menu.png'),
 const SizedBox(width:6),
