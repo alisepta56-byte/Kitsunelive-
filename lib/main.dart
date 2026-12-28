@@ -962,7 +962,172 @@ Widget cariPage(){String kata='';return StatefulBuilder(builder:(context,set)=>S
 Widget jelajahPage()=>Scaffold(backgroundColor:const Color(0xFFFFF7FA),appBar:AppBar(backgroundColor:const Color(0xFFFFF7FA),elevation:0,title:const Text('🧭 Jelajah',style:TextStyle(color:Color(0xFF1A1A2E),fontWeight:FontWeight.w900)),actions:[IconButton(icon:const Icon(Icons.search,color:Color(0xFF1A1A2E)),onPressed:()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>cariPage())))]),body:hosts.isEmpty?const Center(child:Text('Belum ada host live.\nJadilah yang pertama, tekan GO LIVE 🦊',textAlign:TextAlign.center)):ListView(padding:const EdgeInsets.all(12),children:[const Text('🔥 Lagi live sekarang',style:TextStyle(fontSize:18,fontWeight:FontWeight.w900)),const SizedBox(height:12),...([...hosts]..sort((a,b)=>b.viewers.compareTo(a.viewers))).map((h)=>Card(color:Colors.white,shape:RoundedRectangleBorder(borderRadius:BorderRadius.circular(16)),child:ListTile(onTap:()=>bukaRoom(h,false),leading:CircleAvatar(backgroundColor:const Color(0xFFFF5C8A),child:Text(h.name[0].toUpperCase(),style:const TextStyle(color:Colors.white,fontWeight:FontWeight.bold))),title:Text(h.name,style:const TextStyle(fontWeight:FontWeight.w900)),subtitle:Text(h.title),trailing:Text('● LIVE\n👁 ${h.viewers}',textAlign:TextAlign.right,style:const TextStyle(color:Color(0xFFFF2E7E),fontWeight:FontWeight.bold,fontSize:12)))))]));
 String _jamPesan(dynamic t){final d=DateTime.tryParse('$t')?.toLocal();if(d==null)return '';String p(int n)=>n.toString().padLeft(2,'0');final kini=DateTime.now();if(d.day==kini.day&&d.month==kini.month&&d.year==kini.year)return '${p(d.hour)}:${p(d.minute)}';return '${p(d.day)}/${p(d.month)}';}
 Widget _badgePesan(int n)=>n<=0?const SizedBox.shrink():Container(padding:const EdgeInsets.symmetric(horizontal:7,vertical:2),decoration:BoxDecoration(color:const Color(0xFFFF2E7E),borderRadius:BorderRadius.circular(20)),child:Text('$n',style:const TextStyle(color:Colors.white,fontSize:12,fontWeight:FontWeight.w900)));
-Widget halamanSistemPesan(List rows)=>Scaffold(backgroundColor:const Color(0xFFFFF7FA),appBar:AppBar(backgroundColor:const Color(0xFFFFF7FA),elevation:0,iconTheme:const IconThemeData(color:Color(0xFF1A1A2E)),title:const Text('Notifikasi Sistem',style:TextStyle(color:Color(0xFF1A1A2E),fontWeight:FontWeight.w900))),body:rows.isEmpty?const Center(child:Text('Belum ada notifikasi sistem.')):ListView(padding:const EdgeInsets.all(12),children:[for(final e in rows)Card(color:Colors.white,shape:RoundedRectangleBorder(borderRadius:BorderRadius.circular(16)),child:ListTile(leading:const CircleAvatar(backgroundColor:Color(0xFF7B1FA2),child:Icon(Icons.notifications,color:Colors.white)),title:Text('${e['judul']??'Pemberitahuan'}',style:const TextStyle(fontWeight:FontWeight.w900)),subtitle:Text('${e['isi']??''}'),trailing:Text(_jamPesan(e['created_at']),style:const TextStyle(color:Colors.black45,fontSize:12))))]));
+Future<bool> _konfirmasiHapus(BuildContext c,String teks)async{
+  final r=await showDialog<bool>(context:c,builder:(_)=>AlertDialog(
+    title:const Text('Hapus pesan?',style:TextStyle(fontWeight:FontWeight.w900)),
+    content:Text(teks),
+    actions:[
+      TextButton(onPressed:()=>Navigator.pop(c,false),child:const Text('Batal')),
+      ElevatedButton(style:ElevatedButton.styleFrom(backgroundColor:const Color(0xFFFF2E7E)),onPressed:()=>Navigator.pop(c,true),child:const Text('Hapus',style:TextStyle(color:Colors.white))),
+    ]));
+  return r==true;
+}
+Future<void> _tulisStatusNotif(List<int> ids,bool dibaca,bool dihapus)async{
+  if(ids.isEmpty)return;
+  await supa('DELETE','notif_status?user_id=eq.$userIdKu&notif_id=in.(${ids.join(',')})');
+  await supa('POST','notif_status',[for(final id in ids){'user_id':userIdKu,'notif_id':id,'dibaca':dibaca,'dihapus':dihapus}]);
+}
+Future<void> _sembunyiChat(List<int> lawan)async{
+  if(lawan.isEmpty)return;
+  await supa('DELETE','chat_sembunyi?user_id=eq.$userIdKu&lawan_id=in.(${lawan.join(',')})');
+  await supa('POST','chat_sembunyi',[for(final id in lawan){'user_id':userIdKu,'lawan_id':id,'sembunyi_sampai':DateTime.now().toUtc().toIso8601String()}]);
+}
+List<PopupMenuEntry<String>> _isiMenuPesan()=>[
+  const PopupMenuItem(value:'baca',child:Row(children:[Icon(Icons.done_all,color:Color(0xFFFF2E7E)),SizedBox(width:10),Text('Baca semuanya')])),
+  const PopupMenuItem(value:'pilih',child:Row(children:[Icon(Icons.check_box_outlined,color:Color(0xFFFF2E7E)),SizedBox(width:10),Text('Pilih pesan')])),
+  const PopupMenuItem(value:'hapus',child:Row(children:[Icon(Icons.delete_outline,color:Colors.red),SizedBox(width:10),Text('Hapus semua pesan',style:TextStyle(color:Colors.red))])),
+];
+Widget _tombolMenuPesan()=>Builder(builder:(ctx)=>PopupMenuButton<String>(
+  icon:const Icon(Icons.menu,color:Color(0xFF1A1A2E)),
+  shape:RoundedRectangleBorder(borderRadius:BorderRadius.circular(16)),
+  itemBuilder:(_)=>_isiMenuPesan(),
+  onSelected:(v)async{
+    if(v=='pilih'){Navigator.push(ctx,MaterialPageRoute(builder:(_)=>halamanPilihPesan()));return;}
+    if(v=='hapus'){
+      final ok=await _konfirmasiHapus(ctx,'Semua notifikasi sistem dan semua chat akan dihapus dari akun kamu. Akun lain tidak terpengaruh.');
+      if(!ok)return;
+    }
+    final hasil=await Future.wait([
+      supa('GET','notif_sistem?or=(user_id.is.null,user_id.eq.$userIdKu)&select=id&limit=200'),
+      supa('GET','pesan_pribadi?or=(dari_id.eq.$userIdKu,ke_id.eq.$userIdKu)&select=dari_id,ke_id&limit=500'),
+    ]);
+    final idsNotif=<int>[if(hasil[0] is List)for(final e in hasil[0] as List)if(e['id'] is num)(e['id'] as num).toInt()];
+    final lawan=<int>{};
+    if(hasil[1] is List)for(final e in hasil[1] as List){final d=(e['dari_id'] as num?)?.toInt()??0;final k=(e['ke_id'] as num?)?.toInt()??0;lawan.add(d==userIdKu?k:d);}
+    if(v=='baca'){
+      await supa('PATCH','pesan_pribadi?ke_id=eq.$userIdKu&dibaca=eq.false',{'dibaca':true});
+      await _tulisStatusNotif(idsNotif,true,false);
+      if(ctx.mounted)ScaffoldMessenger.of(ctx).showSnackBar(const SnackBar(content:Text('Semua pesan sudah dibaca.')));
+    }else{
+      await _tulisStatusNotif(idsNotif,true,true);
+      await _sembunyiChat(lawan.toList());
+      if(ctx.mounted)ScaffoldMessenger.of(ctx).showSnackBar(const SnackBar(content:Text('Semua pesan dihapus dari akun kamu.')));
+    }
+  },
+));
+Widget halamanPilihPesan(){
+  List items=[];bool muatAwal=false;final terpilih=<String>{};
+  return StatefulBuilder(builder:(context,setS){
+    Future<void> muat()async{
+      final hasil=await Future.wait([
+        supa('GET','notif_sistem?or=(user_id.is.null,user_id.eq.$userIdKu)&order=created_at.desc&limit=100'),
+        supa('GET','notif_status?user_id=eq.$userIdKu&dihapus=eq.true&select=notif_id'),
+        supa('GET','pesan_pribadi?or=(dari_id.eq.$userIdKu,ke_id.eq.$userIdKu)&order=created_at.desc&limit=300'),
+      ]);
+      final hapusNotif=<int>{if(hasil[1] is List)for(final e in hasil[1] as List)if(e['notif_id'] is num)(e['notif_id'] as num).toInt()};
+      final daftar=[];
+      if(hasil[0] is List)for(final e in hasil[0] as List){
+        final id=(e['id'] as num?)?.toInt()??0;
+        if(hapusNotif.contains(id))continue;
+        daftar.add({'kunci':'n$id','jenis':'notif','id':id,'judul':'${e['judul']??'Notifikasi Sistem'}','isi':'${e['isi']??''}','created_at':e['created_at']});
+      }
+      final sudah=<int>{};
+      if(hasil[2] is List)for(final e in hasil[2] as List){
+        final d=(e['dari_id'] as num?)?.toInt()??0;final k=(e['ke_id'] as num?)?.toInt()??0;
+        final lawan=d==userIdKu?k:d;
+        if(sudah.contains(lawan))continue;
+        sudah.add(lawan);
+        daftar.add({'kunci':'c$lawan','jenis':'chat','id':lawan,'judul':'Chat ID $lawan','isi':'${e['isi']??''}','created_at':e['created_at']});
+      }
+      if(context.mounted)setS(()=>items=daftar);
+    }
+    if(!muatAwal){muatAwal=true;muat();}
+    return Scaffold(backgroundColor:const Color(0xFFFFF7FA),
+      appBar:AppBar(backgroundColor:const Color(0xFFFFF7FA),elevation:0,iconTheme:const IconThemeData(color:Color(0xFF1A1A2E)),title:const Text('Pilih Pesan',style:TextStyle(color:Color(0xFF1A1A2E),fontWeight:FontWeight.w900))),
+      body:items.isEmpty?const Center(child:Text('Tidak ada pesan.')):ListView(padding:const EdgeInsets.all(12),children:[
+        for(final e in items)Card(color:Colors.white,shape:RoundedRectangleBorder(borderRadius:BorderRadius.circular(16)),child:ListTile(
+          onTap:()=>setS(()=>terpilih.contains(e['kunci'])?terpilih.remove(e['kunci']):terpilih.add(e['kunci'])),
+          leading:Row(mainAxisSize:MainAxisSize.min,children:[
+            Checkbox(value:terpilih.contains(e['kunci']),activeColor:const Color(0xFFFF2E7E),onChanged:(_)=>setS(()=>terpilih.contains(e['kunci'])?terpilih.remove(e['kunci']):terpilih.add(e['kunci']))),
+            CircleAvatar(backgroundColor:e['jenis']=='notif'?const Color(0xFF7B1FA2):const Color(0xFF29B6F6),child:Icon(e['jenis']=='notif'?Icons.notifications:Icons.person,color:Colors.white)),
+          ]),
+          title:Text('${e['judul']}',style:const TextStyle(fontWeight:FontWeight.w900)),
+          subtitle:Text('${e['isi']}',maxLines:1,overflow:TextOverflow.ellipsis),
+          trailing:Text(_jamPesan(e['created_at']),style:const TextStyle(color:Colors.black45,fontSize:12)),
+        )),
+      ]),
+      bottomNavigationBar:Container(color:Colors.white,padding:const EdgeInsets.fromLTRB(16,10,16,16),child:Row(children:[
+        Expanded(child:OutlinedButton(onPressed:()=>Navigator.pop(context),child:const Text('Batal'))),
+        const SizedBox(width:12),
+        Expanded(child:ElevatedButton(
+          style:ElevatedButton.styleFrom(backgroundColor:const Color(0xFFFF2E7E)),
+          onPressed:terpilih.isEmpty?null:()async{
+            final idsNotif=<int>[];final lawan=<int>[];
+            for(final e in items)if(terpilih.contains(e['kunci'])){
+              if(e['jenis']=='notif')idsNotif.add(e['id'] as int);else lawan.add(e['id'] as int);
+            }
+            await _tulisStatusNotif(idsNotif,true,true);
+            await _sembunyiChat(lawan);
+            if(context.mounted)Navigator.pop(context);
+          },
+          child:Text('Hapus (${terpilih.length})',style:const TextStyle(color:Colors.white,fontWeight:FontWeight.w900)))),
+      ])),
+    );
+  });
+}
+Widget halamanSistemPesan(List rows){
+  final daftar=List.from(rows);bool modePilih=false;final terpilih=<int>{};
+  return StatefulBuilder(builder:(context,setS){
+    List<int> semuaId()=>daftar.map((e)=>(e['id'] as num?)?.toInt()).whereType<int>().toList();
+    return Scaffold(backgroundColor:const Color(0xFFFFF7FA),
+      appBar:AppBar(backgroundColor:const Color(0xFFFFF7FA),elevation:0,iconTheme:const IconThemeData(color:Color(0xFF1A1A2E)),
+        title:Text(modePilih?'Pilih Pesan':'Notifikasi Sistem',style:const TextStyle(color:Color(0xFF1A1A2E),fontWeight:FontWeight.w900)),
+        actions:[PopupMenuButton<String>(
+          icon:const Icon(Icons.menu,color:Color(0xFF1A1A2E)),
+          shape:RoundedRectangleBorder(borderRadius:BorderRadius.circular(16)),
+          itemBuilder:(_)=>_isiMenuPesan(),
+          onSelected:(v)async{
+            if(v=='pilih'){setS(()=>modePilih=true);return;}
+            if(v=='baca'){
+              await _tulisStatusNotif(semuaId(),true,false);
+              setS((){for(final e in daftar)e['_dibaca']=true;});
+              return;
+            }
+            final ok=await _konfirmasiHapus(context,'Semua notifikasi sistem akan dihapus dari akun kamu.');
+            if(!ok)return;
+            await _tulisStatusNotif(semuaId(),true,true);
+            setS((){daftar.clear();modePilih=false;terpilih.clear();});
+          },
+        )]),
+      body:daftar.isEmpty?const Center(child:Text('Belum ada notifikasi sistem.')):ListView(padding:const EdgeInsets.all(12),children:[
+        for(final e in daftar)Card(color:Colors.white,shape:RoundedRectangleBorder(borderRadius:BorderRadius.circular(16)),child:ListTile(
+          onTap:modePilih?()=>setS((){final id=(e['id'] as num?)?.toInt()??0;terpilih.contains(id)?terpilih.remove(id):terpilih.add(id);}):null,
+          leading:Row(mainAxisSize:MainAxisSize.min,children:[
+            if(modePilih)Checkbox(value:terpilih.contains((e['id'] as num?)?.toInt()??0),activeColor:const Color(0xFFFF2E7E),onChanged:(_)=>setS((){final id=(e['id'] as num?)?.toInt()??0;terpilih.contains(id)?terpilih.remove(id):terpilih.add(id);})),
+            const CircleAvatar(backgroundColor:Color(0xFF7B1FA2),child:Icon(Icons.notifications,color:Colors.white)),
+          ]),
+          title:Text('${e['judul']??'Pemberitahuan'}',style:const TextStyle(fontWeight:FontWeight.w900)),
+          subtitle:Text('${e['isi']??''}'),
+          trailing:Column(mainAxisAlignment:MainAxisAlignment.center,children:[
+            Text(_jamPesan(e['created_at']),style:const TextStyle(color:Colors.black45,fontSize:12)),
+            if(e['_dibaca']!=true)Container(margin:const EdgeInsets.only(top:4),width:9,height:9,decoration:const BoxDecoration(color:Color(0xFFFF2E7E),shape:BoxShape.circle)),
+          ]),
+        )),
+      ]),
+      bottomNavigationBar:modePilih?Container(color:Colors.white,padding:const EdgeInsets.fromLTRB(16,10,16,16),child:Row(children:[
+        Expanded(child:OutlinedButton(onPressed:()=>setS((){modePilih=false;terpilih.clear();}),child:const Text('Batal'))),
+        const SizedBox(width:12),
+        Expanded(child:ElevatedButton(
+          style:ElevatedButton.styleFrom(backgroundColor:const Color(0xFFFF2E7E)),
+          onPressed:terpilih.isEmpty?null:()async{
+            await _tulisStatusNotif(terpilih.toList(),true,true);
+            setS((){daftar.removeWhere((e)=>terpilih.contains((e['id'] as num?)?.toInt()??0));modePilih=false;terpilih.clear();});
+          },
+          child:Text('Hapus (${terpilih.length})',style:const TextStyle(color:Colors.white,fontWeight:FontWeight.w900)))),
+      ])):null,
+    );
+  });
+}
 Widget halamanChatPribadi(int lawanId,String lawanNama){
  final input=TextEditingController();List rows=[];bool muatAwal=false;Timer? tmr;
  return StatefulBuilder(builder:(context,setS){
@@ -973,15 +1138,27 @@ Widget halamanChatPribadi(int lawanId,String lawanNama){
   Container(color:Colors.white,padding:const EdgeInsets.fromLTRB(12,8,12,12),child:Row(children:[Expanded(child:TextField(controller:input,decoration:InputDecoration(hintText:'Tulis pesan...',filled:true,fillColor:const Color(0xFFFFF0F5),border:OutlineInputBorder(borderRadius:BorderRadius.circular(30),borderSide:BorderSide.none),contentPadding:const EdgeInsets.symmetric(horizontal:16,vertical:10)))),const SizedBox(width:8),CircleAvatar(backgroundColor:const Color(0xFFFF2E7E),child:IconButton(icon:const Icon(Icons.send,color:Colors.white,size:20),onPressed:()async{final isi=input.text.trim();if(isi.isEmpty)return;input.clear();await supa('POST','pesan_pribadi',{'dari_id':userIdKu,'ke_id':lawanId,'isi':isi});muat();}))]))]));
  });
 }
-Widget pesanPage()=>Scaffold(backgroundColor:const Color(0xFFFFF7FA),appBar:AppBar(backgroundColor:const Color(0xFFFFF7FA),elevation:0,title:const Text('Pesan',style:TextStyle(color:Color(0xFF1A1A2E),fontWeight:FontWeight.w900)),actions:[Builder(builder:(ctx)=>IconButton(icon:const Icon(Icons.edit_square,color:Color(0xFF1A1A2E)),onPressed:(){final idC=TextEditingController();showDialog(context:ctx,builder:(c)=>AlertDialog(title:const Text('Chat akun lain'),content:TextField(controller:idC,keyboardType:TextInputType.number,decoration:const InputDecoration(labelText:'ID akun tujuan')),actions:[TextButton(onPressed:()=>Navigator.pop(c),child:const Text('Batal')),ElevatedButton(onPressed:()async{final id=int.tryParse(idC.text.trim())??0;if(id<=0||id==userIdKu)return;final r=await supa('GET','saldo?id=eq.$id&select=id,nama&limit=1');if(!c.mounted)return;Navigator.pop(c);final nama=(r is List&&r.isNotEmpty)?'${r.first['nama']??'ID $id'}':'ID $id';Navigator.push(ctx,MaterialPageRoute(builder:(_)=>halamanChatPribadi(id,nama)));},child:const Text('Chat'))]));}))]),
-body:FutureBuilder(future:Future.wait([supa('POST','rpc/ambil_pesan_sistem',{}),supa('GET','notif_sistem?or=(user_id.is.null,user_id.eq.$userIdKu)&order=created_at.desc&limit=100'),supa('GET','pesan_pribadi?or=(dari_id.eq.$userIdKu,ke_id.eq.$userIdKu)&order=created_at.desc&limit=300'),supa('GET','follow_user?pengikut=eq.$userIdKu&select=diikuti')]),builder:(c,snap){
+Widget pesanPage()=>Scaffold(backgroundColor:const Color(0xFFFFF7FA),appBar:AppBar(backgroundColor:const Color(0xFFFFF7FA),elevation:0,title:const Text('Pesan',style:TextStyle(color:Color(0xFF1A1A2E),fontWeight:FontWeight.w900)),actions:[Builder(builder:(ctx)=>IconButton(icon:const Icon(Icons.edit_square,color:Color(0xFF1A1A2E)),onPressed:(){final idC=TextEditingController();showDialog(context:ctx,builder:(c)=>AlertDialog(title:const Text('Chat akun lain'),content:TextField(controller:idC,keyboardType:TextInputType.number,decoration:const InputDecoration(labelText:'ID akun tujuan')),actions:[TextButton(onPressed:()=>Navigator.pop(c),child:const Text('Batal')),ElevatedButton(onPressed:()async{final id=int.tryParse(idC.text.trim())??0;if(id<=0||id==userIdKu)return;final r=await supa('GET','saldo?id=eq.$id&select=id,nama&limit=1');if(!c.mounted)return;Navigator.pop(c);final nama=(r is List&&r.isNotEmpty)?'${r.first['nama']??'ID $id'}':'ID $id';Navigator.push(ctx,MaterialPageRoute(builder:(_)=>halamanChatPribadi(id,nama)));},child:const Text('Chat'))]));})),_tombolMenuPesan()],
+body:FutureBuilder(future:Future.wait([supa('POST','rpc/ambil_pesan_sistem',{}),supa('GET','notif_sistem?or=(user_id.is.null,user_id.eq.$userIdKu)&order=created_at.desc&limit=100'),supa('GET','pesan_pribadi?or=(dari_id.eq.$userIdKu,ke_id.eq.$userIdKu)&order=created_at.desc&limit=300'),supa('GET','follow_user?pengikut=eq.$userIdKu&select=diikuti'),supa('GET','notif_status?user_id=eq.$userIdKu'),supa('GET','chat_sembunyi?user_id=eq.$userIdKu')]),builder:(c,snap){
  if(!snap.hasData)return const Center(child:CircularProgressIndicator(color:Color(0xFFFF2E7E)));
  final semua=snap.data as List;
- final sistem=[...(semua[1] is List?semua[1] as List:[]),...(semua[0] is List?semua[0] as List:[])];
+ final statusNotif=<int,Map>{if(semua[4] is List)for(final e in semua[4] as List)if(e['notif_id'] is num)(e['notif_id'] as num).toInt():e};
+final sistem=[];final kunciSistem=<String>{};
+for(final e in [...(semua[1] is List?semua[1] as List:[]),...(semua[0] is List?semua[0] as List:[])]){
+  final kunci='${e['judul']}|${e['isi']}|${e['created_at']}';
+  if(kunciSistem.contains(kunci))continue;
+  kunciSistem.add(kunci);
+  final idN=(e['id'] as num?)?.toInt();
+  final st=idN==null?null:statusNotif[idN];
+  if(st!=null&&st['dihapus']==true)continue;
+  e['_dibaca']=st!=null&&st['dibaca']==true;
+  sistem.add(e);
+}
+final sembunyiMap=<int,DateTime>{if(semua[5] is List)for(final e in semua[5] as List)if(e['lawan_id'] is num&&(DateTime.tryParse('${e['sembunyi_sampai']}')!=null))(e['lawan_id'] as num).toInt():DateTime.parse('${e['sembunyi_sampai']}')};
  final dm=semua[2] is List?semua[2] as List:[];
  final diikuti=<int>{for(final e in (semua[3] is List?semua[3] as List:[]))if(e['diikuti'] is num)(e['diikuti'] as num).toInt()};
  final percakapan=<int,Map>{};final belum=<int,int>{};
- for(final e in dm){final dari=(e['dari_id'] as num?)?.toInt()??0;final ke=(e['ke_id'] as num?)?.toInt()??0;final lawan=dari==userIdKu?ke:dari;percakapan.putIfAbsent(lawan,()=>e);if(ke==userIdKu&&e['dibaca']!=true)belum[lawan]=(belum[lawan]??0)+1;}
+ for(final e in dm){final dari=(e['dari_id'] as num?)?.toInt()??0;final ke=(e['ke_id'] as num?)?.toInt()??0;final lawan=dari==userIdKu?ke:dari;final _sb=sembunyiMap[lawan];if(_sb!=null){final _ct=DateTime.tryParse('${e['created_at']}');if(_ct!=null&&!_ct.isAfter(_sb))continue;}percakapan.putIfAbsent(lawan,()=>e);if(ke==userIdKu&&e['dibaca']!=true)belum[lawan]=(belum[lawan]??0)+1;}
  final asing=percakapan.keys.where((id)=>!diikuti.contains(id)).toList();
  final teman=percakapan.keys.where((id)=>diikuti.contains(id)).toList();
  final belumAsing=asing.fold(0,(a,id)=>a+(belum[id]??0));
@@ -990,7 +1167,7 @@ body:FutureBuilder(future:Future.wait([supa('POST','rpc/ambil_pesan_sistem',{}),
   String namaDari(int id)=>'${namaMap[id]?['nama']??'ID $id'}';
   Widget barisChat(int id){final e=percakapan[id]!;final foto='${namaMap[id]?['foto']??namaMap[id]?['foto_profil']??''}';return Card(color:Colors.white,shape:RoundedRectangleBorder(borderRadius:BorderRadius.circular(16)),child:ListTile(onTap:()=>Navigator.push(c,MaterialPageRoute(builder:(_)=>halamanChatPribadi(id,namaDari(id)))),leading:CircleAvatar(backgroundColor:const Color(0xFFFF5C8A),backgroundImage:foto.startsWith('http')?NetworkImage(foto):null,child:foto.startsWith('http')?null:const Icon(Icons.person,color:Colors.white)),title:Text(namaDari(id),style:const TextStyle(color:Color(0xFF1A1A2E),fontWeight:FontWeight.w900)),subtitle:Text('${(e['dari_id'] as num?)?.toInt()==userIdKu?'Kamu: ':''}${e['isi']}',style:const TextStyle(color:Colors.black54),maxLines:1,overflow:TextOverflow.ellipsis),trailing:Column(mainAxisAlignment:MainAxisAlignment.center,children:[Text(_jamPesan(e['created_at']),style:const TextStyle(color:Colors.black45,fontSize:12)),_badgePesan(belum[id]??0)])));}
   return ListView(padding:const EdgeInsets.all(12),children:[
-   Card(color:Colors.white,shape:RoundedRectangleBorder(borderRadius:BorderRadius.circular(16)),child:ListTile(onTap:()=>Navigator.push(c,MaterialPageRoute(builder:(_)=>halamanSistemPesan(sistem))),leading:const CircleAvatar(backgroundColor:Color(0xFF7B1FA2),child:Icon(Icons.notifications,color:Colors.white)),title:const Text('Notifikasi Sistem',style:TextStyle(color:Color(0xFF1A1A2E),fontWeight:FontWeight.w900)),subtitle:Text(sistem.isEmpty?'Topup dan pemberitahuan admin masuk ke sini':'${sistem.first['judul']??''}: ${sistem.first['isi']??''}',style:const TextStyle(color:Colors.black54),maxLines:1,overflow:TextOverflow.ellipsis),trailing:Column(mainAxisAlignment:MainAxisAlignment.center,children:[Text(sistem.isEmpty?'':_jamPesan(sistem.first['created_at']),style:const TextStyle(color:Colors.black45,fontSize:12)),_badgePesan(sistem.length)]))),
+   Card(color:Colors.white,shape:RoundedRectangleBorder(borderRadius:BorderRadius.circular(16)),child:ListTile(onTap:()=>Navigator.push(c,MaterialPageRoute(builder:(_)=>halamanSistemPesan(sistem))),leading:const CircleAvatar(backgroundColor:Color(0xFF7B1FA2),child:Icon(Icons.notifications,color:Colors.white)),title:const Text('Notifikasi Sistem',style:TextStyle(color:Color(0xFF1A1A2E),fontWeight:FontWeight.w900)),subtitle:Text(sistem.isEmpty?'Topup dan pemberitahuan admin masuk ke sini':'${sistem.first['judul']??''}: ${sistem.first['isi']??''}',style:const TextStyle(color:Colors.black54),maxLines:1,overflow:TextOverflow.ellipsis),trailing:Column(mainAxisAlignment:MainAxisAlignment.center,children:[Text(sistem.isEmpty?'':_jamPesan(sistem.first['created_at']),style:const TextStyle(color:Colors.black45,fontSize:12)),_badgePesan(sistem.where((e)=>e['_dibaca']!=true).length)]))),
    Card(color:Colors.white,shape:RoundedRectangleBorder(borderRadius:BorderRadius.circular(16)),child:ListTile(onTap:()=>Navigator.push(c,MaterialPageRoute(builder:(_)=>Scaffold(backgroundColor:const Color(0xFFFFF7FA),appBar:AppBar(backgroundColor:const Color(0xFFFFF7FA),elevation:0,iconTheme:const IconThemeData(color:Color(0xFF1A1A2E)),title:const Text('Pesan dari Orang Asing',style:TextStyle(color:Color(0xFF1A1A2E),fontWeight:FontWeight.w900))),body:asing.isEmpty?const Center(child:Text('Belum ada pesan dari orang asing.')):ListView(padding:const EdgeInsets.all(12),children:[for(final id in asing)barisChat(id)])))),leading:const CircleAvatar(backgroundColor:Color(0xFF29B6F6),child:Icon(Icons.person_search,color:Colors.white)),title:const Text('Pesan dari Orang Asing',style:TextStyle(color:Color(0xFF1A1A2E),fontWeight:FontWeight.w900)),subtitle:Text(asing.isEmpty?'Pesan dari akun yang belum kamu follow':'${namaDari(asing.first)}: ${percakapan[asing.first]!['isi']}',style:const TextStyle(color:Colors.black54),maxLines:1,overflow:TextOverflow.ellipsis),trailing:Column(mainAxisAlignment:MainAxisAlignment.center,children:[Text(asing.isEmpty?'':_jamPesan(percakapan[asing.first]!['created_at']),style:const TextStyle(color:Colors.black45,fontSize:12)),_badgePesan(belumAsing)]))),
    const Padding(padding:EdgeInsets.fromLTRB(4,14,4,8),child:Text('Chat Teman',style:TextStyle(fontWeight:FontWeight.w900,color:Color(0xFF1A1A2E)))),
    if(teman.isEmpty)const Padding(padding:EdgeInsets.all(4),child:Text('Belum ada chat dari akun yang kamu follow. Tekan ikon pensil di kanan atas buat chat akun mana pun pakai ID-nya.',style:TextStyle(color:Colors.black54))),
