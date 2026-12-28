@@ -1915,7 +1915,7 @@ final input=TextEditingController();
 bool joined=false;bool micOn=true;double bHalus=beautyHalus;double bCerah=beautyCerah;double bMerah=beautyMerah;lk.Room? lkRoom;lk.VideoTrack? lkTrack;lk.EventsListener<lk.RoomEvent>? lkListener;
 String status='Menyambungkan ke server live...';String? masukBanner;int tabChat=0;
 List<String> get chatTampil=>chat.where((e)=>tabChat==0||(tabChat==1?!e.contains(': '):e.contains(': '))).toList();Timer? timerMasuk;Timer? timerPeti;Timer? timerHadir;int jmlPenonton=0;List<String> penontonIds=[];int jumlahCekin=0;bool sudahCekin=false;final kunciLayar=GlobalKey();Timer? timerWajah;DateTime? wajahHilangSejak;bool peringatan5=false;bool roomDimatikan=false;int menitSesi=0;bool sedangCekWajah=false;FaceDetector? detektorWajah;
-@override void initState(){super.initState();if(!widget.host.isTestRoom){initLiveKit();}else status='ROOM TES GIFT';mulaiHadir();if(widget.isHost&&!widget.host.isTestRoom){menitSesi=1;supa('POST','rpc/catat_menit_live',{});timerPeti=Timer.periodic(const Duration(minutes:1),(_){if(mounted){menitSesi++;supa('POST','rpc/catat_menit_live',{});}});timerWajah=Timer.periodic(const Duration(seconds:15),(_)=>cekWajah());}muatCekin();mulaiPantauanPK();_sambungRealtimeGift();muatChat();Timer.periodic(const Duration(seconds:5),(_){if(mounted)muatChat();});}
+@override void initState(){super.initState();if(!widget.host.isTestRoom){initLiveKit();}else status='ROOM TES GIFT';mulaiHadir();if(widget.isHost&&!widget.host.isTestRoom){menitSesi=1;supa('POST','rpc/catat_menit_live',{});timerPeti=Timer.periodic(const Duration(minutes:1),(_){if(mounted){menitSesi++;supa('POST','rpc/catat_menit_live',{});}});timerWajah=Timer.periodic(const Duration(seconds:15),(_)=>cekWajah());}muatCekin();mulaiPantauanPK();mulaiBonusPermenit();_sambungRealtimeGift();muatChat();Timer.periodic(const Duration(seconds:5),(_){if(mounted)muatChat();});}
 
 
 int? pkMatchId;int? pkLawanId;String pkMode='';int pkSkorSaya=0;int pkSkorLawan=0;
@@ -2090,6 +2090,16 @@ void menuPK(){
     ])));
 }
 
+
+Timer? timerBonusMenit;
+void mulaiBonusPermenit(){
+  if(!widget.isHost)return;
+  timerBonusMenit?.cancel();
+  timerBonusMenit=Timer.periodic(const Duration(seconds:60),(_)async{
+    await supa('POST','rpc/klaim_bonus_permenit',{'p_host':userIdKu});
+  });
+}
+
 Future<void> initLiveKit()async{
   try{
     if(widget.isHost){final izin=await [Permission.camera,Permission.microphone].request();
@@ -2110,7 +2120,7 @@ Future<void> initLiveKit()async{
     final room=lk.Room(roomOptions:const lk.RoomOptions(adaptiveStream:true,dynacast:false,defaultVideoPublishOptions:lk.VideoPublishOptions(simulcast:false)));lkRoom=room;
     lkListener=room.createListener()
       ..on<lk.TrackSubscribedEvent>((e){if(e.track is lk.VideoTrack&&mounted)setState((){lkTrack=e.track as lk.VideoTrack;joined=true;status='Host tersambung';});})
-      ..on<lk.ParticipantConnectedEvent>((e){if(mounted)setState((){masukBanner=widget.isHost?'Penonton masuk':'Host masuk';timerMasuk?.cancel();timerMasuk=Timer(const Duration(seconds:4),(){if(mounted)setState(()=>masukBanner=null);});});})
+      ..on<lk.ParticipantConnectedEvent>((e){if(mounted)setState((){masukBanner=widget.isHost?'Penonton masuk':'Host masuk';timerMasuk?.cancel();timerBonusMenit?.cancel();timerMasuk=Timer(const Duration(seconds:4),(){if(mounted)setState(()=>masukBanner=null);});});})
       ..on<lk.ParticipantDisconnectedEvent>((e){if(!widget.isHost&&mounted)setState((){lkTrack=null;status='Host keluar, menunggu lagi...';});});
     await room.connect(url,token);
     if(widget.isHost){
