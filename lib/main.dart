@@ -2631,7 +2631,7 @@ Future<void> kirimLucky(int harga,String nama)async{
     _kirimEventGift(namaGift:nama,harga:harga,jenis:'lucky',cashback:cashback,jackpot:jackpot,tier:tingkat??'',winner:pemenang);
     _giftSenderName=namaProfil.value;
     final nilaiMenang=jackpot>0?jackpot:cashback;
-    if(cashback>0||jackpot>0)cring();if(jackpot>0)tampilJackpot(jackpot);else if(cashback>0)tampilJackpot(cashback);
+    if(cashback>0||jackpot>0)cring();if(jackpot>0)tampilJackpot(jackpot);
     luckyWin=nilaiMenang;
     setState((){
       diamond=saldoBaru;
