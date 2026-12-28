@@ -1089,7 +1089,7 @@ Padding(padding:const EdgeInsets.only(right:10),child:InkWell(onTap:()=>Navigato
 body:Stack(children:[Column(children:[
 SizedBox(height:36,child:ListView(scrollDirection:Axis.horizontal,padding:const EdgeInsets.symmetric(horizontal:8),children:['Semua','Musik','Ngobrol','PK','Game','Tari'].map((t)=>Padding(padding:const EdgeInsets.only(right:8),child:Container(padding:const EdgeInsets.symmetric(horizontal:14,vertical:7),decoration:BoxDecoration(borderRadius:BorderRadius.circular(14),color:t=='Semua'?null:Colors.white,gradient:t=='Semua'?const LinearGradient(colors:[Color(0xFFFF5C8A),Color(0xFFFF8A3D)]):null,border:Border.all(color:const Color(0xFFFFD6E4))),child:Text(t,style:TextStyle(color:t=='Semua'?Colors.white:const Color(0xFF555770),fontWeight:FontWeight.bold))))).toList())),
 Padding(padding:const EdgeInsets.only(top:6),child:BannerGeser(onTap:()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>DaftarHostPage())))),
-Expanded(child:RefreshIndicator(onRefresh:muatHosts,child:hosts.isEmpty?ListView(physics:const AlwaysScrollableScrollPhysics(),children:[const SizedBox(height:220),Center(child:Text('Belum ada host live.\nJadilah yang pertama, tekan GO LIVE 🦊',textAlign:TextAlign.center,style:TextStyle(fontSize:16,color:Color(0xFF555770))))]):GridView.builder(physics:const AlwaysScrollableScrollPhysics(),
+Expanded(child:(hosts.isEmpty?RefreshIndicator(onRefresh:muatHosts,child:ListView(physics:const AlwaysScrollableScrollPhysics(),children:[const SizedBox(height:220),Center(child:Text('Belum ada host live.\nJadilah yang pertama, tekan GO LIVE 🦊',textAlign:TextAlign.center,style:TextStyle(fontSize:16,color:Color(0xFF555770))))])):RefreshIndicator(onRefresh:muatHosts,child:GridView.builder(physics:const AlwaysScrollableScrollPhysics(),
 padding:const EdgeInsets.all(12),
 gridDelegate:const SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount:2,childAspectRatio:0.92,crossAxisSpacing:12,mainAxisSpacing:12),
 itemCount:hosts.length,
@@ -1112,7 +1112,7 @@ const SizedBox(height:4),
 Row(children:[Container(padding:const EdgeInsets.symmetric(horizontal:8,vertical:2),decoration:BoxDecoration(color:const Color(0xFFFFC93D),borderRadius:BorderRadius.circular(8)),child:Text('👑 Lv.${lv[h.name]??1}',style:const TextStyle(color:Colors.white,fontSize:11,fontWeight:FontWeight.w900))),const SizedBox(width:6),const Text('🇮🇩',style:TextStyle(fontSize:14))]),
 ]))),
 ]))));
-}))])),const Positioned.fill(child:IgnorePointer(child:SakuraJatuh()))]));
+}))))]),const Positioned.fill(child:IgnorePointer(child:SakuraJatuh()))]));
 Widget placeholder(String teks)=>Scaffold(backgroundColor:const Color(0xFF12071F),appBar:AppBar(backgroundColor:const Color(0xFF12071F),iconTheme:const IconThemeData(color:Colors.white),title:Text(teks,style:const TextStyle(color:Colors.white,fontWeight:FontWeight.w900))),body:Center(child:Text('$teks\nsegera hadir',textAlign:TextAlign.center,style:const TextStyle(color:Colors.white70,fontSize:16))));
 int saldoPoin=0;int jumlahPenggemar=0;int jumlahFavorit=0;
 String formatRupiah(int n){final t=n.toString();final b=StringBuffer();for(int i=0;i<t.length;i++){if(i>0&&(t.length-i)%3==0)b.write('.');b.write(t[i]);}return b.toString();}
