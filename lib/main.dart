@@ -2377,7 +2377,7 @@ Text('Kirim Lucky Gift, diamond balik lagi + peluang Jackpot',style:TextStyle(co
     Row(mainAxisAlignment:MainAxisAlignment.center,children:List.generate(daftarBanner.length,(i)=>Container(width:_i==i?14:6,height:6,margin:const EdgeInsets.symmetric(horizontal:2),decoration:BoxDecoration(color:_i==i?const Color(0xFFFF2E7E):const Color(0xFFFFC2D6),borderRadius:BorderRadius.circular(3))))),
   ]);
 }
-Widget bubbleChat(String e){if(e.startsWith('Selamat datang di ruang'))return Container(margin:const EdgeInsets.symmetric(vertical:4),padding:const EdgeInsets.symmetric(horizontal:6),child:Row(crossAxisAlignment:CrossAxisAlignment.start,children:[const LogoRubah(ukuran:24),const SizedBox(width:6),Expanded(child:Text(e,style:const TextStyle(color:Color(0xFF35E0D4),fontSize:13,height:1.35)))]));final m=RegExp(r'\[Lv\.(\d+)\]').firstMatch(e);final lv=m!=null?int.parse(m.group(1)!):(e.startsWith('Kamu:')?levelKu:0);final teks=e.replaceAll(RegExp(r'\[Lv\.\d+\] ?'),'');if(lv<20)return Container(margin:const EdgeInsets.symmetric(vertical:2),padding:const EdgeInsets.symmetric(horizontal:8,vertical:4),decoration:BoxDecoration(color:const Color(0xCC1E0A3C),borderRadius:BorderRadius.circular(16),border:Border.all(color:const Color(0x66FFC24B))),child:Row(mainAxisSize:MainAxisSize.min,children:[if(lv>0)Container(margin:const EdgeInsets.only(right:6),padding:const EdgeInsets.symmetric(horizontal:6,vertical:1),decoration:BoxDecoration(gradient:const LinearGradient(colors:[Color(0xFF6A1BFF),Color(0xFFFF2E9A)]),borderRadius:BorderRadius.circular(8)),child:Text('Lv.$lv',style:const TextStyle(color:Colors.white,fontSize:10,fontWeight:FontWeight.bold))),Flexible(child:Text(teks,style:const TextStyle(color:Colors.white,fontSize:13)))]));const tops=[0.030,0.125,0.215,0.305,0.395,0.485,0.575,0.665,0.755,0.845];final idx=lv>=250?9:lv>=200?8:lv>=150?7:lv>=125?6:lv>=100?5:lv>=90?4:lv>=75?3:lv>=50?2:lv>=35?1:0;final h=idx==9?42.0:32.0;const w=235.0;const imgH=w*2048/1152;
+Widget bubbleChat(String e){if(e.startsWith('\u0001GIFT|')){try{final d=Map<String,dynamic>.from(jsonDecode(e.substring(6)) as Map);final giftMentah=d['gift']?.toString()??'';final giftBersih=giftMentah.replaceAll(RegExp(r' x\d+$'),'').split(' ').skip(1).join(' ');final qty=RegExp(r'x(\d+)$').firstMatch(giftMentah)?.group(1)??'1';return Container(margin:const EdgeInsets.symmetric(vertical:2),padding:const EdgeInsets.symmetric(horizontal:8,vertical:4),decoration:BoxDecoration(color:const Color(0xCC1E0A3C),borderRadius:BorderRadius.circular(16),border:Border.all(color:const Color(0x66FFC24B))),child:Row(mainAxisSize:MainAxisSize.min,children:[Container(margin:const EdgeInsets.only(right:6),padding:const EdgeInsets.symmetric(horizontal:6,vertical:1),decoration:BoxDecoration(gradient:const LinearGradient(colors:[Color(0xFF6A1BFF),Color(0xFFFF2E9A)]),borderRadius:BorderRadius.circular(8)),child:Text('Lv.${d['lv']??0}',style:const TextStyle(color:Colors.white,fontSize:10,fontWeight:FontWeight.bold))),Flexible(child:Text('${d['nama']} Dikirim ke ${d['host']}',style:const TextStyle(color:Colors.white,fontSize:13))),const SizedBox(width:4),Image.asset(gambarGift(giftBersih),width:26,height:26,errorBuilder:(_,__,___)=>const SizedBox(width:26)),Flexible(child:Text(' $giftBersih x$qty${d['win']??''}',style:const TextStyle(color:Color(0xFFFFD76A),fontSize:13,fontWeight:FontWeight.bold)))]));}catch(_){}}if(e.startsWith('Selamat datang di ruang'))return Container(margin:const EdgeInsets.symmetric(vertical:4),padding:const EdgeInsets.symmetric(horizontal:6),child:Row(crossAxisAlignment:CrossAxisAlignment.start,children:[const LogoRubah(ukuran:24),const SizedBox(width:6),Expanded(child:Text(e,style:const TextStyle(color:Color(0xFF35E0D4),fontSize:13,height:1.35)))]));final m=RegExp(r'\[Lv\.(\d+)\]').firstMatch(e);final lv=m!=null?int.parse(m.group(1)!):(e.startsWith('Kamu:')?levelKu:0);final teks=e.replaceAll(RegExp(r'\[Lv\.\d+\] ?'),'');if(lv<20)return Container(margin:const EdgeInsets.symmetric(vertical:2),padding:const EdgeInsets.symmetric(horizontal:8,vertical:4),decoration:BoxDecoration(color:const Color(0xCC1E0A3C),borderRadius:BorderRadius.circular(16),border:Border.all(color:const Color(0x66FFC24B))),child:Row(mainAxisSize:MainAxisSize.min,children:[if(lv>0)Container(margin:const EdgeInsets.only(right:6),padding:const EdgeInsets.symmetric(horizontal:6,vertical:1),decoration:BoxDecoration(gradient:const LinearGradient(colors:[Color(0xFF6A1BFF),Color(0xFFFF2E9A)]),borderRadius:BorderRadius.circular(8)),child:Text('Lv.$lv',style:const TextStyle(color:Colors.white,fontSize:10,fontWeight:FontWeight.bold))),Flexible(child:Text(teks,style:const TextStyle(color:Colors.white,fontSize:13)))]));const tops=[0.030,0.125,0.215,0.305,0.395,0.485,0.575,0.665,0.755,0.845];final idx=lv>=250?9:lv>=200?8:lv>=150?7:lv>=125?6:lv>=100?5:lv>=90?4:lv>=75?3:lv>=50?2:lv>=35?1:0;final h=idx==9?42.0:32.0;const w=235.0;const imgH=w*2048/1152;
 return Container(margin:const EdgeInsets.symmetric(vertical:3),width:w,height:h,child:ClipRRect(borderRadius:BorderRadius.circular(14),child:Stack(children:[Positioned(left:0,right:0,top:-tops[idx]*imgH,height:imgH,child:Image.asset('assets/bubble.webp',fit:BoxFit.fill)),Positioned(left:30,right:idx==9?62:26,top:0,bottom:0,child:Row(children:[Container(padding:const EdgeInsets.symmetric(horizontal:6,vertical:1),decoration:BoxDecoration(color:Colors.black54,borderRadius:BorderRadius.circular(20)),child:Text('Lv.$lv',style:const TextStyle(color:Colors.white,fontSize:10,fontWeight:FontWeight.w900))),const SizedBox(width:5),Expanded(child:Text(teks,maxLines:2,overflow:TextOverflow.ellipsis,style:const TextStyle(color:Colors.white,fontSize:12,fontWeight:FontWeight.bold,shadows:[Shadow(color:Colors.black,blurRadius:5)])))]))])));}
 class LiveRoom extends StatefulWidget{final Host host;final int diamond;final bool isHost;const LiveRoom({super.key,required this.host,required this.diamond,this.isHost=false});@override State<LiveRoom> createState()=>_LiveRoomState();}
 class _LiveRoomState extends State<LiveRoom>{
@@ -2751,6 +2751,7 @@ void _sambungRealtimeGift(){
           final tingkat=data['tier']?.toString()??'';
           final pemenang=data['winner']?.toString()??'-';
           final nilaiMenang=jackpot>0?jackpot:cashback;
+          setState(()=>chat.add(entriGiftChat(pengirim,(data['level'] as num?)?.toInt()??0,data['host']?.toString()??(widget.host.namaTampil??widget.host.name),namaGift,cashback,jackpot,tingkat)));
           if(pengirim==namaProfil.value)return;final anim=jenis=='lucky'?null:namaGift;
           final banner=jenis=='lucky'
             ?(jackpot>0?'🎉 $tingkat JACKPOT +$jackpot • ID PEMENANG $pemenang'
@@ -2784,6 +2785,7 @@ if(anim!=null)jadwalGift(anim);
     .subscribe();
 }
 
+String entriGiftChat(String pengirim,int lv,String host,String gift,int cashback,int jackpot,String tier){final win=jackpot>0?' \u2022 ${tier.isEmpty?'JACKPOT':tier} WIN +$jackpot':cashback>0?' \u2022 WIN +$cashback':'';return '\u0001GIFT|${jsonEncode({'lv':lv,'nama':pengirim,'host':host,'gift':gift,'win':win})}';}
 Future<void> _kirimEventGift({
   required String namaGift,
   required int harga,
@@ -2796,14 +2798,15 @@ Future<void> _kirimEventGift({
   final data={
     'kind':jenis,
     'gift_name':namaGift,
-    'sender_name':namaProfil.value,'sender_photo':fotoProfil.value,
+    'sender_name':namaProfil.value,'sender_photo':fotoProfil.value,'level':levelKu,'host':widget.host.namaTampil??widget.host.name,
     'price':harga,
     'cashback':cashback,
     'jackpot':jackpot,
     'tier':tier,
     'winner':winner,
   };
-  await supa('POST','chat_room',{
+  if(mounted)setState(()=>chat.add(entriGiftChat(namaProfil.value,levelKu,widget.host.namaTampil??widget.host.name,namaGift,cashback,jackpot,tier)));
+    await supa('POST','chat_room',{
     'room':widget.host.name,
     'pengirim':userIdKu,
     'nama':'[GIFT_EVENT]',
@@ -3081,7 +3084,7 @@ Future<void> kirimLucky(int harga,String nama)async{
       if(luckyCombo<comboHitung)luckyCombo=comboHitung;
       luckyHarga=harga;
       final jmlKirim=int.tryParse(RegExp(r'x(\d+)$').firstMatch(nama)?.group(1)??'50')??50;luckyTime=(harga~/jmlKirim)>0?cashback~/(harga~/jmlKirim):0;totalCashbackCombo+=cashback;luckyNama=namaProfil.value;luckyFoto=fotoProfil.value;luckyBanner=jackpot>0?'🎉 $tingkat JACKPOT +$jackpot • ID PEMENANG $pemenang':cashback>0?'WIN ◆ x$cashback':luckyBanner;panelSet?.call((){});
-      if(jackpot>0)chat.add(jackpot>0?'🎉 $tingkat JACKPOT +$jackpot • Pemenang ID $pemenang':cashback>0?'🍀 Lucky $harga, WIN +$cashback':'🍀 Lucky $harga, belum menang');
+      
     });
     await SharedPreferences.getInstance().then((p)=>p.setInt('diamond',diamond));
     final seqBanner=++luckyBannerSeq;Future.delayed(const Duration(seconds:7),(){if(mounted&&seqBanner==luckyBannerSeq)setState(()=>luckyBanner=null);});
@@ -3131,7 +3134,7 @@ Future<void> kirimGift(int harga,String nama)async{
     tambahExp(harga);
     giftMasuk+=harga;
     if(giftAnim==null){setState(()=>giftAnim=nama);if(nama.contains('Mobil'))bunyiMobil();}
-    chat.add('Kamu kirim $nama ($harga 💎)');
+    
     await SharedPreferences.getInstance().then((p)=>p.setInt('diamond',diamond));
     jadwalGift(giftAnim??nama);
   }else if(mounted){
