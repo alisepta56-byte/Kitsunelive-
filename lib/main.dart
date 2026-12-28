@@ -1954,7 +1954,7 @@ class LiveRoom extends StatefulWidget{final Host host;final int diamond;final bo
 class _LiveRoomState extends State<LiveRoom>{
 late int diamond=widget.diamond;void popupTopUp(){final paket=[[10000,5],[20500,10],[42000,20],[110000,50],[230000,100]];showModalBottomSheet(context:context,backgroundColor:Colors.transparent,builder:(_)=>Container(decoration:const BoxDecoration(color:Color(0xFF1D1038),borderRadius:BorderRadius.vertical(top:Radius.circular(24))),padding:const EdgeInsets.fromLTRB(16,16,16,24),child:Column(mainAxisSize:MainAxisSize.min,children:[Container(width:double.infinity,padding:const EdgeInsets.all(12),decoration:BoxDecoration(gradient:const LinearGradient(colors:[Color(0xFFFF5FA2),Color(0xFF7B2FF7)]),borderRadius:BorderRadius.circular(16)),child:const Text('Diamond Kurang\nBONUS TOP UP PERTAMA +10%, 1x per akun',textAlign:TextAlign.center,style:TextStyle(color:Colors.white,fontSize:18,fontWeight:FontWeight.bold))),const SizedBox(height:10),Text('Saldo kamu $diamond diamond',style:const TextStyle(color:Colors.white70)),const SizedBox(height:12),GridView.count(crossAxisCount:2,shrinkWrap:true,physics:const NeverScrollableScrollPhysics(),childAspectRatio:2.4,mainAxisSpacing:10,crossAxisSpacing:10,children:[for(final pk in paket)InkWell(onTap:()=>showDialog(context:context,builder:(_)=>AlertDialog(backgroundColor:const Color(0xFF1D1038),title:Text('${pk[0]} Diamond',style:const TextStyle(color:Colors.white)),content:Text('Bayar Rp ${pk[1]}K.\nOrder WA: 082379846686\nSebutkan ID kamu. Bonus pertama +10% otomatis masuk, hanya 1x per akun.',style:const TextStyle(color:Colors.white70)),actions:[TextButton(onPressed:()=>Navigator.pop(context),child:const Text('Tutup'))])),child:Container(decoration:BoxDecoration(color:const Color(0xFF2A1850),borderRadius:BorderRadius.circular(14),border:Border.all(color:const Color(0xFFFF5FA2))),child:Column(mainAxisAlignment:MainAxisAlignment.center,children:[Text('${pk[0]} Diamond',style:const TextStyle(color:Colors.white,fontWeight:FontWeight.bold)),Text('Rp ${pk[1]}K',style:const TextStyle(color:Color(0xFFFFC24B),fontWeight:FontWeight.bold))])))]),const SizedBox(height:8),TextButton(onPressed:()=>Navigator.pop(context),child:const Text('Nanti',style:TextStyle(color:Color(0xFFFF8A3D))))]))); }
 int totalCashbackCombo=0;
-int giftMasuk=0;int levelUser=levelKu;int expUser=expKu;List? giftPilih;int jumlahGift=1;List? comboGift;int comboHarga=0;int comboHitung=0;double comboSisa=0;Timer? comboTimer;final comboSisaVN=ValueNotifier<double>(15);final comboHitungVN=ValueNotifier<int>(0);int luckyBannerSeq=0;void Function(void Function())? panelSet;String? giftAnim;Timer? giftTimer;int jackpotSuper=0;String jackpotNama='';String jackpotFoto='';Timer? jackpotTimer;void tampilJackpot(int nilai,[String? nama,String? foto]){if(nilai<50000)return;jackpotTimer?.cancel();setState((){jackpotSuper=nilai;jackpotNama=(nama==null||nama.isEmpty)?namaProfil.value:nama;jackpotFoto=foto??fotoProfil.value;});suaraJackpot();jackpotTimer=Timer(const Duration(seconds:5),(){if(mounted)setState(()=>jackpotSuper=0);});}int luckyKali=0;int luckyCombo=0;int luckyTime=0;bool eventTampil=true;int luckyHarga=0;String? luckyBanner;String luckyNama='';String luckyFoto='';List<MapEntry<String,int>> rankHost=[];DateTime? rankTerakhir;DateTime? terakhirGift;
+int giftMasuk=0;int botPenonton=50;Timer? timerBot;List<String> namaBot=[];List<String> fotoBot=[];int levelUser=levelKu;int expUser=expKu;List? giftPilih;int jumlahGift=1;List? comboGift;int comboHarga=0;int comboHitung=0;double comboSisa=0;Timer? comboTimer;final comboSisaVN=ValueNotifier<double>(15);final comboHitungVN=ValueNotifier<int>(0);int luckyBannerSeq=0;void Function(void Function())? panelSet;String? giftAnim;Timer? giftTimer;int jackpotSuper=0;String jackpotNama='';String jackpotFoto='';Timer? jackpotTimer;void tampilJackpot(int nilai,[String? nama,String? foto]){if(nilai<50000)return;jackpotTimer?.cancel();setState((){jackpotSuper=nilai;jackpotNama=(nama==null||nama.isEmpty)?namaProfil.value:nama;jackpotFoto=foto??fotoProfil.value;});suaraJackpot();jackpotTimer=Timer(const Duration(seconds:5),(){if(mounted)setState(()=>jackpotSuper=0);});}int luckyKali=0;int luckyCombo=0;int luckyTime=0;bool eventTampil=true;int luckyHarga=0;String? luckyBanner;String luckyNama='';String luckyFoto='';List<MapEntry<String,int>> rankHost=[];DateTime? rankTerakhir;DateTime? terakhirGift;
 static const String _giftEventPrefix='__KITLIVE_GIFT__:';
 RealtimeChannel? _giftChannel;
 String _giftSenderName='Kamu';
@@ -1963,7 +1963,7 @@ final input=TextEditingController();
 bool joined=false;bool micOn=true;double bHalus=beautyHalus;double bCerah=beautyCerah;double bMerah=beautyMerah;lk.Room? lkRoom;lk.VideoTrack? lkTrack;lk.EventsListener<lk.RoomEvent>? lkListener;
 String status='Menyambungkan ke server live...';String? masukBanner;int tabChat=0;
 List<String> get chatTampil=>chat.where((e)=>tabChat==0||(tabChat==1?!e.contains(': '):e.contains(': '))).toList();Timer? timerMasuk;Timer? timerPeti;Timer? timerHadir;int jmlPenonton=0;List<String> penontonIds=[];int jumlahCekin=0;bool sudahCekin=false;final kunciLayar=GlobalKey();Timer? timerWajah;DateTime? wajahHilangSejak;bool peringatan5=false;bool roomDimatikan=false;int menitSesi=0;bool sedangCekWajah=false;FaceDetector? detektorWajah;
-@override void initState(){super.initState();if(!widget.host.isTestRoom){initLiveKit();}else status='ROOM TES GIFT';mulaiHadir();if(widget.isHost&&!widget.host.isTestRoom){menitSesi=1;supa('POST','rpc/catat_menit_live',{});timerPeti=Timer.periodic(const Duration(minutes:1),(_){if(mounted){menitSesi++;supa('POST','rpc/catat_menit_live',{});}});timerWajah=Timer.periodic(const Duration(seconds:15),(_)=>cekWajah());}muatCekin();mulaiPantauanPK();mulaiBonusPermenit();_sambungRealtimeGift();muatChat();Timer.periodic(const Duration(seconds:5),(_){if(mounted)muatChat();});}
+@override void initState(){super.initState();if(!widget.host.isTestRoom){initLiveKit();}else status='ROOM TES GIFT';mulaiHadir();mulaiBot();if(widget.isHost&&!widget.host.isTestRoom){menitSesi=1;supa('POST','rpc/catat_menit_live',{});timerPeti=Timer.periodic(const Duration(minutes:1),(_){if(mounted){menitSesi++;supa('POST','rpc/catat_menit_live',{});}});timerWajah=Timer.periodic(const Duration(seconds:15),(_)=>cekWajah());}muatCekin();mulaiPantauanPK();mulaiBonusPermenit();_sambungRealtimeGift();muatChat();Timer.periodic(const Duration(seconds:5),(_){if(mounted)muatChat();});}
 
 
 int? pkMatchId;int? pkLawanId;String pkMode='';int pkSkorSaya=0;int pkSkorLawan=0;
@@ -2231,13 +2231,41 @@ Future<void> cekWajah()async{
 }
 Future<void> turunkanHost()async{
  if(roomDimatikan)return;roomDimatikan=true;
- timerPeti?.cancel();timerWajah?.cancel();
+ timerBot?.cancel();timerPeti?.cancel();timerWajah?.cancel();
  await supa('POST','rpc/matikan_room_sistem',{'p_menit':menitSesi,'p_alasan':'host tidak kelihatan / room gelap'});
  if(!mounted)return;
  await showDialog(context:context,barrierDismissible:false,builder:(_)=>AlertDialog(title:const Text('Room Dimatikan Sistem'),content:const Text('Room telah dimatikan karena host tidak kelihatan di room atau room gelap selama 7 menit.\n\nKamu bisa live kembali 30 menit kemudian. Durasi sesi ini tidak dihitung.'),actions:[TextButton(onPressed:()=>Navigator.pop(context),child:const Text('OK'))]));
  if(mounted)Navigator.pop(context);
 }
 
+void mulaiBot(){
+  final acak=Random();
+  const awal=['dimas','putri','agus','rendra','sari','budi','rina','fajar','dewi','yoga',
+    'nisa','eko','tania','rizki','maya','dedi','lia','hendra','sinta','bayu','ayu','galih',
+    'fitri','andi','wulan','irfan','dina','rehan','sekar','taufik'];
+  const akhir=['saja','aja','nih','dong','banget','selalu','terus','lagi','dulu','kok'];
+  namaBot=List.generate(70,(i){
+    final n=awal[acak.nextInt(awal.length)];
+    switch(acak.nextInt(4)){
+      case 0: return '${n}_${acak.nextInt(90)+10}';
+      case 1: return '$n${n.substring(n.length-1)*2}';
+      case 2: return '$n.${akhir[acak.nextInt(akhir.length)]}';
+      default: return '$n${acak.nextInt(900)+100}';
+    }
+  });
+  fotoBot=[
+    'assets/images/level_perunggu.png','assets/images/level_perak.png',
+    'assets/images/level_emas.png','assets/images/level_biru.png',
+    'assets/images/level_merah.png','assets/images/level_hitam_emas.png',
+  ]..shuffle(acak);
+  botPenonton=50;
+  timerBot?.cancel();
+  timerBot=Timer.periodic(const Duration(minutes:5),(_){
+    if(!mounted)return;
+    final gerak=acak.nextInt(9)-4;
+    setState(()=>botPenonton=(botPenonton+gerak).clamp(38,62));
+  });
+}
 Future<void> mulaiHadir()async{if(!widget.isHost){await supa('DELETE','kehadiran?id=eq.$userIdKu');await supa('POST','kehadiran',{'id':'$userIdKu','host':widget.host.name});}hitungHadir();timerHadir=Timer.periodic(const Duration(seconds:5),(_){hitungHadir();muatRankHost();if(widget.isHost&&liveIdAktif!=null&&++hbCountKu%6==0)supa('PATCH','hosts?id=eq.$liveIdAktif',{'last_seen':DateTime.now().toUtc().toIso8601String()});});}
 Future<void> hitungHadir()async{final r=await supa('GET','kehadiran?host=eq.${Uri.encodeComponent(widget.host.name)}&select=id');if(r is List&&mounted){setState((){jmlPenonton=r.length;penontonIds=r.map((e)=>'${e['id']}').toList();});if(widget.isHost&&liveIdAktif!=null)supa('PATCH','hosts?id=eq.$liveIdAktif',{'penonton':r.length});}}
 @override void dispose(){timerPeti?.cancel();timerWajah?.cancel();detektorWajah?.close();comboTimer?.cancel();timerHadir?.cancel();if(_giftChannel!=null){Supabase.instance.client.removeChannel(_giftChannel!);_giftChannel=null;}if(!widget.isHost)supa('DELETE','kehadiran?id=eq.$userIdKu');if(widget.isHost&&liveIdAktif!=null)supa('PATCH','hosts?id=eq.$liveIdAktif',{'is_live':false});timerMasuk?.cancel();pkTimer?.cancel();pkPoll?.cancel();pkListener?.dispose();pkRoom?.disconnect();lkListener?.dispose();lkRoom?.disconnect();input.dispose();super.dispose();}
@@ -2687,6 +2715,27 @@ Widget tombolKecil(String teks,IconData ikon,VoidCallback? tap){return GestureDe
 return Scaffold(backgroundColor:Colors.black,body:Stack(children:[
 Positioned.fill(child:videoArea()),
 const Positioned(top:0,left:0,right:0,height:200,child:DecoratedBox(decoration:BoxDecoration(gradient:LinearGradient(begin:Alignment.topCenter,end:Alignment.bottomCenter,colors:[Colors.black87,Colors.transparent])))),
+Positioned(top:46,right:10,child:GestureDetector(
+  onTap:()=>showModalBottomSheet(context:context,backgroundColor:const Color(0xFF1A0A2E),
+    builder:(_)=>ListView.builder(itemCount:botPenonton,
+      itemBuilder:(_,i)=>ListTile(
+        leading:CircleAvatar(backgroundImage:AssetImage(fotoBot[i%fotoBot.length])),
+        title:Text(namaBot[i],style:const TextStyle(color:Colors.white)),
+        subtitle:const Text('Penonton',style:TextStyle(color:Colors.white54))))),
+  child:Container(padding:const EdgeInsets.symmetric(horizontal:6,vertical:3),
+    decoration:BoxDecoration(color:Colors.black45,borderRadius:BorderRadius.circular(999),
+      border:Border.all(color:Colors.white24)),
+    child:Row(mainAxisSize:MainAxisSize.min,children:[
+      for(int i=0;i<3&&i<fotoBot.length;i++)
+        Padding(padding:EdgeInsets.only(left:i==0?0:3),
+          child:CircleAvatar(radius:13,backgroundColor:Colors.purple,
+            backgroundImage:AssetImage(fotoBot[i]))),
+      const SizedBox(width:6),
+      Text('${botPenonton+jmlPenonton}',
+        style:const TextStyle(color:Colors.white,fontWeight:FontWeight.w900,fontSize:13)),
+      const SizedBox(width:4),
+    ])))),
+
 const Positioned(bottom:0,left:0,right:0,height:220,child:DecoratedBox(decoration:BoxDecoration(gradient:LinearGradient(begin:Alignment.bottomCenter,end:Alignment.topCenter,colors:[Colors.black87,Colors.transparent])))),
 SafeArea(child:Column(children:[
 SizedBox(width:double.infinity,child:Stack(children:[
