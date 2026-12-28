@@ -1092,8 +1092,9 @@ Widget panelTugasPolicy(){
         kartu('Menangkan PK Acak','200 Poin per kemenangan, maksimal 600 Poin per hari','200 Poin',0,'0 / 3 kemenangan'),
         kartu('Skor PK 10.000','Capai skor PK 10.000 hari ini','1.000 Poin',0,'0 / 10.000 skor'),
         const SizedBox(height:6),
-        const Text('Gift dari akun sendiri, akun satu Agency untuk manipulasi, dan akun satu perangkat tidak dihitung. Wajah wajib terlihat selama Live, durasi yang dihentikan sistem tidak dihitung.',
-          style:TextStyle(fontSize:12,color:Color(0xFF607D8B))),
+        Container(padding:const EdgeInsets.all(12),decoration:BoxDecoration(color:const Color(0xFFFFF3E0),borderRadius:BorderRadius.circular(12)),
+          child:const Text('Aturan Reward: semua tugas reset setiap hari pukul 00.00 WIB mengikuti jam server. Satu HP hanya untuk satu akun. Penggunaan IP palsu, IMEI palsu, emulator, dan reset pabrik untuk mengganti identitas perangkat dilarang. Apabila terdeteksi, seluruh hadiah tugas menjadi 5 Poin per klaim. Gift dari akun sendiri, akun satu Agency untuk manipulasi, dan akun satu perangkat tidak dihitung. Wajah wajib terlihat selama Live, durasi yang dihentikan sistem tidak dihitung.',
+            style:TextStyle(fontSize:12,color:Color(0xFF6D4C00)))),
       ]);
     });
   });
