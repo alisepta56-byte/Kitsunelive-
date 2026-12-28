@@ -974,8 +974,16 @@ Future<bool> _konfirmasiHapus(BuildContext c,String teks)async{
 }
 Future<void> _tulisStatusNotif(List<int> ids,bool dibaca,bool dihapus)async{
   if(ids.isEmpty)return;
-  await supa('DELETE','notif_status?user_id=eq.$userIdKu&notif_id=in.(${ids.join(',')})');
-  await supa('POST','notif_status',[for(final id in ids){'user_id':userIdKu,'notif_id':id,'dibaca':dibaca,'dihapus':dihapus}]);
+  await supa('DELETE','notif_status?user_id=eq.$userIdKu&sumber=eq.notif&notif_id=in.(${ids.join(',')})');
+  await supa('POST','notif_status',[for(final id in ids){'user_id':userIdKu,'sumber':'notif','notif_id':id,'dibaca':dibaca,'dihapus':dihapus}]);
+}
+Future<void> _tulisStatusItems(List daftar,bool dibaca,bool dihapus)async{
+  for(final sumber in ['notif','sistem']){
+    final ids=<int>[for(final e in daftar)if((e['_sumber']??'notif')==sumber&&(e['id'] as num?)!=null)(e['id'] as num).toInt()];
+    if(ids.isEmpty)continue;
+    await supa('DELETE','notif_status?user_id=eq.$userIdKu&sumber=eq.$sumber&notif_id=in.(${ids.join(',')})');
+    await supa('POST','notif_status',[for(final id in ids){'user_id':userIdKu,'sumber':sumber,'notif_id':id,'dibaca':dibaca,'dihapus':dihapus}]);
+  }
 }
 Future<void> _sembunyiChat(List<int> lawan)async{
   if(lawan.isEmpty)return;
@@ -1021,7 +1029,7 @@ Widget halamanPilihPesan(){
     Future<void> muat()async{
       final hasil=await Future.wait([
         supa('GET','notif_sistem?or=(user_id.is.null,user_id.eq.$userIdKu)&order=created_at.desc&limit=100'),
-        supa('GET','notif_status?user_id=eq.$userIdKu&dihapus=eq.true&select=notif_id'),
+        supa('GET','notif_status?user_id=eq.$userIdKu&sumber=eq.notif&dihapus=eq.true&select=notif_id'),
         supa('GET','pesan_pribadi?or=(dari_id.eq.$userIdKu,ke_id.eq.$userIdKu)&order=created_at.desc&limit=300'),
       ]);
       final hapusNotif=<int>{if(hasil[1] is List)for(final e in hasil[1] as List)if(e['notif_id'] is num)(e['notif_id'] as num).toInt()};
@@ -1076,7 +1084,7 @@ Widget halamanPilihPesan(){
   });
 }
 Widget halamanSistemPesan(List rows){
-  final daftar=List.from(rows);bool modePilih=false;final terpilih=<int>{};
+  final daftar=List.from(rows);bool modePilih=false;final terpilih=<String>{};
   return StatefulBuilder(builder:(context,setS){
     List<int> semuaId()=>daftar.map((e)=>(e['id'] as num?)?.toInt()).whereType<int>().toList();
     return Scaffold(backgroundColor:const Color(0xFFFFF7FA),
@@ -1089,25 +1097,25 @@ Widget halamanSistemPesan(List rows){
           onSelected:(v)async{
             if(v=='pilih'){setS(()=>modePilih=true);return;}
             if(v=='baca'){
-              await _tulisStatusNotif(semuaId(),true,false);
+              await _tulisStatusItems(daftar,true,false);
               setS((){for(final e in daftar)e['_dibaca']=true;});
               return;
             }
             final ok=await _konfirmasiHapus(context,'Semua notifikasi sistem akan dihapus dari akun kamu.');
             if(!ok)return;
-            await _tulisStatusNotif(semuaId(),true,true);
+            await _tulisStatusItems(daftar,true,true);
             setS((){daftar.clear();modePilih=false;terpilih.clear();});
           },
         )]),
       body:daftar.isEmpty?const Center(child:Text('Belum ada notifikasi sistem.')):ListView(padding:const EdgeInsets.all(12),children:[
-        for(final e in daftar)Card(color:Colors.white,shape:RoundedRectangleBorder(borderRadius:BorderRadius.circular(16)),child:ListTile(
-          onTap:modePilih?()=>setS((){final id=(e['id'] as num?)?.toInt()??0;terpilih.contains(id)?terpilih.remove(id):terpilih.add(id);}):null,
+        for(final e in daftar)Card(color:e['_dibaca']==true?Colors.white:const Color(0xFFF1E6FF),shape:RoundedRectangleBorder(borderRadius:BorderRadius.circular(16),side:const BorderSide(color:Color(0xFF7B1FA2),width:1.5)),child:ListTile(
+          onTap:modePilih?()=>setS((){final k='${e['_sumber']??'notif'}:${(e['id'] as num?)?.toInt()??0}';terpilih.contains(k)?terpilih.remove(k):terpilih.add(k);}):null,
           leading:Row(mainAxisSize:MainAxisSize.min,children:[
-            if(modePilih)Checkbox(value:terpilih.contains((e['id'] as num?)?.toInt()??0),activeColor:const Color(0xFFFF2E7E),onChanged:(_)=>setS((){final id=(e['id'] as num?)?.toInt()??0;terpilih.contains(id)?terpilih.remove(id):terpilih.add(id);})),
+            if(modePilih)Checkbox(value:terpilih.contains('${e['_sumber']??'notif'}:${(e['id'] as num?)?.toInt()??0}'),activeColor:const Color(0xFFFF2E7E),onChanged:(_)=>setS((){final k='${e['_sumber']??'notif'}:${(e['id'] as num?)?.toInt()??0}';terpilih.contains(k)?terpilih.remove(k):terpilih.add(k);})),
             const CircleAvatar(backgroundColor:Color(0xFF7B1FA2),child:Icon(Icons.notifications,color:Colors.white)),
           ]),
-          title:Text('${e['judul']??'Pemberitahuan'}',style:const TextStyle(fontWeight:FontWeight.w900)),
-          subtitle:Text('${e['isi']??''}'),
+          title:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[Container(padding:const EdgeInsets.symmetric(horizontal:7,vertical:2),decoration:BoxDecoration(color:const Color(0xFF7B1FA2),borderRadius:BorderRadius.circular(6)),child:const Text('SISTEM',style:TextStyle(color:Colors.white,fontSize:10,fontWeight:FontWeight.w900,letterSpacing:1))),const SizedBox(height:5),Text('${e['judul']??''}'.trim().isEmpty?'Notifikasi Sistem':'${e['judul']}',style:const TextStyle(color:Color(0xFF1A1A2E),fontSize:16,fontWeight:FontWeight.w900))]),
+          subtitle:Text('${e['isi']??''}'.trim().isEmpty?'-':'${e['isi']}',style:const TextStyle(color:Color(0xFF333344),fontSize:14,height:1.35)),
           trailing:Column(mainAxisAlignment:MainAxisAlignment.center,children:[
             Text(_jamPesan(e['created_at']),style:const TextStyle(color:Colors.black45,fontSize:12)),
             if(e['_dibaca']!=true)Container(margin:const EdgeInsets.only(top:4),width:9,height:9,decoration:const BoxDecoration(color:Color(0xFFFF2E7E),shape:BoxShape.circle)),
@@ -1120,8 +1128,8 @@ Widget halamanSistemPesan(List rows){
         Expanded(child:ElevatedButton(
           style:ElevatedButton.styleFrom(backgroundColor:const Color(0xFFFF2E7E)),
           onPressed:terpilih.isEmpty?null:()async{
-            await _tulisStatusNotif(terpilih.toList(),true,true);
-            setS((){daftar.removeWhere((e)=>terpilih.contains((e['id'] as num?)?.toInt()??0));modePilih=false;terpilih.clear();});
+            await _tulisStatusItems(daftar.where((e)=>terpilih.contains('${e['_sumber']??'notif'}:${(e['id'] as num?)?.toInt()??0}')).toList(),true,true);
+            setS((){daftar.removeWhere((e)=>terpilih.contains('${e['_sumber']??'notif'}:${(e['id'] as num?)?.toInt()??0}'));modePilih=false;terpilih.clear();});
           },
           child:Text('Hapus (${terpilih.length})',style:const TextStyle(color:Colors.white,fontWeight:FontWeight.w900)))),
       ])):null,
@@ -1142,14 +1150,14 @@ Widget pesanPage()=>Scaffold(backgroundColor:const Color(0xFFFFF7FA),appBar:AppB
 body:FutureBuilder(future:Future.wait([supa('POST','rpc/ambil_pesan_sistem',{}),supa('GET','notif_sistem?or=(user_id.is.null,user_id.eq.$userIdKu)&order=created_at.desc&limit=100'),supa('GET','pesan_pribadi?or=(dari_id.eq.$userIdKu,ke_id.eq.$userIdKu)&order=created_at.desc&limit=300'),supa('GET','follow_user?pengikut=eq.$userIdKu&select=diikuti'),supa('GET','notif_status?user_id=eq.$userIdKu'),supa('GET','chat_sembunyi?user_id=eq.$userIdKu')]),builder:(c,snap){
  if(!snap.hasData)return const Center(child:CircularProgressIndicator(color:Color(0xFFFF2E7E)));
  final semua=snap.data as List;
- final statusNotif=<int,Map>{if(semua[4] is List)for(final e in semua[4] as List)if(e['notif_id'] is num)(e['notif_id'] as num).toInt():e};
+ final statusNotif=<String,Map>{if(semua[4] is List)for(final e in semua[4] as List)if(e['notif_id'] is num)'${e['sumber']??'notif'}:${(e['notif_id'] as num).toInt()}':e};
 final sistem=[];final kunciSistem=<String>{};
-for(final e in [...(semua[1] is List?semua[1] as List:[]),...(semua[0] is List?semua[0] as List:[])]){
-  final kunci='${e['judul']}|${e['isi']}|${e['created_at']}';
+for(final pasangan in [[semua[1],'notif'],[semua[0],'sistem']])for(final e in (pasangan[0] is List?pasangan[0] as List:[])){e['_sumber']=pasangan[1];
+  final kunci='${e['_sumber']}|${e['id']}|${e['judul']}|${e['isi']}|${e['created_at']}';
   if(kunciSistem.contains(kunci))continue;
   kunciSistem.add(kunci);
   final idN=(e['id'] as num?)?.toInt();
-  final st=idN==null?null:statusNotif[idN];
+  final st=idN==null?null:statusNotif['${e['_sumber']}:$idN'];
   if(st!=null&&st['dihapus']==true)continue;
   e['_dibaca']=st!=null&&st['dibaca']==true;
   sistem.add(e);
