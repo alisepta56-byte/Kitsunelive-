@@ -2715,7 +2715,7 @@ Widget tombolKecil(String teks,IconData ikon,VoidCallback? tap){return GestureDe
 return Scaffold(backgroundColor:Colors.black,body:Stack(children:[
 Positioned.fill(child:videoArea()),
 const Positioned(top:0,left:0,right:0,height:200,child:DecoratedBox(decoration:BoxDecoration(gradient:LinearGradient(begin:Alignment.topCenter,end:Alignment.bottomCenter,colors:[Colors.black87,Colors.transparent])))),
-Positioned(top:46,right:10,child:GestureDetector(
+Positioned(top:40,right:8,child:GestureDetector(
   onTap:()=>showModalBottomSheet(context:context,backgroundColor:const Color(0xFF1A0A2E),
     builder:(_)=>ListView.builder(itemCount:botPenonton,
       itemBuilder:(_,i)=>ListTile(
@@ -2728,11 +2728,11 @@ Positioned(top:46,right:10,child:GestureDetector(
     child:Row(mainAxisSize:MainAxisSize.min,children:[
       for(int i=0;i<3&&i<fotoBot.length;i++)
         Padding(padding:EdgeInsets.only(left:i==0?0:3),
-          child:CircleAvatar(radius:13,backgroundColor:Colors.purple,
+          child:CircleAvatar(radius:9,backgroundColor:Colors.purple,
             backgroundImage:AssetImage(fotoBot[i]))),
       const SizedBox(width:6),
       Text('${botPenonton+jmlPenonton}',
-        style:const TextStyle(color:Colors.white,fontWeight:FontWeight.w900,fontSize:13)),
+        style:const TextStyle(color:Colors.white,fontWeight:FontWeight.w900,fontSize:11)),
       const SizedBox(width:4),
     ])))),
 
@@ -2756,7 +2756,7 @@ GestureDetector(onTap:()async{if(widget.host.ownerId==null)return;await supa('PO
 const SizedBox(height:3),
 Text('ID ${widget.host.ownerId??''}',style:const TextStyle(color:Colors.white,fontSize:12,fontWeight:FontWeight.bold,shadows:[Shadow(color:Colors.black,blurRadius:4)])),
 ])),
-Container(padding:const EdgeInsets.symmetric(horizontal:10,vertical:5),decoration:BoxDecoration(color:Colors.black45,borderRadius:BorderRadius.circular(16)),child:Row(mainAxisSize:MainAxisSize.min,children:[const Icon(Icons.remove_red_eye,color:Colors.white,size:16),const SizedBox(width:5),Text('$jmlPenonton',style:const TextStyle(color:Colors.white,fontWeight:FontWeight.bold,fontSize:13))])),
+Container(padding:const EdgeInsets.symmetric(horizontal:10,vertical:5),decoration:BoxDecoration(color:Colors.black45,borderRadius:BorderRadius.circular(16)),child:Row(mainAxisSize:MainAxisSize.min,children:[const Icon(Icons.remove_red_eye,color:Colors.white,size:16),const SizedBox(width:5),Text('${botPenonton+jmlPenonton}',style:const TextStyle(color:Colors.white,fontWeight:FontWeight.bold,fontSize:13))])),
 const SizedBox(width:7),
 Container(decoration:const BoxDecoration(color:Colors.black45,shape:BoxShape.circle),child:IconButton(icon:const Icon(Icons.close,color:Colors.white,size:20),padding:const EdgeInsets.all(6),constraints:const BoxConstraints(),onPressed:()=>Navigator.pop(context,diamond))),
 ]),
