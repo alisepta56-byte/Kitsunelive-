@@ -1471,11 +1471,10 @@ Future<void> klaimTugasReward(BuildContext context,String judul,int mode)async{
     actions:[TextButton(onPressed:()=>Navigator.pop(c),child:const Text('OK'))]));
 }
 
-Widget panelTugasPolicy(){
+Widget panelTugasPolicy(){bool tugasMuat=false;
   return StatefulBuilder(builder:(context,setState){
     int mode=0;
-    return StatefulBuilder(builder:(context,setS){
-      Widget kartu(String judul,String syarat,String hadiah,double progres,String teksProgres){
+    return StatefulBuilder(builder:(context,setS){if(!tugasMuat){tugasMuat=true;supa('POST','rpc/status_tugas',{}).then((r){if(r is Map&&context.mounted)setS((){_phMenit=(r['menit'] as num?)?.toInt()??0;_phGift=(r['gift'] as num?)?.toInt()??0;_phCekin=(r['cekin'] as num?)?.toInt()??0;});});}Widget kartu(String judul,String syarat,String hadiah,double progres,String teksProgres){
         return Container(margin:const EdgeInsets.only(bottom:10),padding:const EdgeInsets.all(14),
           decoration:BoxDecoration(color:Colors.white,borderRadius:BorderRadius.circular(14),
             boxShadow:[BoxShadow(color:Colors.black.withOpacity(0.05),blurRadius:8,offset:const Offset(0,2))]),
@@ -1507,19 +1506,19 @@ Widget panelTugasPolicy(){
           Text(sub,style:const TextStyle(fontSize:12.5,color:Color(0xFF607D8B)))]));
       }
       final tugasBaru=[
-        kartu('Live Jam Ke-1','Live total 1 jam, wajah terlihat jelas','3.000 Poin',0,'0 / 60 menit'),
-        kartu('Live Jam Ke-2','Live total 2 jam, wajah terlihat jelas','7.000 Poin',0,'0 / 120 menit'),
-        kartu('5 Tiket Check-in','Kumpulkan 5 tiket check-in penonton','4.000 Poin',0,'0 / 5 tiket'),
-        kartu('10 Tiket Check-in','Kumpulkan 10 tiket check-in penonton','Total 8.000 Poin',0,'0 / 10 tiket'),
-        kartu('Bonus Gift 10.000','Pendapatan Gift hari ini mencapai 10.000 Poin','5.000 Poin',0,'0 / 10.000 Poin'),
-        kartu('Bonus Gift 25.000','Pendapatan Gift hari ini mencapai 25.000 Poin','12.000 Poin',0,'0 / 25.000 Poin'),
+        kartu('Live Jam Ke-1','Live total 1 jam, wajah terlihat jelas','3.000 Poin',(_phMenit/60).clamp(0,1),'$_phMenit / 60 menit'),
+        kartu('Live Jam Ke-2','Live total 2 jam, wajah terlihat jelas','7.000 Poin',(_phMenit/120).clamp(0,1),'$_phMenit / 120 menit'),
+        kartu('5 Tiket Check-in','Kumpulkan 5 tiket check-in penonton','4.000 Poin',(_phCekin/5).clamp(0,1),'$_phCekin / 5 tiket'),
+        kartu('10 Tiket Check-in','Kumpulkan 10 tiket check-in penonton','Total 8.000 Poin',(_phCekin/10).clamp(0,1),'$_phCekin / 10 tiket'),
+        kartu('Bonus Gift 10.000','Pendapatan Gift hari ini mencapai 10.000 Poin','5.000 Poin',(_phGift/10000).clamp(0,1),'${formatRupiah(_phGift)} / 10.000 Poin'),
+        kartu('Bonus Gift 25.000','Pendapatan Gift hari ini mencapai 25.000 Poin','12.000 Poin',(_phGift/25000).clamp(0,1),'${formatRupiah(_phGift)} / 25.000 Poin'),
       ];
       final tugasReguler=[
-        kartu('Live Jam Ke-1','Live total 1 jam, syarat Gift hari ini minimal 8.000 Poin','1.000 Poin',0,'0 / 60 menit'),
-        kartu('Live Jam Ke-2','Live total 2 jam, syarat Gift hari ini minimal 8.000 Poin','3.000 Poin',0,'0 / 120 menit'),
-        kartu('5 Tiket Check-in','Kumpulkan 5 tiket check-in penonton','2.000 Poin',0,'0 / 5 tiket'),
-        kartu('10 Tiket Check-in','Kumpulkan 10 tiket check-in penonton','Total 5.000 Poin',0,'0 / 10 tiket'),
-        kartu('Bonus Gift 25.000','Pendapatan Gift hari ini mencapai 25.000 Poin','8.000 Poin',0,'0 / 25.000 Poin'),
+        kartu('Live Jam Ke-1','Live total 1 jam, syarat Gift hari ini minimal 8.000 Poin','1.000 Poin',(_phMenit/60).clamp(0,1),'$_phMenit / 60 menit'),
+        kartu('Live Jam Ke-2','Live total 2 jam, syarat Gift hari ini minimal 8.000 Poin','3.000 Poin',(_phMenit/120).clamp(0,1),'$_phMenit / 120 menit'),
+        kartu('5 Tiket Check-in','Kumpulkan 5 tiket check-in penonton','2.000 Poin',(_phCekin/5).clamp(0,1),'$_phCekin / 5 tiket'),
+        kartu('10 Tiket Check-in','Kumpulkan 10 tiket check-in penonton','Total 5.000 Poin',(_phCekin/10).clamp(0,1),'$_phCekin / 10 tiket'),
+        kartu('Bonus Gift 25.000','Pendapatan Gift hari ini mencapai 25.000 Poin','8.000 Poin',(_phGift/25000).clamp(0,1),'${formatRupiah(_phGift)} / 25.000 Poin'),
       ];
       final level=[
         ['S','1.500.000','20.000','3 jam'],['A','750.000','12.000','3 jam'],['B','400.000','8.000','3 jam'],
