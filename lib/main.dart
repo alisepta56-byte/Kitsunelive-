@@ -2896,7 +2896,7 @@ sliderBeauty('Kemerahan',bMerah,(v){setSheet(()=>bMerah=v);terapkanBeauty();})])
 
 void mulaiAnimGift(String nama){if(nama.contains('Kitsune Berlian'))PaintingBinding.instance.imageCache.evict(const AssetImage('assets/gift_animations/gift_kitsune_transparan.webp'));giftAnimKe++;giftAnimMulai=DateTime.now();giftAnim=nama;if(nama.contains('Mobil'))bunyiMobil();jadwalGift(nama);}
 void mintaAnimGift(String nama){final mulai=giftAnimMulai;final jalan=mulai==null?99999:DateTime.now().difference(mulai).inMilliseconds;if(giftAnim!=nama||jalan>9000)mulaiAnimGift(nama);else giftAnimAntre=1;}
-void jadwalGift(String nama,[int detik=8]){giftTimer?.cancel();final int ms=nama.contains('Mobil')?detik*1000:nama.contains('Kitsune Berlian')?10066:4000;giftTimer=Timer(Duration(milliseconds:ms),(){if(!mounted||giftAnim!=nama)return;if(giftAnimAntre>0){giftAnimAntre=0;setState(()=>mulaiAnimGift(nama));return;}if(!nama.contains('Kitsune Berlian')&&comboGift!=null&&comboSisa>7){jadwalGift(nama,1);return;}setState(()=>giftAnim=null);});}
+void jadwalGift(String nama,[int detik=8]){giftTimer?.cancel();final int ms=nama.contains('Mobil')?detik*1000:nama.contains('Kitsune Berlian')?10066:4000;giftTimer=Timer(Duration(milliseconds:ms),(){if(!mounted||giftAnim!=nama)return;if(giftAnimAntre>0){giftAnimAntre=0;setState(()=>mulaiAnimGift(nama));return;}setState(()=>giftAnim=null);});}
 bool giftLucky(String n)=>['Kantong Hoki Rubah','Hujan Sakura','Ekor Sakura','Permata Ekor','Lonceng Rubah','Cermin Rubah','Topeng Rubah','Sembilan Ekor','Payung Sakura','Gelang Lonceng','Rubah Emas','Peti Rubah','Kipas Sakura','Kipas Sembilan Ekor','Api Rubah','Mahkota Rubah','Torii Sakura','Keranjang Sakura','Berlian Ekor','Lentera Kitsune','Bulan Kitsune'].any((e)=>n.contains(e))||n.contains('Lucky')||n.contains('✦ Bintang Ekor');
 
 void mulaiCombo(){comboTimer?.cancel();comboSisa=15;comboSisaVN.value=15;comboTimer=Timer.periodic(const Duration(milliseconds:100),(_){if(!mounted){comboTimer?.cancel();return;}comboSisa-=0.1;comboSisaVN.value=comboSisa;if(comboSisa<=0){comboTimer?.cancel();setState(()=>comboGift=null);}});}
@@ -3165,7 +3165,7 @@ Future<void> kirimGift(int harga,String nama)async{
   if(widget.isHost && !sayaAdmin){ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('Tidak bisa kirim gift ke room sendiri')));return;}
   final skrg=DateTime.now();
   if(terakhirGift!=null&&skrg.difference(terakhirGift!).inMilliseconds<400&&!giftLucky(nama))return;
-  terakhirGift=skrg;giftTimer?.cancel();
+  terakhirGift=skrg;
   if(diamond<harga){popupTopUp();return;}
   final hostId=hostIdUntukGift;
   if(hostId==null){ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('ID host tidak valid. Gift belum dikirim.')));return;}
@@ -3180,7 +3180,7 @@ Future<void> kirimGift(int harga,String nama)async{
     setState(()=>diamond=saldoBaru);
     tambahExp(harga);
     giftMasuk+=harga;
-    if(giftAnim==null)setState(()=>mulaiAnimGift(nama));
+    if(giftAnim==null)setState(()=>mulaiAnimGift(nama));else if(giftTimer?.isActive!=true)jadwalGift(giftAnim!);
     
     await SharedPreferences.getInstance().then((p)=>p.setInt('diamond',diamond));
     
