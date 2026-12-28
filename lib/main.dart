@@ -1491,6 +1491,8 @@ Widget bannerHostStar(BuildContext context)=>GestureDetector(
   ),
 );
 
+}
+
 Widget hostStarRewardCard()=>const HostStarRewardCard();
 
 class HostStarRewardCard extends StatefulWidget{
