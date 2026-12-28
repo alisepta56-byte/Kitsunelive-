@@ -2975,18 +2975,18 @@ class _DaftarHostPageState extends State<DaftarHostPage>{
     }
   }
 
-  Widget kotak(String judul,String sub,File? f,IconData ikon,VoidCallback tap)=>Expanded(child:InkWell(onTap:tap,child:Container(height:150,decoration:BoxDecoration(color:Colors.white,borderRadius:BorderRadius.circular(16),border:Border.all(color:Colors.pink.shade200,width:2)),child:f!=null?ClipRRect(borderRadius:BorderRadius.circular(14),child:Stack(fit:StackFit.expand,children:[Image.file(f,fit:BoxFit.cover),const Positioned(top:6,right:6,child:CircleAvatar(backgroundColor:Colors.green,radius:14,child:Icon(Icons.check,color:Colors.white,size:16)))])):Column(mainAxisAlignment:MainAxisAlignment.center,children:[Icon(ikon,size:42,color:Colors.pink),const SizedBox(height:8),Text(judul,style:const TextStyle(fontWeight:FontWeight.bold)),Text(sub,style:const TextStyle(fontSize:11,color:Colors.grey),textAlign:TextAlign.center)]))));
- Widget rank(String a,String b,Color c)=>Container(margin:const EdgeInsets.only(bottom:8),padding:const EdgeInsets.symmetric(horizontal:14,vertical:12),decoration:BoxDecoration(color:c,borderRadius:BorderRadius.circular(12)),child:Row(mainAxisAlignment:MainAxisAlignment.spaceBetween,children:[Text(a,style:const TextStyle(fontWeight:FontWeight.bold)),Text('💎 $b/menit',style:const TextStyle(fontWeight:FontWeight.bold,fontSize:16))]));
+  Widget kotak(String judul,String sub,File? f,IconData ikon,VoidCallback tap)=>Expanded(child:InkWell(onTap:tap,child:Container(height:150,decoration:BoxDecoration(color:Colors.white,borderRadius:BorderRadius.circular(16),border:Border.all(color:Colors.pink.shade200,width:2)),child:f!=null?ClipRRect(borderRadius:BorderRadius.circular(14),child:Stack(fit:StackFit.expand,children:[Image.file(f,fit:BoxFit.cover),const Positioned(top:6,right:6,child:CircleAvatar(backgroundColor:Colors.green,radius:14,child:Icon(Icons.check,color:Colors.white,size:16)))])):Column(mainAxisAlignment:MainAxisAlignment.center,children:[Icon(ikon,size:42,color:Colors.pink),const SizedBox(height:8),Text(judul,style:const TextStyle(fontWeight:FontWeight.bold,color:Color(0xFF3A2438))),Text(sub,style:const TextStyle(fontSize:11,color:Colors.grey),textAlign:TextAlign.center)]))));
+ Widget rank(String a,String b,Color c)=>Container(margin:const EdgeInsets.only(bottom:8),padding:const EdgeInsets.symmetric(horizontal:14,vertical:12),decoration:BoxDecoration(color:c,borderRadius:BorderRadius.circular(12)),child:Row(mainAxisAlignment:MainAxisAlignment.spaceBetween,children:[Text(a,style:const TextStyle(fontWeight:FontWeight.bold,color:Color(0xFF3A2438))),Text('$b poin/menit',style:const TextStyle(fontWeight:FontWeight.bold,fontSize:16,color:Color(0xFF3A2438)))]));
  @override Widget build(BuildContext context)=>Scaffold(backgroundColor:const Color(0xFFFFF0F6),appBar:AppBar(backgroundColor:Colors.pink,foregroundColor:Colors.white,title:const Text('Jadi Host Kitsune')),body:Theme(data:ThemeData.light(),child:selesai?const Center(child:Padding(padding:EdgeInsets.all(24),child:Column(mainAxisSize:MainAxisSize.min,children:[Icon(Icons.check_circle,color:Colors.green,size:80),SizedBox(height:16),Text('Pendaftaran terkirim!',style:TextStyle(fontSize:22,fontWeight:FontWeight.bold)),SizedBox(height:8),Text('Lagi dicek admin. Hasilnya dikabari lewat WhatsApp ya.',textAlign:TextAlign.center)]))):ListView(padding:const EdgeInsets.all(16),children:[
   ClipRRect(borderRadius:BorderRadius.circular(16),child:Image.asset('assets/images/banner_join_host.jpg')),
   const SizedBox(height:16),
-  const Text('Dapat Diamond Per Menit',style:TextStyle(fontSize:20,fontWeight:FontWeight.bold)),
-  const Text('Makin tinggi rank, makin besar penghasilanmu!'),
+  const Text('Dapat Poin Per Menit',style:TextStyle(fontSize:20,fontWeight:FontWeight.bold,color:Color(0xFF3A2438))),
+  const Text('Makin tinggi rank, makin besar penghasilanmu!',style:TextStyle(color:Color(0xFF6B5566))),
   const SizedBox(height:12),
-  rank('🏆 Rank 1-10','300',Colors.orange.shade100),
-  rank('🥈 Rank 11-20','100',Colors.purple.shade100),
-  rank('🥉 Lainnya','50',Colors.pink.shade100),
-  Container(padding:const EdgeInsets.all(12),decoration:BoxDecoration(color:Colors.amber.shade100,borderRadius:BorderRadius.circular(12)),child:const Text('🕐 Jam 18.00-00.00, maks 2 jam per hari',textAlign:TextAlign.center,style:TextStyle(fontWeight:FontWeight.bold))),
+  rank('🏆 Rank 1-10','150',Colors.orange.shade100),
+  rank('🥈 Rank 11-20','75',Colors.purple.shade100),
+  rank('🥉 Lainnya','30',Colors.pink.shade100),
+  Container(padding:const EdgeInsets.all(12),decoration:BoxDecoration(color:Colors.amber.shade100,borderRadius:BorderRadius.circular(12)),child:const Text('Jam 19.00-00.00 WIB, maks 2 jam per hari',textAlign:TextAlign.center,style:TextStyle(fontWeight:FontWeight.bold,color:Color(0xFF3A2438)))),
   const SizedBox(height:16),
   TextField(controller:namaC,onChanged:(_)=>setState((){}),decoration:const InputDecoration(labelText:'Nama Lengkap *',filled:true,fillColor:Colors.white,border:OutlineInputBorder())),
   const SizedBox(height:12),
