@@ -815,7 +815,7 @@ void topUp(){Navigator.push(context,MaterialPageRoute(builder:(_)=>halamanTopUp(
 Widget halamanTopUp(){
 int tab=0;int metode=0;int pilih=0;final idCtrl=TextEditingController(text:'$userIdKu');
 final metodes=['QRIS','DANA','OVO','LinkAja','ShopeePay','USDT'];
-final paket=[[17500,5],[35000,10],[71500,20],[180000,50],[362000,100]];
+final paket=[[10000,5],[20500,10],[42000,20],[110000,50],[230000,100]];
 String fmt(int n){final t='$n';final b=StringBuffer();for(int i=0;i<t.length;i++){if(i>0&&(t.length-i)%3==0)b.write('.');b.write(t[i]);}return b.toString();}
 return StatefulBuilder(builder:(context,setSt)=>Scaffold(backgroundColor:const Color(0xFF0D0620),body:SafeArea(child:ListView(padding:const EdgeInsets.fromLTRB(14,8,14,24),children:[
 Stack(children:[
