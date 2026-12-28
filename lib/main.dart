@@ -1094,7 +1094,7 @@ Padding(padding:const EdgeInsets.only(right:10),child:InkWell(onTap:()=>Navigato
 ]),
 body:Stack(children:[Column(children:[
 SizedBox(height:36,child:ListView(scrollDirection:Axis.horizontal,padding:const EdgeInsets.symmetric(horizontal:8),children:['Semua','Musik','Ngobrol','PK','Game','Tari'].map((t)=>Padding(padding:const EdgeInsets.only(right:8),child:Container(padding:const EdgeInsets.symmetric(horizontal:14,vertical:7),decoration:BoxDecoration(borderRadius:BorderRadius.circular(14),color:t=='Semua'?null:Colors.white,gradient:t=='Semua'?const LinearGradient(colors:[Color(0xFFFF5C8A),Color(0xFFFF8A3D)]):null,border:Border.all(color:const Color(0xFFFFD6E4))),child:Text(t,style:TextStyle(color:t=='Semua'?Colors.white:const Color(0xFF555770),fontWeight:FontWeight.bold))))).toList())),
-Padding(padding:const EdgeInsets.only(top:6),child:BannerGeser(onTap:()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>DaftarHostPage())))),
+Column(children:[Padding(padding:const EdgeInsets.only(top:6),child:BannerGeser(onTap:()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>DaftarHostPage())))),const SizedBox(height:8),Padding(padding:const EdgeInsets.symmetric(horizontal:8),child:bannerHostStar(context))]),
 Expanded(child:(hosts.isEmpty?RefreshIndicator(onRefresh:muatHosts,child:ListView(physics:const AlwaysScrollableScrollPhysics(),children:[const SizedBox(height:220),Center(child:Text('Belum ada host live.\nJadilah yang pertama, tekan GO LIVE 🦊',textAlign:TextAlign.center,style:TextStyle(fontSize:16,color:Color(0xFF555770))))])):RefreshIndicator(onRefresh:muatHosts,child:GridView.builder(physics:const AlwaysScrollableScrollPhysics(),
 padding:const EdgeInsets.all(12),
 gridDelegate:const SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount:2,childAspectRatio:0.92,crossAxisSpacing:12,mainAxisSpacing:12),
@@ -1471,6 +1471,421 @@ Future<void> klaimTugasReward(BuildContext context,String judul,int mode)async{
     actions:[TextButton(onPressed:()=>Navigator.pop(c),child:const Text('OK'))]));
 }
 
+
+int angkaStar(dynamic v)=>v is num?v.toInt():(int.tryParse('${v??''}')??0);
+bool boolStar(dynamic v)=>v==true||v=='true';
+String teksStar(dynamic v)=>v?.toString()??'';
+Map<String,dynamic>? mapStar(dynamic r){if(r is Map)return Map<String,dynamic>.from(r);if(r is List&&r.isNotEmpty&&r.first is Map)return Map<String,dynamic>.from(r.first as Map);return null;}
+
+Widget bannerHostStar(BuildContext context)=>GestureDetector(
+  onTap:()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>const HostStarPage())),
+  child:Container(
+    height:92,width:double.infinity,padding:const EdgeInsets.all(14),
+    decoration:BoxDecoration(borderRadius:BorderRadius.circular(14),gradient:const LinearGradient(colors:[Color(0xFF3B0A6D),Color(0xFFFF2E7E),Color(0xFFFFB800)])),
+    child:const Column(crossAxisAlignment:CrossAxisAlignment.start,mainAxisAlignment:MainAxisAlignment.center,children:[
+      Text('INGIN JADI HOST STAR?',style:TextStyle(color:Colors.white,fontSize:18,fontWeight:FontWeight.w900)),
+      SizedBox(height:4),
+      Text('Live siang 1 jam + malam 2 jam, dapat Rp25.000 per hari',style:TextStyle(color:Colors.white,fontSize:12,fontWeight:FontWeight.bold)),
+      Text('Klik untuk lihat syarat',style:TextStyle(color:Colors.white70,fontSize:11)),
+    ]),
+  ),
+);
+
+Widget hostStarRewardCard()=>const HostStarRewardCard();
+
+class HostStarRewardCard extends StatefulWidget{
+  const HostStarRewardCard({super.key});
+  @override State<HostStarRewardCard> createState()=>_HostStarRewardCardState();
+}
+
+class _HostStarRewardCardState extends State<HostStarRewardCard>{
+  Map<String,dynamic>? d;
+  bool proses=false;
+
+  @override void initState(){super.initState();muat();}
+
+  Future<void> muat()async{
+    try{
+      final r=await supa('POST','rpc/syarat_host_star',{});
+      if(!mounted)return;
+      setState(()=>d=mapStar(r));
+    }catch(_){}
+  }
+
+  Future<void> klaim(String sesi)async{
+    if(proses)return;
+    setState(()=>proses=true);
+    try{
+      final r=mapStar(await supa('POST','rpc/klaim_host_star',{'p_sesi':sesi}));
+      if(!mounted)return;
+      final pesan=teksStar(r?['pesan']);
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text(pesan.isEmpty?'Claim diproses':pesan)));
+      await muat();
+    }catch(e){
+      if(mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text('Gagal claim: $e')));
+    }finally{
+      if(mounted)setState(()=>proses=false);
+    }
+  }
+
+  Widget baris(String judul,String sub,int menit,int target,String hadiah,bool sudah,String sesi){
+    final cukup=menit>=target;
+    return Padding(
+      padding:const EdgeInsets.only(top:12),
+      child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
+        Row(children:[
+          Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
+            Text(judul,style:const TextStyle(color:Colors.white,fontWeight:FontWeight.w900)),
+            Text('$sub - $menit/$target menit - $hadiah',style:const TextStyle(color:Colors.white70,fontSize:12)),
+          ])),
+          ElevatedButton(
+            onPressed:(!sudah&&cukup&&!proses)?()=>klaim(sesi):null,
+            style:ElevatedButton.styleFrom(backgroundColor:const Color(0xFFFF2E7E),foregroundColor:Colors.white),
+            child:Text(sudah?'Sudah Claim':cukup?'Claim':'Belum Cukup'),
+          ),
+        ]),
+        const SizedBox(height:6),
+        LinearProgressIndicator(value:target==0?0:(menit/target).clamp(0.0,1.0),minHeight:7,backgroundColor:Colors.white24,color:const Color(0xFFFFC24B)),
+      ]),
+    );
+  }
+
+  @override Widget build(BuildContext context){
+    if(d==null||!boolStar(d?['is_host_star']))return const SizedBox.shrink();
+    return Container(
+      margin:const EdgeInsets.only(bottom:12),padding:const EdgeInsets.all(14),
+      decoration:BoxDecoration(borderRadius:BorderRadius.circular(16),gradient:const LinearGradient(colors:[Color(0xFF3B0A6D),Color(0xFFB5179E)])),
+      child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
+        const Text('HOST STAR',style:TextStyle(color:Colors.white,fontSize:17,fontWeight:FontWeight.w900)),
+        const Text('Bonus harian total Rp25.000. Sesi siang dan malam tidak bisa saling menambal.',style:TextStyle(color:Colors.white70,fontSize:12)),
+        const SizedBox(height:4),
+        const Text('Target evaluasi: gift masuk rata-rata 150.000 diamond per hari, dinilai tiap 7 hari.',style:TextStyle(color:Color(0xFFFFD76A),fontSize:12,fontWeight:FontWeight.bold)),
+        baris('Live Siang','Sebelum 18.00 WIB',angkaStar(d?['menit_siang']),60,'30.000 poin',boolStar(d?['klaim_siang']),'siang'),
+        baris('Live Malam','Mulai 18.00 WIB',angkaStar(d?['menit_malam']),120,'70.000 poin',boolStar(d?['klaim_malam']),'malam'),
+      ]),
+    );
+  }
+}
+
+class HostStarPage extends StatefulWidget{
+  const HostStarPage({super.key});
+  @override State<HostStarPage> createState()=>_HostStarPageState();
+}
+
+class _HostStarPageState extends State<HostStarPage>{
+  Map<String,dynamic>? d;
+  bool muat=true;
+  bool proses=false;
+  bool setujuJadwal=false;
+  bool setujuMakeupCover=false;
+  bool setujuEksklusif=false;
+
+  @override void initState(){super.initState();muatData();}
+
+  Future<void> muatData()async{
+    if(mounted)setState(()=>muat=true);
+    try{
+      final r=await supa('POST','rpc/syarat_host_star',{});
+      if(!mounted)return;
+      setState((){d=mapStar(r);muat=false;});
+    }catch(_){
+      if(mounted)setState(()=>muat=false);
+    }
+  }
+
+  Future<void> daftar()async{
+    if(proses)return;
+    setState(()=>proses=true);
+    try{
+      final r=mapStar(await supa('POST','rpc/daftar_host_star',{
+        'p_setuju_jadwal':setujuJadwal,
+        'p_setuju_makeup_cover':setujuMakeupCover,
+        'p_setuju_eksklusif':setujuEksklusif,
+      }));
+      if(!mounted)return;
+      final pesan=teksStar(r?['pesan']);
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text(pesan.isEmpty?'Pengajuan diproses':pesan)));
+      await muatData();
+    }catch(e){
+      if(mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text('Gagal daftar: $e')));
+    }finally{
+      if(mounted)setState(()=>proses=false);
+    }
+  }
+
+  Widget barisSyarat(String judul,String nilai,bool lolos)=>Padding(
+    padding:const EdgeInsets.symmetric(vertical:7),
+    child:Row(children:[
+      Icon(lolos?Icons.check_circle:Icons.radio_button_unchecked,color:lolos?Colors.greenAccent:Colors.white38,size:22),
+      const SizedBox(width:10),
+      Expanded(child:Text(judul,style:const TextStyle(color:Colors.white,fontWeight:FontWeight.bold))),
+      Text(nilai,style:TextStyle(color:lolos?Colors.greenAccent:Colors.white60,fontWeight:FontWeight.w900)),
+    ]),
+  );
+
+  Widget persetujuan(String judul,bool nilai,ValueChanged<bool?> ubah)=>CheckboxListTile(
+    value:nilai,onChanged:ubah,contentPadding:EdgeInsets.zero,
+    activeColor:const Color(0xFFFF2E7E),checkColor:Colors.white,
+    controlAffinity:ListTileControlAffinity.leading,
+    title:Text(judul,style:const TextStyle(color:Colors.white,fontSize:13)),
+  );
+
+  @override Widget build(BuildContext context){
+    final star=boolStar(d?['is_host_star']);
+    final semua=boolStar(d?['semua_lolos']);
+    final status=teksStar(d?['pengajuan_status']);
+    final alasan=teksStar(d?['pengajuan_alasan']);
+    final bisaDaftar=semua&&setujuJadwal&&setujuMakeupCover&&setujuEksklusif&&!star&&status!='menunggu';
+
+    return Scaffold(
+      backgroundColor:const Color(0xFF12071F),
+      appBar:AppBar(backgroundColor:const Color(0xFF12071F),elevation:0,iconTheme:const IconThemeData(color:Colors.white),title:const Text('Host Star',style:TextStyle(color:Colors.white,fontWeight:FontWeight.w900)),centerTitle:true),
+      body:muat
+        ? const Center(child:CircularProgressIndicator(color:Color(0xFFFF2E7E)))
+        : d==null
+          ? Center(child:Column(mainAxisSize:MainAxisSize.min,children:[
+              const Text('Gagal memuat syarat Host Star',style:TextStyle(color:Colors.white)),
+              const SizedBox(height:12),
+              ElevatedButton(onPressed:muatData,child:const Text('Coba Lagi')),
+            ]))
+          : ListView(padding:const EdgeInsets.all(16),children:[
+              Container(
+                padding:const EdgeInsets.all(16),
+                decoration:BoxDecoration(borderRadius:BorderRadius.circular(16),gradient:const LinearGradient(colors:[Color(0xFF3B0A6D),Color(0xFFFF2E7E),Color(0xFFFFB800)])),
+                child:const Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
+                  Text('HOST STAR',style:TextStyle(color:Colors.white,fontSize:22,fontWeight:FontWeight.w900)),
+                  SizedBox(height:6),
+                  Text('Siang live 60 menit sebelum 18.00 WIB: claim 30.000 poin',style:TextStyle(color:Colors.white,fontWeight:FontWeight.bold)),
+                  Text('Malam live 120 menit mulai 18.00 WIB: claim 70.000 poin',style:TextStyle(color:Colors.white,fontWeight:FontWeight.bold)),
+                  Text('Total Rp25.000 per hari, tanpa syarat gift.',style:TextStyle(color:Colors.white70,fontSize:12)),
+                ]),
+              ),
+              const SizedBox(height:16),
+              Container(
+                padding:const EdgeInsets.all(14),
+                decoration:BoxDecoration(color:const Color(0xFF1E0B33),borderRadius:BorderRadius.circular(16),border:Border.all(color:const Color(0xFFFFC24B))),
+                child:const Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
+                  Text('Target Evaluasi Host Star',style:TextStyle(color:Color(0xFFFFD76A),fontSize:16,fontWeight:FontWeight.w900)),
+                  SizedBox(height:8),
+                  Text('• Live siang 60 menit sebelum 18.00 WIB\n• Live malam 120 menit mulai 18.00 WIB\n• Target gift masuk rata-rata 150.000 diamond per hari\n• Makeup rapi, cover bagus, penampilan sesuai standar\n• Dilarang live di aplikasi lain\n• Dilarang gift palsu atau muter diamond\n• Masa percobaan 14 hari, evaluasi tiap 7 hari\n• Satu hari sepi tidak langsung dicabut, yang dinilai rata-rata 7 hari\n• Di bawah 100.000 diamond per hari, sering bolong jadwal, atau penampilan menurun bisa kena peringatan sampai dicabut',style:TextStyle(color:Colors.white70,fontSize:12,height:1.45)),
+                ]),
+              ),
+              const SizedBox(height:16),
+              if(star)Container(
+                padding:const EdgeInsets.all(14),
+                decoration:BoxDecoration(color:const Color(0xFF123D2A),borderRadius:BorderRadius.circular(14)),
+                child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
+                  const Text('Kamu sudah jadi Host Star',style:TextStyle(color:Colors.greenAccent,fontWeight:FontWeight.w900,fontSize:16)),
+                  const Text('Tugas siang dan malam otomatis muncul di Pusat Reward.',style:TextStyle(color:Colors.white70,fontSize:12)),
+                  const SizedBox(height:10),
+                  ElevatedButton(onPressed:()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>pusatRewardPage())),style:ElevatedButton.styleFrom(backgroundColor:const Color(0xFFFF2E7E),foregroundColor:Colors.white),child:const Text('Buka Pusat Reward')),
+                ]),
+              ),
+              if(status=='menunggu')Container(
+                padding:const EdgeInsets.all(14),
+                decoration:BoxDecoration(color:const Color(0xFF3A2A00),borderRadius:BorderRadius.circular(14)),
+                child:const Text('Pengajuan kamu sedang diperiksa admin. Admin juga memeriksa penampilan, makeup, dan cover live.',style:TextStyle(color:Color(0xFFFFD76A),fontWeight:FontWeight.bold)),
+              ),
+              if(status=='ditolak'&&!star)Container(
+                padding:const EdgeInsets.all(14),
+                decoration:BoxDecoration(color:const Color(0xFF4A1020),borderRadius:BorderRadius.circular(14)),
+                child:Text('Pengajuan sebelumnya ditolak: $alasan',style:const TextStyle(color:Color(0xFFFFB3C6),fontWeight:FontWeight.bold)),
+              ),
+              const SizedBox(height:18),
+              const Text('Syarat Wajib',style:TextStyle(color:Colors.white,fontSize:16,fontWeight:FontWeight.w900)),
+              const SizedBox(height:8),
+              Container(
+                padding:const EdgeInsets.symmetric(horizontal:14,vertical:8),
+                decoration:BoxDecoration(color:const Color(0xFF1E0B33),borderRadius:BorderRadius.circular(16)),
+                child:Column(children:[
+                  barisSyarat('Verifikasi host disetujui',boolStar(d?['terverifikasi'])?'Lolos':'Belum',boolStar(d?['terverifikasi'])),
+                  barisSyarat('Level Host minimal Lv.5','Lv.${angkaStar(d?['level_host'])}/5',angkaStar(d?['level_host'])>=5),
+                  barisSyarat('Akun host minimal 7 hari','${angkaStar(d?['akun_hari'])}/7 hari',angkaStar(d?['akun_hari'])>=7),
+                  barisSyarat('Total live minimal 20 jam','${(angkaStar(d?['total_menit'])/60).toStringAsFixed(1)}/20 jam',angkaStar(d?['total_menit'])>=1200),
+                  barisSyarat('Live 5 hari dalam 7 hari terakhir','${angkaStar(d?['hari_live_7'])}/5 hari',angkaStar(d?['hari_live_7'])>=5),
+                  barisSyarat('Check-in penonton minimal 50','${angkaStar(d?['checkin_total'])}/50',angkaStar(d?['checkin_total'])>=50),
+                  barisSyarat('Follower minimal 100','${angkaStar(d?['follower'])}/100',angkaStar(d?['follower'])>=100),
+                ]),
+              ),
+              const SizedBox(height:18),
+              const Text('Persetujuan',style:TextStyle(color:Colors.white,fontSize:16,fontWeight:FontWeight.w900)),
+              const SizedBox(height:8),
+              Container(
+                padding:const EdgeInsets.symmetric(horizontal:14,vertical:8),
+                decoration:BoxDecoration(color:const Color(0xFF1E0B33),borderRadius:BorderRadius.circular(16)),
+                child:Column(children:[
+                  persetujuan('Saya bersedia live siang 60 menit sebelum 18.00 WIB dan malam 120 menit mulai 18.00 WIB.',setujuJadwal,(v)=>setState(()=>setujuJadwal=v??false)),
+                  persetujuan('Saya bersedia tampil makeup rapi, cover live bagus, dan penampilan sesuai standar Host Star.',setujuMakeupCover,(v)=>setState(()=>setujuMakeupCover=v??false)),
+                  persetujuan('Saya bersedia live eksklusif di Kitsune Live selama menjadi Host Star.',setujuEksklusif,(v)=>setState(()=>setujuEksklusif=v??false)),
+                ]),
+              ),
+              const SizedBox(height:18),
+              ElevatedButton(
+                onPressed:(bisaDaftar&&!proses)?daftar:null,
+                style:ElevatedButton.styleFrom(backgroundColor:const Color(0xFFFF2E7E),foregroundColor:Colors.white,padding:const EdgeInsets.symmetric(vertical:15)),
+                child:Text(proses?'Mengirim...':star?'Sudah Jadi Host Star':status=='menunggu'?'Menunggu Pemeriksaan Admin':'Daftar Host Star',style:const TextStyle(fontWeight:FontWeight.w900)),
+              ),
+              if(!semua&&!star)const Padding(
+                padding:EdgeInsets.only(top:10),
+                child:Text('Tombol daftar aktif setelah semua syarat centang hijau dan semua persetujuan dicentang.',style:TextStyle(color:Colors.white54,fontSize:12),textAlign:TextAlign.center),
+              ),
+              if(userIdKu==6666)Padding(
+                padding:const EdgeInsets.only(top:14),
+                child:OutlinedButton(
+                  onPressed:()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>const AdminHostStarPage())),
+                  style:OutlinedButton.styleFrom(foregroundColor:Colors.white,side:const BorderSide(color:Color(0xFFFF2E7E)),padding:const EdgeInsets.symmetric(vertical:14)),
+                  child:const Text('Panel Admin Host Star',style:TextStyle(fontWeight:FontWeight.w900)),
+                ),
+              ),
+            ]),
+    );
+  }
+}
+
+String formatStar(int v)=>v.toString().replaceAllMapped(RegExp(r'\B(?=(\d{3})+(?!\d))'),(m)=>'.');
+
+class AdminHostStarPage extends StatefulWidget{
+  const AdminHostStarPage({super.key});
+  @override State<AdminHostStarPage> createState()=>_AdminHostStarPageState();
+}
+
+class _AdminHostStarPageState extends State<AdminHostStarPage>{
+  List pengajuan=[];List aktif=[];bool muat=true;bool proses=false;
+  @override void initState(){super.initState();muatData();}
+
+  Future<void> muatData()async{
+    if(mounted)setState(()=>muat=true);
+    try{
+      final r1=mapStar(await supa('POST','rpc/admin_pengajuan_host_star',{}));
+      final r2=mapStar(await supa('POST','rpc/admin_daftar_host_star',{}));
+      if(!mounted)return;
+      setState((){
+        pengajuan=r1?['ok']==true?List.from(r1?['data']??[]):[];
+        aktif=r2?['ok']==true?List.from(r2?['data']??[]):[];
+        muat=false;
+      });
+      if(r2?['ok']!=true)ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text(teksStar(r2?['pesan']))));
+    }catch(e){
+      if(mounted){setState(()=>muat=false);ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text('Gagal memuat Host Star: $e')));}
+    }
+  }
+
+  Future<void> putuskan(Map<String,dynamic> item,bool terima,[String? alasan])async{
+    if(proses)return;setState(()=>proses=true);
+    try{
+      final r=mapStar(await supa('POST','rpc/admin_putuskan_host_star',{'p_id':angkaStar(item['id']),'p_terima':terima,'p_alasan':alasan}));
+      if(!mounted)return;
+      final pesan=teksStar(r?['pesan']);
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text(pesan.isEmpty?'Keputusan disimpan':pesan)));
+      await muatData();
+    }catch(e){
+      if(mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text('Gagal menyimpan keputusan: $e')));
+    }finally{if(mounted)setState(()=>proses=false);}
+  }
+
+  Future<void> tolak(Map<String,dynamic> item)async{
+    final kontrol=TextEditingController(text:'Penampilan, makeup, atau cover live belum sesuai standar Host Star.');
+    final alasan=await showDialog<String>(context:context,builder:(ctx)=>AlertDialog(
+      title:const Text('Tolak Host Star'),
+      content:TextField(controller:kontrol,maxLines:3,decoration:const InputDecoration(labelText:'Alasan penolakan',border:OutlineInputBorder())),
+      actions:[TextButton(onPressed:()=>Navigator.pop(ctx),child:const Text('Batal')),ElevatedButton(onPressed:()=>Navigator.pop(ctx,kontrol.text.trim()),child:const Text('Tolak'))],
+    ));
+    if(alasan==null)return;
+    await putuskan(item,false,alasan.isEmpty?'Penampilan, makeup, atau cover live belum sesuai standar Host Star.':alasan);
+  }
+
+  Future<void> cabut(Map<String,dynamic> item)async{
+    final nama=teksStar(item['nama']).isEmpty?'Host':teksStar(item['nama']);
+    final yakin=await showDialog<bool>(context:context,builder:(ctx)=>AlertDialog(
+      title:const Text('Cabut Host Star'),
+      content:Text('$nama ID ${angkaStar(item['user_id'])} akan dicabut dari Host Star. Tugas reward Host Star langsung hilang dan dia tidak bisa claim lagi.'),
+      actions:[TextButton(onPressed:()=>Navigator.pop(ctx,false),child:const Text('Batal')),ElevatedButton(onPressed:()=>Navigator.pop(ctx,true),style:ElevatedButton.styleFrom(backgroundColor:const Color(0xFFFF2E7E),foregroundColor:Colors.white),child:const Text('Cabut'))],
+    ));
+    if(yakin!=true||proses)return;setState(()=>proses=true);
+    try{
+      final r=mapStar(await supa('POST','rpc/admin_cabut_host_star',{'p_user_id':angkaStar(item['user_id'])}));
+      if(!mounted)return;
+      final pesan=teksStar(r?['pesan']);
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text(pesan.isEmpty?'Host Star dicabut':pesan)));
+      await muatData();
+    }catch(e){
+      if(mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text('Gagal mencabut Host Star: $e')));
+    }finally{if(mounted)setState(()=>proses=false);}
+  }
+
+  Widget kepala(Map<String,dynamic> item){
+    final foto=teksStar(item['foto_profil']);
+    return Row(children:[
+      CircleAvatar(radius:26,backgroundColor:Colors.purple,backgroundImage:foto.startsWith('http')?NetworkImage(foto):null,child:foto.startsWith('http')?null:const Icon(Icons.person,color:Colors.white)),
+      const SizedBox(width:12),
+      Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
+        Text(teksStar(item['nama']).isEmpty?'Host':teksStar(item['nama']),style:const TextStyle(color:Colors.white,fontWeight:FontWeight.w900,fontSize:16)),
+        Text('ID ${angkaStar(item['user_id'])} - HOST Lv.${angkaStar(item['level_host'])}',style:const TextStyle(color:Colors.white60,fontSize:12)),
+      ])),
+    ]);
+  }
+
+  Widget coverHost(Map<String,dynamic> item){
+    final cover=teksStar(item['cover']);
+    if(!cover.startsWith('http'))return const SizedBox.shrink();
+    return Padding(padding:const EdgeInsets.only(top:12),child:ClipRRect(borderRadius:BorderRadius.circular(12),child:Image.network(cover,height:160,width:double.infinity,fit:BoxFit.cover,errorBuilder:(_,__,___)=>const SizedBox.shrink())));
+  }
+
+  Widget kartuPengajuan(Map<String,dynamic> item)=>Container(
+    margin:const EdgeInsets.only(bottom:14),padding:const EdgeInsets.all(14),
+    decoration:BoxDecoration(color:const Color(0xFF1E0B33),borderRadius:BorderRadius.circular(16)),
+    child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
+      kepala(item),coverHost(item),const SizedBox(height:12),
+      Text('Total live ${(angkaStar(item['total_menit'])/60).toStringAsFixed(1)} jam - Check-in ${angkaStar(item['checkin_total'])} - Follower ${angkaStar(item['follower'])}',style:const TextStyle(color:Colors.white70,fontSize:12)),
+      const SizedBox(height:12),
+      Row(children:[
+        Expanded(child:OutlinedButton(onPressed:proses?null:()=>tolak(item),style:OutlinedButton.styleFrom(foregroundColor:const Color(0xFFFF8FAB),side:const BorderSide(color:Color(0xFFFF2E7E))),child:const Text('Tolak'))),
+        const SizedBox(width:10),
+        Expanded(child:ElevatedButton(onPressed:proses?null:()=>putuskan(item,true),style:ElevatedButton.styleFrom(backgroundColor:const Color(0xFF00A86B),foregroundColor:Colors.white),child:const Text('Terima'))),
+      ]),
+    ]),
+  );
+
+  Widget kartuAktif(Map<String,dynamic> item){
+    final rata=angkaStar(item['rata_gift_7']);final hariEval=angkaStar(item['hari_evaluasi']);
+    final status=rata>=150000?'Aman':rata>=100000?'Peringatan':'Di Bawah Target';
+    final warna=rata>=150000?Colors.greenAccent:rata>=100000?const Color(0xFFFFD76A):const Color(0xFFFF8FAB);
+    return Container(
+      margin:const EdgeInsets.only(bottom:14),padding:const EdgeInsets.all(14),
+      decoration:BoxDecoration(color:const Color(0xFF1E0B33),borderRadius:BorderRadius.circular(16),border:Border.all(color:warna)),
+      child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
+        kepala(item),coverHost(item),const SizedBox(height:12),
+        Text('Status evaluasi: $status${hariEval<7?' - masa percobaan':''}',style:TextStyle(color:warna,fontWeight:FontWeight.w900)),
+        const SizedBox(height:6),
+        Text('Hari ini siang ${angkaStar(item['menit_siang'])}/60 menit, claim ${boolStar(item['klaim_siang'])?'sudah':'belum'}',style:const TextStyle(color:Colors.white70,fontSize:12)),
+        Text('Hari ini malam ${angkaStar(item['menit_malam'])}/120 menit, claim ${boolStar(item['klaim_malam'])?'sudah':'belum'}',style:const TextStyle(color:Colors.white70,fontSize:12)),
+        Text('Gift hari ini ${formatStar(angkaStar(item['gift_hari_ini']))} diamond',style:const TextStyle(color:Colors.white70,fontSize:12)),
+        Text('Gift 7 hari ${formatStar(angkaStar(item['gift_7_hari']))} diamond, rata-rata ${formatStar(rata)}/hari dari $hariEval hari evaluasi',style:const TextStyle(color:Colors.white70,fontSize:12)),
+        Text('Live 7 hari: ${angkaStar(item['hari_live_7'])} hari, ${angkaStar(item['menit_7'])} menit, claim siang ${angkaStar(item['klaim_siang_7'])}x, claim malam ${angkaStar(item['klaim_malam_7'])}x',style:const TextStyle(color:Colors.white70,fontSize:12)),
+        Text('Check-in ${angkaStar(item['checkin_total'])} - Follower ${angkaStar(item['follower'])}',style:const TextStyle(color:Colors.white70,fontSize:12)),
+        const SizedBox(height:12),
+        SizedBox(width:double.infinity,child:OutlinedButton(onPressed:proses?null:()=>cabut(item),style:OutlinedButton.styleFrom(foregroundColor:const Color(0xFFFF8FAB),side:const BorderSide(color:Color(0xFFFF2E7E)),padding:const EdgeInsets.symmetric(vertical:13)),child:const Text('Cabut Host Star',style:TextStyle(fontWeight:FontWeight.w900)))),
+      ]),
+    );
+  }
+
+  @override Widget build(BuildContext context)=>Scaffold(
+    backgroundColor:const Color(0xFF12071F),
+    appBar:AppBar(backgroundColor:const Color(0xFF12071F),elevation:0,iconTheme:const IconThemeData(color:Colors.white),title:const Text('Panel Host Star',style:TextStyle(color:Colors.white,fontWeight:FontWeight.w900)),centerTitle:true),
+    body:muat?const Center(child:CircularProgressIndicator(color:Color(0xFFFF2E7E))):ListView(padding:const EdgeInsets.all(14),children:[
+      const Text('Pengajuan Masuk',style:TextStyle(color:Colors.white,fontSize:17,fontWeight:FontWeight.w900)),
+      const SizedBox(height:10),
+      if(pengajuan.isEmpty)const Padding(padding:EdgeInsets.only(bottom:14),child:Text('Belum ada pengajuan Host Star',style:TextStyle(color:Colors.white60))),
+      ...pengajuan.map((e)=>kartuPengajuan(Map<String,dynamic>.from(e as Map))),
+      const SizedBox(height:8),
+      const Text('Host Star Aktif',style:TextStyle(color:Colors.white,fontSize:17,fontWeight:FontWeight.w900)),
+      const SizedBox(height:10),
+      if(aktif.isEmpty)const Text('Belum ada Host Star aktif',style:TextStyle(color:Colors.white60)),
+      ...aktif.map((e)=>kartuAktif(Map<String,dynamic>.from(e as Map))),
+    ]),
+  );
+}
+
 Widget panelTugasPolicy(){bool tugasMuat=false;
   return StatefulBuilder(builder:(context,setState){
     int mode=0;
@@ -1548,7 +1963,7 @@ Widget panelTugasPolicy(){bool tugasMuat=false;
         ]),
         if(mode==0) ...[
           judulBagian('Host Baru, 7 Hari Pertama','Maksimal 30.000 Poin per hari. Cair penuh bila Gift hari ini minimal 25.000 Poin, di bawah itu cair 50%.'),
-          ...tugasBaru,
+          hostStarRewardCard(),...tugasBaru,
         ],
         if(mode==1) ...[
           judulBagian('Host Reguler','Maksimal 17.000 Poin per hari setelah masa Host Baru selesai.'),
@@ -1621,7 +2036,7 @@ Container(padding:const EdgeInsets.all(16),decoration:BoxDecoration(color:const 
   Container(padding:const EdgeInsets.all(16),decoration:BoxDecoration(color:const Color(0xFF1E0B33),borderRadius:BorderRadius.circular(18),border:Border.all(color:const Color(0xFFFF2E7E).withOpacity(.5))),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
    Row(children:[const Expanded(child:Text('Target Live 180 Menit',style:TextStyle(color:Colors.white,fontWeight:FontWeight.w900))),Text('$_phMenit/180',style:const TextStyle(color:Color(0xFFFF7A18),fontWeight:FontWeight.w900))]),
    const SizedBox(height:10),LinearProgressIndicator(value:(_phMenit/180).clamp(0,1),minHeight:10,borderRadius:BorderRadius.circular(8),backgroundColor:Colors.white12,color:const Color(0xFFFF2E7E)),
-   const SizedBox(height:10),Row(children:[const Expanded(child:Text('Reward tugas live di Pusat Reward',style:TextStyle(color:Colors.white60,fontSize:12))),
+   bannerHostStar(context),const SizedBox(height:10),Row(children:[const Expanded(child:Text('Reward tugas live di Pusat Reward',style:TextStyle(color:Colors.white60,fontSize:12))),
    ElevatedButton(onPressed:()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>pusatRewardPage())),style:ElevatedButton.styleFrom(backgroundColor:const Color(0xFFFF2E7E)),child:const Text('Klaim'))])
   ])),
   const SizedBox(height:16),
