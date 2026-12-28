@@ -996,38 +996,110 @@ body:FutureBuilder(future:Future.wait([supa('POST','rpc/ambil_pesan_sistem',{}),
   ]);
  });
 }));
-Widget pusatRewardPage(){int tab=0;int menit=-1;bool klaim=false;int gift=0;int cekin=0;int streak=0;Set<String> sudah={};bool hostBaru=false;bool sudahHost=false;int sisaHari=0;String levelHost='-';int pend7=0;int rewardJam=0;int maksJam=0;bool petiBuka=false;int hadiah=0;const tabs=['Live','PK','Undang','Progres','Game'];
-String kodeTugas(String j)=>j.contains('5 Penonton')?'cekin5':j.contains('10 Penonton')?'cekin10':j.contains('120 menit')?'live120':j.contains('180 menit')?'live180':j.contains('7 Hari')?'streak7':j.contains('Bonus Poin')?'bonusgift':'';
-String progresTugas(List<String> t){switch(kodeTugas(t[0])){case 'cekin5':return '($menit/60) ($cekin/5)';case 'cekin10':return '($menit/60) ($cekin/10)';case 'live120':return '($menit/120) gift $gift/25.000';case 'live180':return '($menit/180)';case 'streak7':return '($streak/7)';case 'bonusgift':return 'Gift hari ini: $gift poin';default:return t[1];}}
-const data=<int,List<List<String>>>{
-0:[['Live 1 Jam, 5 Penonton Check-in','(0/60) (0/5)','Live 1 jam dan 5 penonton check-in di room kamu.','+4.000 poin'],['Live 1 Jam, 10 Penonton Check-in','(0/60) (0/10)','Live 1 jam dan 10 penonton check-in di room kamu. Tambahan dari tugas 5 check-in, total 8.000 poin.','+4.000 poin'],['Siaran langsung selama 120 menit','(0/120)','Live 120 menit dan pendapatan gift hari ini minimal 25.000 poin.','+30.000 poin'],['Siaran langsung selama 180 menit','(0/180)','','+500 diamond'],['Tugas Check-in 7 Hari Berturut-turut','(0/7)','Live minimal 1 jam setiap hari selama 7 hari. Jika terputus, progres direset.','+1.000 diamond'],['Bonus Poin Gift Harian','','Bonus 5% dari poin gift yang masuk hari ini. Tidak ada gift, tidak ada bonus.','+5% poin']],
-1:[['Maks 15 PK/hari','(0/1)','Ikut 15 PK Acak per Hari, skor akhir salah satu > 1','+300 diamond'],['1 Kemenangan Hari Ini','(0/1)','Menangkan PK dengan skor akhir di atas 1','+100 diamond'],['4 Kemenangan Hari Ini','(0/4)','Menangkan PK dengan skor akhir di atas 1','+200 diamond'],['7 Kemenangan Hari Ini','(0/7)','Menangkan PK dengan skor akhir di atas 1','+300 diamond'],['Menangkan 14 PK Acak','(0/14)','Menangkan PK dengan skor akhir di atas 1','+500 diamond']],
-2:[['Undang Host Menyelesaikan Siaran Pertama','(0/1)','Host yang diundang menyelesaikan siaran pertama.','+2.000 poin'],['Undang Host Mencapai Pendapatan','(0/1)','Pendapatan host undangan mencapai 200.000 poin gift.','+20.000 poin'],['Host Undangan Siaran 1 Jam','(0/1)','Host undangan mengumpulkan 1 jam siaran dalam 7 hari pendaftaran.','+1.000 diamond'],['Host Undangan Siaran 5 Jam','(0/1)','Host undangan mengumpulkan 5 jam siaran dalam 7 hari pendaftaran.','+2.000 diamond'],['Host Undangan Siaran 12 Jam','(0/1)','Host undangan mengumpulkan 12 jam siaran dalam 7 hari pendaftaran.','+3.000 diamond']],
-3:[['Hadiah Harian VIP','','Buka VIP untuk dapatkan diamond harian, keuntungan lebih dari 100%.','VIP'],['Isi Ulang Pertama','(0/1)','Selesaikan top up pertama akun. Bonus +10% otomatis masuk.','+10%'],['Lengkapi Informasi Email','(0/1)','Selesaikan pengikatan email akun.','+100 diamond'],['Verifikasi Wajah Host','(0/1)','Selesaikan verifikasi wajah biar bisa penarikan.','+200 diamond']],
-4:[['Tantangan Harian Pulau Seru','','Main game dan menangkan Kacang Emas untuk klaim hadiah diamond. Reset jam 00.00.','+70 diamond'],['Selesaikan 10 Putaran Game','(0/10)','','+20 diamond'],['Menangkan 50.000 Kacang','(0/50.000)','','+50 diamond'],['Gunakan 10.000 Kacang','(0/10.000)','','+20 diamond']]};
-return StatefulBuilder(builder:(context,setS){if(menit==-1){menit=0;supa('POST','rpc/status_tugas',{}).then((r){if(r is Map)setS((){menit=(r['menit'] as num?)?.toInt()??0;klaim=r['klaim']==true;gift=(r['gift'] as num?)?.toInt()??0;cekin=(r['cekin'] as num?)?.toInt()??0;streak=(r['streak'] as num?)?.toInt()??0;sudah=((r['sudah'] as List?)??[]).map((e)=>'$e').toSet();hostBaru=r['host_baru']==true;sudahHost=r['sudah_host']==true;sisaHari=(r['sisa_hari'] as num?)?.toInt()??0;final eg=r['earning'];if(eg is Map){levelHost='${eg['level']??'-'}';pend7=(eg['pendapatan7'] as num?)?.toInt()??0;rewardJam=(eg['reward_jam'] as num?)?.toInt()??0;maksJam=(eg['maks_jam'] as num?)?.toInt()??0;}});});}return Column(children:[
-Container(width:double.infinity,padding:const EdgeInsets.fromLTRB(12,10,12,14),decoration:const BoxDecoration(gradient:LinearGradient(colors:[Color(0xFF7B1FA2),Color(0xFFFF2E7E)])),child:SingleChildScrollView(scrollDirection:Axis.horizontal,child:Row(children:[
-for(var i=0;i<tabs.length;i++)Padding(padding:const EdgeInsets.only(right:8),child:GestureDetector(onTap:()=>setS(()=>tab=i),child:Container(padding:const EdgeInsets.symmetric(horizontal:20,vertical:9),decoration:BoxDecoration(color:tab==i?Colors.white:Colors.white24,borderRadius:BorderRadius.circular(30)),child:Text(tabs[i],style:TextStyle(color:tab==i?const Color(0xFF1A1A2E):Colors.white,fontWeight:FontWeight.w900)))))]))),
-Expanded(child:ListView(padding:const EdgeInsets.all(14),children:[if(tab==0&&hostBaru)Container(margin:const EdgeInsets.only(bottom:12),padding:const EdgeInsets.symmetric(horizontal:16,vertical:12),decoration:BoxDecoration(gradient:const LinearGradient(colors:[Color(0xFF7B1FA2),Color(0xFFFF2E7E)]),borderRadius:BorderRadius.circular(16)),child:Text('TUGAS HOST BARU, sisa $sisaHari hari lagi. Lewat 7 hari tugas ini hilang, ganti earning level host.',style:const TextStyle(color:Colors.white,fontWeight:FontWeight.w900,height:1.35))),
-if(tab==0)Container(margin:const EdgeInsets.only(bottom:12),padding:const EdgeInsets.all(16),decoration:BoxDecoration(color:Colors.white,borderRadius:BorderRadius.circular(16)),child:Row(children:[Image.asset(petiBuka?'assets/images/peti_terbuka.webp':'assets/images/peti_tertutup.webp',width:84,height:84),const SizedBox(width:12),Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[const Text('Siaran langsung selama 60 menit',style:TextStyle(fontSize:16,fontWeight:FontWeight.w900,color:Color(0xFF1A1A2E))),Text('($menit/60) Gift masuk hari ini: $gift poin'),Text(petiBuka?'Peti terbuka: +$hadiah poin':klaim?'Peti hari ini sudah diklaim. Reset jam 00.00.':'Isi peti 1.000-7.000 poin, makin banyak gift makin besar.',style:const TextStyle(color:Colors.black54))])),ElevatedButton(onPressed:(menit>=60&&!klaim)?()async{final r=await supa('POST','rpc/klaim_peti',{});if(r is Map&&r['ok']==true){setS((){klaim=true;petiBuka=true;hadiah=(r['hadiah'] as num).toInt();});}else if(context.mounted){ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text(r is Map?'${r['pesan']}':'Gagal klaim, coba lagi')));}}:null,style:ElevatedButton.styleFrom(backgroundColor:const Color(0xFFFF2E7E),foregroundColor:Colors.white,shape:RoundedRectangleBorder(borderRadius:BorderRadius.circular(30))),child:Text(klaim?'Sudah':'Klaim',style:const TextStyle(fontWeight:FontWeight.w900)))])),
-if(tab==0&&sudahHost&&!hostBaru)Container(margin:const EdgeInsets.only(bottom:12),padding:const EdgeInsets.all(16),decoration:BoxDecoration(color:Colors.white,borderRadius:BorderRadius.circular(16)),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
-Text('Earning Level Host: $levelHost',style:const TextStyle(fontSize:17,fontWeight:FontWeight.w900,color:Color(0xFF1A1A2E))),
-const SizedBox(height:6),
-Text('Pendapatan gift 7 hari terakhir: $pend7 poin\nReward: $rewardJam poin/jam, maks $maksJam jam/hari\nLive hari ini: $menit menit. Klaim setelah selesai live, 1x sehari.',style:const TextStyle(color:Colors.black54,height:1.4)),
-const SizedBox(height:10),
-const Text('S ≥80jt: 250rb/jam maks 4 jam\nA ≥50jt: 160rb/jam maks 4 jam\nB ≥20jt: 100rb/jam maks 4 jam\nC ≥12jt: 80rb/jam maks 3 jam\nD ≥7jt: 50rb/jam maks 3 jam\nE ≥4,5jt: 35rb/jam maks 3 jam\nF ≥2,5jt: 20rb/jam maks 3 jam\nG ≥1jt: 15rb/jam maks 2 jam\nH ≥500rb: 10rb/jam maks 2 jam\nI ≥300rb: 6rb/jam maks 2 jam',style:TextStyle(color:Colors.black54,height:1.45)),
-const SizedBox(height:12),
-ElevatedButton(style:ElevatedButton.styleFrom(backgroundColor:const Color(0xFFFF2E7E),foregroundColor:Colors.white,shape:RoundedRectangleBorder(borderRadius:BorderRadius.circular(30))),onPressed:sudah.contains('earning')?null:()async{final r=await supa('POST','rpc/klaim_tugas',{'p_kode':'earning'});if(!context.mounted)return;if(r is Map&&r['ok']==true){setS(()=>sudah.add('earning'));ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text('+${r['hadiah']} poin earning masuk')));}else{ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text(r is Map?'${r['pesan']}':'Klaim gagal, coba lagi')));}},child:Text(sudah.contains('earning')?'Earning Sudah Diklaim':'Klaim Earning',style:const TextStyle(fontWeight:FontWeight.w900)))])),
-for(var t in data[tab]!.where((t)=>tab!=0||!sudahHost||hostBaru||kodeTugas(t[0])=='bonusgift'))Container(margin:const EdgeInsets.only(bottom:12),padding:const EdgeInsets.all(16),decoration:BoxDecoration(color:Colors.white,borderRadius:BorderRadius.circular(16)),child:Row(crossAxisAlignment:CrossAxisAlignment.start,children:[
-Container(width:10,height:10,margin:const EdgeInsets.only(top:6,right:12),decoration:const BoxDecoration(color:Color(0xFF7B1FA2),shape:BoxShape.circle)),
-Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
-Text(t[0],style:const TextStyle(fontSize:16,fontWeight:FontWeight.w900,color:Color(0xFF1A1A2E))),
-if(progresTugas(t).isNotEmpty)Text(progresTugas(t),style:const TextStyle(color:Colors.black54)),
-if(t[2].isNotEmpty)Padding(padding:const EdgeInsets.only(top:4),child:Text(t[2],style:const TextStyle(color:Colors.black54,height:1.35))),
-const SizedBox(height:8),
-Row(children:[const Icon(Icons.diamond,size:18,color:Color(0xFFFF2E7E)),const SizedBox(width:5),Text(t[3],style:const TextStyle(color:Color(0xFFFF8A3D),fontWeight:FontWeight.w900))])])),
-const SizedBox(width:10),
-ElevatedButton(style:ElevatedButton.styleFrom(backgroundColor:const Color(0xFFFFE3EE),foregroundColor:const Color(0xFFFF2E7E),elevation:0,shape:RoundedRectangleBorder(borderRadius:BorderRadius.circular(30))),onPressed:()async{final kode=kodeTugas(t[0]);ScaffoldMessenger.of(context).hideCurrentSnackBar();if(tab!=0||kode.isEmpty){ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('Selesaikan tugasnya dulu. Reset jam 00.00, 1x sehari.')));return;}if(sudah.contains(kode))return;final r=await supa('POST','rpc/klaim_tugas',{'p_kode':kode});if(!context.mounted)return;if(r is Map&&r['ok']==true){setS(()=>sudah.add(kode));ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text('+${r['hadiah']} ${r['jenis']} masuk')));}else{ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text(r is Map?'${r['pesan']}':'Klaim gagal, coba lagi')));}},child:Text(tab==0?(sudah.contains(kodeTugas(t[0]))?'Selesai':'Klaim'):'Mulai',style:const TextStyle(fontWeight:FontWeight.w900)))]))]))]);});}
+
+Widget panelTugasPolicy(){
+  return StatefulBuilder(builder:(context,setState){
+    int mode=0;
+    return StatefulBuilder(builder:(context,setS){
+      Widget kartu(String judul,String syarat,String hadiah,double progres,String teksProgres){
+        return Container(margin:const EdgeInsets.only(bottom:10),padding:const EdgeInsets.all(14),
+          decoration:BoxDecoration(color:Colors.white,borderRadius:BorderRadius.circular(14),
+            boxShadow:[BoxShadow(color:Colors.black.withOpacity(0.05),blurRadius:8,offset:const Offset(0,2))]),
+          child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
+            Row(children:[Expanded(child:Text(judul,style:const TextStyle(fontSize:15,fontWeight:FontWeight.bold,color:Color(0xFF263238)))),
+              Container(padding:const EdgeInsets.symmetric(horizontal:10,vertical:4),
+                decoration:BoxDecoration(color:const Color(0xFFFCE4EC),borderRadius:BorderRadius.circular(20)),
+                child:Text(hadiah,style:const TextStyle(color:Color(0xFFC2185B),fontWeight:FontWeight.bold,fontSize:13)))]),
+            const SizedBox(height:4),
+            Text(syarat,style:const TextStyle(fontSize:12.5,color:Color(0xFF607D8B))),
+            const SizedBox(height:10),
+            ClipRRect(borderRadius:BorderRadius.circular(6),
+              child:LinearProgressIndicator(value:progres,minHeight:8,backgroundColor:const Color(0xFFFCE4EC),color:const Color(0xFFC2185B))),
+            const SizedBox(height:8),
+            Row(children:[Expanded(child:Text(teksProgres,style:const TextStyle(fontSize:12,color:Color(0xFF607D8B)))),
+              ElevatedButton(onPressed:(){
+                showDialog(context:context,builder:(c)=>AlertDialog(
+                  title:Text(judul),
+                  content:Text('Syarat: $syarat\nHadiah: $hadiah\n\nKlaim sebelum pukul 00.00 WIB. Hadiah yang tidak diklaim hangus dan progres direset.'),
+                  actions:[TextButton(onPressed:()=>Navigator.pop(c),child:const Text('Tutup'))]));
+              },style:ElevatedButton.styleFrom(backgroundColor:const Color(0xFFC2185B),foregroundColor:Colors.white,
+                shape:RoundedRectangleBorder(borderRadius:BorderRadius.circular(20))),
+                child:const Text('Klaim'))]),
+          ]));
+      }
+      Widget judulBagian(String t,String sub){
+        return Padding(padding:const EdgeInsets.only(top:14,bottom:10),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
+          Text(t,style:const TextStyle(fontSize:17,fontWeight:FontWeight.bold,color:Color(0xFFC2185B))),
+          Text(sub,style:const TextStyle(fontSize:12.5,color:Color(0xFF607D8B)))]));
+      }
+      final tugasBaru=[
+        kartu('Live Jam Ke-1','Live total 1 jam, wajah terlihat jelas','3.000 Poin',0,'0 / 60 menit'),
+        kartu('Live Jam Ke-2','Live total 2 jam, wajah terlihat jelas','7.000 Poin',0,'0 / 120 menit'),
+        kartu('5 Tiket Check-in','Kumpulkan 5 tiket check-in penonton','4.000 Poin',0,'0 / 5 tiket'),
+        kartu('10 Tiket Check-in','Kumpulkan 10 tiket check-in penonton','Total 8.000 Poin',0,'0 / 10 tiket'),
+        kartu('Bonus Gift 10.000','Pendapatan Gift hari ini mencapai 10.000 Poin','5.000 Poin',0,'0 / 10.000 Poin'),
+        kartu('Bonus Gift 25.000','Pendapatan Gift hari ini mencapai 25.000 Poin','12.000 Poin',0,'0 / 25.000 Poin'),
+      ];
+      final tugasReguler=[
+        kartu('Live Jam Ke-1','Live total 1 jam, syarat Gift hari ini minimal 8.000 Poin','1.000 Poin',0,'0 / 60 menit'),
+        kartu('Live Jam Ke-2','Live total 2 jam, syarat Gift hari ini minimal 8.000 Poin','3.000 Poin',0,'0 / 120 menit'),
+        kartu('5 Tiket Check-in','Kumpulkan 5 tiket check-in penonton','2.000 Poin',0,'0 / 5 tiket'),
+        kartu('10 Tiket Check-in','Kumpulkan 10 tiket check-in penonton','Total 5.000 Poin',0,'0 / 10 tiket'),
+        kartu('Bonus Gift 25.000','Pendapatan Gift hari ini mencapai 25.000 Poin','8.000 Poin',0,'0 / 25.000 Poin'),
+      ];
+      final level=[
+        ['S','1.500.000','20.000','3 jam'],['A','750.000','12.000','3 jam'],['B','400.000','8.000','3 jam'],
+        ['C','200.000','5.000','3 jam'],['D','100.000','3.000','2 jam'],['E','50.000','2.000','2 jam'],
+        ['F','Di bawah 50.000','1.000','2 jam'],
+      ];
+      return ListView(padding:const EdgeInsets.all(14),children:[
+        Container(padding:const EdgeInsets.all(14),decoration:BoxDecoration(
+          gradient:const LinearGradient(colors:[Color(0xFFC2185B),Color(0xFFF06292)]),
+          borderRadius:BorderRadius.circular(16)),
+          child:const Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
+            Text('Reward Host',style:TextStyle(color:Colors.white,fontSize:19,fontWeight:FontWeight.bold)),
+            SizedBox(height:4),
+            Text('Host baru raih hingga 210.000 Poin di minggu pertama. Klaim sebelum pukul 00.00 WIB, lewat hangus.',
+              style:TextStyle(color:Colors.white,fontSize:12.5)),
+          ])),
+        const SizedBox(height:12),
+        Row(children:[
+          for(int i=0;i<3;i++) Expanded(child:Padding(padding:EdgeInsets.only(right:i<2?8:0),
+            child:ElevatedButton(onPressed:()=>setS(()=>mode=i),
+              style:ElevatedButton.styleFrom(
+                backgroundColor:mode==i?const Color(0xFFC2185B):Colors.white,
+                foregroundColor:mode==i?Colors.white:const Color(0xFFC2185B),
+                shape:RoundedRectangleBorder(borderRadius:BorderRadius.circular(20),
+                  side:const BorderSide(color:Color(0xFFC2185B)))),
+              child:Text(['Host Baru','Host Reguler','Level'][i],style:const TextStyle(fontSize:12.5))))),
+        ]),
+        if(mode==0) ...[
+          judulBagian('Host Baru, 7 Hari Pertama','Maksimal 30.000 Poin per hari. Cair penuh bila Gift hari ini minimal 25.000 Poin, di bawah itu cair 50%.'),
+          ...tugasBaru,
+        ],
+        if(mode==1) ...[
+          judulBagian('Host Reguler','Maksimal 17.000 Poin per hari setelah masa Host Baru selesai.'),
+          ...tugasReguler,
+        ],
+        if(mode==2) ...[
+          judulBagian('Level Host','Dari total Gift 7 hari terakhir. Insentif Level menggantikan insentif live per jam, maksimal 35% dari Gift hari ini.'),
+          for(final l in level)
+            kartu('Level ${l[0]}','Target 7 hari ${l[1]} Poin, maksimal ${l[3]} per hari','${l[2]} Poin/jam',0,'0 / ${l[1]} Poin'),
+        ],
+        judulBagian('Tugas Party dan PK','Hadiah Party dan PK dihitung per hari dan direset pukul 00.00 WIB.'),
+        kartu('Live Party 1 Jam','Live Party minimal 1 jam','Lucky Gift',0,'0 / 60 menit'),
+        kartu('Selesaikan PK Acak','100 Poin per PK, maksimal 1.000 Poin per hari','100 Poin',0,'0 / 10 PK'),
+        kartu('Menangkan PK Acak','200 Poin per kemenangan, maksimal 600 Poin per hari','200 Poin',0,'0 / 3 kemenangan'),
+        kartu('Skor PK 10.000','Capai skor PK 10.000 hari ini','1.000 Poin',0,'0 / 10.000 skor'),
+        const SizedBox(height:6),
+        const Text('Gift dari akun sendiri, akun satu Agency untuk manipulasi, dan akun satu perangkat tidak dihitung. Wajah wajib terlihat selama Live, durasi yang dihentikan sistem tidak dihitung.',
+          style:TextStyle(fontSize:12,color:Color(0xFF607D8B))),
+      ]);
+    });
+  });
+}
+
+Widget pusatRewardPage(){return panelTugasPolicy();}
 
 
 Widget pusatHostPage()=>StatefulBuilder(builder:(context,setS){
