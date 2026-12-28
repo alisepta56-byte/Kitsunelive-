@@ -2622,12 +2622,21 @@ Container(width:64,height:64,decoration:BoxDecoration(color:Colors.white12,borde
 child:Icon(i,color:Colors.white,size:30)),
 const SizedBox(height:6),Text(l,style:const TextStyle(color:Colors.white,fontSize:12))]));
 Widget sliderBeauty(String label,double nilai,ValueChanged<double> onUbah)=>Row(children:[SizedBox(width:90,child:Text(label,style:const TextStyle(color:Colors.white))),Expanded(child:Slider(value:nilai,min:0,max:1,activeColor:const Color(0xFFEC407A),onChanged:onUbah)),SizedBox(width:32,child:Text('${(nilai*100).round()}',style:const TextStyle(color:Colors.white)))]);
+void terapkanBeauty(){
+  beautyHalus=bHalus;beautyCerah=bCerah;beautyMerah=bMerah;
+  final t=lkTrack;
+  if(t!=null){
+    OrbitBeauty.of(t as dynamic)?.setSettings(
+      OrbitBeautySettings.of(OrbitBeautyProfile.softGlow)
+        .copyWith(smooth:bHalus,whiten:bCerah,rosy:bMerah));
+  }
+}
 void menuBeauty(){showModalBottomSheet(context:context,backgroundColor:const Color(0xFF1B1B22),
 builder:(c)=>StatefulBuilder(builder:(c,setSheet)=>Padding(padding:const EdgeInsets.all(20),
 child:Column(mainAxisSize:MainAxisSize.min,children:[
-sliderBeauty('Kehalusan',bHalus,(v){setSheet(()=>bHalus=v);}),
-sliderBeauty('Kecerahan',bCerah,(v){setSheet(()=>bCerah=v);}),
-sliderBeauty('Kemerahan',bMerah,(v){setSheet(()=>bMerah=v);})]))));}
+sliderBeauty('Kehalusan',bHalus,(v){setSheet(()=>bHalus=v);terapkanBeauty();}),
+sliderBeauty('Kecerahan',bCerah,(v){setSheet(()=>bCerah=v);terapkanBeauty();}),
+sliderBeauty('Kemerahan',bMerah,(v){setSheet(()=>bMerah=v);terapkanBeauty();})]))));}
 
 void jadwalGift(String nama,[int detik=8]){giftTimer?.cancel();giftTimer=Timer(Duration(seconds:nama.contains('Mobil')?detik:nama.contains('Kitsune Berlian')?10:4),(){if(!mounted||giftAnim!=nama)return;if(comboGift!=null&&comboSisa>7){jadwalGift(nama,1);return;}setState(()=>giftAnim=null);});}
 bool giftLucky(String n)=>['Kantong Hoki Rubah','Hujan Sakura','Ekor Sakura','Permata Ekor','Lonceng Rubah','Cermin Rubah','Topeng Rubah','Sembilan Ekor','Payung Sakura','Gelang Lonceng','Rubah Emas','Peti Rubah','Kipas Sakura','Kipas Sembilan Ekor','Api Rubah','Mahkota Rubah','Torii Sakura','Keranjang Sakura','Berlian Ekor','Lentera Kitsune','Bulan Kitsune'].any((e)=>n.contains(e))||n.contains('Lucky')||n.contains('✦ Bintang Ekor');
@@ -3180,11 +3189,21 @@ final preset=<List<double>>[[0,0,0],[.9,.25,.15],[.8,.4,.1],[.7,.2,.08],[.95,.3,
 @override void initState(){super.initState();mulaiPreview();}
 Future<void> mulaiPreview()async{
 await [Permission.camera,Permission.microphone].request();
-try{prevTrack=await lk.LocalVideoTrack.createCameraTrack(const lk.CameraCaptureOptions(params:lk.VideoParameters(dimensions:lk.VideoDimensions(720,1280))));}catch(_){}
+try{prevTrack=await lk.LocalVideoTrack.createCameraTrack(await OrbitBeauty.cameraOptions(OrbitBeautySettings.of(OrbitBeautyProfile.softGlow).copyWith(smooth:beautyHalus,whiten:beautyCerah,rosy:beautyMerah),base:const lk.CameraCaptureOptions(params:lk.VideoParameters(dimensions:lk.VideoDimensions(720,1280)))));}catch(_){}
 if(mounted)setState(()=>prevSiap=prevTrack!=null);}
-void pilihEfek(int i){setState((){efek=i;bHalus=preset[i][0];bCerah=preset[i][1];bMerah=preset[i][2];beautyHalus=bHalus;beautyCerah=bCerah;beautyMerah=bMerah;});
+void terapkanPreview(){
+  bHalus=preset[efek][0];bCerah=preset[efek][1];bMerah=preset[efek][2];
+  beautyHalus=bHalus;beautyCerah=bCerah;beautyMerah=bMerah;
+  final t=prevTrack;
+  if(t!=null){
+    OrbitBeauty.of(t as dynamic)?.setSettings(
+      OrbitBeautySettings.of(OrbitBeautyProfile.softGlow)
+        .copyWith(smooth:bHalus,whiten:bCerah,rosy:bMerah));
+  }
 }
-void atur(int idx,double v){setState((){preset[efek][idx]=v;
+void pilihEfek(int i){efek=i;terapkanPreview();setState((){efek=i;bHalus=preset[i][0];bCerah=preset[i][1];bMerah=preset[i][2];beautyHalus=bHalus;beautyCerah=bCerah;beautyMerah=bMerah;});
+}
+void atur(int idx,double v){preset[efek][idx]=v;terapkanPreview();setState((){preset[efek][idx]=v;
 bHalus=preset[efek][0];bCerah=preset[efek][1];bMerah=preset[efek][2];beautyHalus=bHalus;beautyCerah=bCerah;beautyMerah=bMerah;});
 }
 @override void dispose(){prevTrack?.stop();judul.dispose();super.dispose();}
