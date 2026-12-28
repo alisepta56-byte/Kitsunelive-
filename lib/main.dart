@@ -563,38 +563,89 @@ textAlign:TextAlign.center,style:TextStyle(color:Colors.white70)),
 int berlianMerahKu=0;
 class TukarPage extends StatefulWidget{const TukarPage({super.key});
 @override State<TukarPage> createState()=>_TukarPageState();}
-class _TukarPageState extends State<TukarPage>{int jumlah=1000;
-void tukar(bool keMerah){
-if(berlianMerahKu<jumlah){ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('Saldo tidak cukup')));return;}
-ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('Tukar belum aktif, tunggu update berikutnya')));}
-@override Widget build(BuildContext context)=>Scaffold(backgroundColor:const Color(0xFF1A0A2E),
-appBar:AppBar(backgroundColor:Colors.transparent,title:const Text('Tukar Diamond')),
+class _TukarPageState extends State<TukarPage>{
+int saldoBerlian=0;int saldoKacang=0;bool proses=false;String? riwayat;
+final input=TextEditingController();
+String rp(int v)=>v.toString().replaceAllMapped(RegExp(r'(\d)(?=(\d{3})+$)'),(m)=>'${m[1]}.');
+@override void initState(){super.initState();saldoKacang=berlianMerahKu;muatSaldo();}
+@override void dispose(){input.dispose();super.dispose();}
+Future<void> muatSaldo()async{
+try{final r=await supa('GET','saldo?id=eq.$userIdKu&select=diamond,kacang');
+if(mounted&&r is List&&r.isNotEmpty)setState((){
+saldoBerlian=int.tryParse('${r[0]['diamond']}')??0;
+saldoKacang=int.tryParse('${r[0]['kacang']}')??0;
+berlianMerahKu=saldoKacang;kacangKu=saldoKacang;});}catch(_){}}
+void pesan(String t)=>ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text(t)));
+void persen(int p){final j=saldoBerlian*p~/100;input.text='$j';setState((){});}
+Future<void> tukar()async{
+final jumlah=int.tryParse(input.text.replaceAll('.','').trim())??0;
+if(jumlah<=0){pesan('Masukkan jumlah berlian dulu');return;}
+if(jumlah>saldoBerlian){pesan('Saldo berlian tidak cukup');return;}
+setState(()=>proses=true);
+final r=await supa('POST','rpc/tukar_berlian_kacang',{'p_id':userIdKu,'p_jumlah':jumlah});
+if(!mounted)return;setState(()=>proses=false);
+if(r is List&&r.isNotEmpty){setState((){
+saldoBerlian=int.tryParse('${r[0]['diamond']}')??saldoBerlian;
+saldoKacang=int.tryParse('${r[0]['kacang']}')??saldoKacang;
+berlianMerahKu=saldoKacang;kacangKu=saldoKacang;
+riwayat='Tukar ${rp(jumlah)} Berlian jadi ${rp(jumlah)} Kacang';});
+input.clear();pesan('Berhasil tukar ${rp(jumlah)} Berlian jadi ${rp(jumlah)} Kacang');
+}else pesan('Tukar gagal, cek saldo berlian kamu');}
+Widget chipPersen(int p)=>GestureDetector(onTap:()=>persen(p),child:Container(
+padding:const EdgeInsets.symmetric(horizontal:10,vertical:4),
+decoration:BoxDecoration(color:const Color(0xFFDCCFF5),borderRadius:BorderRadius.circular(6)),
+child:Text('$p%',style:const TextStyle(color:Color(0xFF5E35B1),fontWeight:FontWeight.bold,fontSize:13))));
+@override Widget build(BuildContext context)=>Scaffold(
+backgroundColor:Colors.white,
+appBar:AppBar(backgroundColor:Colors.white,foregroundColor:Colors.black,elevation:0,centerTitle:true,
+title:const Text('Berlian ke Kacang',style:TextStyle(fontWeight:FontWeight.w900)),
+actions:[IconButton(icon:const Icon(Icons.receipt_long_outlined),onPressed:()=>showDialog(context:context,builder:(c)=>AlertDialog(title:const Text('Riwayat Tukar'),content:Text(riwayat??'Belum ada penukaran di sesi ini.'),actions:[TextButton(onPressed:()=>Navigator.pop(c),child:const Text('Tutup'))])))]),
 body:Padding(padding:const EdgeInsets.all(16),child:Column(children:[
-Row(mainAxisAlignment:MainAxisAlignment.spaceEvenly,children:[
-Column(children:[const Text('💎',style:TextStyle(fontSize:44)),
-Text('$berlianMerahKu',style:const TextStyle(color:Colors.white,fontSize:22,fontWeight:FontWeight.w900)),
-const Text('Diamond',style:TextStyle(color:Colors.white54))]),
-const Text('⇄',style:TextStyle(color:Color(0xFFFFD700),fontSize:40,fontWeight:FontWeight.w900)),
-Column(children:[const Text('🔴',style:TextStyle(fontSize:44)),
-Text('$berlianMerahKu',style:const TextStyle(color:Colors.redAccent,fontSize:22,fontWeight:FontWeight.w900)),
-const Text('Berlian Merah',style:TextStyle(color:Colors.white54))])]),
-const SizedBox(height:24),
-Wrap(spacing:8,children:[for(final j in [100,500,1000,5000,10000,50000])
-ChoiceChip(label:Text('$j'),selected:jumlah==j,onSelected:(_)=>setState(()=>jumlah=j))]),
-const SizedBox(height:24),
-SizedBox(width:double.infinity,height:54,child:ElevatedButton(
-style:ElevatedButton.styleFrom(backgroundColor:Colors.red.shade700,foregroundColor:Colors.white),
-onPressed:()=>tukar(true),child:Text('💎 $jumlah  →  🔴 $jumlah',
-style:const TextStyle(fontSize:18,fontWeight:FontWeight.w900)))),
-const SizedBox(height:12),
-SizedBox(width:double.infinity,height:54,child:ElevatedButton(
-style:ElevatedButton.styleFrom(backgroundColor:Colors.blue.shade700,foregroundColor:Colors.white),
-onPressed:()=>tukar(false),child:Text('🔴 $jumlah  →  💎 $jumlah',
-style:const TextStyle(fontSize:18,fontWeight:FontWeight.w900)))),
+Stack(alignment:Alignment.center,children:[
+Row(crossAxisAlignment:CrossAxisAlignment.start,children:[
+Expanded(child:Container(height:210,padding:const EdgeInsets.all(14),
+decoration:BoxDecoration(color:const Color(0xFFEDE7F6),borderRadius:BorderRadius.circular(16)),
+child:Column(children:[
+const Icon(Icons.diamond,color:Color(0xFF8E24AA),size:54),
+const SizedBox(height:6),
+const Text('Berlian',style:TextStyle(color:Colors.black,fontSize:18,fontWeight:FontWeight.w900)),
+Text('Saldo:${rp(saldoBerlian)}',style:const TextStyle(color:Colors.black87)),
+const SizedBox(height:10),
+TextField(controller:input,keyboardType:TextInputType.number,textAlign:TextAlign.center,
+style:const TextStyle(color:Colors.black,fontWeight:FontWeight.bold),
+decoration:InputDecoration(hintText:'0',filled:true,fillColor:Colors.white,
+contentPadding:const EdgeInsets.symmetric(vertical:8),
+border:OutlineInputBorder(borderRadius:BorderRadius.circular(8),borderSide:BorderSide(color:Colors.grey.shade300)),
+enabledBorder:OutlineInputBorder(borderRadius:BorderRadius.circular(8),borderSide:BorderSide(color:Colors.grey.shade300)))),
+const SizedBox(height:8),
+Row(mainAxisAlignment:MainAxisAlignment.center,children:[chipPersen(10),const SizedBox(width:6),chipPersen(50),const SizedBox(width:6),chipPersen(100)]),
+]))),
+const SizedBox(width:12),
+Expanded(child:Container(height:210,padding:const EdgeInsets.all(14),
+decoration:BoxDecoration(color:const Color(0xFFFFF3CD),borderRadius:BorderRadius.circular(16)),
+child:Column(children:[
+const SizedBox(height:10),
+Transform.rotate(angle:-.6,child:Container(width:56,height:36,
+decoration:BoxDecoration(gradient:const LinearGradient(colors:[Color(0xFFFFCA28),Color(0xFFFF8F00)]),borderRadius:BorderRadius.circular(30)))),
 const SizedBox(height:16),
-const Text('Berlian merah buat main game.\nMenang game dapat berlian merah, bisa ditukar balik jadi diamond.',
-textAlign:TextAlign.center,style:TextStyle(color:Colors.white54,height:1.5))])));}
-
+const Text('Kacang',style:TextStyle(color:Colors.black,fontSize:18,fontWeight:FontWeight.w900)),
+Text('Saldo:${rp(saldoKacang)}',style:const TextStyle(color:Colors.black87)),
+]))),
+]),
+GestureDetector(onTap:()=>pesan('Penukaran hanya dari Berlian ke Kacang'),
+child:Container(width:46,height:46,decoration:const BoxDecoration(color:Color(0xFF7B1FA2),shape:BoxShape.circle),
+child:const Icon(Icons.swap_horiz,color:Colors.white,size:26))),
+]),
+const SizedBox(height:18),
+const Text('1 Berlian = 1 Kacang, Kacang hanya untuk digunakan dalam game',
+textAlign:TextAlign.center,style:TextStyle(color:Colors.grey,fontSize:15,height:1.4)),
+const SizedBox(height:34),
+SizedBox(width:double.infinity,height:56,child:ElevatedButton(
+onPressed:proses?null:tukar,
+style:ElevatedButton.styleFrom(backgroundColor:const Color(0xFF7B1FA2),foregroundColor:Colors.white,
+shape:RoundedRectangleBorder(borderRadius:BorderRadius.circular(28))),
+child:Text(proses?'Memproses...':'Tukar',style:const TextStyle(fontSize:18,fontWeight:FontWeight.w900)))),
+])));}
 Future<bool> izinFoto(BuildContext c)async{var st=await Permission.photos.status;if(!st.isGranted)st=await Permission.photos.request();if(st.isGranted||st.isLimited)return true;if(c.mounted)showDialog(context:c,builder:(d)=>AlertDialog(title:const Text('Izin Foto Ditolak'),content:const Text('Galeri tidak bisa dibuka. Izinkan akses Foto dulu di Pengaturan.'),actions:[TextButton(onPressed:()=>Navigator.pop(d),child:const Text('Batal')),ElevatedButton(onPressed:(){Navigator.pop(d);openAppSettings();},child:const Text('Buka Pengaturan'))]));return false;}
 class GerbangIzin extends StatefulWidget{const GerbangIzin({super.key});@override State<GerbangIzin> createState()=>_GI();}
 class _GI extends State<GerbangIzin>{bool? ok;@override void initState(){super.initState();SharedPreferences.getInstance().then((p){if(mounted)setState(()=>ok=p.getBool('izin_ok')??false);});}
@@ -2220,7 +2271,7 @@ Widget profilItem(BuildContext context,IconData i,String l,String r)=>InkWell(on
 Widget gameHubPage()=>Scaffold(backgroundColor:const Color(0xFF12071F),appBar:AppBar(backgroundColor:const Color(0xFF1E0B33),title:const Text('🎮 Game')),body:ListView(padding:const EdgeInsets.all(16),children:[
 ListTile(tileColor:const Color(0xFF991B1B),shape:RoundedRectangleBorder(borderRadius:BorderRadius.circular(16)),leading:const Text('🐯',style:TextStyle(fontSize:28)),title:const Text('SLOT TIGER',style:TextStyle(color:Colors.white,fontWeight:FontWeight.w900)),trailing:const Text('MAIN',style:TextStyle(color:Color(0xFFFFD700),fontWeight:FontWeight.w900)),onTap:()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>const SlotPage()))),const SizedBox(height:10),
 ListTile(tileColor:const Color(0xFF365314),shape:RoundedRectangleBorder(borderRadius:BorderRadius.circular(16)),leading:const Text('🦍',style:TextStyle(fontSize:28)),title:const Text('SLOT JUNGLE HUNT',style:TextStyle(color:Colors.white,fontWeight:FontWeight.w900)),trailing:const Text('MAIN',style:TextStyle(color:Color(0xFFFFD700),fontWeight:FontWeight.w900)),onTap:()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>const JunglePage()))),const SizedBox(height:10),GestureDetector(onTap:()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>const OceanPage())),child:Container(height:110,width:double.infinity,alignment:Alignment.bottomLeft,padding:const EdgeInsets.all(12),decoration:BoxDecoration(borderRadius:BorderRadius.circular(14),image:const DecorationImage(image:AssetImage('assets/ocean_bg.webp'),fit:BoxFit.cover)),child:const Text('OCEAN HUNT',style:TextStyle(color:Colors.white,fontSize:22,fontWeight:FontWeight.w900,shadows:[Shadow(color:Colors.black,blurRadius:8)])))),const SizedBox(height:10),
-ListTile(tileColor:const Color(0xFF7F1D1D),shape:RoundedRectangleBorder(borderRadius:BorderRadius.circular(16)),leading:const Text('💎',style:TextStyle(fontSize:28)),title:const Text('TUKAR BERLIAN MERAH',style:TextStyle(color:Colors.white,fontWeight:FontWeight.w900)),trailing:const Text('MAIN',style:TextStyle(color:Color(0xFFFFD700),fontWeight:FontWeight.w900)),onTap:()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>const TukarPage()))),
+ListTile(tileColor:const Color(0xFF7F1D1D),shape:RoundedRectangleBorder(borderRadius:BorderRadius.circular(16)),leading:const Text('💎',style:TextStyle(fontSize:28)),title:const Text('TUKAR BERLIAN KE KACANG',style:TextStyle(color:Colors.white,fontWeight:FontWeight.w900)),trailing:const Text('MAIN',style:TextStyle(color:Color(0xFFFFD700),fontWeight:FontWeight.w900)),onTap:()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>const TukarPage()))),
 ]));
 
 int totalExpLevel(int lv){
