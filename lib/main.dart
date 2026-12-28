@@ -2717,8 +2717,7 @@ if(lkTrack==null)return Center(child:(status.contains('gagal')||status.contains(
 }
 
 Future<void> muatChat()async{var r=await supa('GET','chat_room?room=eq.${Uri.encodeComponent(widget.host.name)}&select=nama,pesan&order=created_at.desc&limit=30');if(r is List&&r.isNotEmpty&&mounted){final baru=r.reversed.where((e)=>!(e['pesan']?.toString()??'').startsWith(_giftEventPrefix)).map((e)=>'${e['nama']}: ${e['pesan']}').toList();setState((){chat.removeWhere((e)=>e.contains(': '));chat.addAll(baru);});}} void tambahExp(int n){expKu+=n;levelKu=levelDariExpKu(expKu);levelUser=levelKu;expUser=expKu;
-    Future.microtask((){if(mounted)setState((){});panelSet?.call((){});});
-    
+    Future.microtask((){if(mounted)setState((){});panelSet?.call((){});});}
   int? get hostIdUntukGift => widget.host.ownerId;
 
 void _sambungRealtimeGift(){
