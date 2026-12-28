@@ -143,7 +143,7 @@ return Scaffold(backgroundColor:const Color(0xFF160A2E),appBar:AppBar(background
 body:ListView(padding:const EdgeInsets.all(16),children:[const VipBanner(),const SizedBox(height:18),
 const Text('Level VIP 1 - 10',style:TextStyle(fontSize:18,fontWeight:FontWeight.w900,color:Colors.white)),const SizedBox(height:10),
 SingleChildScrollView(scrollDirection:Axis.horizontal,child:Row(children:[for(int i=1;i<=10;i++)
-Container(margin:const EdgeInsets.only(right:8),padding:const EdgeInsets.all(12),decoration:BoxDecoration(borderRadius:BorderRadius.circular(16),
+Container(margin:const EdgeInsets.only(right:8),padding:const EdgeInsets.all(12),decoration:BoxDecoration(borderRadius:BorderRadius.circular(14),border:Border.all(color:const Color(0xFF14532D),width:3),
 color:i<=v?const Color(0xFFFFD700):const Color(0xFF2A1B4A),border:Border.all(color:i==v?Colors.white:Colors.amber,width:i==v?3:1)),
 child:Column(children:[Text(i==10?'👑':'🛡️',style:const TextStyle(fontSize:24)),
 Text('VIP $i',style:TextStyle(fontWeight:FontWeight.w900,color:i<=v?Colors.black:Colors.white)),
@@ -421,7 +421,7 @@ class _OceanPageState extends State<OceanPage>{
             if(menang>0)Text('${labelWin(menang,taruhan)}  $menang',style:const TextStyle(color:Color(0xFFFFD700),fontSize:18,fontWeight:FontWeight.w900)),
           ])),
         Container(margin:const EdgeInsets.fromLTRB(8,6,8,0),padding:const EdgeInsets.fromLTRB(8,6,8,10),
-          decoration:BoxDecoration(borderRadius:BorderRadius.circular(16),
+          decoration:BoxDecoration(borderRadius:BorderRadius.circular(14),border:Border.all(color:const Color(0xFF14532D),width:3),
             gradient:const LinearGradient(colors:[Color(0xFF4C1D95),Color(0xFF2A0050)],begin:Alignment.topCenter,end:Alignment.bottomCenter),
             border:Border.all(color:const Color(0xFFF59E0B),width:2)),
           child:Column(children:[
@@ -496,7 +496,7 @@ for(int baris=0;baris<3;baris++){if(h[baris*5]==h[baris*5+1]&&h[baris*5+1]==h[ba
 for(int b=0;b<3;b++){if(b!=barisWin&&h[b*5]==h[b*5+1]&&h[b*5+1]==h[b*5+2])h[b*5+2]=simbol[(simbol.indexOf(h[b*5])+1)%10];}
 antisipasi=menangServer>=taruhan*10;
 setState((){muter=true;menang=0;hasil=h;spinKe++;berlianMerahKu=saldoServer-menangServer;jackpot+=taruhan~/10;});bunyiSlot(0.5,0.7);suaraKolomBerhenti(5,turbo,antisipasi);
-await Future.delayed(Duration(milliseconds:(turbo?1530:2130)+(antisipasi?1300:0)));
+await Future.delayed(Duration(milliseconds:(turbo?750:1150)+(antisipasi?700:0)));
 if(!mounted){berlianMerahKu=saldoServer;return;}
 setState((){menang=menangServer;berlianMerahKu=saldoServer;muter=false;antisipasi=false;});
 suaraMenang(menangServer,taruhan);}
@@ -518,20 +518,20 @@ const Spacer(),
 if(sayaAdmin)IconButton(onPressed:()=>Navigator.push(context,
 MaterialPageRoute(builder:(_)=>const SlotPanel())),
 icon:const Icon(Icons.settings,color:Color(0xFFFFD700)))]),
-Center(child:Image.asset('assets/jungle_logo.webp',height:110)),
+Center(child:Image.asset('assets/jungle_logo.webp',height:150)),
 const SizedBox(height:10),
 Center(child:Container(padding:const EdgeInsets.symmetric(horizontal:26,vertical:6),
 decoration:BoxDecoration(color:Colors.brown.shade900,borderRadius:BorderRadius.circular(99),
 border:Border.all(color:const Color(0xFFD97706),width:3)),
-child:Text('JACKPOT\n$jackpot',textAlign:TextAlign.center,
+child:Text('JACKPOT  $jackpot',textAlign:TextAlign.center,
 style:const TextStyle(color:Color(0xFFFACC15),fontSize:20,fontWeight:FontWeight.w900)))),
 const SizedBox(height:8),
 Container(padding:const EdgeInsets.all(8),
 decoration:BoxDecoration(color:const Color(0xFF451A03),borderRadius:BorderRadius.circular(18),
 border:Border.all(color:const Color(0xFFD97706),width:5)),
-child:Row(children:[for(int col=0;col<5;col++)Expanded(child:Padding(padding:const EdgeInsets.symmetric(horizontal:2),
+child:Row(children:[const Text('15',style:TextStyle(color:Color(0xFFFFE29A),fontWeight:FontWeight.w900)),const SizedBox(width:4),for(int col=0;col<5;col++)Expanded(child:Padding(padding:const EdgeInsets.symmetric(horizontal:2),
 child:ReelKolom(simbol:simbol,akhir:[hasil[col],hasil[col+5],hasil[col+10]],spinKe:spinKe,
-durasiMs:(turbo?650:1250)+col*220,antisipasi:antisipasi&&col>=3,tinggiSel:78,latar:Colors.brown.shade800)))])),
+durasiMs:(turbo?450:650)+col*(turbo?70:110),antisipasi:antisipasi&&col>=3,tinggiSel:78,latar:Colors.brown.shade800))),const SizedBox(width:4),const Text('15',style:TextStyle(color:Color(0xFFFFE29A),fontWeight:FontWeight.w900))])),
 const SizedBox(height:12),
 Container(padding:const EdgeInsets.symmetric(vertical:8),alignment:Alignment.center,
 decoration:BoxDecoration(color:Colors.blue.shade900,borderRadius:BorderRadius.circular(16)),
@@ -551,7 +551,7 @@ IconButton(onPressed:muter?null:()=>setState(()=>taruhan+=10),
 icon:const Icon(Icons.add_circle,color:Colors.amber,size:36)),
 const Spacer(),
 InkWell(onTap:muter?null:spin,child:Container(width:110,height:62,alignment:Alignment.center,
-decoration:BoxDecoration(borderRadius:BorderRadius.circular(16),
+decoration:BoxDecoration(borderRadius:BorderRadius.circular(14),border:Border.all(color:const Color(0xFF14532D),width:3),
 gradient:const LinearGradient(colors:[Color(0xFF4ADE80),Color(0xFF16A34A)])),
 child:Text(muter?'...':'SPIN',style:const TextStyle(color:Colors.white,fontSize:26,fontWeight:FontWeight.w900))))]),
 const SizedBox(height:10),
@@ -980,7 +980,7 @@ const Expanded(child:Text('Isi Ulang',textAlign:TextAlign.center,style:TextStyle
 const Icon(Icons.swap_horiz,color:Color(0xFF222222),size:24),
 ]),
 const SizedBox(height:14),
-Container(padding:const EdgeInsets.fromLTRB(16,14,16,14),decoration:BoxDecoration(borderRadius:BorderRadius.circular(16),gradient:const LinearGradient(colors:[Color(0xFFF59E0B),Color(0xFFD97706)])),child:Row(children:[
+Container(padding:const EdgeInsets.fromLTRB(16,14,16,14),decoration:BoxDecoration(borderRadius:BorderRadius.circular(14),border:Border.all(color:const Color(0xFF14532D),width:3),gradient:const LinearGradient(colors:[Color(0xFFF59E0B),Color(0xFFD97706)])),child:Row(children:[
 Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
 const Text('Saldo Diamond',style:TextStyle(color:Colors.white70,fontSize:14)),
 Text(fmt(diamond),style:const TextStyle(color:Colors.white,fontSize:30,fontWeight:FontWeight.bold)),
@@ -1087,7 +1087,7 @@ IconButton(icon:const Icon(Icons.search,color:Color(0xFF1A1A2E),size:24),onPress
 Padding(padding:const EdgeInsets.only(right:10),child:InkWell(onTap:()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>sultanPage())),child:const Text('🏆',style:TextStyle(fontSize:24)))),
 ]),
 body:Stack(children:[Column(children:[
-SizedBox(height:36,child:ListView(scrollDirection:Axis.horizontal,padding:const EdgeInsets.symmetric(horizontal:8),children:['Semua','Musik','Ngobrol','PK','Game','Tari'].map((t)=>Padding(padding:const EdgeInsets.only(right:8),child:Container(padding:const EdgeInsets.symmetric(horizontal:14,vertical:7),decoration:BoxDecoration(borderRadius:BorderRadius.circular(16),color:t=='Semua'?null:Colors.white,gradient:t=='Semua'?const LinearGradient(colors:[Color(0xFFFF5C8A),Color(0xFFFF8A3D)]):null,border:Border.all(color:const Color(0xFFFFD6E4))),child:Text(t,style:TextStyle(color:t=='Semua'?Colors.white:const Color(0xFF555770),fontWeight:FontWeight.bold))))).toList())),
+SizedBox(height:36,child:ListView(scrollDirection:Axis.horizontal,padding:const EdgeInsets.symmetric(horizontal:8),children:['Semua','Musik','Ngobrol','PK','Game','Tari'].map((t)=>Padding(padding:const EdgeInsets.only(right:8),child:Container(padding:const EdgeInsets.symmetric(horizontal:14,vertical:7),decoration:BoxDecoration(borderRadius:BorderRadius.circular(14),border:Border.all(color:const Color(0xFF14532D),width:3),color:t=='Semua'?null:Colors.white,gradient:t=='Semua'?const LinearGradient(colors:[Color(0xFFFF5C8A),Color(0xFFFF8A3D)]):null,border:Border.all(color:const Color(0xFFFFD6E4))),child:Text(t,style:TextStyle(color:t=='Semua'?Colors.white:const Color(0xFF555770),fontWeight:FontWeight.bold))))).toList())),
 Padding(padding:const EdgeInsets.only(top:6),child:BannerGeser(onTap:()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>DaftarHostPage())))),
 Expanded(child:hosts.isEmpty?const Center(child:Text('Belum ada host live.\nJadilah yang pertama, tekan GO LIVE 🦊',textAlign:TextAlign.center,style:TextStyle(fontSize:16,color:Color(0xFF555770)))):GridView.builder(
 padding:const EdgeInsets.all(12),
@@ -2179,7 +2179,7 @@ Widget profilMenu(BuildContext context,IconData i,String l)=>Expanded(child:Gest
 Widget profilItem(BuildContext context,IconData i,String l,String r)=>InkWell(onTap:()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>l=='Edit Profil'?EditProfilPage():l=='Level'?levelPage():l=='Verifikasi'?DaftarHostPage():l=='My Agent'?agenSayaPage():halamanFitur(l))),child:SizedBox(height:58,child:Padding(padding:const EdgeInsets.symmetric(horizontal:16),child:Row(children:[SizedBox(width:34,child:Center(child:IkonGambar(ikonProfil(l),ukuran:30,cadangan:i))),const SizedBox(width:12),Expanded(child:Text(l,style:const TextStyle(color:Colors.white,fontSize:15),maxLines:1,overflow:TextOverflow.ellipsis)),if(r.isNotEmpty)Text(r,style:const TextStyle(color:Colors.white54,fontSize:12)),const Icon(Icons.chevron_right,color:Colors.white38)]))));
 Widget gameHubPage()=>Scaffold(backgroundColor:const Color(0xFF12071F),appBar:AppBar(backgroundColor:const Color(0xFF1E0B33),title:const Text('🎮 Game')),body:ListView(padding:const EdgeInsets.all(16),children:[
 ListTile(tileColor:const Color(0xFF991B1B),shape:RoundedRectangleBorder(borderRadius:BorderRadius.circular(16)),leading:const Text('🐯',style:TextStyle(fontSize:28)),title:const Text('SLOT TIGER',style:TextStyle(color:Colors.white,fontWeight:FontWeight.w900)),trailing:const Text('MAIN',style:TextStyle(color:Color(0xFFFFD700),fontWeight:FontWeight.w900)),onTap:()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>const SlotPage()))),const SizedBox(height:10),
-ListTile(tileColor:const Color(0xFF365314),shape:RoundedRectangleBorder(borderRadius:BorderRadius.circular(16)),leading:const Text('🦍',style:TextStyle(fontSize:28)),title:const Text('SLOT JUNGLE HUNT',style:TextStyle(color:Colors.white,fontWeight:FontWeight.w900)),trailing:const Text('MAIN',style:TextStyle(color:Color(0xFFFFD700),fontWeight:FontWeight.w900)),onTap:()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>const JunglePage()))),const SizedBox(height:10),GestureDetector(onTap:()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>const OceanPage())),child:Container(height:110,width:double.infinity,alignment:Alignment.bottomLeft,padding:const EdgeInsets.all(12),decoration:BoxDecoration(borderRadius:BorderRadius.circular(16),image:const DecorationImage(image:AssetImage('assets/ocean_bg.webp'),fit:BoxFit.cover)),child:const Text('OCEAN HUNT',style:TextStyle(color:Colors.white,fontSize:22,fontWeight:FontWeight.w900,shadows:[Shadow(color:Colors.black,blurRadius:8)])))),const SizedBox(height:10),
+ListTile(tileColor:const Color(0xFF365314),shape:RoundedRectangleBorder(borderRadius:BorderRadius.circular(16)),leading:const Text('🦍',style:TextStyle(fontSize:28)),title:const Text('SLOT JUNGLE HUNT',style:TextStyle(color:Colors.white,fontWeight:FontWeight.w900)),trailing:const Text('MAIN',style:TextStyle(color:Color(0xFFFFD700),fontWeight:FontWeight.w900)),onTap:()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>const JunglePage()))),const SizedBox(height:10),GestureDetector(onTap:()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>const OceanPage())),child:Container(height:110,width:double.infinity,alignment:Alignment.bottomLeft,padding:const EdgeInsets.all(12),decoration:BoxDecoration(borderRadius:BorderRadius.circular(14),border:Border.all(color:const Color(0xFF14532D),width:3),image:const DecorationImage(image:AssetImage('assets/ocean_bg.webp'),fit:BoxFit.cover)),child:const Text('OCEAN HUNT',style:TextStyle(color:Colors.white,fontSize:22,fontWeight:FontWeight.w900,shadows:[Shadow(color:Colors.black,blurRadius:8)])))),const SizedBox(height:10),
 ListTile(tileColor:const Color(0xFF7F1D1D),shape:RoundedRectangleBorder(borderRadius:BorderRadius.circular(16)),leading:const Text('💎',style:TextStyle(fontSize:28)),title:const Text('TUKAR BERLIAN MERAH',style:TextStyle(color:Colors.white,fontWeight:FontWeight.w900)),trailing:const Text('MAIN',style:TextStyle(color:Color(0xFFFFD700),fontWeight:FontWeight.w900)),onTap:()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>const TukarPage()))),
 ]));
 
@@ -2255,7 +2255,7 @@ Row(children:[Expanded(child:profilSaldo(Icons.diamond,'Berlian',formatRupiah(di
 const SizedBox(height:12),
 profilBanner(context,'assets/kitsune_agency.jpg','REKRUT AGENSI','','Ajak host favoritmu & raih komisi hingga 12%','Gabung Sekarang',()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>halamanFitur('Rekrut Host')))),
 const SizedBox(height:12),
-InkWell(onTap:()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>halamanFitur('Rekrut Host'))),child:Container(padding:const EdgeInsets.all(16),decoration:BoxDecoration(borderRadius:BorderRadius.circular(16),gradient:const LinearGradient(colors:[Color(0xFFFF4081),Color(0xFFFF7A18)])),child:const Row(children:[
+InkWell(onTap:()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>halamanFitur('Rekrut Host'))),child:Container(padding:const EdgeInsets.all(16),decoration:BoxDecoration(borderRadius:BorderRadius.circular(14),border:Border.all(color:const Color(0xFF14532D),width:3),gradient:const LinearGradient(colors:[Color(0xFFFF4081),Color(0xFFFF7A18)])),child:const Row(children:[
 Expanded(child:Text('🎙️ Rekrut Host\nLive dan dapatkan penghasilan',style:TextStyle(fontWeight:FontWeight.bold))),Icon(Icons.arrow_forward_ios)]))),
 const SizedBox(height:8),menuAgency(),const SizedBox(height:12),
 if(sayaAdmin)
