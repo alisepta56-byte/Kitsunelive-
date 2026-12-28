@@ -2385,7 +2385,7 @@ late int diamond=widget.diamond;void popupTopUp(){final paket=[[10000,5],[20500,
 int totalCashbackCombo=0;
 int giftMasuk=0;int botPenonton=50;Timer? timerBot;List<String> namaBot=[];List<String> fotoBot=[];int levelUser=levelKu;int expUser=expKu;List? giftPilih;int jumlahGift=1;List? comboGift;int comboHarga=0;int comboHitung=0;double comboSisa=0;Timer? comboTimer;final comboSisaVN=ValueNotifier<double>(15);final comboHitungVN=ValueNotifier<int>(0);int luckyBannerSeq=0;void Function(void Function())? panelSet;String? giftAnim;Timer? giftTimer;int jackpotSuper=0;String jackpotNama='';String jackpotFoto='';Timer? jackpotTimer;void tampilJackpot(int nilai,[String? nama,String? foto]){if(nilai<50000)return;jackpotTimer?.cancel();setState((){jackpotSuper=nilai;jackpotNama=(nama==null||nama.isEmpty)?namaProfil.value:nama;jackpotFoto=foto??fotoProfil.value;});suaraJackpot();jackpotTimer=Timer(const Duration(seconds:5),(){if(mounted)setState(()=>jackpotSuper=0);});}int luckyKali=0;int luckyCombo=0;int luckyTime=0;bool eventTampil=true;int luckyHarga=0;String? luckyBanner;String luckyNama='';String luckyFoto='';List<MapEntry<String,int>> rankHost=[];DateTime? rankTerakhir;DateTime? terakhirGift;
 static const String _giftEventPrefix='__KITLIVE_GIFT__:';
-RealtimeChannel? _giftChannel;
+RealtimeChannel? _giftChannel;RealtimeChannel? _globalChannel;Map<String,dynamic>? bannerGlobal;int bannerGlobalSeq=0;Timer? timerBannerGlobal;
 String _giftSenderName='Kamu';
 final chat=<String>['Selamat datang di ruang siaran langsung! Dilarang keras menampilkan konten vulgar, pornografi, kekerasan, atau yang melibatkan anak di bawah umur. Dilarang keras menerima/melakukan cashback atau penukaran hadiah dengan uang tunai. Admin memantau 24 jam penuh, setiap pelanggaran yang terdeteksi akan ditindak tegas.'];
 final input=TextEditingController();
@@ -2697,7 +2697,7 @@ void mulaiBot(){
 }
 Future<void> mulaiHadir()async{if(!widget.isHost){await supa('DELETE','kehadiran?id=eq.$userIdKu');await supa('POST','kehadiran',{'id':'$userIdKu','host':widget.host.name});}hitungHadir();timerHadir=Timer.periodic(const Duration(seconds:5),(_){hitungHadir();muatRankHost();if(widget.isHost&&liveIdAktif!=null&&++hbCountKu%6==0)supa('PATCH','hosts?id=eq.$liveIdAktif',{'last_seen':DateTime.now().toUtc().toIso8601String()});});}
 Future<void> hitungHadir()async{final r=await supa('GET','kehadiran?host=eq.${Uri.encodeComponent(widget.host.name)}&select=id');if(r is List&&mounted){setState((){jmlPenonton=r.length;penontonIds=r.map((e)=>'${e['id']}').toList();});if(widget.isHost&&liveIdAktif!=null)supa('PATCH','hosts?id=eq.$liveIdAktif',{'penonton':r.length});}}
-@override void dispose(){timerPeti?.cancel();timerWajah?.cancel();detektorWajah?.close();comboTimer?.cancel();timerHadir?.cancel();if(_giftChannel!=null){Supabase.instance.client.removeChannel(_giftChannel!);_giftChannel=null;}if(!widget.isHost)supa('DELETE','kehadiran?id=eq.$userIdKu');if(widget.isHost&&liveIdAktif!=null)supa('PATCH','hosts?id=eq.$liveIdAktif',{'is_live':false});timerMasuk?.cancel();pkTimer?.cancel();pkPoll?.cancel();pkListener?.dispose();pkRoom?.disconnect();lkListener?.dispose();lkRoom?.disconnect();input.dispose();super.dispose();}
+@override void dispose(){timerPeti?.cancel();timerWajah?.cancel();detektorWajah?.close();comboTimer?.cancel();timerHadir?.cancel();if(_giftChannel!=null){Supabase.instance.client.removeChannel(_giftChannel!);_giftChannel=null;}timerBannerGlobal?.cancel();if(_globalChannel!=null){Supabase.instance.client.removeChannel(_globalChannel!);_globalChannel=null;}if(!widget.isHost)supa('DELETE','kehadiran?id=eq.$userIdKu');if(widget.isHost&&liveIdAktif!=null)supa('PATCH','hosts?id=eq.$liveIdAktif',{'is_live':false});timerMasuk?.cancel();pkTimer?.cancel();pkPoll?.cancel();pkListener?.dispose();pkRoom?.disconnect();lkListener?.dispose();lkRoom?.disconnect();input.dispose();super.dispose();}
 Widget videoArea(){
 if(widget.host.isTestRoom){
 return const Center(
@@ -2721,6 +2721,24 @@ Future<void> muatChat()async{var r=await supa('GET','chat_room?room=eq.${Uri.enc
   int? get hostIdUntukGift => widget.host.ownerId;
 
 void _sambungRealtimeGift(){
+  _globalChannel=Supabase.instance.client.channel('gift-global-$userIdKu').onPostgresChanges(event:PostgresChangeEvent.insert,schema:'public',table:'chat_room',callback:(payload){
+    if(!mounted)return;
+    final row=payload.newRecord;
+    if(row['room']?.toString()==widget.host.name)return;
+    final pesan=row['pesan']?.toString()??'';
+    if(!pesan.startsWith(_giftEventPrefix))return;
+    try{
+      final data=Map<String,dynamic>.from(jsonDecode(pesan.substring(_giftEventPrefix.length)) as Map);
+      final cashback=(data['cashback'] as num?)?.toInt()??0;
+      final jackpot=(data['jackpot'] as num?)?.toInt()??0;
+      final win=jackpot>0?jackpot:cashback;
+      if(win<20000)return;
+      final seq=++bannerGlobalSeq;
+      setState(()=>bannerGlobal={'nama':data['sender_name']?.toString()??'Pengguna','foto':data['sender_photo']?.toString()??'','gift':data['gift_name']?.toString()??'Gift','win':win});
+      timerBannerGlobal?.cancel();
+      timerBannerGlobal=Timer(const Duration(seconds:4),(){if(mounted&&bannerGlobalSeq==seq)setState(()=>bannerGlobal=null);});
+    }catch(_){}
+  }).subscribe();
   _giftChannel=Supabase.instance.client
     .channel('gift-room-${widget.host.name}-$userIdKu')
     .onPostgresChanges(
@@ -3264,6 +3282,7 @@ const Icon(Icons.card_giftcard,color:Color(0xFFFFD76A),size:24),
 const SizedBox(width:4),
 Text(giftAnim!.split(' ').last,style:const TextStyle(color:Colors.white,fontSize:20,fontWeight:FontWeight.bold,fontStyle:FontStyle.italic)),
 ]))),
+if(bannerGlobal!=null)Positioned(left:0,bottom:268,child:TweenAnimationBuilder<double>(key:ValueKey(bannerGlobalSeq),tween:Tween(begin:0,end:1),duration:const Duration(milliseconds:400),curve:Curves.easeOutCubic,builder:(_,v,anak)=>Transform.translate(offset:Offset(-340*(1-v),0),child:anak),child:Container(padding:const EdgeInsets.fromLTRB(6,6,16,6),decoration:BoxDecoration(gradient:const LinearGradient(colors:[Color(0xFFFF5C8A),Color(0xFF7B2FFF)]),borderRadius:const BorderRadius.only(topRight:Radius.circular(999),bottomRight:Radius.circular(999)),border:Border.all(color:const Color(0xFFFFD76A),width:1.5),boxShadow:const [BoxShadow(color:Colors.black45,blurRadius:8)]),child:Row(mainAxisSize:MainAxisSize.min,children:[CircleAvatar(radius:20,backgroundColor:Colors.white24,backgroundImage:(bannerGlobal!['foto'] as String).isNotEmpty?NetworkImage(bannerGlobal!['foto'] as String):null,child:(bannerGlobal!['foto'] as String).isEmpty?const Icon(Icons.person,color:Colors.white,size:20):null),const SizedBox(width:8),Column(crossAxisAlignment:CrossAxisAlignment.start,mainAxisSize:MainAxisSize.min,children:[Row(mainAxisSize:MainAxisSize.min,children:[Text('${bannerGlobal!['nama']}  Kirim',style:const TextStyle(color:Colors.white,fontWeight:FontWeight.bold,fontSize:13)),const SizedBox(width:4),Image.asset(gambarGift((bannerGlobal!['gift'] as String).replaceAll(RegExp(r' x\d+$'),'').split(' ').skip(1).join(' ')),width:22,height:22,errorBuilder:(_,__,___)=>const SizedBox(width:22))]),Text('Mendapat ${formatRupiah(bannerGlobal!['win'] as int)}',style:const TextStyle(color:Color(0xFFFFE9A8),fontSize:12,fontWeight:FontWeight.bold))]),const SizedBox(width:10),const Text('WIN',style:TextStyle(color:Color(0xFFFFD76A),fontSize:20,fontWeight:FontWeight.w900,fontStyle:FontStyle.italic))])))),
 if(comboGift!=null)Positioned(right:8,bottom:100,child:GestureDetector(onTap:(){comboHitung+=jumlahGift;comboHitungVN.value=comboHitung;if(luckyBanner!=null&&luckyCombo!=comboHitung)setState(()=>luckyCombo=comboHitung);mulaiCombo();antreCombo(comboHarga,'${comboGift![0]} ${comboGift![1]}',jumlahGift);},child:Column(mainAxisSize:MainAxisSize.min,children:[
 Stack(alignment:Alignment.center,children:[
 Container(width:72,height:72,decoration:const BoxDecoration(color:Colors.black54,shape:BoxShape.circle)),
