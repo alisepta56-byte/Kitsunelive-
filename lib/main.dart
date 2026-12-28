@@ -2385,7 +2385,7 @@ class LiveRoom extends StatefulWidget{final Host host;final int diamond;final bo
 class _LiveRoomState extends State<LiveRoom>{
 late int diamond=widget.diamond;void popupTopUp(){final paket=[[10000,5],[20500,10],[42000,20],[110000,50],[230000,100]];showModalBottomSheet(context:context,backgroundColor:Colors.transparent,builder:(_)=>Container(decoration:const BoxDecoration(color:Color(0xFF1D1038),borderRadius:BorderRadius.vertical(top:Radius.circular(24))),padding:const EdgeInsets.fromLTRB(16,16,16,24),child:Column(mainAxisSize:MainAxisSize.min,children:[Container(width:double.infinity,padding:const EdgeInsets.all(12),decoration:BoxDecoration(gradient:const LinearGradient(colors:[Color(0xFFFF5FA2),Color(0xFF7B2FF7)]),borderRadius:BorderRadius.circular(16)),child:const Text('Diamond Kurang\nBONUS TOP UP PERTAMA +10%, 1x per akun',textAlign:TextAlign.center,style:TextStyle(color:Colors.white,fontSize:18,fontWeight:FontWeight.bold))),const SizedBox(height:10),Text('Saldo kamu $diamond diamond',style:const TextStyle(color:Colors.white70)),const SizedBox(height:12),GridView.count(crossAxisCount:2,shrinkWrap:true,physics:const NeverScrollableScrollPhysics(),childAspectRatio:2.4,mainAxisSpacing:10,crossAxisSpacing:10,children:[for(final pk in paket)InkWell(onTap:()=>showDialog(context:context,builder:(_)=>AlertDialog(backgroundColor:const Color(0xFF1D1038),title:Text('${pk[0]} Diamond',style:const TextStyle(color:Colors.white)),content:Text('Bayar Rp ${pk[1]}K.\nOrder WA: 082379846686\nSebutkan ID kamu. Bonus pertama +10% otomatis masuk, hanya 1x per akun.',style:const TextStyle(color:Colors.white70)),actions:[TextButton(onPressed:()=>Navigator.pop(context),child:const Text('Tutup'))])),child:Container(decoration:BoxDecoration(color:const Color(0xFF2A1850),borderRadius:BorderRadius.circular(14),border:Border.all(color:const Color(0xFFFF5FA2))),child:Column(mainAxisAlignment:MainAxisAlignment.center,children:[Text('${pk[0]} Diamond',style:const TextStyle(color:Colors.white,fontWeight:FontWeight.bold)),Text('Rp ${pk[1]}K',style:const TextStyle(color:Color(0xFFFFC24B),fontWeight:FontWeight.bold))])))]),const SizedBox(height:8),TextButton(onPressed:()=>Navigator.pop(context),child:const Text('Nanti',style:TextStyle(color:Color(0xFFFF8A3D))))]))); }
 int totalCashbackCombo=0;
-int giftMasuk=0;int botPenonton=50;Timer? timerBot;List<String> namaBot=[];List<String> fotoBot=[];int levelUser=levelKu;int expUser=expKu;List? giftPilih;int jumlahGift=1;List? comboGift;int comboHarga=0;int comboHitung=0;double comboSisa=0;Timer? comboTimer;final comboSisaVN=ValueNotifier<double>(15);final comboHitungVN=ValueNotifier<int>(0);int luckyBannerSeq=0;void Function(void Function())? panelSet;String? giftAnim;Timer? giftTimer;int jackpotSuper=0;String jackpotNama='';String jackpotFoto='';Timer? jackpotTimer;void tampilJackpot(int nilai,[String? nama,String? foto]){if(nilai<50000)return;jackpotTimer?.cancel();setState((){jackpotSuper=nilai;jackpotNama=(nama==null||nama.isEmpty)?namaProfil.value:nama;jackpotFoto=foto??fotoProfil.value;});suaraJackpot();jackpotTimer=Timer(const Duration(seconds:5),(){if(mounted)setState(()=>jackpotSuper=0);});}int luckyKali=0;int luckyCombo=0;int luckyTime=0;bool eventTampil=true;int luckyHarga=0;String? luckyBanner;String luckyNama='';String luckyFoto='';List<MapEntry<String,int>> rankHost=[];DateTime? rankTerakhir;DateTime? terakhirGift;
+int giftMasuk=0;int giftAnimKe=0;int giftAnimAntre=0;DateTime? giftAnimMulai;int botPenonton=50;Timer? timerBot;List<String> namaBot=[];List<String> fotoBot=[];int levelUser=levelKu;int expUser=expKu;List? giftPilih;int jumlahGift=1;List? comboGift;int comboHarga=0;int comboHitung=0;double comboSisa=0;Timer? comboTimer;final comboSisaVN=ValueNotifier<double>(15);final comboHitungVN=ValueNotifier<int>(0);int luckyBannerSeq=0;void Function(void Function())? panelSet;String? giftAnim;Timer? giftTimer;int jackpotSuper=0;String jackpotNama='';String jackpotFoto='';Timer? jackpotTimer;void tampilJackpot(int nilai,[String? nama,String? foto]){if(nilai<50000)return;jackpotTimer?.cancel();setState((){jackpotSuper=nilai;jackpotNama=(nama==null||nama.isEmpty)?namaProfil.value:nama;jackpotFoto=foto??fotoProfil.value;});suaraJackpot();jackpotTimer=Timer(const Duration(seconds:5),(){if(mounted)setState(()=>jackpotSuper=0);});}int luckyKali=0;int luckyCombo=0;int luckyTime=0;bool eventTampil=true;int luckyHarga=0;String? luckyBanner;String luckyNama='';String luckyFoto='';List<MapEntry<String,int>> rankHost=[];DateTime? rankTerakhir;DateTime? terakhirGift;
 static const String _giftEventPrefix='__KITLIVE_GIFT__:';
 RealtimeChannel? _giftChannel;RealtimeChannel? _globalChannel;Map<String,dynamic>? bannerGlobal;int bannerGlobalSeq=0;Timer? timerBannerGlobal;
 String _giftSenderName='Kamu';
@@ -2781,7 +2781,7 @@ void _sambungRealtimeGift(){
           if(nilaiMenang>0)cring();if(jackpot>0)tampilJackpot(jackpot,pengirim,data['sender_photo']?.toString()??'');
           setState((){
             _giftSenderName=pengirim;
-            giftAnim=(anim!=null&&giftLucky(anim))?null:anim;if(anim!=null&&anim.contains('Mobil'))bunyiMobil();
+            if(anim!=null&&!giftLucky(anim))mintaAnimGift(anim);else giftAnim=null;
             if(jenis=='lucky'){
               if(nilaiMenang>0)luckyWin=nilaiMenang;
               luckyHarga=harga;
@@ -2796,7 +2796,7 @@ void _sambungRealtimeGift(){
               setState(()=>luckyBanner=null);
             }
           });
-if(anim!=null)jadwalGift(anim);
+
         }catch(e){
           debugPrint('GIFT REALTIME PARSE ERROR: $e');
         }
@@ -2869,7 +2869,9 @@ sliderBeauty('Kehalusan',bHalus,(v){setSheet(()=>bHalus=v);terapkanBeauty();}),
 sliderBeauty('Kecerahan',bCerah,(v){setSheet(()=>bCerah=v);terapkanBeauty();}),
 sliderBeauty('Kemerahan',bMerah,(v){setSheet(()=>bMerah=v);terapkanBeauty();})]))));}
 
-void jadwalGift(String nama,[int detik=8]){giftTimer?.cancel();giftTimer=Timer(Duration(seconds:nama.contains('Mobil')?detik:nama.contains('Kitsune Berlian')?10:4),(){if(!mounted||giftAnim!=nama)return;if(comboGift!=null&&comboSisa>7){jadwalGift(nama,1);return;}setState(()=>giftAnim=null);});}
+void mulaiAnimGift(String nama){if(nama.contains('Kitsune Berlian'))PaintingBinding.instance.imageCache.evict(const AssetImage('assets/gift_animations/gift_kitsune_transparan.webp'));giftAnimKe++;giftAnimMulai=DateTime.now();giftAnim=nama;if(nama.contains('Mobil'))bunyiMobil();jadwalGift(nama);}
+void mintaAnimGift(String nama){final mulai=giftAnimMulai;final jalan=mulai==null?99999:DateTime.now().difference(mulai).inMilliseconds;if(giftAnim!=nama||jalan>9000)mulaiAnimGift(nama);else giftAnimAntre=1;}
+void jadwalGift(String nama,[int detik=8]){giftTimer?.cancel();final int ms=nama.contains('Mobil')?detik*1000:nama.contains('Kitsune Berlian')?10066:4000;giftTimer=Timer(Duration(milliseconds:ms),(){if(!mounted||giftAnim!=nama)return;if(giftAnimAntre>0){giftAnimAntre=0;setState(()=>mulaiAnimGift(nama));return;}if(!nama.contains('Kitsune Berlian')&&comboGift!=null&&comboSisa>7){jadwalGift(nama,1);return;}setState(()=>giftAnim=null);});}
 bool giftLucky(String n)=>['Kantong Hoki Rubah','Hujan Sakura','Ekor Sakura','Permata Ekor','Lonceng Rubah','Cermin Rubah','Topeng Rubah','Sembilan Ekor','Payung Sakura','Gelang Lonceng','Rubah Emas','Peti Rubah','Kipas Sakura','Kipas Sembilan Ekor','Api Rubah','Mahkota Rubah','Torii Sakura','Keranjang Sakura','Berlian Ekor','Lentera Kitsune','Bulan Kitsune'].any((e)=>n.contains(e))||n.contains('Lucky')||n.contains('✦ Bintang Ekor');
 
 void mulaiCombo(){comboTimer?.cancel();comboSisa=15;comboSisaVN.value=15;comboTimer=Timer.periodic(const Duration(milliseconds:100),(_){if(!mounted){comboTimer?.cancel();return;}comboSisa-=0.1;comboSisaVN.value=comboSisa;if(comboSisa<=0){comboTimer?.cancel();setState(()=>comboGift=null);}});}
@@ -3127,7 +3129,7 @@ void antreCombo(int harga,String nama,int jumlah){
   if(diamond<harga*(comboBufferJumlah+jumlah)/jumlah){popupTopUp();return;}
   comboBufferNama=nama;comboBufferJumlah+=jumlah;comboBufferHarga+=harga;
   _giftSenderName=namaProfil.value;
-  if(!giftLucky(nama)&&giftAnim==null){setState(()=>giftAnim=nama);if(nama.contains('Mobil'))bunyiMobil();}
+  if(!giftLucky(nama))setState(()=>mintaAnimGift(nama));
   if(comboBufferTimer?.isActive!=true)comboBufferTimer=Timer(const Duration(milliseconds:250),(){comboBufferTimer=null;
     final totalHarga=comboBufferHarga;final totalJumlah=comboBufferJumlah;final namaGift=comboBufferNama;
     comboBufferHarga=0;comboBufferJumlah=0;comboBufferNama='';
@@ -3153,10 +3155,10 @@ Future<void> kirimGift(int harga,String nama)async{
     setState(()=>diamond=saldoBaru);
     tambahExp(harga);
     giftMasuk+=harga;
-    if(giftAnim==null){setState(()=>giftAnim=nama);if(nama.contains('Mobil'))bunyiMobil();}
+    if(giftAnim==null)setState(()=>mulaiAnimGift(nama));
     
     await SharedPreferences.getInstance().then((p)=>p.setInt('diamond',diamond));
-    jadwalGift(giftAnim??nama);
+    
   }else if(mounted){
     final prefs = await SharedPreferences.getInstance();
     final err = prefs.getString('kitsune_supabase_error');
@@ -3296,7 +3298,7 @@ Container(padding:const EdgeInsets.symmetric(horizontal:12,vertical:4),decoratio
 ]))),
 if(jackpotSuper>0)Positioned.fill(child:JackpotHidup(key:ValueKey(jackpotSuper),jumlah:jackpotSuper,nama:jackpotNama,foto:jackpotFoto)),if(giftAnim!=null&&giftAnim!.toLowerCase().contains('mobil'))Positioned(left:0,right:0,bottom:55,height:330,child:MobilKitsuneGift(key:ValueKey('mobil-$giftAnim'))),
  if(giftAnim!=null&&giftAnim!.contains('Lentera'))Positioned(left:0,right:0,bottom:110,child:IgnorePointer(child:Center(child:Image.asset('assets/gift_animations/gift_lentera.webp',height:520,fit:BoxFit.contain,gaplessPlayback:true)))),
-if(giftAnim!=null&&giftAnim!.contains('Kitsune Berlian'))Positioned.fill(child:IgnorePointer(child:Center(child:Image.asset('assets/gift_animations/gift_kitsune_transparan.webp',width:double.infinity,fit:BoxFit.contain,gaplessPlayback:true)))),if(giftAnim!=null&&!giftAnim!.contains('Kitsune Sakura')&&!giftAnim!.toLowerCase().contains('mobil')&&!giftAnim!.contains('Lentera')&&!giftAnim!.contains('Kitsune Berlian'))Positioned.fill(child:GiftAnimationOverlay(key:ValueKey('gift-$giftAnim'),giftName:giftAnim!,senderName:_giftSenderName,duration:const Duration(seconds:4))),
+if(giftAnim!=null&&giftAnim!.contains('Kitsune Berlian'))Positioned.fill(child:IgnorePointer(child:Center(child:TweenAnimationBuilder<double>(key:ValueKey('fade-berlian-$giftAnimKe'),tween:Tween(begin:0,end:1),duration:const Duration(milliseconds:250),builder:(_,v,anak)=>Opacity(opacity:v,child:anak),child:Image.asset('assets/gift_animations/gift_kitsune_transparan.webp',key:ValueKey('berlian-$giftAnimKe'),width:double.infinity,fit:BoxFit.contain,gaplessPlayback:false))))),if(giftAnim!=null&&!giftAnim!.contains('Kitsune Sakura')&&!giftAnim!.toLowerCase().contains('mobil')&&!giftAnim!.contains('Lentera')&&!giftAnim!.contains('Kitsune Berlian'))Positioned.fill(child:GiftAnimationOverlay(key:ValueKey('gift-$giftAnim'),giftName:giftAnim!,senderName:_giftSenderName,duration:const Duration(seconds:4))),
 if(giftAnim!=null&&giftAnim!.contains('Kitsune Sakura'))Positioned.fill(child:KitsuneSakuraGift(key:ValueKey(giftAnim),senderName:_giftSenderName,giftName:'Kitsune Sakura',onFinished:(){if(mounted&&giftAnim!=null&&giftAnim!.contains('Kitsune Sakura'))setState(()=>giftAnim=null);})),
 if(giftAnim!=null&&giftAnim!.contains('Kitsune '))const Positioned.fill(child:IgnorePointer(child:SakuraJatuh())),
 ]));}
