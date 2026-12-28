@@ -218,9 +218,9 @@ List<String> strip=[];bool jalan=false;
 @override void didUpdateWidget(ReelKolom o){super.didUpdateWidget(o);
 if(o.spinKe!=widget.spinKe&&widget.spinKe>0){
 final r=Random(widget.spinKe*7919+widget.akhir.join().hashCode);
-final jumlah=widget.antisipasi?34:24;
+final jumlah=widget.antisipasi?16:10;
 strip=[...o.akhir,for(int i=0;i<jumlah;i++)widget.simbol[r.nextInt(widget.simbol.length)],...widget.akhir];
-jalan=true;c.duration=Duration(milliseconds:widget.durasiMs+(widget.antisipasi?1300:0));
+jalan=true;c.duration=Duration(milliseconds:widget.durasiMs+(widget.antisipasi?700:0));
 c.forward(from:0).whenComplete((){if(mounted)setState((){jalan=false;strip=widget.akhir;});});}}
 @override void dispose(){c.dispose();super.dispose();}
 @override Widget build(BuildContext context){
@@ -265,7 +265,7 @@ await Future.delayed(Duration(milliseconds:(turbo?1210:1810)+(antisipasi?1300:0)
 if(!mounted){berlianMerahKu=saldoServer;return;}
 setState((){menang=menangServer;berlianMerahKu=saldoServer;muter=false;antisipasi=false;});
 suaraMenang(menangServer,taruhan);
-if(auto&&mounted){await Future.delayed(const Duration(milliseconds:700));spin();}}
+if(auto&&mounted){await Future.delayed(const Duration(milliseconds:350));spin();}}
 Widget chip(int t,Color c)=>InkWell(onTap:()=>setState(()=>taruhan=t),
 child:Container(padding:const EdgeInsets.symmetric(horizontal:16,vertical:9),
 decoration:BoxDecoration(color:c,borderRadius:BorderRadius.circular(99),
@@ -333,14 +333,14 @@ class _ReelOceanState extends State<ReelOcean> with SingleTickerProviderStateMix
   @override void didUpdateWidget(ReelOcean o){super.didUpdateWidget(o);
     if(o.spinKe!=widget.spinKe&&widget.spinKe>0){
       final r=Random(widget.spinKe*7919+widget.akhir.join().hashCode);
-      final jumlah=widget.antisipasi?34:24;
+      final jumlah=widget.antisipasi?16:10;
       strip=[...o.akhir,for(int i=0;i<jumlah;i++)widget.simbol[r.nextInt(widget.simbol.length)],...widget.akhir];
-      jalan=true;c.duration=Duration(milliseconds:widget.durasiMs+(widget.antisipasi?1300:0));
+      jalan=true;c.duration=Duration(milliseconds:widget.durasiMs+(widget.antisipasi?700:0));
       c.forward(from:0).whenComplete((){if(mounted)setState((){jalan=false;strip=widget.akhir;});});}}
   @override void dispose(){c.dispose();super.dispose();}
   Widget gambar(String h,double uk){
     final huruf=['10','J','Q','K','A'].contains(h);
-    return Image.asset(huruf?'assets/s$h.webp':'assets/$h.webp',width:uk,height:uk,fit:BoxFit.contain);}
+    return Image.asset(huruf?'assets/s$h.webp':'assets/$h.webp',width:uk,height:uk,fit:BoxFit.contain,cacheWidth:(uk*2).round(),filterQuality:FilterQuality.low);}
   @override Widget build(BuildContext context){
     final total=(strip.length-3)*widget.tinggiSel;
     return Container(height:widget.tinggiSel*3,clipBehavior:Clip.antiAlias,
@@ -390,12 +390,12 @@ class _OceanPageState extends State<OceanPage>{
     antisipasi=menangServer>=taruhan*10;
     setState((){hasil=h;spinKe++;berlianMerahKu=saldoServer-menangServer;});
     bunyiSlot(0.5,0.7);suaraKolomBerhenti(5,turbo,antisipasi);
-    await Future.delayed(Duration(milliseconds:(turbo?1100:1900)+(antisipasi?1300:0)));
+    await Future.delayed(Duration(milliseconds:(turbo?750:1150)+(antisipasi?700:0)));
     if(!mounted){berlianMerahKu=saldoServer;return;}
     setState((){menang=menangServer;berlianMerahKu=saldoServer;muter=false;antisipasi=false;
       menangSel=barisWin<0?{}:{barisWin*5,barisWin*5+1,barisWin*5+2};});
     suaraMenang(menangServer,taruhan);
-    if(auto&&mounted){await Future.delayed(const Duration(milliseconds:700));spin();}}
+    if(auto&&mounted){await Future.delayed(const Duration(milliseconds:350));spin();}}
 
   Widget tombolBulat(Widget isi,VoidCallback? tekan,{double uk=52,Color warna=const Color(0xFF7C3AED)}){
     return GestureDetector(onTap:tekan,child:Container(width:uk,height:uk,alignment:Alignment.center,
@@ -434,7 +434,7 @@ class _OceanPageState extends State<OceanPage>{
               for(int col=0;col<5;col++)...[
                 SizedBox(width:sel,child:ReelOcean(simbol:simbol,
                   akhir:[hasil[col],hasil[5+col],hasil[10+col]],
-                  spinKe:spinKe,durasiMs:(turbo?650:900)+col*(turbo?110:200),
+                  spinKe:spinKe,durasiMs:(turbo?450:650)+col*(turbo?70:110),
                   antisipasi:col==4&&antisipasi,tinggiSel:sel,
                   sorot:[menangSel.contains(col),menangSel.contains(5+col),menangSel.contains(10+col)])),
                 if(col<4)const SizedBox(width:4),
