@@ -1577,7 +1577,7 @@ Widget panelTugasPolicy(){
 Widget pusatRewardPage(){return panelTugasPolicy();}
 
 
-Widget pusatHostPage()=>StatefulBuilder(builder:(context,setS){
+Widget pusatHostPage(){bool levelMuat=false;return StatefulBuilder(builder:(context,setS){if(!levelMuat){levelMuat=true;supa('POST','rpc/status_level_host',{'p_id':userIdKu}).then((r){if(r is Map&&context.mounted)setS((){_phExpHost=(r['exp_host'] as num?)?.toInt()??0;_phLevelHost=(r['level_host'] as num?)?.toInt()??1;_phBonusLevel=(r['bonus_tersedia'] as num?)?.toInt()??0;});});}
  if(!_phMuat){_phMuat=true;
   supa('POST','rpc/status_tugas',{}).then((r){if(r is Map&&context.mounted)setS((){_phMenit=(r['menit'] as num?)?.toInt()??0;_phGift=(r['gift'] as num?)?.toInt()??0;_phCekin=(r['cekin'] as num?)?.toInt()??0;final eg=r['earning'];if(eg is Map)_phLevel='${eg['level']??'-'}';});});
   ambilHistoriPoin().then((h){if(context.mounted)setS(()=>_phHistori=h);});
@@ -1585,7 +1585,7 @@ Widget pusatHostPage()=>StatefulBuilder(builder:(context,setS){
  final kini=DateTime.now();int hariIni=0;final perHari=List<int>.filled(7,0);
  for(final e in _phHistori){final j=(e['jumlah'] as num?)?.toInt()??0;final d=DateTime.tryParse('${e['created_at']}')?.toLocal();if(j<=0||d==null)continue;final selisih=DateTime(kini.year,kini.month,kini.day).difference(DateTime(d.year,d.month,d.day)).inDays;if(selisih==0)hariIni+=j;if(selisih>=0&&selisih<7)perHari[6-selisih]+=j;}
  final maks=perHari.fold(1,(a,b)=>b>a?b:a);const namaHari=['Sen','Sel','Rab','Kam','Jum','Sab','Min'];
- Widget kartu(IconData i,Color c,String label,String nilai)=>Expanded(child:Container(padding:const EdgeInsets.all(12),decoration:BoxDecoration(color:const Color(0xFF1E0B33),borderRadius:BorderRadius.circular(16),border:Border.all(color:Colors.white12)),child:Row(children:[Container(padding:const EdgeInsets.all(8),decoration:BoxDecoration(color:c,borderRadius:BorderRadius.circular(12)),child:Icon(i,color:Colors.white,size:20)),const SizedBox(width:10),Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[Text(label,style:const TextStyle(color:Colors.white60,fontSize:11)),Text(nilai,style:const TextStyle(color:Colors.white,fontSize:17,fontWeight:FontWeight.w900))]))])));
+ final targetLevelHost=_phLevelHost>=300?_phExpHost:20000*(_phLevelHost+1)*(_phLevelHost+1);final awalLevelHost=_phLevelHost<=1?0:20000*_phLevelHost*_phLevelHost;final kurangLevelHost=targetLevelHost-_phExpHost;final bonusBerikutnya=_phLevelHost<10?10000:_phLevelHost<20?25000:_phLevelHost<50?50000:_phLevelHost<100?100000:_phLevelHost<200?250000:500000;Widget kartu(IconData i,Color c,String label,String nilai)=>Expanded(child:Container(padding:const EdgeInsets.all(12),decoration:BoxDecoration(color:const Color(0xFF1E0B33),borderRadius:BorderRadius.circular(16),border:Border.all(color:Colors.white12)),child:Row(children:[Container(padding:const EdgeInsets.all(8),decoration:BoxDecoration(color:c,borderRadius:BorderRadius.circular(12)),child:Icon(i,color:Colors.white,size:20)),const SizedBox(width:10),Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[Text(label,style:const TextStyle(color:Colors.white60,fontSize:11)),Text(nilai,style:const TextStyle(color:Colors.white,fontSize:17,fontWeight:FontWeight.w900))]))])));
  return Scaffold(backgroundColor:const Color(0xFF12071F),appBar:AppBar(backgroundColor:const Color(0xFF12071F),elevation:0,iconTheme:const IconThemeData(color:Colors.white),title:const Text('Pusat Host',style:TextStyle(color:Colors.white,fontWeight:FontWeight.w900)),centerTitle:true),
  body:ListView(padding:const EdgeInsets.all(16),children:[
   Container(padding:const EdgeInsets.all(14),decoration:BoxDecoration(color:const Color(0xFF1E0B33),borderRadius:BorderRadius.circular(18),border:Border.all(color:const Color(0xFFFF2E7E).withOpacity(.5))),child:Row(children:[
@@ -1603,9 +1603,10 @@ Widget pusatHostPage()=>StatefulBuilder(builder:(context,setS){
    ElevatedButton(onPressed:()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>poinPage())),style:ElevatedButton.styleFrom(backgroundColor:const Color(0xFFFF7A18)),child:const Text('Tarik Poin'))])
   ])),
   const SizedBox(height:14),
-  Row(children:[kartu(Icons.schedule,const Color(0xFFFF2E7E),'Menit Live Hari Ini','$_phMenit menit'),const SizedBox(width:10),kartu(Icons.groups,const Color(0xFF7C4DFF),'Pengikut',formatRupiah(jumlahPenggemar))]),
+Container(padding:const EdgeInsets.all(16),decoration:BoxDecoration(color:const Color(0xFF1E0B33),borderRadius:BorderRadius.circular(18),border:Border.all(color:const Color(0xFFFFC24B).withOpacity(.6))),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[Row(children:[const Expanded(child:Text('Level Host',style:TextStyle(color:Colors.white,fontWeight:FontWeight.w900,fontSize:16))),Text('Lv.$_phLevelHost',style:const TextStyle(color:Color(0xFFFFC24B),fontWeight:FontWeight.w900,fontSize:18))]),const SizedBox(height:6),Text('Total gift masuk ${formatRupiah(_phExpHost)}',style:const TextStyle(color:Colors.white60,fontSize:12)),const SizedBox(height:10),LinearProgressIndicator(value:_phLevelHost>=300?1:((_phExpHost-awalLevelHost)/(targetLevelHost-awalLevelHost)).clamp(0.0,1.0),minHeight:10,borderRadius:BorderRadius.circular(8),backgroundColor:Colors.white12,color:const Color(0xFFFFC24B)),const SizedBox(height:8),Text(_phLevelHost>=300?'Level maksimum tercapai':'Kurang ${formatRupiah(kurangLevelHost)} gift lagi ke Lv.${_phLevelHost+1}, bonus klaim ${formatRupiah(bonusBerikutnya)} poin',style:const TextStyle(color:Colors.white70,fontSize:12)),const SizedBox(height:12),SizedBox(width:double.infinity,height:46,child:ElevatedButton(style:ElevatedButton.styleFrom(backgroundColor:const Color(0xFFFF2E7E)),onPressed:_phBonusLevel>0?()async{final r=await supa('POST','rpc/klaim_bonus_level_host',{'p_id':userIdKu});if(r is Map&&context.mounted){final b=(r['bonus'] as num?)?.toInt()??0;setS((){_phBonusLevel=0;saldoPoin+=b;});ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text(b>0?'Bonus level host +${formatRupiah(b)} poin masuk':'Belum ada bonus yang bisa diklaim')));}}:null,child:Text(_phBonusLevel>0?'Klaim Bonus ${formatRupiah(_phBonusLevel)} Poin':'Belum Ada Bonus Klaim',style:const TextStyle(color:Colors.white,fontWeight:FontWeight.bold))))])),const SizedBox(height:14),
+    Row(children:[kartu(Icons.schedule,const Color(0xFFFF2E7E),'Menit Live Hari Ini','$_phMenit menit'),const SizedBox(width:10),kartu(Icons.groups,const Color(0xFF7C4DFF),'Pengikut',formatRupiah(jumlahPenggemar))]),
   const SizedBox(height:10),
-  Row(children:[kartu(Icons.card_giftcard,const Color(0xFFFF7A18),'Gift Diterima',formatRupiah(_phGift)),const SizedBox(width:10),kartu(Icons.favorite,const Color(0xFFAB47BC),'Level Host',_phLevel)]),
+  Row(children:[kartu(Icons.card_giftcard,const Color(0xFFFF7A18),'Gift Diterima',formatRupiah(_phGift)),const SizedBox(width:10),kartu(Icons.favorite,const Color(0xFFAB47BC),'Level Host','Lv.$_phLevelHost')]),
   const SizedBox(height:10),
   Row(children:[kartu(Icons.event_available,const Color(0xFFEC407A),'Check-in Penonton','$_phCekin/10'),const SizedBox(width:10),kartu(Icons.emoji_events,const Color(0xFFFFA000),'Saldo Poin',formatRupiah(saldoPoin))]),
   const SizedBox(height:14),
@@ -1635,7 +1636,8 @@ Widget pusatHostPage()=>StatefulBuilder(builder:(context,setS){
   ])),
  ]));
 });
-bool _phMuat=false;int _phMenit=0,_phGift=0,_phCekin=0;String _phLevel='-';List _phHistori=[];
+}
+bool _phMuat=false;int _phMenit=0,_phGift=0,_phCekin=0;String _phLevel='-';List _phHistori=[];int _phLevelHost=1,_phExpHost=0,_phBonusLevel=0;
 
 Widget halamanFitur(String label)=>Builder(builder:(context){
   Widget isi;
