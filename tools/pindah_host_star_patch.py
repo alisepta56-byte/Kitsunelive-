@@ -54,7 +54,7 @@ def class_end(text, start):
         i += 1
     raise SystemExit('Akhir class tidak ketemu')
 
-banner = s.find('\nWidget bannerHostStar()')
+banner = s.find('\nWidget bannerHostStar(')
 if banner < 0:
     raise SystemExit('bannerHostStar tidak ketemu')
 
@@ -66,7 +66,7 @@ if s[j] != '}':
     raise SystemExit('Kurung sisipan tidak ketemu')
 s = s[:j] + s[j+1:]
 
-banner = s.find('\nWidget bannerHostStar()')
+banner = s.find('\nWidget bannerHostStar(')
 admin = s.find('class _AdminHostStarPageState')
 if admin < 0:
     raise SystemExit('_AdminHostStarPageState tidak ketemu')
