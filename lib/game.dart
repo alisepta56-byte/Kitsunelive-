@@ -29,9 +29,9 @@ else if(menang>=taruhan*10){for(int i=0;i<4;i++){bunyiSlot(1+i*0.2,0.95);await F
 else{bunyiSlot(1.2,0.9);await Future.delayed(const Duration(milliseconds:250));bunyiSlot(1.5,0.9);}}
 Future<void> suaraKolomBerhenti(int jumlahKolom,bool turbo,bool antisipasi)async{
 for(int i=0;i<jumlahKolom;i++){
-await Future.delayed(Duration(milliseconds:i==0?(turbo?650:1250):(turbo?150:240)));
+await Future.delayed(Duration(milliseconds:i==0?(turbo?450:650):(turbo?70:110)));
 bunyiSlot(0.7+i*0.18,0.65);}
-if(antisipasi){for(int i=0;i<5;i++){await Future.delayed(const Duration(milliseconds:240));bunyiSlot(0.55+i*0.22,0.8);}}}
+if(antisipasi){for(int i=0;i<5;i++){await Future.delayed(const Duration(milliseconds:140));bunyiSlot(0.55+i*0.22,0.8);}}}
 
 const agoraChannel='Kitsune-channel';
 int userIdKu=0;
@@ -209,7 +209,7 @@ for(int col=0;col<3;col++)h[baris*3+col]=(col==2&&r.nextBool())?'macan':sWin; //
 h=[for(int i=0;i<9;i++)simbol[r.nextInt(simbol.length)]];
 for(int baris=0;baris<3;baris++){if(h[baris*3]==h[baris*3+1]&&h[baris*3+1]==h[baris*3+2])h[baris*3+2]=simbol[(simbol.indexOf(h[baris*3])+1)%simbol.length];}}
 antisipasi=menangServer>=taruhan*10;
-setState((){muter=true;menang=0;hasil=h;spinKe++;berlianMerahKu=saldoServer-menangServer;});bunyiSlot(0.5,0.7);suaraKolomBerhenti(3,turbo,antisipasi);
+setState((){muter=true;menang=0;hasil=h;spinKe++;berlianMerahKu=saldoServer-menangServer;});suaraKolomBerhenti(3,turbo,antisipasi);
 await Future.delayed(Duration(milliseconds:(turbo?950:1750)+(antisipasi?1300:0)));
 if(!mounted)return;
 setState((){menang=menangServer;berlianMerahKu=saldoServer;muter=false;antisipasi=false;});
@@ -296,7 +296,7 @@ for(int col=0;col<panjang;col++)h[baris*5+col]=(col==1&&r.nextBool())?'WILD':sWi
 h=[for(int i=0;i<15;i++)simbol[r.nextInt(10)]];
 for(int baris=0;baris<3;baris++){if(h[baris*5]==h[baris*5+1]&&h[baris*5+1]==h[baris*5+2])h[baris*5+2]=simbol[(simbol.indexOf(h[baris*5])+1)%10];}}
 antisipasi=menangServer>=taruhan*10;
-setState((){muter=true;menang=0;hasil=h;spinKe++;berlianMerahKu=saldoServer-menangServer;jackpot+=taruhan~/10;});bunyiSlot(0.5,0.7);suaraKolomBerhenti(5,turbo,antisipasi);
+setState((){muter=true;menang=0;hasil=h;spinKe++;berlianMerahKu=saldoServer-menangServer;jackpot+=taruhan~/10;});suaraKolomBerhenti(5,turbo,antisipasi);
 await Future.delayed(Duration(milliseconds:(turbo?1150:2150)+(antisipasi?1300:0)));
 if(!mounted)return;
 setState((){menang=menangServer;berlianMerahKu=saldoServer;muter=false;antisipasi=false;});
