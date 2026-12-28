@@ -56,7 +56,7 @@ if(antisipasi){for(int i=0;i<5;i++){await Future.delayed(const Duration(millisec
 int userIdKu=0;
 int levelKu=42;
 int expKu=0;
-int totalExpLevelKu(int lv){if(lv<=1)return 0;if(lv<=10)return (122*pow(lv,2.69)).round();return (59753*pow(lv/10,2.85)).round();}
+int totalExpLevelKu(int lv){if(lv<=1)return 0;if(lv<=10)return (122*pow(lv,2.69)).round();return (59753*pow(lv/10,3.6)).round();}
 int levelDariExpKu(int e){int lv=1;while(lv<300&&e>=totalExpLevelKu(lv+1))lv++;return lv;}
 double progresExpKu(){final a=totalExpLevelKu(levelKu);final b=totalExpLevelKu(levelKu+1);if(b<=a)return 1;return ((expKu-a)/(b-a)).clamp(0.0,1.0);}
 final Map<int,int> cacheLevelHost={};
@@ -2186,7 +2186,7 @@ ListTile(tileColor:const Color(0xFF7F1D1D),shape:RoundedRectangleBorder(borderRa
 int totalExpLevel(int lv){
   if(lv<=1)return 0;
   if(lv<=10)return (122*pow(lv,2.69)).round();
-  return (59753*pow(lv/10,2.85)).round();
+  return (59753*pow(lv/10,3.6)).round();
 }
 String assetLevel(int lv)=>lv>=250?'assets/images/level_hitam_emas.png'
   :lv>=200?'assets/images/level_merah.png'
