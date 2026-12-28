@@ -968,7 +968,7 @@ return StatefulBuilder(builder:(ctx,setDlg)=>Dialog(insetPadding:EdgeInsets.zero
 
 void topUp(){Navigator.push(context,MaterialPageRoute(builder:(_)=>halamanTopUp()));}
 Widget halamanTopUp(){
-int tab=0;int metode=0;int pilih=0;int? nominalOrder;int qrisKeOrder=1;int jmlOrder=0;bool proses=false;
+int tab=0;int metode=0;int pilih=0;int? nominalOrder;int qrisKeOrder=1;int jmlOrder=0;bool proses=false;Timer? cekOrder;bool orderBerhasil=false;bool orderDitolak=false;
 final idCtrl=TextEditingController(text:'$userIdKu');
 final metodes=['QRIS','DANA'];
 final paket=[[10000,5],[20500,10],[42000,20],[110000,50],[230000,100]];
@@ -1041,9 +1041,9 @@ if(cek!=true){setSt(()=>proses=false);if(context.mounted)ScaffoldMessenger.of(co
 final jml=paket[pilih][0];final harga=paket[pilih][1];
 final qrisKe=idTujuan%2==0?2:1;final kode=100+DateTime.now().millisecondsSinceEpoch%900;final nominal=harga*1000+kode;
 await supa('POST','topup_order',{'user_id':idTujuan,'diamond':jml,'harga':harga*1000,'nominal':nominal,'qris_ke':qrisKe,'metode':metodes[metode]});
-setSt((){proses=false;nominalOrder=nominal;qrisKeOrder=qrisKe;jmlOrder=jml;});
+setSt((){proses=false;nominalOrder=nominal;qrisKeOrder=qrisKe;jmlOrder=jml;orderBerhasil=false;orderDitolak=false;});cekOrder?.cancel();cekOrder=Timer.periodic(const Duration(seconds:3),(_)async{if(!context.mounted){cekOrder?.cancel();return;}final r=await supa('GET','topup_order?user_id=eq.$idTujuan&nominal=eq.$nominal&select=status&order=created_at.desc&limit=1');if(r is List&&r.isNotEmpty){final st='${r.first['status']}';if(st!='menunggu'){cekOrder?.cancel();await refreshSaldo();if(context.mounted)setSt((){nominalOrder=null;orderBerhasil=st=='disetujui'||st=='sukses'||st=='berhasil';orderDitolak=!orderBerhasil;});}}});
 },child:Container(padding:const EdgeInsets.symmetric(vertical:15),alignment:Alignment.center,decoration:BoxDecoration(borderRadius:BorderRadius.circular(26),gradient:const LinearGradient(colors:[Color(0xFF7C3AED),Color(0xFF9D4DFF)])),child:Text(proses?'Memproses...':'Bayar Sekarang',style:const TextStyle(color:Colors.white,fontSize:17,fontWeight:FontWeight.bold)))),
-if(nominalOrder!=null)const SizedBox(height:16),
+if(orderBerhasil)const SizedBox(height:16),if(orderBerhasil)Container(padding:const EdgeInsets.all(16),decoration:BoxDecoration(color:const Color(0xFFDCFCE7),borderRadius:BorderRadius.circular(16)),child:Text('Top up berhasil. ${fmt(jmlOrder)} Diamond sudah masuk ke ID ${idCtrl.text.trim()}.',textAlign:TextAlign.center,style:const TextStyle(color:Color(0xFF166534),fontSize:16,fontWeight:FontWeight.bold))),if(orderDitolak)const SizedBox(height:16),if(orderDitolak)Container(padding:const EdgeInsets.all(16),decoration:BoxDecoration(color:const Color(0xFFFEE2E2),borderRadius:BorderRadius.circular(16)),child:const Text('Top up ditolak admin. Hubungi admin kalau kamu sudah bayar.',textAlign:TextAlign.center,style:TextStyle(color:Color(0xFF991B1B),fontSize:16,fontWeight:FontWeight.bold))),if(nominalOrder!=null)const SizedBox(height:16),
 if(nominalOrder!=null)Container(padding:const EdgeInsets.all(16),decoration:BoxDecoration(color:Colors.white,borderRadius:BorderRadius.circular(16)),child:Column(children:[
 Align(alignment:Alignment.centerLeft,child:Text(metode==0?'Pembayaran menggunakan QRIS':'Pembayaran menggunakan DANA',style:const TextStyle(color:Color(0xFF1E3A5F),fontSize:18,fontWeight:FontWeight.bold))),
 const SizedBox(height:6),
