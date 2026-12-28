@@ -909,6 +909,12 @@ return StatefulBuilder(builder:(ctx,setDlg)=>Dialog(insetPadding:EdgeInsets.zero
     }
     if ((akun['foto_profil'] ?? '').toString().isNotEmpty) {
       fotoProfil.value = akun['foto_profil'].toString();
+    } else {
+      final fotoLokal = prefs.getString('foto') ?? '';
+      if (fotoLokal.isNotEmpty) {
+        fotoProfil.value = fotoLokal;
+        supa('PATCH', 'saldo?id=eq.$id', {'foto_profil': fotoLokal});
+      }
     }
   });
 
@@ -1367,7 +1373,7 @@ Widget halamanOrangAsing(){
    final percakapan=<int,Map>{};final belum=<int,int>{};
    for(final e in dm){final dari=(e['dari_id'] as num?)?.toInt()??0;final ke=(e['ke_id'] as num?)?.toInt()??0;final lawan=dari==userIdKu?ke:dari;final _sb=sembunyiMap[lawan];if(_sb!=null){final _ct=DateTime.tryParse('${e['created_at']}');if(_ct!=null&&!_ct.isAfter(_sb))continue;}percakapan.putIfAbsent(lawan,()=>e);if(ke==userIdKu&&e['dibaca']!=true)belum[lawan]=(belum[lawan]??0)+1;}
    final asing=percakapan.keys.where((id)=>!diikuti.contains(id)).toList();
-   return FutureBuilder(future:asing.isEmpty?Future.value([]):supa('GET','saldo?id=in.(${asing.join(',')})&select=id,nama,foto_profil'),builder:(c2,snap2){
+   return FutureBuilder(future:asing.isEmpty?Future.value([]):supa('GET','profil_publik?id=in.(${asing.join(',')})&select=id,nama,foto_profil'),builder:(c2,snap2){
     final namaMap=<int,Map>{};if(snap2.data is List)for(final e in snap2.data as List)if(e['id'] is num)namaMap[(e['id'] as num).toInt()]=e;
     String namaDari(int id){final n='${namaMap[id]?['nama']??''}'.trim();return n.isEmpty?'ID $id':n;}
     Widget barisChat(int id){final e=percakapan[id]!;final foto='${namaMap[id]?['foto_profil']??''}';return Card(color:Colors.white,shape:RoundedRectangleBorder(borderRadius:BorderRadius.circular(16)),child:ListTile(onTap:()async{await Navigator.push(c,MaterialPageRoute(builder:(_)=>halamanChatPribadi(id,namaDari(id))));if(c.mounted)setS((){});},leading:CircleAvatar(backgroundColor:const Color(0xFFFF5C8A),backgroundImage:foto.startsWith('http')?NetworkImage(foto):null,child:foto.startsWith('http')?null:const Icon(Icons.person,color:Colors.white)),title:Text(namaDari(id),style:const TextStyle(color:Color(0xFF1A1A2E),fontWeight:FontWeight.w900)),subtitle:Text('${(e['dari_id'] as num?)?.toInt()==userIdKu?'Kamu: ':''}${e['isi']}',style:const TextStyle(color:Colors.black54),maxLines:1,overflow:TextOverflow.ellipsis),trailing:Column(mainAxisAlignment:MainAxisAlignment.center,children:[Text(_jamPesan(e['created_at']),style:const TextStyle(color:Colors.black45,fontSize:12)),_badgePesan(belum[id]??0)])));}
@@ -1401,7 +1407,7 @@ final sembunyiMap=<int,DateTime>{if(semua[5] is List)for(final e in semua[5] as 
  final asing=percakapan.keys.where((id)=>!diikuti.contains(id)).toList();
  final teman=percakapan.keys.where((id)=>diikuti.contains(id)).toList();
  final belumAsing=asing.fold(0,(a,id)=>a+(belum[id]??0));
- return FutureBuilder(future:percakapan.isEmpty?Future.value([]):supa('GET','saldo?id=in.(${percakapan.keys.join(',')})&select=id,nama,foto_profil'),builder:(c2,snap2){
+ return FutureBuilder(future:percakapan.isEmpty?Future.value([]):supa('GET','profil_publik?id=in.(${percakapan.keys.join(',')})&select=id,nama,foto_profil'),builder:(c2,snap2){
   final namaMap=<int,Map>{};if(snap2.data is List)for(final e in snap2.data as List)if(e['id'] is num)namaMap[(e['id'] as num).toInt()]=e;
   String namaDari(int id){final n='${namaMap[id]?['nama']??''}'.trim();return n.isEmpty?'ID $id':n;}
   Widget barisChat(int id){final e=percakapan[id]!;final foto='${namaMap[id]?['foto_profil']??''}';return Card(color:Colors.white,shape:RoundedRectangleBorder(borderRadius:BorderRadius.circular(16)),child:ListTile(onTap:()async{await Navigator.push(c,MaterialPageRoute(builder:(_)=>halamanChatPribadi(id,namaDari(id))));if(c.mounted)setP((){});},leading:CircleAvatar(backgroundColor:const Color(0xFFFF5C8A),backgroundImage:foto.startsWith('http')?NetworkImage(foto):null,child:foto.startsWith('http')?null:const Icon(Icons.person,color:Colors.white)),title:Text(namaDari(id),style:const TextStyle(color:Color(0xFF1A1A2E),fontWeight:FontWeight.w900)),subtitle:Text('${(e['dari_id'] as num?)?.toInt()==userIdKu?'Kamu: ':''}${e['isi']}',style:const TextStyle(color:Colors.black54),maxLines:1,overflow:TextOverflow.ellipsis),trailing:Column(mainAxisAlignment:MainAxisAlignment.center,children:[Text(_jamPesan(e['created_at']),style:const TextStyle(color:Colors.black45,fontSize:12)),_badgePesan(belum[id]??0)])));}
@@ -3615,6 +3621,6 @@ Future<void> gantiFotoProfil(BuildContext context)async{
  final url=await unggahFotoServer(x.path,'profil');
  if(url==null){if(context.mounted)ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('Gagal upload foto, coba lagi')));return;}
  fotoProfil.value=url;await (await SharedPreferences.getInstance()).setString('foto',url);
- await supa('PATCH','saldo?id=eq.$userIdKu',{'foto_profil':url});await supa('PATCH','hosts?user_id=eq.$userIdKu',{'logo':url});
+ await supa('PATCH','saldo?id=eq.$userIdKu',{'foto_profil':url});
  if(context.mounted)ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('Foto profil tersimpan')));
 }
