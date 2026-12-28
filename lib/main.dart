@@ -2417,7 +2417,7 @@ String _giftSenderName='Kamu';
 final chat=<String>['Selamat datang di ruang siaran langsung! Dilarang keras menampilkan konten vulgar, pornografi, kekerasan, atau yang melibatkan anak di bawah umur. Dilarang keras menerima/melakukan cashback atau penukaran hadiah dengan uang tunai. Admin memantau 24 jam penuh, setiap pelanggaran yang terdeteksi akan ditindak tegas.'];
 final input=TextEditingController();
 bool joined=false;bool micOn=true;double bHalus=beautyHalus;double bCerah=beautyCerah;double bMerah=beautyMerah;lk.Room? lkRoom;lk.VideoTrack? lkTrack;lk.EventsListener<lk.RoomEvent>? lkListener;
-String status='Menyambungkan ke server live...';String? masukBanner;int tabChat=0;
+String get kunciRoom=>widget.host.ownerId!=null?'Host${widget.host.ownerId}':widget.host.name;String status='Menyambungkan ke server live...';String? masukBanner;int tabChat=0;
 List<String> get chatTampil=>chat.where((e)=>tabChat==0||(tabChat==1?!e.contains(': '):e.contains(': '))).toList();Timer? timerMasuk;Timer? timerPeti;Timer? timerHadir;int jmlPenonton=0;List<String> penontonIds=[];int jumlahCekin=0;bool sudahCekin=false;final kunciLayar=GlobalKey();Timer? timerWajah;DateTime? wajahHilangSejak;bool peringatan5=false;bool roomDimatikan=false;int menitSesi=0;bool sedangCekWajah=false;FaceDetector? detektorWajah;
 @override void initState(){super.initState();if(!widget.host.isTestRoom){initLiveKit();}else status='ROOM TES GIFT';mulaiHadir();mulaiBot();if(widget.isHost&&!widget.host.isTestRoom){menitSesi=1;supa('POST','rpc/catat_menit_live',{});timerPeti=Timer.periodic(const Duration(minutes:1),(_){if(mounted){menitSesi++;supa('POST','rpc/catat_menit_live',{});}});timerWajah=Timer.periodic(const Duration(seconds:15),(_)=>cekWajah());}muatCekin();mulaiPantauanPK();mulaiBonusPermenit();_sambungRealtimeGift();muatChat();Timer.periodic(const Duration(seconds:5),(_){if(mounted)muatChat();});}
 
@@ -2722,8 +2722,8 @@ void mulaiBot(){
     setState(()=>botPenonton=(botPenonton+gerak).clamp(38,62));
   });
 }
-Future<void> mulaiHadir()async{if(!widget.isHost){await supa('DELETE','kehadiran?id=eq.$userIdKu');await supa('POST','kehadiran',{'id':'$userIdKu','host':widget.host.name});}hitungHadir();timerHadir=Timer.periodic(const Duration(seconds:5),(_){hitungHadir();muatRankHost();if(widget.isHost&&liveIdAktif!=null&&++hbCountKu%6==0)supa('PATCH','hosts?id=eq.$liveIdAktif',{'last_seen':DateTime.now().toUtc().toIso8601String()});});}
-Future<void> hitungHadir()async{final r=await supa('GET','kehadiran?host=eq.${Uri.encodeComponent(widget.host.name)}&select=id');if(r is List&&mounted){setState((){jmlPenonton=r.length;penontonIds=r.map((e)=>'${e['id']}').toList();});if(widget.isHost&&liveIdAktif!=null)supa('PATCH','hosts?id=eq.$liveIdAktif',{'penonton':r.length});}}
+Future<void> mulaiHadir()async{if(!widget.isHost){await supa('DELETE','kehadiran?id=eq.$userIdKu');await supa('POST','kehadiran',{'id':'$userIdKu','host':kunciRoom});}hitungHadir();timerHadir=Timer.periodic(const Duration(seconds:5),(_){hitungHadir();muatRankHost();if(widget.isHost&&liveIdAktif!=null&&++hbCountKu%6==0)supa('PATCH','hosts?id=eq.$liveIdAktif',{'last_seen':DateTime.now().toUtc().toIso8601String()});});}
+Future<void> hitungHadir()async{final r=await supa('GET','kehadiran?host=eq.${Uri.encodeComponent(kunciRoom)}&select=id');if(r is List&&mounted){setState((){jmlPenonton=r.length;penontonIds=r.map((e)=>'${e['id']}').toList();});if(widget.isHost&&liveIdAktif!=null)supa('PATCH','hosts?id=eq.$liveIdAktif',{'penonton':r.length});}}
 @override void dispose(){timerPeti?.cancel();timerWajah?.cancel();detektorWajah?.close();comboTimer?.cancel();timerHadir?.cancel();if(_giftChannel!=null){Supabase.instance.client.removeChannel(_giftChannel!);_giftChannel=null;}timerBannerGlobal?.cancel();if(_globalChannel!=null){Supabase.instance.client.removeChannel(_globalChannel!);_globalChannel=null;}if(!widget.isHost)supa('DELETE','kehadiran?id=eq.$userIdKu');if(widget.isHost&&liveIdAktif!=null)supa('PATCH','hosts?id=eq.$liveIdAktif',{'is_live':false});timerMasuk?.cancel();pkTimer?.cancel();pkPoll?.cancel();pkListener?.dispose();pkRoom?.disconnect();lkListener?.dispose();lkRoom?.disconnect();input.dispose();super.dispose();}
 Widget videoArea(){
 if(widget.host.isTestRoom){
@@ -2743,7 +2743,7 @@ Text('Room pengujian hadiah dan chat.\nTidak ada siaran video.',textAlign:TextAl
 if(lkTrack==null)return Center(child:(status.contains('gagal')||status.contains('keluar'))?Text(status,textAlign:TextAlign.center,style:const TextStyle(color:Colors.white70)):Column(mainAxisSize:MainAxisSize.min,children:[CircularProgressIndicator(color:Color(0xFFFF2E88)),SizedBox(height:16),Text('KITSUNE LIVE',style:TextStyle(color:Colors.white,fontSize:22,fontWeight:FontWeight.w900,letterSpacing:4))]));if(pkTrack!=null)return Stack(children:[Row(children:[Expanded(child:lk.VideoTrackRenderer(lkTrack!,fit:lk.VideoViewFit.cover)),Expanded(child:lk.VideoTrackRenderer(pkTrack!,fit:lk.VideoViewFit.cover))]),Positioned(top:90,left:16,right:16,child:Container(padding:const EdgeInsets.symmetric(horizontal:14,vertical:8),decoration:BoxDecoration(color:Colors.black54,borderRadius:BorderRadius.circular(20)),child:Row(mainAxisAlignment:MainAxisAlignment.spaceBetween,children:[Text('$pkSkorSaya',style:const TextStyle(color:Colors.white,fontWeight:FontWeight.w900,fontSize:17)),const Text('PK',style:TextStyle(color:Color(0xFFFFC24B),fontWeight:FontWeight.w900,fontSize:17)),Text('$pkSkorLawan',style:const TextStyle(color:Colors.white,fontWeight:FontWeight.w900,fontSize:17))])))]);return RepaintBoundary(key:kunciLayar,child:SizedBox.expand(child:lk.VideoTrackRenderer(lkTrack!,fit:lk.VideoViewFit.cover)));
 }
 
-Future<void> muatChat()async{var r=await supa('GET','chat_room?room=eq.${Uri.encodeComponent(widget.host.name)}&select=nama,pesan&order=created_at.desc&limit=30');if(r is List&&r.isNotEmpty&&mounted){final baru=r.reversed.where((e)=>!(e['pesan']?.toString()??'').startsWith(_giftEventPrefix)).map((e)=>'${e['nama']}: ${e['pesan']}').toList();setState((){chat.removeWhere((e)=>e.contains(': '));chat.addAll(baru);});}} void tambahExp(int n){expKu+=n;levelKu=levelDariExpKu(expKu);levelUser=levelKu;expUser=expKu;
+Future<void> muatChat()async{var r=await supa('GET','chat_room?room=eq.${Uri.encodeComponent(kunciRoom)}&select=nama,pesan&order=created_at.desc&limit=30');if(r is List&&r.isNotEmpty&&mounted){final baru=r.reversed.where((e)=>!(e['pesan']?.toString()??'').startsWith(_giftEventPrefix)).map((e)=>'${e['nama']}: ${e['pesan']}').toList();setState((){chat.removeWhere((e)=>e.contains(': '));chat.addAll(baru);});}} void tambahExp(int n){expKu+=n;levelKu=levelDariExpKu(expKu);levelUser=levelKu;expUser=expKu;
     Future.microtask((){if(mounted)setState((){});panelSet?.call((){});});}
   int? get hostIdUntukGift => widget.host.ownerId;
 
@@ -2751,7 +2751,7 @@ void _sambungRealtimeGift(){
   _globalChannel=Supabase.instance.client.channel('gift-global-$userIdKu').onPostgresChanges(event:PostgresChangeEvent.insert,schema:'public',table:'chat_room',callback:(payload){
     if(!mounted)return;
     final row=payload.newRecord;
-    if(row['room']?.toString()==widget.host.name)return;
+    if(row['room']?.toString()==kunciRoom)return;
     final pesan=row['pesan']?.toString()??'';
     if(!pesan.startsWith(_giftEventPrefix))return;
     try{
@@ -2767,7 +2767,7 @@ void _sambungRealtimeGift(){
     }catch(_){}
   }).subscribe();
   _giftChannel=Supabase.instance.client
-    .channel('gift-room-${widget.host.name}-$userIdKu')
+    .channel('gift-room-$kunciRoom-$userIdKu')
     .onPostgresChanges(
       event:PostgresChangeEvent.insert,
       schema:'public',
@@ -2775,7 +2775,7 @@ void _sambungRealtimeGift(){
       filter:PostgresChangeFilter(
         type:PostgresChangeFilterType.eq,
         column:'room',
-        value:widget.host.name,
+        value:kunciRoom,
       ),
       callback:(payload){
         if(!mounted)return;
@@ -2852,7 +2852,7 @@ Future<void> _kirimEventGift({
   };
   if(mounted)setState(()=>chat.add(entriGiftChat(namaProfil.value,levelKu,widget.host.namaTampil??widget.host.name,namaGift,cashback,jackpot,tier)));
     await supa('POST','chat_room',{
-    'room':widget.host.name,
+    'room':kunciRoom,
     'pengirim':userIdKu,
     'nama':'[GIFT_EVENT]',
     'pesan':'$_giftEventPrefix${jsonEncode(data)}',
@@ -3275,7 +3275,7 @@ Expanded(child:SizedBox(height:168,child:ListView.builder(reverse:true,itemCount
 const SizedBox(width:84),
 ]),
 Padding(padding:const EdgeInsets.fromLTRB(8,6,8,2),child:Row(children:[
-Expanded(child:TextField(controller:input,style:const TextStyle(color:Colors.white),decoration:InputDecoration(hintText:'Ketik...',hintStyle:const TextStyle(color:Colors.white70),filled:true,fillColor:Colors.black54,border:OutlineInputBorder(borderRadius:BorderRadius.circular(24),borderSide:const BorderSide(color:Color(0xFFFFC24B))),enabledBorder:OutlineInputBorder(borderRadius:BorderRadius.circular(24),borderSide:const BorderSide(color:Color(0xFFFFC24B))),contentPadding:const EdgeInsets.symmetric(horizontal:14,vertical:8)),onSubmitted:(_){if(input.text.trim().isEmpty)return;final pesan=input.text.trim();setState(()=>chat.add('Kamu: $pesan'));supa('POST','chat_room',{'room':widget.host.name,'pengirim':userIdKu,'nama':'[Lv.$levelKu]${sayaAdmin?' [SUPER ADMIN]':(statusHostKu=='disetujui')?' [HOST]':''} ${namaProfil.value}','pesan':pesan});input.clear();})),
+Expanded(child:TextField(controller:input,style:const TextStyle(color:Colors.white),decoration:InputDecoration(hintText:'Ketik...',hintStyle:const TextStyle(color:Colors.white70),filled:true,fillColor:Colors.black54,border:OutlineInputBorder(borderRadius:BorderRadius.circular(24),borderSide:const BorderSide(color:Color(0xFFFFC24B))),enabledBorder:OutlineInputBorder(borderRadius:BorderRadius.circular(24),borderSide:const BorderSide(color:Color(0xFFFFC24B))),contentPadding:const EdgeInsets.symmetric(horizontal:14,vertical:8)),onSubmitted:(_){if(input.text.trim().isEmpty)return;final pesan=input.text.trim();setState(()=>chat.add('Kamu: $pesan'));supa('POST','chat_room',{'room':kunciRoom,'pengirim':userIdKu,'nama':'[Lv.$levelKu]${sayaAdmin?' [SUPER ADMIN]':(statusHostKu=='disetujui')?' [HOST]':''} ${namaProfil.value}','pesan':pesan});input.clear();})),
 const SizedBox(width:6),
 lingkaran(Icons.grid_view_rounded,menuKotak,gambar:'assets/images/ikon_menu.png'),
 const SizedBox(width:6),
