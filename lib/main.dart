@@ -1112,7 +1112,7 @@ const SizedBox(height:4),
 Row(children:[Container(padding:const EdgeInsets.symmetric(horizontal:8,vertical:2),decoration:BoxDecoration(color:const Color(0xFFFFC93D),borderRadius:BorderRadius.circular(8)),child:Text('👑 Lv.${lv[h.name]??1}',style:const TextStyle(color:Colors.white,fontSize:11,fontWeight:FontWeight.w900))),const SizedBox(width:6),const Text('🇮🇩',style:TextStyle(fontSize:14))]),
 ]))),
 ]))));
-}))]),const Positioned.fill(child:IgnorePointer(child:SakuraJatuh()))]));
+}))])),const Positioned.fill(child:IgnorePointer(child:SakuraJatuh()))]));
 Widget placeholder(String teks)=>Scaffold(backgroundColor:const Color(0xFF12071F),appBar:AppBar(backgroundColor:const Color(0xFF12071F),iconTheme:const IconThemeData(color:Colors.white),title:Text(teks,style:const TextStyle(color:Colors.white,fontWeight:FontWeight.w900))),body:Center(child:Text('$teks\nsegera hadir',textAlign:TextAlign.center,style:const TextStyle(color:Colors.white70,fontSize:16))));
 int saldoPoin=0;int jumlahPenggemar=0;int jumlahFavorit=0;
 String formatRupiah(int n){final t=n.toString();final b=StringBuffer();for(int i=0;i<t.length;i++){if(i>0&&(t.length-i)%3==0)b.write('.');b.write(t[i]);}return b.toString();}
