@@ -1,0 +1,43 @@
+import pathlib,sys
+p=pathlib.Path('lib/main.dart')
+s=p.read_text()
+if 'kartuProfil' in s:
+    print('Sudah pernah dipatch');sys.exit()
+def ganti(s,a,b,label):
+    c=s.count(a)
+    if c!=1:
+        print('GAGAL',label,'ketemu',c);sys.exit(1)
+    return s.replace(a,b)
+s=ganti(s,"int jmlPenonton=0;List<String> penontonIds=[];",
+"int jmlPenonton=0;List<String> penontonIds=[];Map<int,Map> profilPenonton={};",'field profil')
+s=ganti(s,"penontonIds=r.map((e)=>'${e['id']}').toList();});",
+"penontonIds=r.map((e)=>'${e['id']}').toList();});muatProfilPenonton();",'muat profil')
+metode=r'''
+List<int> get penontonAsli{final ids=penontonIds.map((e)=>int.tryParse(e)??0).where((e)=>e>0).toSet().toList();ids.sort((a,b)=>(a==userIdKu?1:0).compareTo(b==userIdKu?1:0));return ids;}
+Future<void> muatProfilPenonton()async{if(penontonIds.isEmpty)return;final p=await supa('GET','profil_publik?id=in.(${penontonIds.join(',')})&select=id,nama,foto_profil,level');if(p is List&&mounted)setState(()=>profilPenonton={...profilPenonton,for(final e in p)if(e['id'] is num)(e['id'] as num).toInt():e as Map});}
+String namaPenonton(int id){final n='${profilPenonton[id]?['nama']??''}'.trim();return n.isEmpty?'ID $id':n;}
+Widget avatarAsli(int id,double radius){final f='${profilPenonton[id]?['foto_profil']??''}';return CircleAvatar(radius:radius,backgroundColor:const Color(0xFFFF5C8A),backgroundImage:f.isNotEmpty?NetworkImage(f):null,child:f.isEmpty?Text(namaPenonton(id)[0].toUpperCase(),style:TextStyle(color:Colors.white,fontWeight:FontWeight.bold,fontSize:radius*0.9)):null);}
+Widget avatarBaris(int i,double radius){final asli=penontonAsli;if(i<asli.length)return GestureDetector(onTap:()=>kartuProfil(asli[i]),child:avatarAsli(asli[i],radius));return CircleAvatar(radius:radius,backgroundColor:Colors.purple,backgroundImage:fotoBot.isEmpty?null:AssetImage(fotoBot[(i-asli.length)%fotoBot.length]));}
+Widget daftarPenonton(){final asli=penontonAsli;return ListView.builder(itemCount:asli.length+botPenonton,itemBuilder:(_,i){if(i<asli.length){final id=asli[i];return ListTile(leading:avatarAsli(id,20),title:Text(namaPenonton(id),style:const TextStyle(color:Colors.white,fontWeight:FontWeight.bold)),subtitle:Text('ID: $id',style:const TextStyle(color:Colors.white54)),onTap:(){Navigator.pop(context);kartuProfil(id);});}final b=i-asli.length;return ListTile(leading:CircleAvatar(backgroundImage:AssetImage(fotoBot[b%fotoBot.length])),title:Text(namaBot[b],style:const TextStyle(color:Colors.white)),subtitle:const Text('Penonton',style:TextStyle(color:Colors.white54)));});}
+Widget halamanChatRoom(int lawanId,String lawanNama){final input=TextEditingController();List rows=[];bool muatAwal=false;Timer? tmr;return StatefulBuilder(builder:(context,setS){Future<void> muat()async{final r=await supa('GET','pesan_pribadi?or=(and(dari_id.eq.$userIdKu,ke_id.eq.$lawanId),and(dari_id.eq.$lawanId,ke_id.eq.$userIdKu))&order=created_at.asc&limit=200');if(context.mounted&&r is List)setS(()=>rows=r);supa('PATCH','pesan_pribadi?dari_id=eq.$lawanId&ke_id=eq.$userIdKu&dibaca=eq.false',{'dibaca':true});}if(!muatAwal){muatAwal=true;muat();tmr=Timer.periodic(const Duration(seconds:3),(_){if(!context.mounted){tmr?.cancel();return;}muat();});}return Scaffold(backgroundColor:const Color(0xFFFFF7FA),appBar:AppBar(backgroundColor:Colors.white,elevation:0,iconTheme:const IconThemeData(color:Color(0xFF1A1A2E)),title:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[Text(lawanNama,style:const TextStyle(color:Color(0xFF1A1A2E),fontWeight:FontWeight.w900,fontSize:17)),Text('ID $lawanId',style:const TextStyle(color:Colors.black45,fontSize:12))])),body:Column(children:[Expanded(child:rows.isEmpty?const Center(child:Text('Belum ada pesan. Sapa duluan yuk.')):ListView(padding:const EdgeInsets.all(12),children:[for(final e in rows)Align(alignment:(e['dari_id'] as num?)?.toInt()==userIdKu?Alignment.centerRight:Alignment.centerLeft,child:Container(margin:const EdgeInsets.only(bottom:8),padding:const EdgeInsets.symmetric(horizontal:14,vertical:10),constraints:BoxConstraints(maxWidth:MediaQuery.of(context).size.width*0.75),decoration:BoxDecoration(color:(e['dari_id'] as num?)?.toInt()==userIdKu?const Color(0xFFFF2E7E):Colors.white,borderRadius:BorderRadius.circular(18)),child:Text('${e['isi']}',style:TextStyle(color:(e['dari_id'] as num?)?.toInt()==userIdKu?Colors.white:const Color(0xFF1A1A2E),fontSize:15))))])),Container(color:Colors.white,padding:const EdgeInsets.fromLTRB(12,8,12,12),child:Row(children:[Expanded(child:TextField(controller:input,decoration:InputDecoration(hintText:'Tulis pesan...',filled:true,fillColor:const Color(0xFFFFF0F5),border:OutlineInputBorder(borderRadius:BorderRadius.circular(30),borderSide:BorderSide.none),contentPadding:const EdgeInsets.symmetric(horizontal:16,vertical:10)))),const SizedBox(width:8),CircleAvatar(backgroundColor:const Color(0xFFFF2E7E),child:IconButton(icon:const Icon(Icons.send,color:Colors.white,size:20),onPressed:()async{final isi=input.text.trim();if(isi.isEmpty)return;input.clear();await supa('POST','pesan_pribadi',{'dari_id':userIdKu,'ke_id':lawanId,'isi':isi});muat();}))]))]));});}
+Future<void> kartuProfil(int id)async{if(!profilPenonton.containsKey(id)){final p=await supa('GET','profil_publik?id=eq.$id&select=id,nama,foto_profil,level');if(p is List&&p.isNotEmpty&&mounted)setState(()=>profilPenonton[id]=p.first);}if(!mounted)return;final nama=namaPenonton(id);final lv=(profilPenonton[id]?['level'] as num?)?.toInt()??1;showModalBottomSheet(context:context,backgroundColor:Colors.white,shape:const RoundedRectangleBorder(borderRadius:BorderRadius.vertical(top:Radius.circular(24))),builder:(c)=>Padding(padding:const EdgeInsets.fromLTRB(20,20,20,28),child:Column(mainAxisSize:MainAxisSize.min,children:[avatarAsli(id,36),const SizedBox(height:10),Text(nama,textAlign:TextAlign.center,style:const TextStyle(color:Color(0xFF1A1A2E),fontSize:18,fontWeight:FontWeight.w900)),const SizedBox(height:4),Text('ID: $id   Lv.$lv',style:const TextStyle(color:Colors.black45,fontSize:13)),const SizedBox(height:18),Row(children:[Expanded(child:ElevatedButton(style:ElevatedButton.styleFrom(backgroundColor:const Color(0xFFFF2E7E)),onPressed:id==userIdKu?null:()async{await supa('POST','follow_user',{'pengikut':userIdKu,'diikuti':id});if(c.mounted)Navigator.pop(c);if(mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text('Mengikuti $nama')));},child:const Text('Ikuti',style:TextStyle(color:Colors.white,fontWeight:FontWeight.bold)))),const SizedBox(width:10),Expanded(child:OutlinedButton(onPressed:id==userIdKu?null:(){Navigator.pop(c);Navigator.push(context,MaterialPageRoute(builder:(_)=>halamanChatRoom(id,nama)));},child:const Text('Pesan'))),const SizedBox(width:10),Expanded(child:ElevatedButton(style:ElevatedButton.styleFrom(backgroundColor:const Color(0xFF7C3AED)),onPressed:(){Navigator.pop(c);panelGift();},child:const Text('Kirim Hadiah',style:TextStyle(color:Colors.white,fontWeight:FontWeight.bold))))])])));}
+'''
+s=ganti(s,"@override void dispose(){timerPeti?.cancel();",metode+"@override void dispose(){timerPeti?.cancel();",'metode profil room')
+s=ganti(s,"""    builder:(_)=>ListView.builder(itemCount:botPenonton,
+      itemBuilder:(_,i)=>ListTile(
+        leading:CircleAvatar(backgroundImage:AssetImage(fotoBot[i%fotoBot.length])),
+        title:Text(namaBot[i],style:const TextStyle(color:Colors.white)),
+        subtitle:const Text('Penonton',style:TextStyle(color:Colors.white54))))),""",
+"    builder:(_)=>daftarPenonton()),",'daftar penonton atas')
+s=ganti(s,"builder:(_)=>ListView.builder(itemCount:botPenonton,itemBuilder:(_,i)=>ListTile(leading:CircleAvatar(backgroundImage:AssetImage(fotoBot[i%fotoBot.length])),title:Text(namaBot[i],style:const TextStyle(color:Colors.white)),subtitle:const Text('Penonton',style:TextStyle(color:Colors.white54))))),child:",
+"builder:(_)=>daftarPenonton()),child:",'daftar penonton header')
+s=ganti(s,"""      for(int i=0;i<3&&i<fotoBot.length;i++)
+        Padding(padding:EdgeInsets.only(left:i==0?0:3),
+          child:CircleAvatar(radius:9,backgroundColor:Colors.purple,
+            backgroundImage:AssetImage(fotoBot[i]))),""",
+"""      for(int i=0;i<3;i++)
+        Padding(padding:EdgeInsets.only(left:i==0?0:3),child:avatarBaris(i,9)),""",'avatar atas')
+s=ganti(s,"for(int i=0;i<3&&i<fotoBot.length;i++)Padding(padding:EdgeInsets.only(left:i==0?0:6),child:CircleAvatar(radius:14,backgroundColor:Colors.purple,backgroundImage:AssetImage(fotoBot[i]))),",
+"for(int i=0;i<3;i++)Padding(padding:EdgeInsets.only(left:i==0?0:6),child:avatarBaris(i,14)),",'avatar header')
+p.write_text(s)
+print('OK profil room')
