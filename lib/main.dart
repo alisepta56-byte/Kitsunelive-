@@ -691,7 +691,7 @@ Future<String?> unggahFotoServer(String path,[String jenis='cover'])async{
     final token=Supabase.instance.client.auth.currentSession?.accessToken??supaKey;req.headers.set('Authorization','Bearer $token');
     req.headers.set('Content-Type','image/jpeg');
     req.headers.set('x-upsert','true');
-    req.add(await File(path).readAsBytes());
+    final isiFoto=await File(path).readAsBytes();req.contentLength=isiFoto.length;req.add(isiFoto);
     final res=await req.close();
     await res.drain();
     client.close();
@@ -715,7 +715,7 @@ Future<String?> unggahFotoVerifikasi(String path) async {
     req.headers.set('Authorization', 'Bearer $token');
     req.headers.set('Content-Type', 'image/jpeg');
     req.headers.set('x-upsert', 'false');
-    req.add(await File(path).readAsBytes());
+    final isiFoto=await File(path).readAsBytes();req.contentLength=isiFoto.length;req.add(isiFoto);
 
     final res = await req.close();
     final response = await res.transform(utf8.decoder).join();
@@ -744,7 +744,7 @@ class Host{
     this.isTestRoom=false,this.namaTampil,
   });
 }
-int efekSaya=2;double beautyHalus=.22,beautyCerah=.18,beautyMerah=.10;
+int efekSaya=2;double beautyHalus=.22,beautyCerah=.35,beautyMerah=.10;
 const List<List<double>> efekMatriks=[[1,0,0,0,0,0,1,0,0,0,0,0,1,0,0,0,0,0,1,0],[1.05,0,0,0,10,0,1.04,0,0,8,0,0,1.05,0,10,0,0,0,1,0],[1.04,0,0,0,8,0,1.02,0,0,6,0,0,1.03,0,8,0,0,0,1,0],[1.06,0,0,0,14,0,1.06,0,0,14,0,0,1.06,0,14,0,0,0,1,0],[1.05,0,.02,0,10,0,1.02,0,0,6,.02,0,1.05,0,10,0,0,0,1,0]];
 class MainShell extends StatefulWidget{const MainShell({super.key});@override State<MainShell> createState()=>_MainShellState();}
 class _MainShellState extends State<MainShell>{
@@ -2118,7 +2118,7 @@ Widget daftarAgencyPage(){
     const Text('Rekrut host, bantu mereka live, dapat komisi 4% sampai 12% dari poin host kamu, tergantung total poin host 7 hari terakhir.',style:TextStyle(color:Colors.grey)),
     const SizedBox(height:28),
     Center(child:InkWell(onTap:()async{
-      if(!await izinFoto(context))return;final x=await ImagePicker().pickImage(source:ImageSource.gallery,imageQuality:80);
+      final x=await ImagePicker().pickImage(source:ImageSource.gallery,imageQuality:80);
       if(x!=null){set(()=>logoLokal=x.path);final url=await unggahFotoServer(x.path,'logo');set(()=>logoUrl=url);
         if(context.mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text(url!=null?'Logo tersimpan di server':'Logo gagal naik ke server')));}
     },child:Container(width:120,height:120,decoration:BoxDecoration(shape:BoxShape.circle,color:Colors.white,border:Border.all(color:const Color(0xFFFF5C8A),width:3),image:logoLokal==null?null:DecorationImage(image:FileImage(File(logoLokal!)),fit:BoxFit.cover)),child:logoLokal==null?const Column(mainAxisAlignment:MainAxisAlignment.center,children:[Icon(Icons.add_photo_alternate,color:Color(0xFFFF2E7E),size:36),Text('Logo Agency',style:TextStyle(fontSize:12,fontWeight:FontWeight.bold))]):null))),
@@ -3805,7 +3805,7 @@ return GestureDetector(onTap:tap,child:Container(padding:const EdgeInsets.symmet
 Widget lingkaran(IconData ikon,VoidCallback? tap,{String? label,String? gambar}){
 return GestureDetector(onTap:tap,child:Column(mainAxisSize:MainAxisSize.min,children:[Container(width:40,height:40,decoration:BoxDecoration(shape:BoxShape.circle,gradient:const LinearGradient(colors:[Color(0xFF2A0A4A),Color(0xFF6A1BFF)]),border:Border.all(color:const Color(0xFFFFC24B),width:1.5)),child:gambar!=null?ClipOval(child:Image.asset(gambar,width:40,height:40,fit:BoxFit.cover)):Icon(ikon,color:const Color(0xFFFFD76A),size:20)),if(label!=null)Text(label,style:const TextStyle(color:Colors.white,fontSize:10,fontWeight:FontWeight.bold))] ));}
 Widget tombolKecil(String teks,IconData ikon,VoidCallback? tap){return GestureDetector(onTap:tap,child:Container(padding:const EdgeInsets.symmetric(horizontal:10,vertical:5),decoration:BoxDecoration(color:Colors.black45,borderRadius:BorderRadius.circular(16),border:Border.all(color:Colors.white24)),child:Row(mainAxisSize:MainAxisSize.min,children:[Icon(ikon,color:const Color(0xFFFFD76A),size:15),const SizedBox(width:5),Text(teks,style:const TextStyle(color:Colors.white,fontWeight:FontWeight.bold,fontSize:12))])));}
-return Scaffold(backgroundColor:Colors.black,body:Stack(children:[
+return Scaffold(resizeToAvoidBottomInset:false,backgroundColor:Colors.black,body:Stack(children:[
 Positioned.fill(child:videoArea()),
 const Positioned(top:0,left:0,right:0,height:200,child:DecoratedBox(decoration:BoxDecoration(gradient:LinearGradient(begin:Alignment.topCenter,end:Alignment.bottomCenter,colors:[Colors.black87,Colors.transparent])))),
 Positioned(top:-100,right:8,child:GestureDetector(
@@ -3871,8 +3871,7 @@ const SizedBox(width:6),
 Expanded(child:SizedBox(height:148,child:ListView.builder(reverse:true,itemCount:chatTampil.length,itemBuilder:(_,i)=>Align(alignment:Alignment.centerLeft,child:bubbleChat(chatTampil[chatTampil.length-1-i]))))),
 const SizedBox(width:84),
 ]),
-Padding(padding:const EdgeInsets.fromLTRB(8,6,8,2),child:Row(children:[
-Expanded(child:TextField(controller:input,style:const TextStyle(color:Colors.white),decoration:InputDecoration(hintText:'Ketik...',hintStyle:const TextStyle(color:Colors.white70),filled:true,fillColor:Colors.black54,border:OutlineInputBorder(borderRadius:BorderRadius.circular(24),borderSide:const BorderSide(color:Color(0xFFFFC24B))),enabledBorder:OutlineInputBorder(borderRadius:BorderRadius.circular(24),borderSide:const BorderSide(color:Color(0xFFFFC24B))),contentPadding:const EdgeInsets.symmetric(horizontal:14,vertical:8)),onSubmitted:(_){if(input.text.trim().isEmpty)return;final pesan=input.text.trim();setState(()=>chat.add('Kamu: $pesan'));supa('POST','chat_room',{'room':kunciRoom,'pengirim':userIdKu,'nama':'[Lv.$levelKu]${vipLevel()>0?' [VIP${vipLevel()}]':''}${sayaAdmin?' [SUPER ADMIN]':(statusHostKu=='disetujui')?' [HOST]':''} ${namaProfil.value}','pesan':pesan});input.clear();})),
+Padding(padding:EdgeInsets.fromLTRB(8,6,8,2+MediaQuery.of(context).viewInsets.bottom),child:Row(children:[Expanded(child:TextField(controller:input,style:const TextStyle(color:Colors.white),decoration:InputDecoration(hintText:'Ketik...',hintStyle:const TextStyle(color:Colors.white70),filled:true,fillColor:Colors.black54,border:OutlineInputBorder(borderRadius:BorderRadius.circular(24),borderSide:const BorderSide(color:Color(0xFFFFC24B))),enabledBorder:OutlineInputBorder(borderRadius:BorderRadius.circular(24),borderSide:const BorderSide(color:Color(0xFFFFC24B))),contentPadding:const EdgeInsets.symmetric(horizontal:14,vertical:8)),onSubmitted:(_){if(input.text.trim().isEmpty)return;final pesan=input.text.trim();setState(()=>chat.add('Kamu: $pesan'));supa('POST','chat_room',{'room':kunciRoom,'pengirim':userIdKu,'nama':'[Lv.$levelKu]${vipLevel()>0?' [VIP${vipLevel()}]':''}${sayaAdmin?' [SUPER ADMIN]':(statusHostKu=='disetujui')?' [HOST]':''} ${namaProfil.value}','pesan':pesan});input.clear();})),
 const SizedBox(width:6),
 lingkaran(Icons.grid_view_rounded,menuKotak,gambar:'assets/images/ikon_menu.png'),
 const SizedBox(width:6),
@@ -4037,7 +4036,7 @@ class _PersiapanPageState extends State<PersiapanPage>{
 final judul=TextEditingController(text:'Live pertamaku');
 String? cover;String? coverUrl;bool unggah=false;int efek=2;bool panel=false;
 lk.LocalVideoTrack? prevTrack;bool prevSiap=false;
-final preset=<List<double>>[[0,0,0],[.35,.18,.10],[.30,.25,.08],[.25,.15,.06],[.40,.22,.12]];
+final preset=<List<double>>[[0,0,0],[.35,.35,.10],[.30,.45,.08],[.25,.30,.06],[.40,.40,.12]];
 @override void initState(){super.initState();mulaiPreview();}
 Future<void> mulaiPreview()async{
 await [Permission.camera,Permission.microphone].request();
@@ -4060,7 +4059,7 @@ bHalus=preset[efek][0];bCerah=preset[efek][1];bMerah=preset[efek][2];beautyHalus
 }
 @override void dispose(){prevTrack?.stop();judul.dispose();super.dispose();}
 Future<void> pilihCover()async{
-if(!await izinFoto(context))return;final x=await ImagePicker().pickImage(source:ImageSource.gallery,imageQuality:80);
+final x=await ImagePicker().pickImage(source:ImageSource.gallery,imageQuality:80);
 if(x!=null){setState((){cover=x.path;unggah=true;});final url=await unggahFotoServer(x.path);if(mounted)setState((){coverUrl=url;unggah=false;});if(mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text(url!=null?'Foto cover tersimpan di server':'Foto gagal naik ke server, cek bucket foto')));}}
 Widget sliderBeauty(String l,double v,ValueChanged<double> f)=>Row(children:[SizedBox(width:95,child:Text(l,style:const TextStyle(color:Colors.white))),Expanded(child:Slider(value:v,activeColor:const Color(0xFFFF2E63),onChanged:f))]);
 @override Widget build(BuildContext context)=>Scaffold(backgroundColor:Colors.black,
@@ -4201,7 +4200,7 @@ class _DaftarHostPageState extends State<DaftarHostPage>{
 }
 
 Future<void> gantiFotoProfil(BuildContext context)async{
- if(!await izinFoto(context))return;final x=await ImagePicker().pickImage(source:ImageSource.gallery,imageQuality:80,maxWidth:800);
+ final x=await ImagePicker().pickImage(source:ImageSource.gallery,imageQuality:80,maxWidth:800);
  if(x==null)return;
  if(context.mounted)ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('Mengupload foto...')));
  final url=await unggahFotoServer(x.path,'profil');
