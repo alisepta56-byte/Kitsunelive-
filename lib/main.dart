@@ -138,23 +138,26 @@ const SizedBox(height:6),ClipRRect(borderRadius:BorderRadius.circular(99),child:
 const SizedBox(width:8),Container(padding:const EdgeInsets.symmetric(horizontal:12,vertical:8),decoration:BoxDecoration(color:const Color(0xFFFFD700),borderRadius:BorderRadius.circular(99)),
 child:const Text('Dapat VIP',style:TextStyle(color:Colors.black,fontWeight:FontWeight.w900)))])))));}}
 class VipPage extends StatelessWidget{const VipPage({super.key});
-@override Widget build(BuildContext context){final v=vipLevel();
-const untung=['Badge VIP di nama + chat','Bingkai profil emas','Efek masuk room rubah emas','Warna chat emas','Gift khusus VIP','Nama di atas daftar penonton','Bonus time lucky sampai +20%','Diskon gift sampai 10%','Anti kick di VIP 8 ke atas'];
-return Scaffold(backgroundColor:const Color(0xFF160A2E),appBar:AppBar(backgroundColor:Colors.transparent,title:const Text('👑 VIP')),
-body:ListView(padding:const EdgeInsets.all(16),children:[const VipBanner(),const SizedBox(height:14),if(v<10)GestureDetector(onTap:()async{final sisa=vipHarga[v]-expKu;final ya=await showDialog<bool>(context:context,builder:(c)=>AlertDialog(title:Text('Upgrade VIP ${v+1}'),content:Text('Harga ${formatRupiah(sisa)} diamond. Diamond kamu dipotong sekarang.'),actions:[TextButton(onPressed:()=>Navigator.pop(c,false),child:const Text('Batal')),TextButton(onPressed:()=>Navigator.pop(c,true),child:const Text('Beli'))]));if(ya!=true||!context.mounted)return;final r=await supa('POST','rpc/beli_vip',{'p_id':userIdKu});if(!context.mounted)return;if(r is Map&&r['ok']==true){expKu=(r['exp'] as num).toInt();levelKu=levelDariExpKu(expKu);ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text('Berhasil, sekarang VIP ${r['vip']}')));Navigator.pop(context);}else{ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text(r is Map?'${r['pesan']??'Gagal beli VIP'}':'Gagal beli VIP, cek koneksi')));}},child:Container(padding:const EdgeInsets.symmetric(vertical:14),decoration:BoxDecoration(borderRadius:BorderRadius.circular(18),gradient:const LinearGradient(colors:[Color(0xFFFFD700),Color(0xFFFF8A00)])),child:Row(mainAxisAlignment:MainAxisAlignment.center,children:[Image.asset('assets/images/ikon_berlian.png',width:26,height:26),const SizedBox(width:8),Text('Upgrade VIP ${v+1} - ${formatRupiah(vipHarga[v]-expKu)}',style:const TextStyle(color:Colors.black,fontSize:17,fontWeight:FontWeight.w900))]))),const SizedBox(height:18),
-const Text('Level VIP 1 - 10',style:TextStyle(fontSize:18,fontWeight:FontWeight.w900,color:Colors.white)),const SizedBox(height:10),
-SingleChildScrollView(scrollDirection:Axis.horizontal,child:Row(children:[for(int i=1;i<=10;i++)
-Container(margin:const EdgeInsets.only(right:8),padding:const EdgeInsets.all(12),decoration:BoxDecoration(borderRadius:BorderRadius.circular(14),
-color:i<=v?const Color(0xFFFFD700):const Color(0xFF2A1B4A),border:Border.all(color:i==v?Colors.white:Colors.amber,width:i==v?3:1)),
-child:Column(children:[Text(i==10?'👑':'🛡️',style:const TextStyle(fontSize:24)),
-Text('VIP $i',style:TextStyle(fontWeight:FontWeight.w900,color:i<=v?Colors.black:Colors.white)),
-Row(mainAxisSize:MainAxisSize.min,children:[Image.asset('assets/images/ikon_berlian.png',width:14,height:14),const SizedBox(width:3),Text(vipFmt(vipHarga[i-1]),style:TextStyle(fontSize:11,color:i<=v?Colors.black54:Colors.white54))]),
-Text(i<=v?'Aktif':'🔒',style:const TextStyle(fontSize:11))]))])),
-const SizedBox(height:20),const Text('Keuntungan VIP',style:TextStyle(fontSize:18,fontWeight:FontWeight.w900,color:Colors.white)),
-for(final u in untung)ListTile(leading:const Text('✨'),title:Text(u,style:const TextStyle(color:Colors.white))),
-const SizedBox(height:12),Container(padding:const EdgeInsets.all(14),decoration:BoxDecoration(color:const Color(0xFF2A1B4A),borderRadius:BorderRadius.circular(16)),
-child:Text('VIP 1 biasa aja: badge perunggu, chat kuning, bonus time +0%, masih bisa di-kick.\n\nVIP 10 sultan beneran: badge hitam emas mahkota, rubah emas full layar, chat emas, nomor 1 di penonton, bonus time +20%, diskon gift 10%, anti kick.',
-style:const TextStyle(color:Colors.white,height:1.4)))]));}}
+@override Widget build(BuildContext context)=>Scaffold(backgroundColor:const Color(0xFF12051F),body:LayoutBuilder(builder:(context,c){
+final lebar=c.maxWidth;final tinggi=c.maxHeight;const rasio=1184/2096;
+var w=lebar;var h=w/rasio;if(h>tinggi){h=tinggi;w=h*rasio;}
+final x=(lebar-w)/2;final y=(tinggi-h)/2;
+Widget pos(double l,double t,double ww,double hh,Widget child)=>Positioned(left:x+w*l,top:y+h*t,width:w*ww,height:h*hh,child:child);
+Widget sentuh(double l,double t,double ww,double hh,VoidCallback f)=>pos(l,t,ww,hh,GestureDetector(behavior:HitTestBehavior.opaque,onTap:f,child:const SizedBox.expand()));
+void pesan(String s)=>ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text(s)));
+return Stack(children:[
+Positioned(left:x,top:y,width:w,height:h,child:Image.asset('assets/images/vip_berlian.webp',fit:BoxFit.fill)),
+pos(.047,.099,.108,.057,ValueListenableBuilder<String>(valueListenable:fotoProfil,builder:(_,foto,__)=>ClipOval(child:foto.startsWith('http')?Image.network(foto,fit:BoxFit.cover,errorBuilder:(_,__,___)=>const ColoredBox(color:Color(0xFF2A1B4A))):const ColoredBox(color:Color(0xFF2A1B4A),child:Icon(Icons.person,color:Colors.white70))))),
+pos(.19,.104,.36,.032,ValueListenableBuilder<String>(valueListenable:namaProfil,builder:(_,nama,__)=>Text(nama,maxLines:1,overflow:TextOverflow.ellipsis,style:TextStyle(color:Colors.white,fontSize:w*.045,fontWeight:FontWeight.w800)))),
+pos(.19,.14,.3,.024,Text('ID: $userIdKu',style:TextStyle(color:Colors.white70,fontSize:w*.032))),
+sentuh(.015,.03,.09,.05,()=>Navigator.pop(context)),
+sentuh(.06,.545,.16,.075,()=>pesan('VIP Super tema menyusul')),
+sentuh(.79,.545,.16,.075,()=>pesan('SVIP tema menyusul')),
+sentuh(.42,.72,.42,.045,()=>pesan('Klaim berlian VIP menyusul')),
+sentuh(.1,.885,.8,.06,()=>pesan('Beli VIP Berlian 3.200.000 diamond menyusul')),
+]);
+}));
+}
 
 
 
