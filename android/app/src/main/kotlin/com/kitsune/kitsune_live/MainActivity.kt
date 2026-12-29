@@ -1,18 +1,49 @@
 package com.kitsune.kitsune_live
 
+import android.app.PictureInPictureParams
+import android.content.Intent
+import android.os.Build
 import android.provider.Settings
+import android.util.Rational
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
 
 class MainActivity : FlutterActivity() {
+    companion object { var sedangLive = false }
+
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
-        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "kitsune/perangkat")
-            .setMethodCallHandler { call, result ->
-                if (call.method == "androidId") {
-                    result.success(Settings.Secure.getString(contentResolver, Settings.Secure.ANDROID_ID))
-                } else result.notImplemented()
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger,
+            "kitsune/perangkat").setMethodCallHandler { call, result ->
+            when (call.method) {
+                "androidId" -> result.success(Settings.Secure.getString(
+                    contentResolver, Settings.Secure.ANDROID_ID))
+                "mulaiLiveService" -> {
+                    sedangLive = true
+                    val i = Intent(this, LiveService::class.java)
+                    if (Build.VERSION.SDK_INT >= 26)
+                        startForegroundService(i) else startService(i)
+                    result.success(true)
+                }
+                "berhentiLiveService" -> {
+                    sedangLive = false
+                    stopService(Intent(this, LiveService::class.java))
+                    result.success(true)
+                }
+                else -> result.notImplemented()
             }
+        }
+    }
+
+    override fun onUserLeaveHint() {
+        super.onUserLeaveHint()
+        if (sedangLive && Build.VERSION.SDK_INT >= 26) {
+            try {
+                enterPictureInPictureMode(
+                    PictureInPictureParams.Builder()
+                        .setAspectRatio(Rational(9, 16)).build())
+            } catch (_: Exception) {}
+        }
     }
 }

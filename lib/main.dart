@@ -2892,7 +2892,7 @@ RealtimeChannel? _giftChannel;RealtimeChannel? _globalChannel;Map<String,dynamic
 String _giftSenderName='Kamu';
 final chat=<String>['Selamat datang! Dilarang konten vulgar, kekerasan, anak di bawah umur, dan cashback uang tunai. Admin memantau 24 jam.'];
 final input=TextEditingController();
-bool joined=false;bool micOn=true;double bHalus=beautyHalus;double bCerah=beautyCerah;double bMerah=beautyMerah;lk.Room? lkRoom;lk.VideoTrack? lkTrack;lk.EventsListener<lk.RoomEvent>? lkListener;
+bool joined=false;bool micOn=true;bool cerminOn=false;double bHalus=beautyHalus;double bCerah=beautyCerah;double bMerah=beautyMerah;lk.Room? lkRoom;lk.VideoTrack? lkTrack;lk.EventsListener<lk.RoomEvent>? lkListener;
 String get kunciRoom=>widget.host.ownerId!=null?'Host${widget.host.ownerId}':widget.host.name;String status='Menyambungkan ke server live...';String? masukBanner;int tabChat=0;
 List<String> get chatTampil=>chat.where((e)=>tabChat==0||(tabChat==1?!e.contains(': '):e.contains(': '))).toList();Timer? timerMasuk;Timer? timerPeti;Timer? timerHadir;int jmlPenonton=0;List<String> penontonIds=[];Map<int,Map> profilPenonton={};int jumlahCekin=0;bool sudahCekin=false;final kunciLayar=GlobalKey();Timer? timerWajah;DateTime? wajahHilangSejak;bool peringatan5=false;bool roomDimatikan=false;int menitSesi=0;bool sedangCekWajah=false;FaceDetector? detektorWajah;
 @override void initState(){super.initState();if(!widget.host.isTestRoom){initLiveKit();}else status='ROOM TES GIFT';mulaiHadir();mulaiBot();if(widget.isHost&&!widget.host.isTestRoom){menitSesi=1;supa('POST','rpc/catat_menit_live',{});timerPeti=Timer.periodic(const Duration(minutes:1),(_){if(mounted){menitSesi++;supa('POST','rpc/catat_menit_live',{});}});timerWajah=Timer.periodic(const Duration(seconds:15),(_)=>cekWajah());}muatCekin();mulaiPantauanPK();mulaiBonusPermenit();_sambungRealtimeGift();muatChat();Timer.periodic(const Duration(seconds:5),(_){if(mounted)muatChat();});}
@@ -3110,7 +3110,7 @@ Future<void> initLiveKit()async{
       final pub=room.localParticipant?.videoTrackPublications;
       if(pub!=null&&pub.isNotEmpty&&mounted)setState(()=>lkTrack=pub.first.track);
     }
-    if(mounted)setState((){joined=true;status=widget.isHost?'Kamu LIVE sekarang':'Tersambung, menunggu host...';});
+    if(mounted)setState((){joined=true;status=widget.isHost?'Kamu LIVE sekarang':'Tersambung, menunggu host...';});if(widget.isHost){Permission.notification.request();const MethodChannel('kitsune/perangkat').invokeMethod('mulaiLiveService').catchError((_)=>null);}
   }catch(err){if(mounted&&!joined){setState((){lkTrack=null;status='Gagal sambung server live, coba lagi...';});Future.delayed(const Duration(seconds:5),(){if(mounted&&!joined)initLiveKit();});}}
 }
 Future<void> muatRankHost({bool paksa=false})async{
@@ -3327,7 +3327,7 @@ child:const Row(mainAxisAlignment:MainAxisAlignment.center,children:[Icon(Icons.
 }));
 }
 
-@override void dispose(){timerPeti?.cancel();timerWajah?.cancel();detektorWajah?.close();comboTimer?.cancel();timerHadir?.cancel();timerBonusMenit?.cancel();if(_giftChannel!=null){Supabase.instance.client.removeChannel(_giftChannel!);_giftChannel=null;}timerBannerGlobal?.cancel();if(_globalChannel!=null){Supabase.instance.client.removeChannel(_globalChannel!);_globalChannel=null;}if(!widget.isHost)supa('DELETE','kehadiran?id=eq.$userIdKu');if(widget.isHost&&liveIdAktif!=null)supa('PATCH','hosts?id=eq.$liveIdAktif',{'is_live':false});timerMasuk?.cancel();pkTimer?.cancel();pkPoll?.cancel();pkListener?.dispose();pkRoom?.disconnect();lkListener?.dispose();lkRoom?.disconnect();input.dispose();super.dispose();}
+@override void dispose(){if(widget.isHost){const MethodChannel('kitsune/perangkat').invokeMethod('berhentiLiveService').catchError((_)=>null);}timerPeti?.cancel();timerWajah?.cancel();detektorWajah?.close();comboTimer?.cancel();timerHadir?.cancel();timerBonusMenit?.cancel();if(_giftChannel!=null){Supabase.instance.client.removeChannel(_giftChannel!);_giftChannel=null;}timerBannerGlobal?.cancel();if(_globalChannel!=null){Supabase.instance.client.removeChannel(_globalChannel!);_globalChannel=null;}if(!widget.isHost)supa('DELETE','kehadiran?id=eq.$userIdKu');if(widget.isHost&&liveIdAktif!=null)supa('PATCH','hosts?id=eq.$liveIdAktif',{'is_live':false});timerMasuk?.cancel();pkTimer?.cancel();pkPoll?.cancel();pkListener?.dispose();pkRoom?.disconnect();lkListener?.dispose();lkRoom?.disconnect();input.dispose();super.dispose();}
 Widget videoArea(){
 if(widget.host.isTestRoom){
 return const Center(
@@ -3343,7 +3343,7 @@ Text('Room pengujian hadiah dan chat.\nTidak ada siaran video.',textAlign:TextAl
 ),
 );
 }
-if(lkTrack==null)return Center(child:(status.contains('gagal')||status.contains('keluar'))?Text(status,textAlign:TextAlign.center,style:const TextStyle(color:Colors.white70)):Column(mainAxisSize:MainAxisSize.min,children:[CircularProgressIndicator(color:Color(0xFFFF2E88)),SizedBox(height:16),Text('KITSUNE LIVE',style:TextStyle(color:Colors.white,fontSize:22,fontWeight:FontWeight.w900,letterSpacing:4))]));if(pkTrack!=null)return Stack(children:[Row(children:[Expanded(child:lk.VideoTrackRenderer(lkTrack!,fit:lk.VideoViewFit.cover)),Expanded(child:lk.VideoTrackRenderer(pkTrack!,fit:lk.VideoViewFit.cover))]),Positioned(top:90,left:16,right:16,child:Container(padding:const EdgeInsets.symmetric(horizontal:14,vertical:8),decoration:BoxDecoration(color:Colors.black54,borderRadius:BorderRadius.circular(20)),child:Row(mainAxisAlignment:MainAxisAlignment.spaceBetween,children:[Text('$pkSkorSaya',style:const TextStyle(color:Colors.white,fontWeight:FontWeight.w900,fontSize:17)),const Text('PK',style:TextStyle(color:Color(0xFFFFC24B),fontWeight:FontWeight.w900,fontSize:17)),Text('$pkSkorLawan',style:const TextStyle(color:Colors.white,fontWeight:FontWeight.w900,fontSize:17))])))]);return RepaintBoundary(key:kunciLayar,child:SizedBox.expand(child:lk.VideoTrackRenderer(lkTrack!,fit:lk.VideoViewFit.cover)));
+if(lkTrack==null)return Center(child:(status.contains('gagal')||status.contains('keluar'))?Text(status,textAlign:TextAlign.center,style:const TextStyle(color:Colors.white70)):Column(mainAxisSize:MainAxisSize.min,children:[CircularProgressIndicator(color:Color(0xFFFF2E88)),SizedBox(height:16),Text('KITSUNE LIVE',style:TextStyle(color:Colors.white,fontSize:22,fontWeight:FontWeight.w900,letterSpacing:4))]));if(pkTrack!=null)return Stack(children:[Row(children:[Expanded(child:(widget.isHost&&cerminOn)?Transform(alignment:Alignment.center,transform:Matrix4.rotationY(3.14159265),child:lk.VideoTrackRenderer(lkTrack!,fit:lk.VideoViewFit.cover)):lk.VideoTrackRenderer(lkTrack!,fit:lk.VideoViewFit.cover)),Expanded(child:lk.VideoTrackRenderer(pkTrack!,fit:lk.VideoViewFit.cover))]),Positioned(top:90,left:16,right:16,child:Container(padding:const EdgeInsets.symmetric(horizontal:14,vertical:8),decoration:BoxDecoration(color:Colors.black54,borderRadius:BorderRadius.circular(20)),child:Row(mainAxisAlignment:MainAxisAlignment.spaceBetween,children:[Text('$pkSkorSaya',style:const TextStyle(color:Colors.white,fontWeight:FontWeight.w900,fontSize:17)),const Text('PK',style:TextStyle(color:Color(0xFFFFC24B),fontWeight:FontWeight.w900,fontSize:17)),Text('$pkSkorLawan',style:const TextStyle(color:Colors.white,fontWeight:FontWeight.w900,fontSize:17))])))]);return RepaintBoundary(key:kunciLayar,child:SizedBox.expand(child:(widget.isHost&&cerminOn)?Transform(alignment:Alignment.center,transform:Matrix4.rotationY(3.14159265),child:lk.VideoTrackRenderer(lkTrack!,fit:lk.VideoViewFit.cover)):lk.VideoTrackRenderer(lkTrack!,fit:lk.VideoViewFit.cover)));
 }
 
 Future<void> muatChat()async{var r=await supa('GET','chat_room?room=eq.${Uri.encodeComponent(kunciRoom)}&select=nama,pesan&order=created_at.desc&limit=30');if(r is List&&r.isNotEmpty&&mounted){final baru=r.reversed.where((e)=>!(e['pesan']?.toString()??'').startsWith(_giftEventPrefix)).map((e)=>'${e['nama']}: ${e['pesan']}').toList();setState((){chat.removeWhere((e)=>e.contains(': '));chat.addAll(baru);});}} void tambahExp(int n){expKu+=n;levelKu=levelDariExpKu(expKu);levelUser=levelKu;expUser=expKu;
@@ -3460,22 +3460,20 @@ Future<void> _kirimEventGift({
     'nama':'[GIFT_EVENT]',
     'pesan':'$_giftEventPrefix${jsonEncode(data)}',
   });
-}Widget expBar()=>Row(children:[Text('Lv.$levelUser',style:const TextStyle(color:Colors.amber,fontWeight:FontWeight.bold)),const SizedBox(width:8),Expanded(child:ClipRRect(borderRadius:BorderRadius.circular(8),child:LinearProgressIndicator(value:progresExpKu(),minHeight:10,backgroundColor:Colors.white24,color:Colors.amber)))]);void menuKotak(){showModalBottomSheet(context:context,backgroundColor:const Color(0xFF1B1B22),
-shape:const RoundedRectangleBorder(borderRadius:BorderRadius.vertical(top:Radius.circular(24))),
-builder:(c)=>StatefulBuilder(builder:(c,setSheet)=>Padding(padding:const EdgeInsets.all(20),
-child:Column(mainAxisSize:MainAxisSize.min,children:[
-Row(mainAxisAlignment:MainAxisAlignment.spaceEvenly,children:[
-kotak(micOn?Icons.mic:Icons.mic_off,micOn?'Mic on':'Mic off',()async{micOn=!micOn;await lkRoom?.localParticipant?.setMicrophoneEnabled(micOn);setSheet((){});setState((){});}),
-kotak(Icons.cameraswitch,'Balik kamera',()async{try{await (lkTrack as dynamic).switchCamera();}catch(_){}if(c.mounted)Navigator.pop(c);}),
-kotak(Icons.auto_fix_high,'Percantik',(){Navigator.pop(c);menuBeauty();}),
-kotak(Icons.filter_vintage,'Efek',(){setState(()=>efekSaya=(efekSaya+1)%5);Navigator.pop(c);})]),
+}Widget expBar()=>Row(children:[Text('Lv.$levelUser',style:const TextStyle(color:Colors.amber,fontWeight:FontWeight.bold)),const SizedBox(width:8),Expanded(child:ClipRRect(borderRadius:BorderRadius.circular(8),child:LinearProgressIndicator(value:progresExpKu(),minHeight:10,backgroundColor:Colors.white24,color:Colors.amber)))]);void menuKotak(){showModalBottomSheet(context:context,backgroundColor:Colors.white,shape:const RoundedRectangleBorder(borderRadius:BorderRadius.vertical(top:Radius.circular(24))),builder:(c)=>StatefulBuilder(builder:(c,setSheet){
+Widget item(IconData i,Color w,String l,VoidCallback f,{bool aktif=false})=>GestureDetector(onTap:f,child:SizedBox(width:72,child:Column(children:[Container(width:60,height:60,decoration:BoxDecoration(color:aktif?const Color(0xFFFFE4EC):const Color(0xFFF3F4F6),shape:BoxShape.circle),child:Icon(i,color:aktif?const Color(0xFFFF2E88):w,size:28)),const SizedBox(height:6),Text(l,textAlign:TextAlign.center,style:TextStyle(color:aktif?const Color(0xFFFF2E88):const Color(0xFF555555),fontSize:12,fontWeight:aktif?FontWeight.bold:FontWeight.normal))])));
+Widget judul(String t)=>Padding(padding:const EdgeInsets.only(top:18,bottom:12),child:Text(t,style:const TextStyle(color:Color(0xFF1A1A2E),fontSize:18,fontWeight:FontWeight.bold)));
+return Padding(padding:const EdgeInsets.fromLTRB(20,10,20,24),child:Column(mainAxisSize:MainAxisSize.min,crossAxisAlignment:CrossAxisAlignment.start,children:[
+Center(child:Container(width:42,height:4,decoration:BoxDecoration(color:Colors.black12,borderRadius:BorderRadius.circular(4)))),
+const SizedBox(height:14),
+const Row(mainAxisAlignment:MainAxisAlignment.spaceAround,children:[Text('Pengingat Live',style:TextStyle(color:Color(0xFF888888),fontSize:13)),Text('Klub Penggemar',style:TextStyle(color:Color(0xFF888888),fontSize:13)),Text('Data Siaran',style:TextStyle(color:Color(0xFF888888),fontSize:13))]),
+judul('Pusat Fitur'),
+Row(mainAxisAlignment:MainAxisAlignment.spaceBetween,children:[item(Icons.emoji_events,const Color(0xFFFFB300),'Peringkat',(){Navigator.pop(c);setState(()=>eventTampil=true);}),item(Icons.sports_mma,const Color(0xFFFF2E88),'PK',(){Navigator.pop(c);menuPK();}),item(Icons.card_giftcard,const Color(0xFFFF5C8A),'Hadiah',(){Navigator.pop(c);panelGift();}),const SizedBox(width:72)]),
+judul('Alat Dasar'),
+Row(mainAxisAlignment:MainAxisAlignment.spaceBetween,children:[item(Icons.mail_outline,const Color(0xFF333333),'Pesan',(){Navigator.pop(c);ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('Pesan masuk ada di menu chat')));}),item(Icons.cameraswitch,const Color(0xFF333333),'Kamera',()async{try{await (lkTrack as dynamic).switchCamera();}catch(_){}if(c.mounted)Navigator.pop(c);}),item(Icons.auto_fix_high,const Color(0xFF333333),'Percantik',(){Navigator.pop(c);menuBeauty();}),item(Icons.flip,const Color(0xFF333333),'Cermin',(){if(!widget.isHost){ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('Cermin hanya untuk host')));return;}setState(()=>cerminOn=!cerminOn);Navigator.pop(c);},aktif:cerminOn)]),
 const SizedBox(height:16),
-Row(mainAxisAlignment:MainAxisAlignment.spaceEvenly,children:[
-kotak(Icons.sports_esports,'Game',(){Navigator.pop(c);Navigator.push(context,MaterialPageRoute(builder:(_)=>const SlotPage()));}),
-kotak(Icons.emoji_events,'Lucky',(){Navigator.pop(c);panelGift();}),
-kotak(Icons.group_add,'Ajak',(){Navigator.pop(c);ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('Ajak teman masuk room ini')));}),
-kotak(Icons.sports_mma,'PK',(){Navigator.pop(c);menuPK();}),
-const SizedBox(width:64)])]))));}
+Row(mainAxisAlignment:MainAxisAlignment.spaceBetween,children:[item(Icons.share,const Color(0xFF333333),'Bagikan',(){Navigator.pop(c);ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('Tautan room disalin')));}),item(Icons.auto_awesome,const Color(0xFF333333),'Efek & Pesan',(){setState(()=>efekSaya=(efekSaya+1)%5);Navigator.pop(c);}),item(micOn?Icons.mic:Icons.mic_off,const Color(0xFF333333),'Mic',()async{micOn=!micOn;await lkRoom?.localParticipant?.setMicrophoneEnabled(micOn);setSheet((){});setState((){});},aktif:micOn),const SizedBox(width:72)]),
+]));}));}
 Widget kotak(IconData i,String l,VoidCallback f)=>GestureDetector(onTap:f,child:Column(children:[
 Container(width:64,height:64,decoration:BoxDecoration(color:Colors.white12,borderRadius:BorderRadius.circular(18)),
 child:Icon(i,color:Colors.white,size:30)),
