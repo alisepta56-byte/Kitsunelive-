@@ -20,7 +20,7 @@ class MainActivity : FlutterActivity() {
                 "androidId" -> result.success(Settings.Secure.getString(
                     contentResolver, Settings.Secure.ANDROID_ID))
                 "mulaiLiveService" -> {
-                    sedangLive = true
+                    sedangLive = false
                     val i = Intent(this, LiveService::class.java)
                     if (Build.VERSION.SDK_INT >= 26)
                         startForegroundService(i) else startService(i)
@@ -29,6 +29,10 @@ class MainActivity : FlutterActivity() {
                 "berhentiLiveService" -> {
                     sedangLive = false
                     stopService(Intent(this, LiveService::class.java))
+                    result.success(true)
+                }
+                "aturPiP" -> {
+                    sedangLive = call.arguments == true
                     result.success(true)
                 }
                 else -> result.notImplemented()
