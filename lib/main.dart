@@ -349,8 +349,8 @@ TextButton(onPressed:muter?null:()=>setState(()=>taruhan=5000),child:const Text(
 // ===== OCEAN HUNT =====
 class ReelOcean extends StatefulWidget{
   final List<String> simbol;final List<String> akhir;final int spinKe;
-  final int durasiMs;final bool antisipasi;final double tinggiSel;final List<bool> sorot;
-  const ReelOcean({super.key,required this.simbol,required this.akhir,required this.spinKe,required this.durasiMs,this.antisipasi=false,required this.tinggiSel,required this.sorot});
+  final int durasiMs;final bool antisipasi;final double tinggiSel;final List<bool> sorot;final Color latar;final Color sorotWarna;
+  const ReelOcean({super.key,required this.simbol,required this.akhir,required this.spinKe,required this.durasiMs,this.antisipasi=false,required this.tinggiSel,required this.sorot,this.latar=const Color(0xFF2A0050),this.sorotWarna=const Color(0xFFFF2E88)});
   @override State<ReelOcean> createState()=>_ReelOceanState();}
 class _ReelOceanState extends State<ReelOcean> with SingleTickerProviderStateMixin{
   late final AnimationController c=AnimationController(vsync:this);
@@ -361,7 +361,7 @@ class _ReelOceanState extends State<ReelOcean> with SingleTickerProviderStateMix
       final r=Random(widget.spinKe*7919+widget.akhir.join().hashCode);
       final jumlah=(widget.durasiMs/72).round()+(widget.antisipasi?10:0);
       strip=[...widget.akhir,for(int i=0;i<jumlah;i++)widget.simbol[r.nextInt(widget.simbol.length)],...o.akhir];
-      jalan=true;c.duration=Duration(milliseconds:widget.durasiMs+(widget.antisipasi?700:0));
+      jalan=true;c.duration=Duration(milliseconds:widget.durasiMs+(widget.antisipasi?800:0));
       c.forward(from:0).whenComplete((){if(mounted)setState((){jalan=false;strip=widget.akhir;});});}}
   @override void dispose(){c.dispose();super.dispose();}
   Widget gambar(String h,double uk){
@@ -370,13 +370,13 @@ class _ReelOceanState extends State<ReelOcean> with SingleTickerProviderStateMix
   @override Widget build(BuildContext context){
     final total=(strip.length-3)*widget.tinggiSel;
     return Container(height:widget.tinggiSel*3,clipBehavior:Clip.antiAlias,
-      decoration:BoxDecoration(color:const Color(0xFF2A0050),
+      decoration:BoxDecoration(color:widget.latar,
         border:Border.all(color:widget.antisipasi&&jalan?const Color(0xFFFFD700):const Color(0xFFB45309),width:widget.antisipasi&&jalan?3:1)),
       child:RepaintBoundary(child:AnimatedBuilder(animation:c,
         child:Column(children:[for(int i=0;i<strip.length;i++)
           Container(height:widget.tinggiSel,alignment:Alignment.center,
-            decoration:(!jalan&&i<3&&widget.sorot[i])?BoxDecoration(color:const Color(0x55FF2E88),
-              border:Border.all(color:const Color(0xFFFF2E88),width:2.5)):null,
+            decoration:(!jalan&&i<3&&widget.sorot[i])?BoxDecoration(color:widget.sorotWarna.withOpacity(0.33),
+              border:Border.all(color:widget.sorotWarna,width:2.5)):null,
             child:Opacity(opacity:(!jalan&&i<3&&widget.sorot.any((e)=>e)&&!widget.sorot[i])?0.32:1,child:gambar(strip[i],widget.tinggiSel*0.92)))]),
         builder:(_,anak){final x=c.value;var t=const Cubic(0.1,0.72,0.16,1).transform(x);if(x>0.86&&x<1)t+=sin((x-0.86)/0.14*pi)*0.010;final regang=jalan?1+0.38*sin(min(x/0.82,1.0)*pi):1.0;
           return Transform.translate(offset:Offset(0,-total*(1-t)),child:Transform.scale(scaleY:regang,alignment:Alignment.topCenter,child:anak));})));}}
@@ -416,14 +416,14 @@ class _OceanPageState extends State<OceanPage>{
     antisipasi=menangServer>=taruhan*10;
     setState((){hasil=h;spinKe++;berlianMerahKu=saldoServer-menangServer;kacangKu=berlianMerahKu;});
     suaraReelOcean();
-    await Future.delayed(Duration(milliseconds:(turbo?1120:3050)+(antisipasi?700:0)));
+    await Future.delayed(Duration(milliseconds:(turbo?1120:3050)+(antisipasi?800:0)));
     if(!mounted){berlianMerahKu=saldoServer;kacangKu=saldoServer;return;}
     setState((){menang=menangServer;berlianMerahKu=saldoServer;kacangKu=saldoServer;muter=false;antisipasi=false;
       menangSel=barisWin<0?{}:{for(int i=0;i<15;i++)if(hasil[i]==hasil[barisWin*5])i};});
     suaraMenang(menangServer,taruhan);
     if(auto&&mounted){await Future.delayed(const Duration(milliseconds:350));spin();}}
 
-  Future<void> suaraReelOcean()async{final awal=turbo?650:1900;final jeda=turbo?90:260;for(int i=0;i<5;i++){await Future.delayed(Duration(milliseconds:i==0?awal:jeda+(i==4&&antisipasi?700:0)));if(!mounted)return;bunyiSlot(0.72+i*0.13,0.95);}}
+  Future<void> suaraReelOcean()async{final awal=turbo?650:1900;final jeda=turbo?90:260;for(int i=0;i<5;i++){await Future.delayed(Duration(milliseconds:i==0?awal:jeda+(i==4&&antisipasi?800:0)));if(!mounted)return;bunyiSlot(0.72+i*0.13,0.95);}}
   Widget tombolBulat(Widget isi,VoidCallback? tekan,{double uk=52,Color warna=const Color(0xFF7C3AED)}){
     return GestureDetector(onTap:tekan,child:Container(width:uk,height:uk,alignment:Alignment.center,
       decoration:BoxDecoration(shape:BoxShape.circle,color:tekan==null?Colors.grey.shade700:warna,
@@ -501,11 +501,11 @@ static const simbol=['10','J','Q','K','A','singa','gorila','buaya','badak','gaja
 static const bayar={'10':3,'J':3,'Q':4,'K':6,'A':5,'singa':100,'gorila':50,'buaya':15,'badak':20,'gajah':25,'WILD':100};
 List<String> hasil=['A','J','Q','WILD','K','badak','badak','A','Q','gorila','A','buaya','buaya','J','K'];
 int taruhan=150;int menang=0;bool muter=false;bool turbo=false;int spinKe=0;bool antisipasi=false;
-int jackpot=195125;
+int jackpot=195125;Set<int> menangSel={};
 Future<void> spin()async{if(muter||!slotNyala)return;
 if(berlianMerahKu<taruhan){ScaffoldMessenger.of(context).showSnackBar(
 const SnackBar(content:Text('Saldo kacang tidak cukup, tukar dulu')));return;}
-int menangServer=0;int saldoServer=berlianMerahKu;setState((){muter=true;menang=0;});
+int menangServer=0;int saldoServer=berlianMerahKu;setState((){muter=true;menang=0;menangSel={};});bunyiSlot(0.42,0.5);
 try{final rs=await Supabase.instance.client.rpc('spin_game_kacang',params:{'p_id':userIdKu,'p_nama_game':'jungle','p_taruhan':taruhan});
 menangServer=(rs['menang'] as num).toInt();saldoServer=(rs['saldo'] as num).toInt();
 }catch(e){if(mounted){setState(()=>muter=false);ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text('Spin gagal: $e')));}return;}
@@ -522,12 +522,13 @@ h=[for(int i=0;i<15;i++)simbol[r.nextInt(10)]];
 for(int baris=0;baris<3;baris++){if(h[baris*5]==h[baris*5+1]&&h[baris*5+1]==h[baris*5+2])h[baris*5+2]=simbol[(simbol.indexOf(h[baris*5])+1)%10];}}
 for(int b=0;b<3;b++){if(b!=barisWin&&h[b*5]==h[b*5+1]&&h[b*5+1]==h[b*5+2])h[b*5+2]=simbol[(simbol.indexOf(h[b*5])+1)%10];}
 antisipasi=menangServer>=taruhan*10;
-setState((){muter=true;menang=0;hasil=h;spinKe++;berlianMerahKu=saldoServer-menangServer;kacangKu=berlianMerahKu;jackpot+=taruhan~/10;});suaraKolomBerhenti(5,turbo,antisipasi);
-await Future.delayed(Duration(milliseconds:(turbo?750:1150)+(antisipasi?700:0)));
+setState((){muter=true;menang=0;hasil=h;spinKe++;berlianMerahKu=saldoServer-menangServer;kacangKu=berlianMerahKu;jackpot+=taruhan~/10;});suaraReelJungle();
+await Future.delayed(Duration(milliseconds:(turbo?1070:2820)+(antisipasi?800:0)));
 if(!mounted){berlianMerahKu=saldoServer;kacangKu=saldoServer;return;}
-setState((){menang=menangServer;berlianMerahKu=saldoServer;kacangKu=saldoServer;muter=false;antisipasi=false;});
+setState((){menang=menangServer;berlianMerahKu=saldoServer;kacangKu=saldoServer;muter=false;antisipasi=false;menangSel=barisWin<0?{}:{for(int i=0;i<15;i++)if(hasil[i]==hasil[barisWin*5]||hasil[i]=='WILD')i};});
 suaraMenang(menangServer,taruhan);}
-Color warna(String x)=>x=='A'?Colors.red.shade400:x=='J'?Colors.green.shade400:
+Future<void> suaraReelJungle()async{final awal=turbo?620:1750;final jeda=turbo?90:240;for(int i=0;i<5;i++){if(i==4&&antisipasi){await Future.delayed(Duration(milliseconds:jeda));for(int k=0;k<4;k++){if(!mounted)return;bunyiSlot(0.38+k*0.09,0.85);await Future.delayed(const Duration(milliseconds:190));}}else{await Future.delayed(Duration(milliseconds:i==0?awal:jeda));}if(!mounted)return;bunyiSlot(0.62+i*0.13,1);}}
+  Color warna(String x)=>x=='A'?Colors.red.shade400:x=='J'?Colors.green.shade400:
 x=='Q'?Colors.pink.shade300:x=='K'?Colors.blue.shade300:Colors.white;
 
 @override Widget build(BuildContext context)=>Scaffold(
@@ -557,8 +558,8 @@ Container(padding:const EdgeInsets.all(8),
 decoration:BoxDecoration(color:const Color(0xFF451A03),borderRadius:BorderRadius.circular(18),
 border:Border.all(color:const Color(0xFFD97706),width:5)),
 child:Row(children:[const Text('15',style:TextStyle(color:Color(0xFFFFE29A),fontWeight:FontWeight.w900)),const SizedBox(width:4),for(int col=0;col<5;col++)Expanded(child:Padding(padding:const EdgeInsets.symmetric(horizontal:2),
-child:ReelKolom(simbol:simbol,akhir:[hasil[col],hasil[col+5],hasil[col+10]],spinKe:spinKe,
-durasiMs:(turbo?450:650)+col*(turbo?70:110),antisipasi:antisipasi&&col>=3,tinggiSel:78,latar:Colors.brown.shade800))),const SizedBox(width:4),const Text('15',style:TextStyle(color:Color(0xFFFFE29A),fontWeight:FontWeight.w900))])),
+child:ReelOcean(simbol:simbol,akhir:[hasil[col],hasil[col+5],hasil[col+10]],spinKe:spinKe,
+durasiMs:(turbo?620:1750)+col*(turbo?90:240),antisipasi:antisipasi&&col==4,tinggiSel:78,latar:const Color(0xFF052E16),sorotWarna:const Color(0xFFFFD700),sorot:[menangSel.contains(col),menangSel.contains(col+5),menangSel.contains(col+10)]))),const SizedBox(width:4),const Text('15',style:TextStyle(color:Color(0xFFFFE29A),fontWeight:FontWeight.w900))])),
 const SizedBox(height:12),
 Container(padding:const EdgeInsets.symmetric(vertical:8),alignment:Alignment.center,
 decoration:BoxDecoration(color:Colors.blue.shade900,borderRadius:BorderRadius.circular(16)),
