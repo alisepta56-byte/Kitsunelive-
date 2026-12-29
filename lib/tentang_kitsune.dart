@@ -45,9 +45,21 @@ Widget pengaturanKitsune(BuildContext context,{required int versi,required int u
   _baris(context,'KITSUNE',kanan:'Version 1.0.$versi'),
   _baris(context,'Tentang KITSUNE',onTap:()=>_ke(context,tentangKitsune(versi))),
   _baris(context,'Hapus Cache',onTap:()async{
-   try{final d=await getTemporaryDirectory();
-    for(final f in d.listSync()){try{f.deleteSync(recursive:true);}catch(_){}}}catch(_){}
-   if(context.mounted)ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('Cache berhasil dihapus')));}),
+Future<int> ukuran(dynamic dir)async{var total=0;try{await for(final e in dir.list(recursive:true,followLinks:false)){try{final n=await (e as dynamic).length();if(n is int)total+=n;}catch(_){}}}catch(_){}return total;}
+Future<List<dynamic>> daftarDir()async{final dirs=<dynamic>[];try{dirs.add(await getTemporaryDirectory());}catch(_){}try{dirs.add(await getApplicationCacheDirectory());}catch(_){}try{final ext=await getExternalCacheDirectories();if(ext!=null)dirs.addAll(ext);}catch(_){}final unik=<String,dynamic>{};for(final d in dirs)unik['${d.path}']=d;return unik.values.toList();}
+String formatMB(int b)=>'${(b/1024/1024).toStringAsFixed(1).replaceAll('.',',')} MB';
+final dirs=await daftarDir();
+var sebelum=0;for(final d in dirs)sebelum+=await ukuran(d);
+if(!context.mounted)return;
+final ok=await showDialog<bool>(context:context,builder:(c)=>AlertDialog(title:const Text('Hapus Cache?',style:TextStyle(fontWeight:FontWeight.w900)),content:Text('Cache sebesar ${formatMB(sebelum)} akan dihapus. Akun tidak akan keluar dan saldo tetap aman.'),actions:[TextButton(onPressed:()=>Navigator.pop(c,false),child:const Text('Batal')),ElevatedButton(style:ElevatedButton.styleFrom(backgroundColor:const Color(0xFFFF2E7E)),onPressed:()=>Navigator.pop(c,true),child:const Text('Hapus',style:TextStyle(color:Colors.white)))]));
+if(ok!=true)return;
+PaintingBinding.instance.imageCache.clear();
+PaintingBinding.instance.imageCache.clearLiveImages();
+for(final d in dirs){try{for(final f in d.listSync()){try{f.deleteSync(recursive:true);}catch(_){}}}catch(_){}}
+var sesudah=0;for(final d in dirs)sesudah+=await ukuran(d);
+final bebas=sebelum>sesudah?sebelum-sesudah:0;
+if(context.mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text('Cache berhasil dihapus (${formatMB(bebas)})')));
+}),
   const SizedBox(height:10),
   _baris(context,'Ganti Akun',onTap:()=>_keluar(context,'Ganti Akun')),
   _baris(context,'Keluar',onTap:()=>_keluar(context,'Keluar')),
