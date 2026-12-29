@@ -4247,7 +4247,7 @@ return Scaffold(backgroundColor:Colors.white,body:SafeArea(child:Column(children
 Align(alignment:Alignment.centerRight,child:IconButton(onPressed:()=>Navigator.pop(context),icon:const Icon(Icons.close,color:Colors.black87,size:28))),
 const Spacer(),
 Center(child:SizedBox(width:lebar,height:lebar*1.05,child:Stack(children:[
-ClipPath(clipper:_SegiEnamClipper(),child:Container(color:Colors.black,child:_siap?rtc.RTCVideoView(_renderer,mirror:true,objectFit:rtc.RTCVideoViewObjectFit.RTCVideoViewObjectFitCover):const Center(child:CircularProgressIndicator(color:Colors.white))))),
+ClipPath(clipper:_SegiEnamClipper(),child:Container(color:Colors.black,child:_siap?rtc.RTCVideoView(_renderer,mirror:true,objectFit:rtc.RTCVideoViewObjectFit.RTCVideoViewObjectFitCover):const Center(child:CircularProgressIndicator(color:Colors.white)))),
 Positioned.fill(child:CustomPaint(painter:_BingkaiWajahPainter(_progres))),
 ]))),
 const SizedBox(height:26),
