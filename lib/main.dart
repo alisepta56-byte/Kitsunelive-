@@ -269,7 +269,7 @@ int taruhan=100;int menang=0;bool muter=false;bool auto=false;bool turbo=false;i
 Future<void> spin()async{if(muter)return;if(!slotNyala){auto=false;return;}
 if(berlianMerahKu<taruhan){auto=false;ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('Saldo kacang tidak cukup, tukar dulu')));return;}
 int menangServer=0;int saldoServer=berlianMerahKu;setState((){muter=true;menang=0;});
-try{final rs=await Supabase.instance.client.rpc('spin_game_kacang',params:{'p_id':userIdKu,'p_nama_game':'tiger','p_taruhan':taruhan}));
+try{final rs=await Supabase.instance.client.rpc('spin_game_kacang',params:{'p_id':userIdKu,'p_nama_game':'tiger','p_taruhan':taruhan});
 menangServer=(rs['menang'] as num).toInt();saldoServer=(rs['saldo'] as num).toInt();
 }catch(e){if(mounted){setState(()=>muter=false);ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text('Spin gagal: $e')));}return;}
 final r=Random();
@@ -395,7 +395,7 @@ class _OceanPageState extends State<OceanPage>{
     if(berlianMerahKu<taruhan){auto=false;ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('Saldo kacang tidak cukup, tukar dulu')));return;}
     int menangServer=0;int saldoServer=berlianMerahKu;
     setState((){muter=true;menang=0;menangSel={};});
-    try{final rs=await Supabase.instance.client.rpc('spin_game_kacang',params:{'p_id':userIdKu,'p_nama_game':'jungle','p_taruhan':taruhan}));
+    try{final rs=await Supabase.instance.client.rpc('spin_game_kacang',params:{'p_id':userIdKu,'p_nama_game':'jungle','p_taruhan':taruhan});
       menangServer=(rs['menang'] as num).toInt();saldoServer=(rs['saldo'] as num).toInt();
     }catch(e){if(mounted){setState(()=>muter=false);ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text('Spin gagal: $e')));}return;}
     final r=Random();List<String> h;int barisWin=-1;
@@ -504,7 +504,7 @@ Future<void> spin()async{if(muter||!slotNyala)return;
 if(berlianMerahKu<taruhan){ScaffoldMessenger.of(context).showSnackBar(
 const SnackBar(content:Text('Saldo kacang tidak cukup, tukar dulu')));return;}
 int menangServer=0;int saldoServer=berlianMerahKu;setState((){muter=true;menang=0;});
-try{final rs=await Supabase.instance.client.rpc('spin_game_kacang',params:{'p_id':userIdKu,'p_nama_game':'jungle','p_taruhan':taruhan}));
+try{final rs=await Supabase.instance.client.rpc('spin_game_kacang',params:{'p_id':userIdKu,'p_nama_game':'jungle','p_taruhan':taruhan});
 menangServer=(rs['menang'] as num).toInt();saldoServer=(rs['saldo'] as num).toInt();
 }catch(e){if(mounted){setState(()=>muter=false);ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text('Spin gagal: $e')));}return;}
 final r=Random();List<String> h;int barisWin=-1;
