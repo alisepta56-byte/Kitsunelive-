@@ -1880,7 +1880,7 @@ Card(color:Colors.white,child:ListTile(leading:const Icon(Icons.diamond,color:Co
       Card(color: Colors.white, child: ListTile(
         leading: const Icon(Icons.verified_user, color: Color(0xFF16A34A)),
         title: const Text('Persetujuan Host'),
-        subtitle: const Text('Periksa selfie dan KTP pendaftar host'),
+        subtitle: const Text('Periksa selfie pendaftar host'),
         trailing: const Icon(Icons.chevron_right),
         onTap: () => Navigator.push(context,
             MaterialPageRoute(builder: (_) => persetujuanHostPage())),
@@ -2014,7 +2014,7 @@ Widget persetujuanHostPage() {
     body: FutureBuilder(
       key: ValueKey(segar),
       future: supa('GET',
-        'verifikasi_host?select=id,user_id,status,nama,wa,foto_path,ktp_path&status=eq.menunggu&order=created_at.desc'),
+        'verifikasi_host?select=id,user_id,status,nama,wa,foto_path&status=eq.menunggu&order=created_at.desc'),
       builder: (context, snap) {
         if (snap.connectionState == ConnectionState.waiting) {
           return const Center(child: CircularProgressIndicator());
@@ -2045,7 +2045,7 @@ Widget persetujuanHostPage() {
                     const SizedBox(height: 14),
                     foto('Foto selfie', e['foto_path'] as String?),
                     const SizedBox(height: 14),
-                    foto('Foto KTP', e['ktp_path'] as String?),
+                    
                     const SizedBox(height: 16),
                     Row(children: [
                       Expanded(child: ElevatedButton(
