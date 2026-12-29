@@ -706,7 +706,7 @@ Future<String?> unggahFotoVerifikasi(String path) async {
     final token = Supabase.instance.client.auth.currentSession?.accessToken;
     if (authId == null || token == null) return null;
 
-    final nama = '$authId/${DateTime.now().millisecondsSinceEpoch}.jpg';
+    final nama = '$authId/verifikasi.jpg';
     final client = HttpClient();
     final req = await client.putUrl(
       Uri.parse('$supaUrl/storage/v1/object/verifikasi-wajah/$nama'),
@@ -714,7 +714,7 @@ Future<String?> unggahFotoVerifikasi(String path) async {
     req.headers.set('apikey', supaKey);
     req.headers.set('Authorization', 'Bearer $token');
     req.headers.set('Content-Type', 'image/jpeg');
-    req.headers.set('x-upsert', 'false');
+    req.headers.set('x-upsert', 'true');
     final isiFoto=await File(path).readAsBytes();req.contentLength=isiFoto.length;req.add(isiFoto);
 
     final res = await req.close();
@@ -2118,7 +2118,7 @@ Widget daftarAgencyPage(){
     const Text('Rekrut host, bantu mereka live, dapat komisi 4% sampai 12% dari poin host kamu, tergantung total poin host 7 hari terakhir.',style:TextStyle(color:Colors.grey)),
     const SizedBox(height:28),
     Center(child:InkWell(onTap:()async{
-      final x=await ImagePicker().pickImage(source:ImageSource.gallery,imageQuality:80);
+      final x=await ImagePicker().pickImage(source:ImageSource.gallery,imageQuality:80,maxWidth:512);
       if(x!=null){set(()=>logoLokal=x.path);final url=await unggahFotoServer(x.path,'logo');set(()=>logoUrl=url);
         if(context.mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text(url!=null?'Logo tersimpan di server':'Logo gagal naik ke server')));}
     },child:Container(width:120,height:120,decoration:BoxDecoration(shape:BoxShape.circle,color:Colors.white,border:Border.all(color:const Color(0xFFFF5C8A),width:3),image:logoLokal==null?null:DecorationImage(image:FileImage(File(logoLokal!)),fit:BoxFit.cover)),child:logoLokal==null?const Column(mainAxisAlignment:MainAxisAlignment.center,children:[Icon(Icons.add_photo_alternate,color:Color(0xFFFF2E7E),size:36),Text('Logo Agency',style:TextStyle(fontSize:12,fontWeight:FontWeight.bold))]):null))),
@@ -2898,7 +2898,7 @@ final input=TextEditingController();
 bool joined=false;bool micOn=true;bool cerminOn=false;double bHalus=beautyHalus;double bCerah=beautyCerah;double bMerah=beautyMerah;lk.Room? lkRoom;bool hostMenunggu=false;late final AppLifecycleListener pantauHidup=AppLifecycleListener(onHide:()=>_hostPergi(),onPause:()=>_hostPergi(),onResume:()=>_hostBalik());lk.VideoTrack? lkTrack;lk.EventsListener<lk.RoomEvent>? lkListener;
 String get kunciRoom=>widget.host.ownerId!=null?'Host${widget.host.ownerId}':widget.host.name;String status='Menyambungkan ke server live...';String? masukBanner;int tabChat=0;
 List<String> get chatTampil=>chat.where((e)=>tabChat==0||(tabChat==1?!e.contains(': '):e.contains(': '))).toList();Timer? timerMasuk;Timer? timerPeti;Timer? timerHadir;int jmlPenonton=0;List<String> penontonIds=[];Map<int,Map> profilPenonton={};int jumlahCekin=0;bool sudahCekin=false;final kunciLayar=GlobalKey();Timer? timerWajah;DateTime? wajahHilangSejak;bool peringatan5=false;bool roomDimatikan=false;int menitSesi=0;bool sedangCekWajah=false;FaceDetector? detektorWajah;
-@override void initState(){super.initState();if(!widget.host.isTestRoom){initLiveKit();}else status='ROOM TES GIFT';mulaiHadir();mulaiBot();if(widget.isHost&&!widget.host.isTestRoom){menitSesi=1;supa('POST','rpc/catat_menit_live',{});timerPeti=Timer.periodic(const Duration(minutes:1),(_){if(mounted){menitSesi++;supa('POST','rpc/catat_menit_live',{});}});timerWajah=Timer.periodic(const Duration(seconds:15),(_)=>cekWajah());}muatCekin();mulaiPantauanPK();mulaiBonusPermenit();_sambungRealtimeGift();muatChat();Timer.periodic(const Duration(seconds:5),(_){if(mounted)muatChat();});}
+@override void initState(){super.initState();if(!widget.host.isTestRoom){initLiveKit();}else status='ROOM TES GIFT';mulaiHadir();mulaiBot();if(widget.isHost&&!widget.host.isTestRoom){menitSesi=1;supa('POST','rpc/catat_menit_live',{});timerPeti=Timer.periodic(const Duration(minutes:1),(_){if(mounted){menitSesi++;supa('POST','rpc/catat_menit_live',{});}});timerWajah=Timer.periodic(const Duration(seconds:15),(_)=>cekWajah());}muatCekin();mulaiPantauanPK();mulaiBonusPermenit();_sambungRealtimeGift();}
 
 
 int? pkMatchId;int? pkLawanId;String pkMode='';int pkSkorSaya=0;int pkSkorLawan=0;
@@ -3107,7 +3107,8 @@ Future<void> initLiveKit()async{
       ..on<lk.ParticipantConnectedEvent>((e){if(mounted)setState((){masukBanner=widget.isHost?'Penonton masuk':'Host masuk';timerMasuk?.cancel();timerMasuk=Timer(const Duration(seconds:4),(){if(mounted)setState(()=>masukBanner=null);});});})
       ..on<lk.TrackMutedEvent>((e){if(!widget.isHost&&e.publication.source==lk.TrackSource.camera&&mounted)setState(()=>hostMenunggu=true);})
       ..on<lk.TrackUnmutedEvent>((e){if(!widget.isHost&&e.publication.source==lk.TrackSource.camera&&mounted)setState(()=>hostMenunggu=false);})
-      ..on<lk.ParticipantDisconnectedEvent>((e){if(!widget.isHost&&mounted)setState((){lkTrack=null;hostMenunggu=true;status='Host keluar, menunggu lagi...';});});
+      ..on<lk.ParticipantDisconnectedEvent>((e){if(!widget.isHost&&mounted)setState((){lkTrack=null;hostMenunggu=true;status='Host keluar, menunggu lagi...';});})
+      ..on<lk.DataReceivedEvent>((e){_terimaDataRoom(e.data);});
     await room.connect(url,token);
     if(widget.isHost){
       await room.localParticipant?.setCameraEnabled(true,cameraCaptureOptions:await OrbitBeauty.cameraOptions(OrbitBeautySettings.of(OrbitBeautyProfile.softGlow).copyWith(smooth:beautyHalus,whiten:beautyCerah,rosy:beautyMerah),base:const lk.CameraCaptureOptions(params:lk.VideoParameters(dimensions:lk.VideoDimensions(720,1280),encoding:lk.VideoEncoding(maxBitrate:4500000,maxFramerate:25)))));
@@ -3351,10 +3352,53 @@ Text('Room pengujian hadiah dan chat.\nTidak ada siaran video.',textAlign:TextAl
 if(lkTrack==null)return Center(child:(status.contains('gagal')||status.contains('keluar'))?Text(status,textAlign:TextAlign.center,style:const TextStyle(color:Colors.white70)):Column(mainAxisSize:MainAxisSize.min,children:[CircularProgressIndicator(color:Color(0xFFFF2E88)),SizedBox(height:16),Text('KITSUNE LIVE',style:TextStyle(color:Colors.white,fontSize:22,fontWeight:FontWeight.w900,letterSpacing:4))]));if(!widget.isHost&&hostMenunggu)return Container(color:Colors.black,child:const Center(child:Text('Mohon menunggu host kembali',style:TextStyle(color:Colors.white70,fontSize:15))));if(pkTrack!=null)return Stack(children:[Row(children:[Expanded(child:(widget.isHost&&cerminOn)?Transform(alignment:Alignment.center,transform:Matrix4.rotationY(3.14159265),child:lk.VideoTrackRenderer(lkTrack!,fit:lk.VideoViewFit.cover)):lk.VideoTrackRenderer(lkTrack!,fit:lk.VideoViewFit.cover)),Expanded(child:lk.VideoTrackRenderer(pkTrack!,fit:lk.VideoViewFit.cover))]),Positioned(top:90,left:16,right:16,child:Container(padding:const EdgeInsets.symmetric(horizontal:14,vertical:8),decoration:BoxDecoration(color:Colors.black54,borderRadius:BorderRadius.circular(20)),child:Row(mainAxisAlignment:MainAxisAlignment.spaceBetween,children:[Text('$pkSkorSaya',style:const TextStyle(color:Colors.white,fontWeight:FontWeight.w900,fontSize:17)),const Text('PK',style:TextStyle(color:Color(0xFFFFC24B),fontWeight:FontWeight.w900,fontSize:17)),Text('$pkSkorLawan',style:const TextStyle(color:Colors.white,fontWeight:FontWeight.w900,fontSize:17))])))]);return RepaintBoundary(key:kunciLayar,child:SizedBox.expand(child:(widget.isHost&&cerminOn)?Transform(alignment:Alignment.center,transform:Matrix4.rotationY(3.14159265),child:lk.VideoTrackRenderer(lkTrack!,fit:lk.VideoViewFit.cover)):lk.VideoTrackRenderer(lkTrack!,fit:lk.VideoViewFit.cover)));
 }
 
-Future<void> muatChat()async{var r=await supa('GET','chat_room?room=eq.${Uri.encodeComponent(kunciRoom)}&select=nama,pesan&order=created_at.desc&limit=30');if(r is List&&r.isNotEmpty&&mounted){final baru=r.reversed.where((e)=>!(e['pesan']?.toString()??'').startsWith(_giftEventPrefix)).map((e)=>'${e['nama']}: ${e['pesan']}').toList();setState((){chat.removeWhere((e)=>e.contains(': '));chat.addAll(baru);});}} void tambahExp(int n){expKu+=n;levelKu=levelDariExpKu(expKu);levelUser=levelKu;expUser=expKu;
+void tambahExp(int n){expKu+=n;levelKu=levelDariExpKu(expKu);levelUser=levelKu;expUser=expKu;
     Future.microtask((){if(mounted)setState((){});panelSet?.call((){});});}
   int? get hostIdUntukGift => widget.host.ownerId;
 
+void _tambahChat(String s){if(!mounted)return;setState((){chat.add(s);if(chat.length>80)chat.removeRange(0,chat.length-80);});}
+Future<void> _kirimDataRoom(Map<String,dynamic> payload)async{try{await lkRoom?.localParticipant?.publishData(utf8.encode(jsonEncode(payload)),reliable:true);}catch(e){debugPrint('KIRIM DATA ROOM GAGAL: $e');}}
+void _terimaDataRoom(List<int> bytes){
+if(!mounted)return;
+try{
+final payload=Map<String,dynamic>.from(jsonDecode(utf8.decode(bytes)) as Map);
+if(payload['id']?.toString()==userIdKu.toString())return;
+if(payload['t']=='chat'){_tambahChat('${payload['nama']??'Pengguna'}: ${payload['pesan']??''}');return;}
+if(payload['t']!='gift')return;
+final data=Map<String,dynamic>.from(payload['data'] as Map);
+final namaGift=data['gift_name']?.toString()??'Gift';
+final pengirim=data['sender_name']?.toString()??'Pengguna';
+final jenis=data['kind']?.toString()??'normal';
+final harga=(data['price'] as num?)?.toInt()??0;
+final cashback=(data['cashback'] as num?)?.toInt()??0;
+final jackpot=(data['jackpot'] as num?)?.toInt()??0;
+final tingkat=data['tier']?.toString()??'';
+final pemenang=data['winner']?.toString()??'-';
+final nilaiMenang=jackpot>0?jackpot:cashback;
+_tambahChat(entriGiftChat(pengirim,(data['level'] as num?)?.toInt()??0,data['host']?.toString()??(widget.host.namaTampil??widget.host.name),namaGift,cashback,jackpot,tingkat));
+if(pengirim==namaProfil.value)return;
+final anim=jenis=='lucky'?null:namaGift;
+final banner=jenis=='lucky'?(jackpot>0?'$tingkat JACKPOT +$jackpot • ID PEMENANG $pemenang':cashback>0?'WIN ◆ x$cashback':'Lucky $harga • $pengirim'):null;
+if(nilaiMenang>0)cring();
+if(jackpot>0)tampilJackpot(jackpot,pengirim,data['sender_photo']?.toString()??'');
+setState((){
+_giftSenderName=pengirim;
+if(anim!=null&&!giftLucky(anim))mintaAnimGift(anim);else giftAnim=null;
+if(jenis=='lucky'){
+if(nilaiMenang>0)luckyWin=nilaiMenang;
+luckyHarga=harga;
+luckyKali++;
+final jml=int.tryParse(RegExp(r'x(\d+)$').firstMatch(namaGift)?.group(1)??'50')??50;
+luckyCombo+=jml;
+luckyTime=(harga~/jml)>0?cashback~/(harga~/jml):0;
+luckyNama=pengirim;
+luckyFoto=data['sender_photo']?.toString()??'';
+luckyBanner=banner;
+}
+});
+Future.delayed(const Duration(seconds:7),(){if(mounted&&luckyBanner==banner&&banner!=null)setState(()=>luckyBanner=null);});
+}catch(e){debugPrint('DATA ROOM PARSE ERROR: $e');}
+}
 void _sambungRealtimeGift(){
   _globalChannel=Supabase.instance.client.channel('gift-global-$userIdKu').onPostgresChanges(event:PostgresChangeEvent.insert,schema:'public',table:'chat_room',callback:(payload){
     if(!mounted)return;
@@ -3374,68 +3418,7 @@ void _sambungRealtimeGift(){
       timerBannerGlobal=Timer(const Duration(seconds:4),(){if(mounted&&bannerGlobalSeq==seq)setState(()=>bannerGlobal=null);});
     }catch(_){}
   }).subscribe();
-  _giftChannel=Supabase.instance.client
-    .channel('gift-room-$kunciRoom-$userIdKu')
-    .onPostgresChanges(
-      event:PostgresChangeEvent.insert,
-      schema:'public',
-      table:'chat_room',
-      filter:PostgresChangeFilter(
-        type:PostgresChangeFilterType.eq,
-        column:'room',
-        value:kunciRoom,
-      ),
-      callback:(payload){
-        if(!mounted)return;
-        final row=payload.newRecord;
-        if(row['pengirim']?.toString()==userIdKu.toString())return;
-        final pesan=row['pesan']?.toString()??'';
-        if(!pesan.startsWith(_giftEventPrefix)){setState(()=>chat.add('${row['nama']}: $pesan'));return;}
-        try{
-          final data=Map<String,dynamic>.from(
-            jsonDecode(pesan.substring(_giftEventPrefix.length)) as Map
-          );
-          final namaGift=data['gift_name']?.toString()??'Gift';
-          final pengirim=data['sender_name']?.toString()??'Pengguna';
-          final jenis=data['kind']?.toString()??'normal';
-          final harga=(data['price'] as num?)?.toInt()??0;
-          final cashback=(data['cashback'] as num?)?.toInt()??0;
-          final jackpot=(data['jackpot'] as num?)?.toInt()??0;
-          final tingkat=data['tier']?.toString()??'';
-          final pemenang=data['winner']?.toString()??'-';
-          final nilaiMenang=jackpot>0?jackpot:cashback;
-          setState(()=>chat.add(entriGiftChat(pengirim,(data['level'] as num?)?.toInt()??0,data['host']?.toString()??(widget.host.namaTampil??widget.host.name),namaGift,cashback,jackpot,tingkat)));
-          if(pengirim==namaProfil.value)return;final anim=jenis=='lucky'?null:namaGift;
-          final banner=jenis=='lucky'
-            ?(jackpot>0?'🎉 $tingkat JACKPOT +$jackpot • ID PEMENANG $pemenang'
-              :cashback>0?'WIN ◆ x$cashback':'🍀 Lucky $harga • $pengirim')
-            :null;
 
-          if(nilaiMenang>0)cring();if(jackpot>0)tampilJackpot(jackpot,pengirim,data['sender_photo']?.toString()??'');
-          setState((){
-            _giftSenderName=pengirim;
-            if(anim!=null&&!giftLucky(anim))mintaAnimGift(anim);else giftAnim=null;
-            if(jenis=='lucky'){
-              if(nilaiMenang>0)luckyWin=nilaiMenang;
-              luckyHarga=harga;
-              luckyKali++;
-              final jml=int.tryParse(RegExp(r'x(\d+)$').firstMatch(namaGift)?.group(1)??'50')??50;luckyCombo+=jml;luckyTime=(harga~/jml)>0?cashback~/(harga~/jml):0;
-              luckyNama=pengirim;luckyFoto=data['sender_photo']?.toString()??'';luckyBanner=banner;
-            }
-          });
-
-          Future.delayed(const Duration(seconds:7),(){
-            if(mounted&&luckyBanner==banner&&banner!=null){
-              setState(()=>luckyBanner=null);
-            }
-          });
-
-        }catch(e){
-          debugPrint('GIFT REALTIME PARSE ERROR: $e');
-        }
-      },
-    )
-    .subscribe();
 }
 
 String entriGiftChat(String pengirim,int lv,String host,String gift,int cashback,int jackpot,String tier){final win=jackpot>0?' \u2022 ${tier.isEmpty?'JACKPOT':tier} WIN +$jackpot':cashback>0?' \u2022 WIN +$cashback':'';return '\u0001GIFT|${jsonEncode({'lv':lv,'nama':pengirim,'host':host,'gift':gift,'win':win})}';}
@@ -3458,13 +3441,9 @@ Future<void> _kirimEventGift({
     'tier':tier,
     'winner':winner,
   };
-  if(mounted)setState(()=>chat.add(entriGiftChat(namaProfil.value,levelKu,widget.host.namaTampil??widget.host.name,namaGift,cashback,jackpot,tier)));
-    await supa('POST','chat_room',{
-    'room':kunciRoom,
-    'pengirim':userIdKu,
-    'nama':'[GIFT_EVENT]',
-    'pesan':'$_giftEventPrefix${jsonEncode(data)}',
-  });
+  _tambahChat(entriGiftChat(namaProfil.value,levelKu,widget.host.namaTampil??widget.host.name,namaGift,cashback,jackpot,tier));
+    await _kirimDataRoom({'t':'gift','id':userIdKu,'data':data});
+if((jackpot>0?jackpot:cashback)>=20000)await supa('POST','chat_room',{'room':kunciRoom,'pengirim':userIdKu,'nama':'[GIFT_EVENT]','pesan':'$_giftEventPrefix${jsonEncode(data)}'});
 }Widget expBar()=>Row(children:[Text('Lv.$levelUser',style:const TextStyle(color:Colors.amber,fontWeight:FontWeight.bold)),const SizedBox(width:8),Expanded(child:ClipRRect(borderRadius:BorderRadius.circular(8),child:LinearProgressIndicator(value:progresExpKu(),minHeight:10,backgroundColor:Colors.white24,color:Colors.amber)))]);void menuKotak(){showModalBottomSheet(context:context,backgroundColor:Colors.white,shape:const RoundedRectangleBorder(borderRadius:BorderRadius.vertical(top:Radius.circular(24))),builder:(c)=>StatefulBuilder(builder:(c,setSheet){
 Widget item(IconData i,Color w,String l,VoidCallback f,{bool aktif=false})=>GestureDetector(onTap:f,child:SizedBox(width:72,child:Column(children:[Container(width:60,height:60,decoration:BoxDecoration(color:aktif?const Color(0xFFFFE4EC):const Color(0xFFF3F4F6),shape:BoxShape.circle),child:Icon(i,color:aktif?const Color(0xFFFF2E88):w,size:28)),const SizedBox(height:6),Text(l,textAlign:TextAlign.center,style:TextStyle(color:aktif?const Color(0xFFFF2E88):const Color(0xFF555555),fontSize:12,fontWeight:aktif?FontWeight.bold:FontWeight.normal))])));
 Widget judul(String t)=>Padding(padding:const EdgeInsets.only(top:18,bottom:12),child:Text(t,style:const TextStyle(color:Color(0xFF1A1A2E),fontSize:18,fontWeight:FontWeight.bold)));
@@ -3874,7 +3853,7 @@ const SizedBox(width:6),
 Expanded(child:SizedBox(height:148,child:ListView.builder(reverse:true,itemCount:chatTampil.length,itemBuilder:(_,i)=>Align(alignment:Alignment.centerLeft,child:bubbleChat(chatTampil[chatTampil.length-1-i]))))),
 const SizedBox(width:84),
 ]),
-Padding(padding:EdgeInsets.fromLTRB(8,6,8,2+MediaQuery.of(context).viewInsets.bottom),child:Row(children:[Expanded(child:TextField(controller:input,style:const TextStyle(color:Colors.white),decoration:InputDecoration(hintText:'Ketik...',hintStyle:const TextStyle(color:Colors.white70),filled:true,fillColor:Colors.black54,border:OutlineInputBorder(borderRadius:BorderRadius.circular(24),borderSide:const BorderSide(color:Color(0xFFFFC24B))),enabledBorder:OutlineInputBorder(borderRadius:BorderRadius.circular(24),borderSide:const BorderSide(color:Color(0xFFFFC24B))),contentPadding:const EdgeInsets.symmetric(horizontal:14,vertical:8)),onSubmitted:(_){if(input.text.trim().isEmpty)return;final pesan=input.text.trim();setState(()=>chat.add('Kamu: $pesan'));supa('POST','chat_room',{'room':kunciRoom,'pengirim':userIdKu,'nama':'[Lv.$levelKu]${vipLevel()>0?' [VIP${vipLevel()}]':''}${sayaAdmin?' [SUPER ADMIN]':(statusHostKu=='disetujui')?' [HOST]':''} ${namaProfil.value}','pesan':pesan});input.clear();})),
+Padding(padding:EdgeInsets.fromLTRB(8,6,8,2+MediaQuery.of(context).viewInsets.bottom),child:Row(children:[Expanded(child:TextField(controller:input,style:const TextStyle(color:Colors.white),decoration:InputDecoration(hintText:'Ketik...',hintStyle:const TextStyle(color:Colors.white70),filled:true,fillColor:Colors.black54,border:OutlineInputBorder(borderRadius:BorderRadius.circular(24),borderSide:const BorderSide(color:Color(0xFFFFC24B))),enabledBorder:OutlineInputBorder(borderRadius:BorderRadius.circular(24),borderSide:const BorderSide(color:Color(0xFFFFC24B))),contentPadding:const EdgeInsets.symmetric(horizontal:14,vertical:8)),onSubmitted:(_){if(input.text.trim().isEmpty)return;final pesan=input.text.trim();_tambahChat('Kamu: $pesan');_kirimDataRoom({'t':'chat','id':userIdKu,'nama':'[Lv.$levelKu]${vipLevel()>0?' [VIP${vipLevel()}]':''}${sayaAdmin?' [SUPER ADMIN]':(statusHostKu=='disetujui')?' [HOST]':''} ${namaProfil.value}','pesan':pesan});input.clear();})),
 const SizedBox(width:6),
 lingkaran(Icons.grid_view_rounded,menuKotak,gambar:'assets/images/ikon_menu.png'),
 const SizedBox(width:6),
@@ -4063,7 +4042,7 @@ bHalus=preset[efek][0];bCerah=preset[efek][1];bMerah=preset[efek][2];beautyHalus
 }
 @override void dispose(){prevTrack?.stop();judul.dispose();super.dispose();}
 Future<void> pilihCover()async{
-final x=await ImagePicker().pickImage(source:ImageSource.gallery,imageQuality:80);
+final x=await ImagePicker().pickImage(source:ImageSource.gallery,imageQuality:80,maxWidth:1080);
 if(x!=null){setState((){cover=x.path;unggah=true;});final url=await unggahFotoServer(x.path);if(url!=null)(await SharedPreferences.getInstance()).setString('cover_host',url);if(mounted)setState((){coverUrl=url;unggah=false;});if(mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text(url!=null?'Foto cover tersimpan di server':'Foto gagal naik ke server, cek bucket foto')));}}
 Widget sliderBeauty(String l,double v,ValueChanged<double> f)=>Row(children:[SizedBox(width:95,child:Text(l,style:const TextStyle(color:Colors.white))),Expanded(child:Slider(value:v,activeColor:const Color(0xFFFF2E63),onChanged:f))]);
 @override Widget build(BuildContext context)=>Scaffold(backgroundColor:Colors.black,
