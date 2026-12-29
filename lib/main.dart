@@ -3912,7 +3912,7 @@ return GestureDetector(onTap:tap,child:Column(mainAxisSize:MainAxisSize.min,chil
 Widget tombolKecil(String teks,IconData ikon,VoidCallback? tap){return GestureDetector(onTap:tap,child:Container(padding:const EdgeInsets.symmetric(horizontal:10,vertical:5),decoration:BoxDecoration(color:Colors.black45,borderRadius:BorderRadius.circular(16),border:Border.all(color:Colors.white24)),child:Row(mainAxisSize:MainAxisSize.min,children:[Icon(ikon,color:const Color(0xFFFFD76A),size:15),const SizedBox(width:5),Text(teks,style:const TextStyle(color:Colors.white,fontWeight:FontWeight.bold,fontSize:12))])));}
 return Scaffold(resizeToAvoidBottomInset:false,backgroundColor:Colors.black,body:Stack(children:[
 Positioned.fill(child:videoArea()),
-const if(hujanAngpau||amplopAngpau.isNotEmpty)Positioned.fill(child:lapisanHujanAngpau()),Positioned(top:0,left:0,right:0,height:200,child:DecoratedBox(decoration:BoxDecoration(gradient:LinearGradient(begin:Alignment.topCenter,end:Alignment.bottomCenter,colors:[Colors.black87,Colors.transparent])))),
+if(hujanAngpau||amplopAngpau.isNotEmpty)Positioned.fill(child:lapisanHujanAngpau()),const Positioned(top:0,left:0,right:0,height:200,child:DecoratedBox(decoration:BoxDecoration(gradient:LinearGradient(begin:Alignment.topCenter,end:Alignment.bottomCenter,colors:[Colors.black87,Colors.transparent])))),
 Positioned(top:-100,right:8,child:GestureDetector(
   onTap:()=>showModalBottomSheet(context:context,backgroundColor:const Color(0xFF1A0A2E),
     builder:(_)=>daftarPenonton()),
