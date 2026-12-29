@@ -137,27 +137,46 @@ Text(v>=10?'Level tertinggi, sultan beneran':'${vipFmt(sisa)} lagi untuk upgrade
 const SizedBox(height:6),ClipRRect(borderRadius:BorderRadius.circular(99),child:LinearProgressIndicator(value:v>=10?1:(expKu/vipHarga[v]).clamp(0,1),minHeight:7,backgroundColor:Colors.black38,color:const Color(0xFFFFD700)))])),
 const SizedBox(width:8),Container(padding:const EdgeInsets.symmetric(horizontal:12,vertical:8),decoration:BoxDecoration(color:const Color(0xFFFFD700),borderRadius:BorderRadius.circular(99)),
 child:const Text('Dapat VIP',style:TextStyle(color:Colors.black,fontWeight:FontWeight.w900)))])))));}}
-class VipPage extends StatelessWidget{const VipPage({super.key});
-@override Widget build(BuildContext context)=>Scaffold(backgroundColor:const Color(0xFF12051F),body:LayoutBuilder(builder:(context,c){
-final lebar=c.maxWidth;final tinggi=c.maxHeight;const rasio=1184/2096;
-var w=lebar;var h=w/rasio;if(h>tinggi){h=tinggi;w=h*rasio;}
-final x=(lebar-w)/2;final y=(tinggi-h)/2;
-Widget pos(double l,double t,double ww,double hh,Widget child)=>Positioned(left:x+w*l,top:y+h*t,width:w*ww,height:h*hh,child:child);
-Widget sentuh(double l,double t,double ww,double hh,VoidCallback f)=>pos(l,t,ww,hh,GestureDetector(behavior:HitTestBehavior.opaque,onTap:f,child:const SizedBox.expand()));
-void pesan(String s)=>ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text(s)));
-return Stack(children:[
-Positioned(left:x,top:y,width:w,height:h,child:Image.asset('assets/images/vip_berlian.webp',fit:BoxFit.fill)),
-pos(.047,.099,.108,.057,ValueListenableBuilder<String>(valueListenable:fotoProfil,builder:(_,foto,__)=>ClipOval(child:foto.startsWith('http')?Image.network(foto,fit:BoxFit.cover,errorBuilder:(_,__,___)=>const ColoredBox(color:Color(0xFF2A1B4A))):const ColoredBox(color:Color(0xFF2A1B4A),child:Icon(Icons.person,color:Colors.white70))))),
-pos(.19,.104,.36,.032,ValueListenableBuilder<String>(valueListenable:namaProfil,builder:(_,nama,__)=>Text(nama,maxLines:1,overflow:TextOverflow.ellipsis,style:TextStyle(color:Colors.white,fontSize:w*.045,fontWeight:FontWeight.w800)))),
-pos(.19,.14,.3,.024,Text('ID: $userIdKu',style:TextStyle(color:Colors.white70,fontSize:w*.032))),
-sentuh(.015,.03,.09,.05,()=>Navigator.pop(context)),
-sentuh(.06,.545,.16,.075,()=>pesan('VIP Super tema menyusul')),
-sentuh(.79,.545,.16,.075,()=>pesan('SVIP tema menyusul')),
-sentuh(.42,.72,.42,.045,()=>pesan('Klaim berlian VIP menyusul')),
-sentuh(.1,.885,.8,.06,()=>pesan('Beli VIP Berlian 3.200.000 diamond menyusul')),
-]);
-}));
+class VipPage extends StatefulWidget{const VipPage({super.key});@override State<VipPage> createState()=>_VipPageState();}
+class _TierVip{final String nama;final int harga;final int perHari;final Color warna;final IconData ikon;const _TierVip(this.nama,this.harga,this.perHari,this.warna,this.ikon);}
+class _VipPageState extends State<VipPage>{
+static const _tiers=[_TierVip('VIP Biasa',320000,11200,Color(0xFFFF5FA2),Icons.star),_TierVip('VIP Super',1600000,56000,Color(0xFF35C4FF),Icons.diamond),_TierVip('VIP Berlian',3200000,112000,Color(0xFFE040FB),Icons.diamond_outlined),_TierVip('SVIP',6400000,224000,Color(0xFFFFB300),Icons.emoji_events)];
+final _pc=PageController(initialPage:2);int _i=2;
+@override void dispose(){_pc.dispose();super.dispose();}
+String _angka(int n){var s='$n';var hasil='';while(s.length>3){hasil='.${s.substring(s.length-3)}$hasil';s=s.substring(0,s.length-3);}return '$s$hasil';}
+void _pesan(String s)=>ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text(s)));
+void _info(String judul,String isi){showDialog(context:context,builder:(c)=>AlertDialog(backgroundColor:const Color(0xFF1D1038),title:Text(judul,style:const TextStyle(color:Colors.white,fontWeight:FontWeight.w900)),content:Text(isi,style:const TextStyle(color:Colors.white70,height:1.4)),actions:[TextButton(onPressed:()=>Navigator.pop(c),child:const Text('Tutup'))]));}
+void _beli(_TierVip t){showDialog(context:context,builder:(c)=>AlertDialog(backgroundColor:const Color(0xFF1D1038),title:Text('Buka ${t.nama}',style:const TextStyle(color:Colors.white,fontWeight:FontWeight.w900)),content:Text('${t.nama} aktif 30 hari seharga ${_angka(t.harga)} diamond. Setiap hari bisa ambil ${_angka(t.perHari)} berlian.',style:const TextStyle(color:Colors.white70,height:1.4)),actions:[TextButton(onPressed:()=>Navigator.pop(c),child:const Text('Batal')),ElevatedButton(onPressed:(){Navigator.pop(c);_pesan('Pembelian ${t.nama} menyusul, diamond belum dipotong');},child:const Text('Buka'))]));}
+void _ambil(_TierVip t)=>_info('Ambil Berlian','Kalau ${t.nama} sudah aktif, kamu bisa ambil ${_angka(t.perHari)} berlian setiap hari di sini.');
+void _ke(int i){_pc.animateToPage(i,duration:const Duration(milliseconds:350),curve:Curves.easeOutCubic);}
+Widget _ikonManfaat(IconData ikon,String label,String isi,Color warna)=>Expanded(child:InkWell(onTap:()=>_info(label,isi),borderRadius:BorderRadius.circular(16),child:Padding(padding:const EdgeInsets.symmetric(vertical:6),child:Column(children:[Container(width:52,height:52,decoration:BoxDecoration(shape:BoxShape.circle,color:warna.withOpacity(.16),border:Border.all(color:warna)),child:Icon(ikon,color:warna,size:26)),const SizedBox(height:6),Text(label,textAlign:TextAlign.center,maxLines:2,style:const TextStyle(color:Colors.white,fontSize:10,fontWeight:FontWeight.w700))]))));
+Widget _halaman(_TierVip t,int i){return SingleChildScrollView(padding:const EdgeInsets.fromLTRB(16,12,16,24),child:Column(children:[
+InkWell(onTap:()=>_info('Efek Masuk ${t.nama}','Rubah kitsune ${t.nama} muncul pas kamu masuk room.'),borderRadius:BorderRadius.circular(24),child:ClipRRect(borderRadius:BorderRadius.circular(24),child:SizedBox(height:275,width:double.infinity,child:LayoutBuilder(builder:(context,c){final w=c.maxWidth;final iw=w*1.55;final ih=iw*2096/1184;return Stack(children:[Positioned(left:-(iw-w)/2,top:-ih*.145,width:iw,height:ih,child:ColorFiltered(colorFilter:ColorFilter.mode(t.warna.withOpacity(.14),BlendMode.overlay),child:Image.asset('assets/images/vip_berlian.webp',fit:BoxFit.fill))),Positioned(left:0,right:0,bottom:0,height:110,child:DecoratedBox(decoration:BoxDecoration(gradient:LinearGradient(begin:Alignment.topCenter,end:Alignment.bottomCenter,colors:[Colors.transparent,Colors.black.withOpacity(.72)])))),Positioned(left:12,right:12,bottom:14,child:Text(t.nama,textAlign:TextAlign.center,style:TextStyle(color:Colors.white,fontSize:38,fontWeight:FontWeight.w900,shadows:[Shadow(color:t.warna,blurRadius:18)])))]);})))) ,
+const SizedBox(height:12),
+Row(children:[Expanded(child:i>0?InkWell(onTap:()=>_ke(i-1),child:Column(children:[Icon(_tiers[i-1].ikon,color:_tiers[i-1].warna),Text(_tiers[i-1].nama,style:const TextStyle(color:Colors.white70,fontSize:12))])):const SizedBox()),Container(padding:const EdgeInsets.symmetric(horizontal:16,vertical:9),decoration:BoxDecoration(color:t.warna.withOpacity(.18),borderRadius:BorderRadius.circular(999),border:Border.all(color:t.warna)),child:Row(mainAxisSize:MainAxisSize.min,children:[Icon(t.ikon,color:t.warna,size:18),const SizedBox(width:6),Text(t.nama,style:const TextStyle(color:Colors.white,fontWeight:FontWeight.w900))])),Expanded(child:i<_tiers.length-1?InkWell(onTap:()=>_ke(i+1),child:Column(children:[Icon(_tiers[i+1].ikon,color:_tiers[i+1].warna),Text(_tiers[i+1].nama,style:const TextStyle(color:Colors.white70,fontSize:12))])):const SizedBox())]),
+const SizedBox(height:10),
+Row(mainAxisAlignment:MainAxisAlignment.center,children:List.generate(_tiers.length,(d)=>GestureDetector(onTap:()=>_ke(d),child:Container(margin:const EdgeInsets.symmetric(horizontal:4),width:d==i?22:8,height:8,decoration:BoxDecoration(color:d==i?t.warna:Colors.white24,borderRadius:BorderRadius.circular(99)))))),
+const SizedBox(height:14),
+InkWell(onTap:()=>_ambil(t),borderRadius:BorderRadius.circular(24),child:Container(padding:const EdgeInsets.all(16),decoration:BoxDecoration(color:const Color(0xFF241047),borderRadius:BorderRadius.circular(24),border:Border.all(color:t.warna.withOpacity(.65))),child:Column(children:[const Text('Hak Istimewa VIP',style:TextStyle(color:Colors.white,fontWeight:FontWeight.w900)),const SizedBox(height:10),Row(children:[Icon(Icons.diamond,color:t.warna,size:64),const SizedBox(width:12),Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[Text('+${_angka(t.perHari)} / hari',style:const TextStyle(color:Colors.white,fontSize:26,fontWeight:FontWeight.w900)),const SizedBox(height:8),ElevatedButton(onPressed:()=>_ambil(t),style:ElevatedButton.styleFrom(backgroundColor:t.warna,foregroundColor:Colors.white),child:const Text('Ambil Berlian')),const Text('Ambil Berlian Eksklusif Setiap Hari',style:TextStyle(color:Colors.white60,fontSize:11))]))])]))),
+const SizedBox(height:14),
+Row(children:[_ikonManfaat(Icons.workspace_premium,'Lencana VIP','Lencana ${t.nama} tampil di samping namamu.',t.warna),_ikonManfaat(Icons.chat_bubble,'Efek Chat','Bubble chat khusus ${t.nama}.',t.warna),_ikonManfaat(Icons.meeting_room,'Efek Masuk','Animasi rubah kitsune pas masuk room.',t.warna),_ikonManfaat(Icons.auto_awesome,'Tema Eksklusif','Tema profil dan room khusus ${t.nama}.',t.warna),_ikonManfaat(Icons.support_agent,'Prioritas Support','Laporanmu diprioritaskan admin.',t.warna)]),
+const SizedBox(height:16),
+InkWell(onTap:()=>_beli(t),borderRadius:BorderRadius.circular(999),child:Container(height:58,decoration:BoxDecoration(gradient:LinearGradient(colors:[t.warna,const Color(0xFF7B2FF7)]),borderRadius:BorderRadius.circular(999)),child:const Center(child:Text('Buka Sekarang',style:TextStyle(color:Colors.white,fontSize:22,fontWeight:FontWeight.w900))))),
+const SizedBox(height:10),
+InkWell(onTap:()=>_info(t.nama,'${t.nama} aktif selama 30 hari sejak dibuka.'),child:Text('${t.nama} Aktif Selama 30 Hari',style:const TextStyle(color:Colors.white60,fontSize:12))),
+]));}
+@override Widget build(BuildContext context){final t=_tiers[_i];return Scaffold(backgroundColor:const Color(0xFF12051F),body:Container(decoration:const BoxDecoration(gradient:LinearGradient(begin:Alignment.topCenter,end:Alignment.bottomCenter,colors:[Color(0xFF1D0636),Color(0xFF12051F)])),child:SafeArea(child:Column(children:[
+Padding(padding:const EdgeInsets.fromLTRB(8,6,8,2),child:Row(children:[IconButton(onPressed:()=>Navigator.pop(context),icon:const Icon(Icons.arrow_back_ios_new,color:Colors.white)),Expanded(child:InkWell(onTap:()=>_info('Kitsune Live VIP','Geser kiri kanan buat lihat tier VIP lain.'),child:const Text('KITSUNE LIVE',textAlign:TextAlign.center,style:TextStyle(color:Color(0xFFFFD76A),fontSize:20,fontWeight:FontWeight.w900,letterSpacing:2)))),IconButton(onPressed:()=>_pesan('Status VIP diperbarui'),icon:const Icon(Icons.refresh,color:Colors.white))])),
+Padding(padding:const EdgeInsets.symmetric(horizontal:16,vertical:8),child:Container(padding:const EdgeInsets.all(12),decoration:BoxDecoration(color:Colors.white.withOpacity(.06),borderRadius:BorderRadius.circular(20),border:Border.all(color:t.warna.withOpacity(.55))),child:Row(children:[
+InkWell(onTap:()=>_info(namaProfil.value,'ID: $userIdKu'),child:Container(padding:const EdgeInsets.all(3),decoration:BoxDecoration(shape:BoxShape.circle,border:Border.all(color:const Color(0xFFFFD76A),width:2)),child:ClipOval(child:SizedBox(width:54,height:54,child:ValueListenableBuilder<String>(valueListenable:fotoProfil,builder:(_,foto,__)=>foto.startsWith('http')?Image.network(foto,fit:BoxFit.cover,errorBuilder:(_,__,___)=>const ColoredBox(color:Color(0xFF2A1B4A))):const ColoredBox(color:Color(0xFF2A1B4A),child:Icon(Icons.person,color:Colors.white70))))))),
+const SizedBox(width:10),
+Expanded(child:InkWell(onTap:()=>_info(namaProfil.value,'ID: $userIdKu'),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[ValueListenableBuilder<String>(valueListenable:namaProfil,builder:(_,nama,__)=>Text(nama,maxLines:1,overflow:TextOverflow.ellipsis,style:const TextStyle(color:Colors.white,fontSize:19,fontWeight:FontWeight.w900))),Text('ID: $userIdKu',style:const TextStyle(color:Colors.white60,fontSize:12)),const SizedBox(height:4),Container(padding:const EdgeInsets.symmetric(horizontal:8,vertical:3),decoration:BoxDecoration(color:Colors.black38,borderRadius:BorderRadius.circular(999),border:Border.all(color:Colors.white24)),child:const Text('Belum Dibuka',style:TextStyle(color:Colors.white70,fontSize:11,fontWeight:FontWeight.w700)))]))),
+InkWell(onTap:()=>_beli(t),borderRadius:BorderRadius.circular(999),child:Container(padding:const EdgeInsets.symmetric(horizontal:10,vertical:8),decoration:BoxDecoration(color:t.warna.withOpacity(.2),borderRadius:BorderRadius.circular(999),border:Border.all(color:t.warna)),child:Text('${_angka(t.harga)}/Bulan',style:const TextStyle(color:Colors.white,fontWeight:FontWeight.w900,fontSize:12)))),
+]))),
+Expanded(child:PageView.builder(controller:_pc,onPageChanged:(i)=>setState(()=>_i=i),itemCount:_tiers.length,itemBuilder:(context,i)=>_halaman(_tiers[i],i))),
+]))));}
 }
+
 
 
 
