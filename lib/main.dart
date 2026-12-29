@@ -2286,7 +2286,7 @@ Widget profilStat(BuildContext context,IconData i,String n,String l)=>Expanded(c
 Widget profilBanner(BuildContext context,String asset,String title,String sub,String desc,String btn,VoidCallback tap)=>GestureDetector(onTap:tap,child:ClipRRect(borderRadius:BorderRadius.circular(16),child:Stack(children:[profilFox(asset,h:110),Container(height:110,decoration:const BoxDecoration(gradient:LinearGradient(colors:[Colors.black87,Colors.transparent]))),Padding(padding:const EdgeInsets.all(14),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[Text(title,style:const TextStyle(fontSize:17,fontWeight:FontWeight.w900,color:Color(0xFFFFC24B))),if(sub.isNotEmpty)Text(sub,style:const TextStyle(fontWeight:FontWeight.bold)),Text(desc,style:const TextStyle(fontSize:12)),const SizedBox(height:6),Container(padding:const EdgeInsets.symmetric(horizontal:12,vertical:5),decoration:BoxDecoration(color:const Color(0xFFFF7A18),borderRadius:BorderRadius.circular(20)),child:Text(btn,style:const TextStyle(fontWeight:FontWeight.bold,fontSize:12)))]))])));
 Widget profilSaldo(IconData i,String l,String n,VoidCallback tap)=>GestureDetector(onTap:tap,child:Container(padding:const EdgeInsets.all(12),decoration:profilBox(),child:Row(children:[IkonGambar(ikonProfil(l),ukuran:42),const SizedBox(width:8),Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[Text(l,style:const TextStyle(color:Colors.white70,fontSize:12)),FittedBox(fit:BoxFit.scaleDown,alignment:Alignment.centerLeft,child:Text(n,maxLines:1,softWrap:false,style:const TextStyle(fontSize:20,fontWeight:FontWeight.bold)))])),Container(width:34,height:34,decoration:BoxDecoration(shape:BoxShape.circle,border:Border.all(color:const Color(0xFFFFC24B))),child:const Icon(Icons.add,color:Color(0xFFFFC24B)))])));
 Widget profilMenu(BuildContext context,IconData i,String l)=>Expanded(child:GestureDetector(onTap:()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>l=='Game'?gameHubPage():halamanFitur(l))),child:Column(children:[Container(width:54,height:54,decoration:BoxDecoration(shape:BoxShape.circle,color:Colors.transparent,border:Border.all(color:const Color(0xFFFFC24B),width:1.2)),child:Center(child:IkonGambar(ikonProfil(l),ukuran:40,cadangan:i))),const SizedBox(height:5),Text(l,style:const TextStyle(fontSize:12))])));
-Widget profilItem(BuildContext context,IconData i,String l,String r)=>InkWell(onTap:()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>l=='Edit Profil'?EditProfilPage():l=='Level'?levelPage():l=='Verifikasi'?DaftarHostPage():l=='My Agent'?agenSayaPage():halamanFitur(l))),child:SizedBox(height:58,child:Padding(padding:const EdgeInsets.symmetric(horizontal:16),child:Row(children:[SizedBox(width:34,child:Center(child:IkonGambar(ikonProfil(l),ukuran:30,cadangan:i))),const SizedBox(width:12),Expanded(child:Text(l,style:const TextStyle(color:Colors.white,fontSize:15),maxLines:1,overflow:TextOverflow.ellipsis)),if(r.isNotEmpty)Text(r,style:const TextStyle(color:Colors.white54,fontSize:12)),const Icon(Icons.chevron_right,color:Colors.white38)]))));
+Widget profilItem(BuildContext context,IconData i,String l,String r)=>InkWell(onTap:()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>l=='Edit Profil'?EditProfilPage():l=='Level'?levelPage():l=='Verifikasi'?VerifikasiIdentitasPage():l=='My Agent'?agenSayaPage():halamanFitur(l))),child:SizedBox(height:58,child:Padding(padding:const EdgeInsets.symmetric(horizontal:16),child:Row(children:[SizedBox(width:34,child:Center(child:IkonGambar(ikonProfil(l),ukuran:30,cadangan:i))),const SizedBox(width:12),Expanded(child:Text(l,style:const TextStyle(color:Colors.white,fontSize:15),maxLines:1,overflow:TextOverflow.ellipsis)),if(r.isNotEmpty)Text(r,style:const TextStyle(color:Colors.white54,fontSize:12)),const Icon(Icons.chevron_right,color:Colors.white38)]))));
 Widget gameHubPage()=>Scaffold(backgroundColor:const Color(0xFF12071F),appBar:AppBar(backgroundColor:const Color(0xFF1E0B33),title:const Text('🎮 Game')),body:ListView(padding:const EdgeInsets.all(16),children:[
 ListTile(tileColor:const Color(0xFF991B1B),shape:RoundedRectangleBorder(borderRadius:BorderRadius.circular(16)),leading:const Text('🐯',style:TextStyle(fontSize:28)),title:const Text('SLOT TIGER',style:TextStyle(color:Colors.white,fontWeight:FontWeight.w900)),trailing:const Text('MAIN',style:TextStyle(color:Color(0xFFFFD700),fontWeight:FontWeight.w900)),onTap:()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>const SlotPage()))),const SizedBox(height:10),
 ListTile(tileColor:const Color(0xFF365314),shape:RoundedRectangleBorder(borderRadius:BorderRadius.circular(16)),leading:const Text('🦍',style:TextStyle(fontSize:28)),title:const Text('SLOT JUNGLE HUNT',style:TextStyle(color:Colors.white,fontWeight:FontWeight.w900)),trailing:const Text('MAIN',style:TextStyle(color:Color(0xFFFFD700),fontWeight:FontWeight.w900)),onTap:()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>const JunglePage()))),const SizedBox(height:10),GestureDetector(onTap:()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>const OceanPage())),child:Container(height:110,width:double.infinity,alignment:Alignment.bottomLeft,padding:const EdgeInsets.all(12),decoration:BoxDecoration(borderRadius:BorderRadius.circular(14),image:const DecorationImage(image:AssetImage('assets/ocean_bg.webp'),fit:BoxFit.cover)),child:const Text('OCEAN HUNT',style:TextStyle(color:Colors.white,fontSize:22,fontWeight:FontWeight.w900,shadows:[Shadow(color:Colors.black,blurRadius:8)])))),const SizedBox(height:10),
@@ -4136,15 +4136,134 @@ const SizedBox(height:14)]))]));
 }
 
 
-class DaftarHostPage extends StatefulWidget{DaftarHostPage({super.key});@override State<DaftarHostPage> createState()=>_DaftarHostPageState();}
+class VerifikasiIdentitasPage extends StatelessWidget{
+const VerifikasiIdentitasPage({super.key});
+Widget _tips(IconData ikon,String label)=>Expanded(child:Column(children:[Container(width:64,height:64,decoration:const BoxDecoration(shape:BoxShape.circle,color:Color(0xFFF1F1F5)),child:Icon(ikon,color:Colors.black54,size:28)),const SizedBox(height:8),Text(label,textAlign:TextAlign.center,style:const TextStyle(color:Colors.black54,fontSize:13))]));
+@override Widget build(BuildContext context){
+if(statusHostKu=='menunggu'){return Scaffold(backgroundColor:Colors.white,body:SafeArea(child:Padding(padding:const EdgeInsets.all(20),child:Column(crossAxisAlignment:CrossAxisAlignment.stretch,children:[Align(alignment:Alignment.centerLeft,child:IconButton(onPressed:()=>Navigator.pop(context),icon:const Icon(Icons.arrow_back_ios_new,color:Colors.black87))),const Spacer(),const Icon(Icons.hourglass_top,color:Color(0xFF7B2FF7),size:72),const SizedBox(height:18),const Text('Menunggu Persetujuan',textAlign:TextAlign.center,style:TextStyle(color:Colors.black87,fontSize:24,fontWeight:FontWeight.w800)),const SizedBox(height:10),const Text('Verifikasi wajah kamu sudah terkirim dan sedang dicek manual oleh admin.',textAlign:TextAlign.center,style:TextStyle(color:Colors.black54,height:1.4)),const Spacer()]))));}
+return Scaffold(backgroundColor:Colors.white,body:Container(decoration:const BoxDecoration(gradient:LinearGradient(begin:Alignment.topCenter,end:Alignment.bottomCenter,colors:[Color(0xFFEAF4FF),Colors.white,Color(0xFFFFF0F7)])),child:SafeArea(child:Padding(padding:const EdgeInsets.fromLTRB(20,8,20,24),child:Column(crossAxisAlignment:CrossAxisAlignment.stretch,children:[
+Row(children:[IconButton(onPressed:()=>Navigator.pop(context),icon:const Icon(Icons.arrow_back_ios_new,color:Colors.black87)),const Expanded(child:Text('Verifikasi Identitas',textAlign:TextAlign.center,style:TextStyle(color:Colors.black87,fontSize:17,fontWeight:FontWeight.w700))),const SizedBox(width:48)]),
+const SizedBox(height:34),
+const Text('Verifikasi Identitas',textAlign:TextAlign.center,style:TextStyle(color:Colors.black87,fontSize:28,fontWeight:FontWeight.w800)),
+const SizedBox(height:10),
+const Text('Pastikan pencahayaan baik dan selesaikan sendiri.',textAlign:TextAlign.center,style:TextStyle(color:Colors.black45,fontSize:15,height:1.4)),
+const SizedBox(height:38),
+Center(child:Stack(alignment:Alignment.center,children:[Container(width:190,height:190,decoration:const BoxDecoration(shape:BoxShape.circle,gradient:LinearGradient(begin:Alignment.topCenter,end:Alignment.bottomCenter,colors:[Color(0xFFBFE3FF),Color(0xFFEAF7FF)]))),const Icon(Icons.face,color:Color(0xFF5B7C99),size:118),Positioned(top:58,child:Container(width:178,height:3,color:const Color(0xFF35C4FF)))])),
+const Spacer(),
+Row(children:[_tips(Icons.visibility_off,'Hindari silau'),_tips(Icons.wb_sunny,'Cahaya cukup'),_tips(Icons.block,'18+ saja')]),
+const SizedBox(height:38),
+InkWell(onTap:()async{final hasil=await Navigator.push<File>(context,MaterialPageRoute(builder:(_)=>const VerifikasiWajahScanPage()));if(hasil!=null&&context.mounted)Navigator.pushReplacement(context,MaterialPageRoute(builder:(_)=>DaftarHostPage(selfieAwal:hasil)));},borderRadius:BorderRadius.circular(999),child:Container(height:58,decoration:BoxDecoration(gradient:const LinearGradient(colors:[Color(0xFFFF4FD8),Color(0xFF7B2FF7)]),borderRadius:BorderRadius.circular(999)),child:const Center(child:Text('Verifikasi',style:TextStyle(color:Colors.white,fontSize:18,fontWeight:FontWeight.w800))))),
+])))));
+}
+}
+Path _pathSegiEnam(Size s)=>Path()..moveTo(s.width*.5,0)..lineTo(s.width,s.height*.25)..lineTo(s.width,s.height*.75)..lineTo(s.width*.5,s.height)..lineTo(0,s.height*.75)..lineTo(0,s.height*.25)..close();
+class _SegiEnamClipper extends CustomClipper<Path>{@override Path getClip(Size s)=>_pathSegiEnam(s);@override bool shouldReclip(covariant CustomClipper<Path> old)=>false;}
+class _BingkaiWajahPainter extends CustomPainter{
+final double progres;const _BingkaiWajahPainter(this.progres);
+@override void paint(Canvas c,Size s){
+final path=_pathSegiEnam(s);
+c.drawPath(path,Paint()..color=Colors.grey.shade300..style=PaintingStyle.stroke..strokeWidth=5);
+if(progres>0){for(final m in path.computeMetrics()){c.drawPath(m.extractPath(0,m.length*progres),Paint()..color=Colors.amber..style=PaintingStyle.stroke..strokeWidth=6..strokeCap=StrokeCap.round);}}
+final wajah=Rect.fromCenter(center:Offset(s.width*.5,s.height*.45),width:s.width*.52,height:s.height*.58);
+final garis=Paint()..color=Colors.white..style=PaintingStyle.stroke..strokeWidth=2.5;
+c.drawOval(wajah,garis);
+c.drawArc(Rect.fromCenter(center:Offset(s.width*.5,s.height*.94),width:s.width*.62,height:s.height*.36),pi,pi,false,garis);
+double y=wajah.top+18;while(y<wajah.center.dy){c.drawLine(Offset(s.width*.5,y),Offset(s.width*.5,y+8),garis);y+=16;}
+}
+@override bool shouldRepaint(covariant _BingkaiWajahPainter old)=>old.progres!=progres;
+}
+class VerifikasiWajahScanPage extends StatefulWidget{const VerifikasiWajahScanPage({super.key});@override State<VerifikasiWajahScanPage> createState()=>_VerifikasiWajahScanPageState();}
+class _VerifikasiWajahScanPageState extends State<VerifikasiWajahScanPage>{
+final _renderer=rtc.RTCVideoRenderer();
+final _detektor=FaceDetector(options:FaceDetectorOptions(performanceMode:FaceDetectorMode.fast,enableClassification:true,minFaceSize:0.12));
+rtc.MediaStream? _stream;Timer? _timer;bool _siap=false;bool _cek=false;bool _selesai=false;bool _mataTutup=false;bool _sudahKedip=false;double _progres=0;String _pesan='Menyiapkan kamera...';bool _pesanBuruk=false;DateTime? _diamSejak;
+@override void initState(){super.initState();_mulai();}
+@override void dispose(){_timer?.cancel();_detektor.close();final stream=_stream;if(stream!=null){for(final t in stream.getTracks()){t.stop();}}_renderer.dispose();super.dispose();}
+Future<void> _mulai()async{
+final izin=await Permission.camera.request();
+if(!izin.isGranted){if(mounted)setState((){_pesan='Izin kamera ditolak';_pesanBuruk=true;});return;}
+try{
+await _renderer.initialize();
+_stream=await rtc.navigator.mediaDevices.getUserMedia({'audio':false,'video':{'facingMode':'user'}});
+_renderer.srcObject=_stream;
+if(!mounted)return;
+setState((){_siap=true;_pesan='Posisikan wajah di dalam bingkai';});
+_timer=Timer.periodic(const Duration(milliseconds:400),(_)=>_cekWajah());
+}catch(_){if(mounted)setState((){_pesan='Kamera gagal dibuka';_pesanBuruk=true;});}
+}
+Future<void> _cekWajah()async{
+if(_cek||_selesai||_stream==null)return;_cek=true;
+try{
+final tracks=_stream!.getVideoTracks();if(tracks.isEmpty)return;
+final buffer=await tracks.first.captureFrame();final bytes=buffer.asUint8List();
+final dir=await getTemporaryDirectory();final berkas=File('${dir.path}/cek_wajah_verifikasi.png');await berkas.writeAsBytes(bytes,flush:true);
+final wajah=await _detektor.processImage(InputImage.fromFilePath(berkas.path));
+final codec=await ui.instantiateImageCodec(bytes);final frame=await codec.getNextFrame();final gambar=frame.image;
+final data=await gambar.toByteData(format:ui.ImageByteFormat.rawRgba);
+String pesan;bool buruk=false;bool pas=false;
+if(wajah.isEmpty){pesan='Posisikan wajah di dalam bingkai';buruk=true;}
+else if(wajah.length>1){pesan='Pastikan hanya satu wajah';buruk=true;}
+else{
+final f=wajah.first;final b=f.boundingBox;
+final cx=(b.left+b.width/2)/gambar.width;final cy=(b.top+b.height/2)/gambar.height;
+final lebarWajah=b.width/gambar.width;final tinggiWajah=b.height/gambar.height;
+double terang=128;
+if(data!=null){final px=data.buffer.asUint8List();int total=0;int jumlah=0;final x0=b.left.clamp(0.0,gambar.width-1.0).toInt();final x1=b.right.clamp(0.0,gambar.width.toDouble()).toInt();final y0=b.top.clamp(0.0,gambar.height-1.0).toInt();final y1=b.bottom.clamp(0.0,gambar.height.toDouble()).toInt();final langkahX=max(1,((x1-x0)/24).floor());final langkahY=max(1,((y1-y0)/24).floor());for(int y=y0;y<y1;y+=langkahY){for(int x=x0;x<x1;x+=langkahX){final idx=(y*gambar.width+x)*4;if(idx+2<px.length){total+=(px[idx]*.299+px[idx+1]*.587+px[idx+2]*.114).round();jumlah++;}}}if(jumlah>0)terang=total/jumlah;}
+if(terang<55){pesan='Cahaya terlalu gelap';buruk=true;}
+else if(terang>218){pesan='Cahaya terlalu terang';buruk=true;}
+else if(cx<.34||cx>.66||cy<.24||cy>.70){pesan='Posisikan wajah di dalam bingkai';buruk=true;}
+else if(lebarWajah<.22||tinggiWajah<.18){pesan='Dekatkan wajah ke kamera';buruk=true;}
+else if(lebarWajah>.85||tinggiWajah>.92){pesan='Jauhkan wajah sedikit';buruk=true;}
+else if((f.headEulerAngleY??0).abs()>20||(f.headEulerAngleZ??0).abs()>20){pesan='Hadapkan wajah lurus ke kamera';buruk=true;}
+else{
+pas=true;
+final kiri=f.leftEyeOpenProbability;final kanan=f.rightEyeOpenProbability;
+if(kiri==null||kanan==null){_sudahKedip=true;}
+else if(kiri<.35&&kanan<.35){_mataTutup=true;}
+else if(_mataTutup&&kiri>.6&&kanan>.6){_sudahKedip=true;_mataTutup=false;}
+pesan=_sudahKedip?'Diam sebentar':'Kedip sekali';
+}
+}
+gambar.dispose();codec.dispose();
+if(!mounted)return;
+if(pas&&_sudahKedip){
+_diamSejak??=DateTime.now();
+final lama=DateTime.now().difference(_diamSejak!).inMilliseconds;
+_progres=(lama/1800).clamp(0.0,1.0).toDouble();
+if(_progres>=1){
+_selesai=true;_timer?.cancel();
+final hasil=File('${dir.path}/verifikasi_wajah_${DateTime.now().millisecondsSinceEpoch}.png');
+await hasil.writeAsBytes(bytes,flush:true);
+if(mounted)Navigator.pop(context,hasil);
+return;
+}
+}else{_diamSejak=null;_progres=0;}
+setState((){_pesan=pesan;_pesanBuruk=buruk;});
+}catch(_){}finally{_cek=false;}
+}
+@override Widget build(BuildContext context){
+final lebar=min(MediaQuery.of(context).size.width*.86,340.0);
+return Scaffold(backgroundColor:Colors.white,body:SafeArea(child:Column(children:[
+Align(alignment:Alignment.centerRight,child:IconButton(onPressed:()=>Navigator.pop(context),icon:const Icon(Icons.close,color:Colors.black87,size:28))),
+const Spacer(),
+Center(child:SizedBox(width:lebar,height:lebar*1.05,child:Stack(children:[
+ClipPath(clipper:_SegiEnamClipper(),child:Container(color:Colors.black,child:_siap?rtc.RTCVideoView(_renderer,mirror:true,objectFit:rtc.RTCVideoViewObjectFit.RTCVideoViewObjectFitCover):const Center(child:CircularProgressIndicator(color:Colors.white))))),
+Positioned.fill(child:CustomPaint(painter:_BingkaiWajahPainter(_progres))),
+]))),
+const SizedBox(height:26),
+Padding(padding:const EdgeInsets.symmetric(horizontal:24),child:Text(_pesan,textAlign:TextAlign.center,style:TextStyle(color:_pesanBuruk?Colors.red:Colors.black87,fontSize:18,fontWeight:FontWeight.w600))),
+const Spacer(),
+const Text('Pastikan hanya kamu yang terlihat',style:TextStyle(color:Colors.black45,fontSize:13)),
+const SizedBox(height:24),
+])));
+}
+}
+class DaftarHostPage extends StatefulWidget{const DaftarHostPage({super.key,this.selfieAwal});final File? selfieAwal;@override State<DaftarHostPage> createState()=>_DaftarHostPageState();}
 class _DaftarHostPageState extends State<DaftarHostPage>{
  final namaC=TextEditingController();final waC=TextEditingController();
- File? selfie;File? ktp;bool proses=false;bool selesai=false;
- Future<void> ambil(bool isSelfie)async{
-  final x=await ImagePicker().pickImage(source:ImageSource.camera,preferredCameraDevice:isSelfie?CameraDevice.front:CameraDevice.rear,imageQuality:70,maxWidth:1000);
-  if(x!=null)setState((){if(isSelfie)selfie=File(x.path);else ktp=File(x.path);});
- }
- bool get lengkap=>namaC.text.trim().isNotEmpty&&waC.text.trim().length>=9&&selfie!=null&&ktp!=null;
+ File? selfie;bool proses=false;bool selesai=false;@override void initState(){super.initState();selfie=widget.selfieAwal;}
+ Future<void> ambilWajah()async{final hasil=await Navigator.push<File>(context,MaterialPageRoute(builder:(_)=>const VerifikasiWajahScanPage()));if(hasil!=null&&mounted)setState(()=>selfie=hasil);}
+ bool get lengkap=>namaC.text.trim().isNotEmpty&&waC.text.trim().length>=9&&selfie!=null;
  Future<void> kirim() async {
     if (!lengkap || proses) return;
     setState(() => proses = true);
@@ -4155,16 +4274,11 @@ class _DaftarHostPageState extends State<DaftarHostPage>{
         throw Exception('Upload selfie gagal');
       }
 
-      final ktpPath = await unggahFotoVerifikasi(ktp!.path);
-      if (ktpPath == null) {
-        throw Exception('Upload KTP gagal');
-      }
-
       final r = await supa('POST', 'rpc/kirim_pengajuan_host', {
         'p_nama': namaC.text.trim(),
         'p_wa': waC.text.trim(),
         'p_selfie_path': selfiePath,
-        'p_ktp_path': ktpPath,
+        'p_ktp_path': null,
       });
 
       if (r is! num) {
@@ -4203,7 +4317,7 @@ class _DaftarHostPageState extends State<DaftarHostPage>{
   const SizedBox(height:12),
   TextField(controller:waC,onChanged:(_)=>setState((){}),keyboardType:TextInputType.phone,decoration:const InputDecoration(labelText:'Nomor WhatsApp *',hintText:'Contoh: 081234567890',filled:true,fillColor:Colors.white,border:OutlineInputBorder())),
   const SizedBox(height:16),
-  Row(children:[kotak('Verifikasi Wajah','Selfie kamera langsung',selfie,Icons.face,()=>ambil(true)),const SizedBox(width:12),kotak('Foto KTP','Foto KTP yang jelas',ktp,Icons.badge,()=>ambil(false))]),
+  Row(children:[kotak('Verifikasi Wajah','Scan wajah langsung',selfie,Icons.face,()=>ambilWajah())]),
   const SizedBox(height:20),
   SizedBox(height:54,child:ElevatedButton(onPressed:lengkap&&!proses?kirim:null,style:ElevatedButton.styleFrom(backgroundColor:Colors.pink,foregroundColor:Colors.white),child:Text(proses?'Mengirim...':'Kirim Pendaftaran →',style:const TextStyle(fontSize:17,fontWeight:FontWeight.bold)))),
   const SizedBox(height:10),
