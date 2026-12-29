@@ -1546,12 +1546,12 @@ Widget panelTugasPolicy(){bool tugasMuat=false;
               child:LinearProgressIndicator(value:progres,minHeight:8,backgroundColor:const Color(0xFFFCE4EC),color:const Color(0xFFC2185B))),
             const SizedBox(height:8),
             Row(children:[Expanded(child:Text(teksProgres,style:const TextStyle(fontSize:12,color:Color(0xFF607D8B)))),
-              ElevatedButton(onPressed:(){
+              ElevatedButton(onPressed:(){if(progres>=1){klaimTugasReward(context,judul,mode);return;}
                 showDialog(context:context,builder:(c)=>AlertDialog(
                   title:Text(judul),
                   content:Text('Syarat: $syarat\nHadiah: $hadiah\n\nKlaim sebelum pukul 00.00 WIB. Hadiah yang tidak diklaim hangus dan progres direset.'),
                   actions:[TextButton(onPressed:()=>Navigator.pop(c),child:const Text('Tutup'))]));
-              },style:ElevatedButton.styleFrom(backgroundColor:const Color(0xFFC2185B),foregroundColor:Colors.white,
+              },style:ElevatedButton.styleFrom(backgroundColor:progres>=1?const Color(0xFFC2185B):Colors.grey.shade400,foregroundColor:Colors.white,
                 shape:RoundedRectangleBorder(borderRadius:BorderRadius.circular(20))),
                 child:const Text('Klaim'))]),
           ]));
