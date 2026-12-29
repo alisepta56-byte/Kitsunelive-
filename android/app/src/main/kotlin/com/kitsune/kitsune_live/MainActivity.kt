@@ -35,7 +35,14 @@ class MainActivity : FlutterActivity() {
                     sedangLive = call.arguments == true
                     result.success(true)
                 }
-                else -> result.notImplemented()
+                "terangLayar" -> {
+val nilai=(call.arguments as? Number)?.toFloat() ?: -1f
+val lp=window.attributes
+lp.screenBrightness=if(nilai<0f) -1f else nilai.coerceIn(0f,1f)
+window.attributes=lp
+result.success(true)
+}
+else -> result.notImplemented()
             }
         }
     }

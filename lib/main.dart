@@ -4164,10 +4164,10 @@ final double progres;const _BingkaiWajahPainter(this.progres);
 final path=_pathSegiEnam(s);
 c.drawPath(path,Paint()..color=Colors.grey.shade300..style=PaintingStyle.stroke..strokeWidth=5);
 if(progres>0){for(final m in path.computeMetrics()){c.drawPath(m.extractPath(0,m.length*progres),Paint()..color=Colors.amber..style=PaintingStyle.stroke..strokeWidth=6..strokeCap=StrokeCap.round);}}
-final wajah=Rect.fromCenter(center:Offset(s.width*.5,s.height*.45),width:s.width*.52,height:s.height*.58);
+final wajah=Rect.fromCenter(center:Offset(s.width*.5,s.height*.44),width:s.width*.70,height:s.height*.68);
 final garis=Paint()..color=Colors.white..style=PaintingStyle.stroke..strokeWidth=2.5;
 c.drawOval(wajah,garis);
-c.drawArc(Rect.fromCenter(center:Offset(s.width*.5,s.height*.94),width:s.width*.62,height:s.height*.36),pi,pi,false,garis);
+c.drawArc(Rect.fromCenter(center:Offset(s.width*.5,s.height*.98),width:s.width*.82,height:s.height*.42),pi,pi,false,garis);
 double y=wajah.top+18;while(y<wajah.center.dy){c.drawLine(Offset(s.width*.5,y),Offset(s.width*.5,y+8),garis);y+=16;}
 }
 @override bool shouldRepaint(covariant _BingkaiWajahPainter old)=>old.progres!=progres;
@@ -4177,9 +4177,9 @@ class _VerifikasiWajahScanPageState extends State<VerifikasiWajahScanPage>{
 final _renderer=rtc.RTCVideoRenderer();
 final _detektor=FaceDetector(options:FaceDetectorOptions(performanceMode:FaceDetectorMode.fast,enableClassification:true,minFaceSize:0.12));
 rtc.MediaStream? _stream;Timer? _timer;bool _siap=false;bool _cek=false;bool _selesai=false;bool _mataTutup=false;bool _sudahKedip=false;double _progres=0;String _pesan='Menyiapkan kamera...';bool _pesanBuruk=false;DateTime? _diamSejak;
-@override void initState(){super.initState();_mulai();}
-@override void dispose(){_timer?.cancel();_detektor.close();final stream=_stream;if(stream!=null){for(final t in stream.getTracks()){t.stop();}}_renderer.dispose();super.dispose();}
-Future<void> _mulai()async{
+@override void initState(){super.initState();_terangLayar(1);_mulai();}
+@override void dispose(){_terangLayar(-1);_timer?.cancel();_detektor.close();final stream=_stream;if(stream!=null){for(final t in stream.getTracks()){t.stop();}}_renderer.dispose();super.dispose();}
+static const _perangkat=MethodChannel('kitsune/perangkat');Future<void> _terangLayar(double nilai)async{try{await _perangkat.invokeMethod('terangLayar',nilai);}catch(_){}}Future<void> _mulai()async{
 final izin=await Permission.camera.request();
 if(!izin.isGranted){if(mounted)setState((){_pesan='Izin kamera ditolak';_pesanBuruk=true;});return;}
 try{
@@ -4211,10 +4211,10 @@ double terang=128;
 if(data!=null){final px=data.buffer.asUint8List();int total=0;int jumlah=0;final x0=b.left.clamp(0.0,gambar.width-1.0).toInt();final x1=b.right.clamp(0.0,gambar.width.toDouble()).toInt();final y0=b.top.clamp(0.0,gambar.height-1.0).toInt();final y1=b.bottom.clamp(0.0,gambar.height.toDouble()).toInt();final langkahX=max(1,((x1-x0)/24).floor());final langkahY=max(1,((y1-y0)/24).floor());for(int y=y0;y<y1;y+=langkahY){for(int x=x0;x<x1;x+=langkahX){final idx=(y*gambar.width+x)*4;if(idx+2<px.length){total+=(px[idx]*.299+px[idx+1]*.587+px[idx+2]*.114).round();jumlah++;}}}if(jumlah>0)terang=total/jumlah;}
 if(terang<55){pesan='Cahaya terlalu gelap';buruk=true;}
 else if(terang>218){pesan='Cahaya terlalu terang';buruk=true;}
-else if(cx<.34||cx>.66||cy<.24||cy>.70){pesan='Posisikan wajah di dalam bingkai';buruk=true;}
-else if(lebarWajah<.22||tinggiWajah<.18){pesan='Dekatkan wajah ke kamera';buruk=true;}
-else if(lebarWajah>.85||tinggiWajah>.92){pesan='Jauhkan wajah sedikit';buruk=true;}
-else if((f.headEulerAngleY??0).abs()>20||(f.headEulerAngleZ??0).abs()>20){pesan='Hadapkan wajah lurus ke kamera';buruk=true;}
+else if(cx<.28||cx>.72||cy<.20||cy>.74){pesan='Posisikan wajah di dalam bingkai';buruk=true;}
+else if(lebarWajah<.18||tinggiWajah<.15){pesan='Dekatkan wajah ke kamera';buruk=true;}
+else if(lebarWajah>.92||tinggiWajah>.98){pesan='Jauhkan wajah sedikit';buruk=true;}
+else if((f.headEulerAngleY??0).abs()>25||(f.headEulerAngleZ??0).abs()>25){pesan='Hadapkan wajah lurus ke kamera';buruk=true;}
 else{
 pas=true;
 final kiri=f.leftEyeOpenProbability;final kanan=f.rightEyeOpenProbability;
@@ -4242,12 +4242,12 @@ setState((){_pesan=pesan;_pesanBuruk=buruk;});
 }catch(_){}finally{_cek=false;}
 }
 @override Widget build(BuildContext context){
-final lebar=min(MediaQuery.of(context).size.width*.86,340.0);
+final lebar=min(MediaQuery.of(context).size.width*.92,380.0);
 return Scaffold(backgroundColor:Colors.white,body:SafeArea(child:Column(children:[
 Align(alignment:Alignment.centerRight,child:IconButton(onPressed:()=>Navigator.pop(context),icon:const Icon(Icons.close,color:Colors.black87,size:28))),
 const Spacer(),
 Center(child:SizedBox(width:lebar,height:lebar*1.05,child:Stack(children:[
-ClipPath(clipper:_SegiEnamClipper(),child:Container(color:Colors.black,child:_siap?rtc.RTCVideoView(_renderer,mirror:true,objectFit:rtc.RTCVideoViewObjectFit.RTCVideoViewObjectFitCover):const Center(child:CircularProgressIndicator(color:Colors.white)))),
+ClipPath(clipper:_SegiEnamClipper(),child:Container(color:Colors.black,child:_siap?ColorFiltered(colorFilter:const ColorFilter.matrix([1.35,0,0,0,18,0,1.35,0,0,18,0,0,1.35,0,18,0,0,0,1,0]),child:rtc.RTCVideoView(_renderer,mirror:true,objectFit:rtc.RTCVideoViewObjectFit.RTCVideoViewObjectFitCover)):const Center(child:CircularProgressIndicator(color:Colors.white)))),
 Positioned.fill(child:CustomPaint(painter:_BingkaiWajahPainter(_progres))),
 ]))),
 const SizedBox(height:26),
