@@ -117,6 +117,7 @@ String bioProfil='Halo, aku suka live!';
 
 Future<void> main() async{WidgetsFlutterBinding.ensureInitialized();await Supabase.initialize(url:supaUrl,anonKey:supaKey);runApp(const KitsuneApp());}
 
+String formatRupiah(int n){final t=n.toString();final b=StringBuffer();for(int i=0;i<t.length;i++){if(i>0&&(t.length-i)%3==0)b.write('.');b.write(t[i]);}return b.toString();}
 const vipHarga=[10000,50000,150000,400000,1000000,2500000,6000000,15000000,20500000,80000000];
 int vipLevel(){int v=0;for(final h in vipHarga){if(expKu>=h)v++;}return v;}
 String vipFmt(int n)=>n>=1000000?'${(n/1000000).toStringAsFixed(n%1000000==0?0:1)} jt':n>=1000?'${n~/1000} rb':'$n';
