@@ -2469,8 +2469,6 @@ Widget bannerHostStar(BuildContext context)=>GestureDetector(
   ),
 );
 
-}
-
 Widget hostStarRewardCard()=>const HostStarRewardCard();
 
 class HostStarRewardCard extends StatefulWidget{
@@ -2658,7 +2656,7 @@ class _HostStarPageState extends State<HostStarPage>{
                   const Text('Kamu sudah jadi Host Star',style:TextStyle(color:Colors.greenAccent,fontWeight:FontWeight.w900,fontSize:16)),
                   const Text('Tugas siang dan malam otomatis muncul di Pusat Reward.',style:TextStyle(color:Colors.white70,fontSize:12)),
                   const SizedBox(height:10),
-                  ElevatedButton(onPressed:()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>pusatRewardPage())),style:ElevatedButton.styleFrom(backgroundColor:const Color(0xFFFF2E7E),foregroundColor:Colors.white),child:const Text('Buka Pusat Reward')),
+                  ElevatedButton(onPressed:(){final m=ScaffoldMessenger.of(context);Navigator.pop(context);m.showSnackBar(const SnackBar(content:Text('Tugas Host Star ada di menu Hadiah')));},style:ElevatedButton.styleFrom(backgroundColor:const Color(0xFFFF2E7E),foregroundColor:Colors.white),child:const Text('Buka Pusat Reward')),
                 ]),
               ),
               if(status=='menunggu')Container(
