@@ -3783,7 +3783,7 @@ Future<void> mulaiPK(int matchId,int lawan,String mode)async{
     if(token.isNotEmpty&&url.isNotEmpty){
       final room=lk.Room();pkRoom=room;
       pkListener=room.createListener()
-        ..on<lk.TrackSubscribedEvent>((e){if(e.track is lk.AudioTrack&&widget.isHost&&mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text('Audio tamu tersambung: ${e.participant.name}')));if(e.track is lk.VideoTrack&&mounted)setState(()=>pkTrack=e.track as lk.VideoTrack);});
+        ..on<lk.TrackSubscribedEvent>((e){if(e.track is lk.AudioTrack&&widget.isHost&&mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(duration:const Duration(seconds:10),content:Text('Audio tamu tersambung: ${e.participant.name}')));if(e.track is lk.VideoTrack&&mounted)setState(()=>pkTrack=e.track as lk.VideoTrack);});
       await room.connect(url,token);
     }
   }catch(_){}
@@ -3920,13 +3920,13 @@ Future<void> initLiveKit()async{
     if(token.isEmpty||url.isEmpty){if(mounted)setState(()=>status='Gagal ambil token LiveKit ${resp.statusCode}: $txt');return;}
     pantauHidup;final room=lk.Room(roomOptions:const lk.RoomOptions(adaptiveStream:true,dynacast:true,defaultVideoPublishOptions:lk.VideoPublishOptions(simulcast:true,videoCodec:'h264',videoEncoding:lk.VideoEncoding(maxBitrate:1800000,maxFramerate:25),videoSimulcastLayers:[lk.VideoParameters(dimensions:lk.VideoDimensions(540,960),encoding:lk.VideoEncoding(maxBitrate:1800000,maxFramerate:25)),lk.VideoParameters(dimensions:lk.VideoDimensions(270,480),encoding:lk.VideoEncoding(maxBitrate:450000,maxFramerate:15))])));lkRoom=room;
     lkListener=room.createListener()
-      ..on<lk.TrackSubscribedEvent>((e){if(e.track is lk.AudioTrack&&widget.isHost&&mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text('Audio tamu tersambung: ${e.participant.name}')));if(e.track is lk.VideoTrack&&mounted)setState((){lkTrack=e.track as lk.VideoTrack;joined=true;status='Host tersambung';hostMenunggu=false;});})
+      ..on<lk.TrackSubscribedEvent>((e){if(e.track is lk.AudioTrack&&widget.isHost&&mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(duration:const Duration(seconds:10),content:Text('Audio tamu tersambung: ${e.participant.name}')));if(e.track is lk.VideoTrack&&mounted)setState((){lkTrack=e.track as lk.VideoTrack;joined=true;status='Host tersambung';hostMenunggu=false;});})
       ..on<lk.ParticipantConnectedEvent>((e){if(!tamuMicIds.contains(int.tryParse(e.participant.identity)))tampilMasuk(e.participant.identity,e.participant.name);if(widget.isHost&&tamuMicInfo.isNotEmpty){Future.delayed(const Duration(seconds:1),(){_kirimDataRoom({'t':'mic_daftar','id':userIdKu,'daftar':tamuMicInfo.values.toList()});});}})
       ..on<lk.TrackMutedEvent>((e){if(!widget.isHost&&e.publication.source==lk.TrackSource.camera&&mounted)setState(()=>hostMenunggu=true);})
       ..on<lk.TrackUnmutedEvent>((e){if(!widget.isHost&&e.publication.source==lk.TrackSource.camera&&mounted)setState(()=>hostMenunggu=false);})
       ..on<lk.ParticipantDisconnectedEvent>((e){if(!widget.isHost&&(widget.host.ownerId==null||e.participant.identity==widget.host.ownerId.toString())&&mounted)setState((){lkTrack=null;hostMenunggu=true;status='Host keluar, menunggu lagi...';});})
       ..on<lk.DataReceivedEvent>((e){_terimaDataRoom(e.data);})..on<lk.ActiveSpeakersChangedEvent>((e){if(mounted)setState((){bicaraIds=e.speakers.map((p)=>p.identity).toSet();});});
-    await room.connect(url,token);
+    await room.connect(url,token);try{await lk.Hardware.instance.setSpeakerphoneOn(true);}catch(_){}
     if(widget.isHost){
       await room.localParticipant?.setCameraEnabled(true,cameraCaptureOptions:await OrbitBeauty.cameraOptions(OrbitBeautySettings.of(OrbitBeautyProfile.softGlow).copyWith(smooth:beautyHalus,whiten:beautyCerah,rosy:beautyMerah),base:const lk.CameraCaptureOptions(params:lk.VideoParameters(dimensions:lk.VideoDimensions(540,960),encoding:lk.VideoEncoding(maxBitrate:1800000,maxFramerate:25)))));
       await room.localParticipant?.setMicrophoneEnabled(true);
@@ -4227,7 +4227,7 @@ Future<void> _nyalakanMicTamu()async{
       final room=lk.Room(roomOptions:const lk.RoomOptions(adaptiveStream:true,dynacast:true));
       lkRoom=room;
       lkListener=room.createListener()
-        ..on<lk.TrackSubscribedEvent>((e){if(e.track is lk.AudioTrack&&widget.isHost&&mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text('Audio tamu tersambung: ${e.participant.name}')));if(e.track is lk.VideoTrack&&mounted)setState((){lkTrack=e.track as lk.VideoTrack;joined=true;status='Host tersambung';hostMenunggu=false;});})
+        ..on<lk.TrackSubscribedEvent>((e){if(e.track is lk.AudioTrack&&widget.isHost&&mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(duration:const Duration(seconds:10),content:Text('Audio tamu tersambung: ${e.participant.name}')));if(e.track is lk.VideoTrack&&mounted)setState((){lkTrack=e.track as lk.VideoTrack;joined=true;status='Host tersambung';hostMenunggu=false;});})
         ..on<lk.ParticipantConnectedEvent>((e){if(!tamuMicIds.contains(int.tryParse(e.participant.identity)))tampilMasuk(e.participant.identity,e.participant.name);})
         ..on<lk.TrackMutedEvent>((e){if(!widget.isHost&&e.publication.source==lk.TrackSource.camera&&mounted)setState(()=>hostMenunggu=true);})
         ..on<lk.TrackUnmutedEvent>((e){if(!widget.isHost&&e.publication.source==lk.TrackSource.camera&&mounted)setState(()=>hostMenunggu=false);})
@@ -4240,7 +4240,7 @@ Future<void> _nyalakanMicTamu()async{
     if(mounted)setState((){micNyala=true;mintaMic=false;micTamuMode=true;joined=true;hostMenunggu=false;tamuMicIds.add(userIdKu);tamuMicInfo[userIdKu]={'id':userIdKu,'nama':namaProfil.value,'foto':fotoProfil.value,'level':levelKu,'gift':tamuMicInfo[userIdKu]?['gift']??0};});
     try{for(final pub in lkRoom?.localParticipant?.audioTrackPublications??[]){await pub.unmute();}}catch(_){}
     await _kirimDataRoom({'t':'mic_naik','id':userIdKu,'nama':namaProfil.value,'foto':fotoProfil.value,'level':levelKu});
-    if(mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text('Mic nyala | publish ${lkRoom?.localParticipant?.permissions?.canPublish} | audio ${lkRoom?.localParticipant?.audioTrackPublications.length} | room ${lkRoom?.name}')));
+    try{await lk.Hardware.instance.setSpeakerphoneOn(true);}catch(_){}if(mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(duration:const Duration(seconds:15),content:Text('Mic nyala | publish ${lkRoom?.localParticipant?.permissions?.canPublish} | sumber ${lkRoom?.localParticipant?.permissions?.canPublishSources} | audio ${lkRoom?.localParticipant?.audioTrackPublications.length} | room ${lkRoom?.name}')));
   }catch(e){
     debugPrint('NYALAKAN MIC TAMU GAGAL: $e');
     if(mounted){setState(()=>mintaMic=false);ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text('Gagal nyalakan mic: $e',maxLines:3,overflow:TextOverflow.ellipsis)));}
