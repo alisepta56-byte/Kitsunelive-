@@ -71,11 +71,11 @@ jobs:
       - name: Tanda tangan APK
         env:
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
-          KEYSTORE_PASS: ${{ secrets.KEYSTORE_PASS }}
+          KEYSTORE_PASS: ${{ secrets.KEYSTORE_PASSWORD }}
         run: |
           echo "$KEYSTORE_BASE64" | base64 -d > /tmp/kitsune.jks
           APKSIGNER=$(ls $ANDROID_HOME/build-tools/*/apksigner | tail -1)
-          $APKSIGNER sign --ks /tmp/kitsune.jks --ks-key-alias kitsune --ks-pass env:KEYSTORE_PASS --key-pass env:KEYSTORE_PASS --out /tmp/signed.apk build/app/outputs/flutter-apk/app-release.apk
+          $APKSIGNER sign --ks /tmp/kitsune.jks --ks-key-alias kitsunelive --ks-pass env:KEYSTORE_PASS --key-pass env:KEYSTORE_PASS --out /tmp/signed.apk build/app/outputs/flutter-apk/app-release.apk
           mv /tmp/signed.apk build/app/outputs/flutter-apk/app-release.apk
           $APKSIGNER verify --print-certs build/app/outputs/flutter-apk/app-release.apk | grep "SHA-1"
       - uses: actions/upload-artifact@v4
