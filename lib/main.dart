@@ -4212,7 +4212,7 @@ Future<void> _nyalakanMicTamu()async{
       await lkRoom?.localParticipant?.setMicrophoneEnabled(true).timeout(const Duration(seconds:5));
     }catch(_){
       final c=HttpClient();c.connectionTimeout=const Duration(seconds:8);
-      final r=await c.getUrl(Uri.parse('https://live.kitsunelive.my.id/token?room=${Uri.encodeComponent(widget.host.ownerId!=null?'kitsune-Host${widget.host.ownerId}':'kitsune-${widget.host.name}')}&identity=$userIdKu&name=${Uri.encodeComponent(namaProfil.value)}&host=1'));
+      final r=await c.getUrl(Uri.parse('https://live.kitsunelive.my.id/token?room=${Uri.encodeComponent(widget.host.ownerId!=null?'kitsune-Host${widget.host.ownerId}':'kitsune-${widget.host.name}')}&identity=$userIdKu&name=${Uri.encodeComponent(namaProfil.value)}&mic=1'));
       r.headers.set('apikey',supaKey);
       final sesi=Supabase.instance.client.auth.currentSession?.accessToken??supaKey;
       r.headers.set('Authorization','Bearer $sesi');
