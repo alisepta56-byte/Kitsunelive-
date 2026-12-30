@@ -2007,7 +2007,7 @@ Future<void> klaimTugasReward(BuildContext context,String judul,int mode)async{
 Widget panelTugasPolicy(){bool tugasMuat=false;
   return StatefulBuilder(builder:(context,setState){
     int mode=0;
-    return StatefulBuilder(builder:(context,setS){if(!tugasMuat){tugasMuat=true;supa('POST','rpc/status_tugas',{}).then((r){if(r is Map&&context.mounted)setS((){_phMenit=(r['menit'] as num?)?.toInt()??0;_phGift=(r['gift'] as num?)?.toInt()??0;_phCekin=(r['cekin'] as num?)?.toInt()??0;});});}Widget kartu(String judul,String syarat,String hadiah,double progres,String teksProgres){
+    return StatefulBuilder(builder:(context,setS){if(!tugasMuat){tugasMuat=true;supa('POST','rpc/status_tugas',{}).then((r){if(r is Map&&context.mounted)setS((){_phMenit=(r['menit'] as num?)?.toInt()??0;_phGift=(r['gift'] as num?)?.toInt()??0;_phCekin=(r['cekin'] as num?)?.toInt()??0;_phSudahHost=r['sudah_host']==true;_phSisaBonus=(r['sisa_bonus'] as num?)?.toInt()??0;_phBatasBonus=(r['batas_bonus'] as num?)?.toInt()??0;_phTotalBonus=(r['total_bonus'] as num?)?.toInt()??0;});});}Widget kartu(String judul,String syarat,String hadiah,double progres,String teksProgres){
         return Container(margin:const EdgeInsets.only(bottom:10),padding:const EdgeInsets.all(14),
           decoration:BoxDecoration(color:Colors.white,borderRadius:BorderRadius.circular(14),
             boxShadow:[BoxShadow(color:Colors.black.withOpacity(0.05),blurRadius:8,offset:const Offset(0,2))]),
@@ -2017,13 +2017,13 @@ Widget panelTugasPolicy(){bool tugasMuat=false;
                 decoration:BoxDecoration(color:const Color(0xFFFCE4EC),borderRadius:BorderRadius.circular(20)),
                 child:Text(hadiah,style:const TextStyle(color:Color(0xFFC2185B),fontWeight:FontWeight.bold,fontSize:13)))]),
             const SizedBox(height:4),
-            Text(syarat,style:const TextStyle(fontSize:12.5,color:Color(0xFF607D8B))),
+            Text(syarat,style:const TextStyle(fontSize:12.5,height:1.35,color:Color(0xFF607D8B))),
             const SizedBox(height:10),
             ClipRRect(borderRadius:BorderRadius.circular(6),
               child:LinearProgressIndicator(value:progres,minHeight:8,backgroundColor:const Color(0xFFFCE4EC),color:const Color(0xFFC2185B))),
             const SizedBox(height:8),
             Row(children:[Expanded(child:Text(teksProgres,style:const TextStyle(fontSize:12,color:Color(0xFF607D8B)))),
-              ElevatedButton(onPressed:(){if(progres>=1){klaimTugasReward(context,judul,mode);return;}
+              ElevatedButton(onPressed:(){if(!_phSudahHost){showDialog(context:context,builder:(c)=>AlertDialog(title:Text(judul),content:const Text('Reward ini khusus Host terverifikasi.'),actions:[TextButton(onPressed:()=>Navigator.pop(c),child:const Text('OK'))]));return;}if(progres>=1){klaimTugasReward(context,judul,mode);return;}
                 showDialog(context:context,builder:(c)=>AlertDialog(
                   title:Text(judul),
                   content:Text('Syarat: $syarat\nHadiah: $hadiah\n\nKlaim sebelum pukul 00.00 WIB. Hadiah yang tidak diklaim hangus dan progres direset.'),
@@ -2036,22 +2036,22 @@ Widget panelTugasPolicy(){bool tugasMuat=false;
       Widget judulBagian(String t,String sub){
         return Padding(padding:const EdgeInsets.only(top:14,bottom:10),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
           Text(t,style:const TextStyle(fontSize:17,fontWeight:FontWeight.bold,color:Color(0xFFC2185B))),
-          Text(sub,style:const TextStyle(fontSize:12.5,color:Color(0xFF607D8B)))]));
+          Text(sub,style:const TextStyle(fontSize:12.5,height:1.35,color:Color(0xFF607D8B)))]));
       }
       final tugasBaru=[
-        kartu('Live Jam Ke-1','Live total 1 jam, wajah terlihat jelas','3.000 Poin',(_phMenit/60).clamp(0,1),'$_phMenit / 60 menit'),
-        kartu('Live Jam Ke-2','Live total 2 jam, wajah terlihat jelas','7.000 Poin',(_phMenit/120).clamp(0,1),'$_phMenit / 120 menit'),
-        kartu('5 Tiket Check-in','Kumpulkan 5 tiket check-in penonton','4.000 Poin',(_phCekin/5).clamp(0,1),'$_phCekin / 5 tiket'),
-        kartu('10 Tiket Check-in','Kumpulkan 10 tiket check-in penonton','Total 8.000 Poin',(_phCekin/10).clamp(0,1),'$_phCekin / 10 tiket'),
-        kartu('Bonus Gift 10.000','Pendapatan Gift hari ini mencapai 10.000 Poin','5.000 Poin',(_phGift/10000).clamp(0,1),'${formatRupiah(_phGift)} / 10.000 Poin'),
-        kartu('Bonus Gift 25.000','Pendapatan Gift hari ini mencapai 25.000 Poin','12.000 Poin',(_phGift/25000).clamp(0,1),'${formatRupiah(_phGift)} / 25.000 Poin'),
+        kartu('Live Jam Ke-1','Live total 1 jam, wajah terlihat jelas','6.000 Poin',(_phMenit/60).clamp(0,1),'$_phMenit / 60 menit'),
+        kartu('Live Jam Ke-2','Live total 2 jam, wajah terlihat jelas','14.000 Poin',(_phMenit/120).clamp(0,1),'$_phMenit / 120 menit'),
+        kartu('5 Tiket Check-in','Kumpulkan 5 tiket check-in penonton','8.000 Poin',(_phCekin/5).clamp(0,1),'$_phCekin / 5 tiket'),
+        kartu('10 Tiket Check-in','Kumpulkan 10 tiket check-in penonton','Total 16.000 Poin',(_phCekin/10).clamp(0,1),'$_phCekin / 10 tiket'),
+        kartu('Bonus Gift 10.000','Pendapatan Gift hari ini mencapai 10.000 Poin','10.000 Poin',(_phGift/10000).clamp(0,1),'${formatRupiah(_phGift)} / 10.000 Poin'),
+        kartu('Bonus Gift 25.000','Pendapatan Gift hari ini mencapai 25.000 Poin','24.000 Poin',(_phGift/25000).clamp(0,1),'${formatRupiah(_phGift)} / 25.000 Poin'),
       ];
       final tugasReguler=[
-        kartu('Live Jam Ke-1','Live total 1 jam, syarat Gift hari ini minimal 8.000 Poin','1.000 Poin',(_phMenit/60).clamp(0,1),'$_phMenit / 60 menit'),
-        kartu('Live Jam Ke-2','Live total 2 jam, syarat Gift hari ini minimal 8.000 Poin','3.000 Poin',(_phMenit/120).clamp(0,1),'$_phMenit / 120 menit'),
-        kartu('5 Tiket Check-in','Kumpulkan 5 tiket check-in penonton','2.000 Poin',(_phCekin/5).clamp(0,1),'$_phCekin / 5 tiket'),
-        kartu('10 Tiket Check-in','Kumpulkan 10 tiket check-in penonton','Total 5.000 Poin',(_phCekin/10).clamp(0,1),'$_phCekin / 10 tiket'),
-        kartu('Bonus Gift 25.000','Pendapatan Gift hari ini mencapai 25.000 Poin','8.000 Poin',(_phGift/25000).clamp(0,1),'${formatRupiah(_phGift)} / 25.000 Poin'),
+        kartu('Live Jam Ke-1','Live total 1 jam, syarat Gift hari ini minimal 8.000 Poin','2.000 Poin',(_phMenit/60).clamp(0,1),'$_phMenit / 60 menit'),
+        kartu('Live Jam Ke-2','Live total 2 jam, syarat Gift hari ini minimal 8.000 Poin','6.000 Poin',(_phMenit/120).clamp(0,1),'$_phMenit / 120 menit'),
+        kartu('5 Tiket Check-in','Kumpulkan 5 tiket check-in penonton','4.000 Poin',(_phCekin/5).clamp(0,1),'$_phCekin / 5 tiket'),
+        kartu('10 Tiket Check-in','Kumpulkan 10 tiket check-in penonton','Total 10.000 Poin',(_phCekin/10).clamp(0,1),'$_phCekin / 10 tiket'),
+        kartu('Bonus Gift 25.000','Pendapatan Gift hari ini mencapai 25.000 Poin','16.000 Poin',(_phGift/25000).clamp(0,1),'${formatRupiah(_phGift)} / 25.000 Poin'),
       ];
       final level=[
         ['S','1.500.000','20.000','3 jam'],['A','750.000','12.000','3 jam'],['B','400.000','8.000','3 jam'],
@@ -2065,7 +2065,7 @@ Widget panelTugasPolicy(){bool tugasMuat=false;
           child:const Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
             Text('Reward Host',style:TextStyle(color:Colors.white,fontSize:19,fontWeight:FontWeight.bold)),
             SizedBox(height:4),
-            Text('Host baru raih hingga 210.000 Poin di minggu pertama. Klaim sebelum pukul 00.00 WIB, lewat hangus.',
+            Text('Host baru raih hingga 420.000 Poin di minggu pertama. Klaim sebelum pukul 00.00 WIB, lewat hangus.',
               style:TextStyle(color:Colors.white,fontSize:12.5)),
           ])),
         const SizedBox(height:12),
@@ -2077,14 +2077,14 @@ Widget panelTugasPolicy(){bool tugasMuat=false;
                 foregroundColor:mode==i?Colors.white:const Color(0xFFC2185B),
                 shape:RoundedRectangleBorder(borderRadius:BorderRadius.circular(20),
                   side:const BorderSide(color:Color(0xFFC2185B)))),
-              child:Text(['Host Baru','Host Reguler','Level'][i],style:const TextStyle(fontSize:12.5))))),
+              child:Text(['Host Baru','Host Reguler','Level'][i],maxLines:1,softWrap:false,style:const TextStyle(fontSize:12))))),
         ]),
         if(mode==0) ...[
-          judulBagian('Host Baru, 7 Hari Pertama','Maksimal 30.000 Poin per hari. Cair penuh bila Gift hari ini minimal 25.000 Poin, di bawah itu cair 50%.'),
+          judulBagian('Host Baru, 7 Hari Pertama','Maksimal 60.000 Poin per hari. Cair penuh bila Gift hari ini minimal 50.000 Poin, di bawah itu cair 50%. Total bonus harian termasuk diamond per menit maksimal 50% Gift hari ini.'),
           hostStarRewardCard(),...tugasBaru,
         ],
         if(mode==1) ...[
-          judulBagian('Host Reguler','Maksimal 17.000 Poin per hari setelah masa Host Baru selesai.'),
+          judulBagian('Host Reguler','Maksimal 34.000 Poin per hari setelah masa Host Baru selesai. Total bonus harian termasuk diamond per menit maksimal 50% Gift hari ini.'),
           ...tugasReguler,
         ],
         if(mode==2) ...[
@@ -2094,9 +2094,9 @@ Widget panelTugasPolicy(){bool tugasMuat=false;
         ],
         judulBagian('Tugas Party dan PK','Hadiah Party dan PK dihitung per hari dan direset pukul 00.00 WIB.'),
         kartu('Live Party 1 Jam','Live Party minimal 1 jam','Lucky Gift',0,'0 / 60 menit'),
-        kartu('Selesaikan PK Acak','100 Poin per PK, maksimal 1.000 Poin per hari','100 Poin',0,'0 / 10 PK'),
-        kartu('Menangkan PK Acak','200 Poin per kemenangan, maksimal 600 Poin per hari','200 Poin',0,'0 / 3 kemenangan'),
-        kartu('Skor PK 10.000','Capai skor PK 10.000 hari ini','1.000 Poin',0,'0 / 10.000 skor'),
+        kartu('Selesaikan PK Acak','Selesaikan 1 PK Acak hari ini','200 Poin',0,'0 / 1 PK'),
+        kartu('Menangkan PK Acak','Menangkan 1 PK Acak hari ini','400 Poin',0,'0 / 1 kemenangan'),
+        kartu('Skor PK 10.000','Capai skor PK 10.000 hari ini','2.000 Poin',0,'0 / 10.000 skor'),
         const SizedBox(height:6),
         Container(padding:const EdgeInsets.all(12),decoration:BoxDecoration(color:const Color(0xFFFFF3E0),borderRadius:BorderRadius.circular(12)),
           child:const Text('Aturan Reward: semua tugas reset setiap hari pukul 00.00 WIB mengikuti jam server. Satu HP hanya untuk satu akun. Penggunaan IP palsu, IMEI palsu, emulator, dan reset pabrik untuk mengganti identitas perangkat dilarang. Apabila terdeteksi, seluruh hadiah tugas menjadi 5 Poin per klaim. Gift dari akun sendiri, akun satu Agency untuk manipulasi, dan akun satu perangkat tidak dihitung. Wajah wajib terlihat selama Live, durasi yang dihentikan sistem tidak dihitung.',
@@ -2111,7 +2111,7 @@ Widget pusatRewardPage(){return panelTugasPolicy();}
 
 Widget pusatHostPage(){bool levelMuat=false;return StatefulBuilder(builder:(context,setS){if(!levelMuat){levelMuat=true;supa('POST','rpc/status_level_host',{'p_id':userIdKu}).then((r){if(r is Map&&context.mounted)setS((){_phExpHost=(r['exp_host'] as num?)?.toInt()??0;_phLevelHost=(r['level_host'] as num?)?.toInt()??1;_phBonusLevel=(r['bonus_tersedia'] as num?)?.toInt()??0;});});}
  if(!_phMuat){_phMuat=true;
-  supa('POST','rpc/status_tugas',{}).then((r){if(r is Map&&context.mounted)setS((){_phMenit=(r['menit'] as num?)?.toInt()??0;_phGift=(r['gift'] as num?)?.toInt()??0;_phCekin=(r['cekin'] as num?)?.toInt()??0;final eg=r['earning'];if(eg is Map)_phLevel='${eg['level']??'-'}';});});
+  supa('POST','rpc/status_tugas',{}).then((r){if(r is Map&&context.mounted)setS((){_phMenit=(r['menit'] as num?)?.toInt()??0;_phGift=(r['gift'] as num?)?.toInt()??0;_phCekin=(r['cekin'] as num?)?.toInt()??0;_phSudahHost=r['sudah_host']==true;_phSisaBonus=(r['sisa_bonus'] as num?)?.toInt()??0;_phBatasBonus=(r['batas_bonus'] as num?)?.toInt()??0;_phTotalBonus=(r['total_bonus'] as num?)?.toInt()??0;final eg=r['earning'];if(eg is Map)_phLevel='${eg['level']??'-'}';});});
   ambilHistoriPoin().then((h){if(context.mounted)setS(()=>_phHistori=h);});
  }
  final kini=DateTime.now();int hariIni=0;final perHari=List<int>.filled(7,0);
@@ -2139,6 +2139,8 @@ Container(padding:const EdgeInsets.all(16),decoration:BoxDecoration(color:const 
     Row(children:[kartu(Icons.schedule,const Color(0xFFFF2E7E),'Menit Live Hari Ini','$_phMenit menit'),const SizedBox(width:10),kartu(Icons.groups,const Color(0xFF7C4DFF),'Pengikut',formatRupiah(jumlahPenggemar))]),
   const SizedBox(height:10),
   Row(children:[kartu(Icons.card_giftcard,const Color(0xFFFF7A18),'Gift Diterima',formatRupiah(_phGift)),const SizedBox(width:10),kartu(Icons.favorite,const Color(0xFFAB47BC),'Level Host','Lv.$_phLevelHost')]),
+  const SizedBox(height:10),
+  Row(children:[kartu(Icons.savings,const Color(0xFF00C853),'Sisa Jatah Bonus','${formatRupiah(_phSisaBonus)} Poin'),const SizedBox(width:10),kartu(Icons.payments,const Color(0xFF29B6F6),'Bonus Terpakai','${formatRupiah(_phTotalBonus)} / ${formatRupiah(_phBatasBonus)} Poin')]),
   const SizedBox(height:10),
   Row(children:[kartu(Icons.event_available,const Color(0xFFEC407A),'Check-in Penonton','$_phCekin/10'),const SizedBox(width:10),kartu(Icons.emoji_events,const Color(0xFFFFA000),'Saldo Poin',formatRupiah(saldoPoin))]),
   const SizedBox(height:14),
@@ -2169,7 +2171,7 @@ Container(padding:const EdgeInsets.all(16),decoration:BoxDecoration(color:const 
  ]));
 });
 }
-bool _phMuat=false;int _phMenit=0,_phGift=0,_phCekin=0;String _phLevel='-';List _phHistori=[];int _phLevelHost=1,_phExpHost=0,_phBonusLevel=0;
+bool _phMuat=false,_phSudahHost=true;int _phMenit=0,_phGift=0,_phCekin=0,_phSisaBonus=0,_phBatasBonus=0,_phTotalBonus=0;String _phLevel='-';List _phHistori=[];int _phLevelHost=1,_phExpHost=0,_phBonusLevel=0;
 
 Widget halamanFitur(String label)=>Builder(builder:(context){
   Widget isi;
