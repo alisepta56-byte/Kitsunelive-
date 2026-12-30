@@ -3701,7 +3701,7 @@ Widget videoSamaHost(lk.VideoTrack track,bool balik){
 class LiveRoom extends StatefulWidget{final Host host;final int diamond;final bool isHost;const LiveRoom({super.key,required this.host,required this.diamond,this.isHost=false});@override State<LiveRoom> createState()=>_LiveRoomState();}
 class _LiveRoomState extends State<LiveRoom>{
 Future<void> _hostPergi()async{if(!widget.isHost)return;try{await lkRoom?.localParticipant?.setCameraEnabled(false);await lkRoom?.localParticipant?.setMicrophoneEnabled(false);}catch(_){}}
-Future<void> _hostBalik()async{if(!widget.isHost||lkRoom==null)return;try{await lkRoom?.localParticipant?.setCameraEnabled(true,cameraCaptureOptions:await OrbitBeauty.cameraOptions(OrbitBeautySettings.of(OrbitBeautyProfile.softGlow).copyWith(smooth:beautyHalus,whiten:beautyCerah,rosy:beautyMerah),base:const lk.CameraCaptureOptions(params:lk.VideoParameters(dimensions:lk.VideoDimensions(720,1280),encoding:lk.VideoEncoding(maxBitrate:4500000,maxFramerate:30)))));await lkRoom?.localParticipant?.setMicrophoneEnabled(micOn);final pub=lkRoom?.localParticipant?.videoTrackPublications;if(pub!=null&&pub.isNotEmpty&&mounted)setState(()=>lkTrack=pub.first.track);}catch(_){}}
+Future<void> _hostBalik()async{if(!widget.isHost||lkRoom==null)return;try{await lkRoom?.localParticipant?.setCameraEnabled(true,cameraCaptureOptions:await OrbitBeauty.cameraOptions(OrbitBeautySettings.of(OrbitBeautyProfile.softGlow).copyWith(smooth:beautyHalus,whiten:beautyCerah,rosy:beautyMerah),base:const lk.CameraCaptureOptions(params:lk.VideoParameters(dimensions:lk.VideoDimensions(540,960),encoding:lk.VideoEncoding(maxBitrate:1800000,maxFramerate:25)))));await lkRoom?.localParticipant?.setMicrophoneEnabled(micOn);final pub=lkRoom?.localParticipant?.videoTrackPublications;if(pub!=null&&pub.isNotEmpty&&mounted)setState(()=>lkTrack=pub.first.track);}catch(_){}}
 
 late int diamond=widget.diamond;void popupTopUp(){final paket=[[10000,5],[20500,10],[42000,20],[110000,50],[230000,100],[590000,252],[1790000,744],[2990000,1220],[6100000,2440],[18400000,7200],[26000000,10000]];showModalBottomSheet(context:context,backgroundColor:Colors.transparent,builder:(_)=>Container(decoration:const BoxDecoration(color:Color(0xFF1D1038),borderRadius:BorderRadius.vertical(top:Radius.circular(24))),padding:const EdgeInsets.fromLTRB(16,16,16,24),child:Column(mainAxisSize:MainAxisSize.min,children:[Container(width:double.infinity,padding:const EdgeInsets.all(12),decoration:BoxDecoration(gradient:const LinearGradient(colors:[Color(0xFFFF5FA2),Color(0xFF7B2FF7)]),borderRadius:BorderRadius.circular(16)),child:const Text('Diamond Kurang\nBONUS TOP UP PERTAMA +10%, 1x per akun',textAlign:TextAlign.center,style:TextStyle(color:Colors.white,fontSize:18,fontWeight:FontWeight.bold))),const SizedBox(height:10),Text('Saldo kamu $diamond diamond',style:const TextStyle(color:Colors.white70)),const SizedBox(height:12),GridView.count(crossAxisCount:2,shrinkWrap:true,physics:const NeverScrollableScrollPhysics(),childAspectRatio:2.4,mainAxisSpacing:10,crossAxisSpacing:10,children:[for(final pk in paket)InkWell(onTap:()=>showDialog(context:context,builder:(_)=>AlertDialog(backgroundColor:const Color(0xFF1D1038),title:Text('${pk[0]} Diamond',style:const TextStyle(color:Colors.white)),content:Text('Bayar Rp ${pk[1]}K.\nOrder WA: 082379846686\nSebutkan ID kamu. Bonus pertama +10% otomatis masuk, hanya 1x per akun.',style:const TextStyle(color:Colors.white70)),actions:[TextButton(onPressed:()=>Navigator.pop(context),child:const Text('Tutup'))])),child:Container(decoration:BoxDecoration(color:const Color(0xFF2A1850),borderRadius:BorderRadius.circular(14),border:Border.all(color:const Color(0xFFFF5FA2))),child:Column(mainAxisAlignment:MainAxisAlignment.center,children:[Text('${pk[0]} Diamond',style:const TextStyle(color:Colors.white,fontWeight:FontWeight.bold)),Text('Rp ${pk[1]}K',style:const TextStyle(color:Color(0xFFFFC24B),fontWeight:FontWeight.bold))])))]),const SizedBox(height:8),TextButton(onPressed:()=>Navigator.pop(context),child:const Text('Nanti',style:TextStyle(color:Color(0xFFFF8A3D))))]))); }
 int totalCashbackCombo=0;
@@ -3918,17 +3918,17 @@ Future<void> initLiveKit()async{
     final token=data['token']?.toString()??'';
     final url=data['url']?.toString()??'';
     if(token.isEmpty||url.isEmpty){if(mounted)setState(()=>status='Gagal ambil token LiveKit ${resp.statusCode}: $txt');return;}
-    pantauHidup;final room=lk.Room(roomOptions:const lk.RoomOptions(adaptiveStream:true,dynacast:true,defaultVideoPublishOptions:lk.VideoPublishOptions(simulcast:true,videoCodec:'h264',videoEncoding:lk.VideoEncoding(maxBitrate:4500000,maxFramerate:30),videoSimulcastLayers:[lk.VideoParameters(dimensions:lk.VideoDimensions(720,1280),encoding:lk.VideoEncoding(maxBitrate:4500000,maxFramerate:30)),lk.VideoParameters(dimensions:lk.VideoDimensions(540,960),encoding:lk.VideoEncoding(maxBitrate:2200000,maxFramerate:25)),lk.VideoParameters(dimensions:lk.VideoDimensions(360,640),encoding:lk.VideoEncoding(maxBitrate:800000,maxFramerate:20))])));lkRoom=room;
+    pantauHidup;final room=lk.Room(roomOptions:const lk.RoomOptions(adaptiveStream:true,dynacast:true,defaultVideoPublishOptions:lk.VideoPublishOptions(simulcast:true,videoCodec:'h264',videoEncoding:lk.VideoEncoding(maxBitrate:1800000,maxFramerate:25),videoSimulcastLayers:[lk.VideoParameters(dimensions:lk.VideoDimensions(540,960),encoding:lk.VideoEncoding(maxBitrate:1800000,maxFramerate:25)),lk.VideoParameters(dimensions:lk.VideoDimensions(270,480),encoding:lk.VideoEncoding(maxBitrate:450000,maxFramerate:15))])));lkRoom=room;
     lkListener=room.createListener()
       ..on<lk.TrackSubscribedEvent>((e){if(e.track is lk.VideoTrack&&mounted)setState((){lkTrack=e.track as lk.VideoTrack;joined=true;status='Host tersambung';hostMenunggu=false;});})
       ..on<lk.ParticipantConnectedEvent>((e){if(!tamuMicIds.contains(int.tryParse(e.participant.identity)))tampilMasuk(e.participant.identity,e.participant.name);if(widget.isHost&&tamuMicInfo.isNotEmpty){Future.delayed(const Duration(seconds:1),(){_kirimDataRoom({'t':'mic_daftar','id':userIdKu,'daftar':tamuMicInfo.values.toList()});});}})
       ..on<lk.TrackMutedEvent>((e){if(!widget.isHost&&e.publication.source==lk.TrackSource.camera&&mounted)setState(()=>hostMenunggu=true);})
       ..on<lk.TrackUnmutedEvent>((e){if(!widget.isHost&&e.publication.source==lk.TrackSource.camera&&mounted)setState(()=>hostMenunggu=false);})
-      ..on<lk.ParticipantDisconnectedEvent>((e){if(!widget.isHost&&mounted)setState((){lkTrack=null;hostMenunggu=true;status='Host keluar, menunggu lagi...';});})
+      ..on<lk.ParticipantDisconnectedEvent>((e){if(!widget.isHost&&(widget.host.ownerId==null||e.participant.identity==widget.host.ownerId.toString())&&mounted)setState((){lkTrack=null;hostMenunggu=true;status='Host keluar, menunggu lagi...';});})
       ..on<lk.DataReceivedEvent>((e){_terimaDataRoom(e.data);});
     await room.connect(url,token);
     if(widget.isHost){
-      await room.localParticipant?.setCameraEnabled(true,cameraCaptureOptions:await OrbitBeauty.cameraOptions(OrbitBeautySettings.of(OrbitBeautyProfile.softGlow).copyWith(smooth:beautyHalus,whiten:beautyCerah,rosy:beautyMerah),base:const lk.CameraCaptureOptions(params:lk.VideoParameters(dimensions:lk.VideoDimensions(720,1280),encoding:lk.VideoEncoding(maxBitrate:4500000,maxFramerate:30)))));
+      await room.localParticipant?.setCameraEnabled(true,cameraCaptureOptions:await OrbitBeauty.cameraOptions(OrbitBeautySettings.of(OrbitBeautyProfile.softGlow).copyWith(smooth:beautyHalus,whiten:beautyCerah,rosy:beautyMerah),base:const lk.CameraCaptureOptions(params:lk.VideoParameters(dimensions:lk.VideoDimensions(540,960),encoding:lk.VideoEncoding(maxBitrate:1800000,maxFramerate:25)))));
       await room.localParticipant?.setMicrophoneEnabled(true);
       final pub=room.localParticipant?.videoTrackPublications;
       if(pub!=null&&pub.isNotEmpty&&mounted)setState(()=>lkTrack=pub.first.track);
@@ -4204,31 +4204,46 @@ Future<void> tekanGabungMic()async{
  if(mounted){setState(()=>mintaMic=true);ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('Permintaan gabung mic dikirim ke host')));}
 }
 Future<void> _nyalakanMicTamu()async{
- try{
-  final izin=await Permission.microphone.request();
-  if(izin!=PermissionStatus.granted){if(mounted)setState(()=>mintaMic=false);return;}
-  final c=HttpClient();c.connectionTimeout=const Duration(seconds:8);
-  final r=await c.getUrl(Uri.parse('https://live.kitsunelive.my.id/token?room=${Uri.encodeComponent(widget.host.ownerId!=null?'kitsune-Host${widget.host.ownerId}':'kitsune-${widget.host.name}')}&identity=$userIdKu&name=${Uri.encodeComponent(namaProfil.value)}&host=1'));
-  r.headers.set('apikey',supaKey);
-  final sesi=Supabase.instance.client.auth.currentSession?.accessToken??supaKey;
-  r.headers.set('Authorization','Bearer $sesi');
-  r.headers.set('content-type','application/json');
-  final resp=await r.close().timeout(const Duration(seconds:8));
-  final txt=await resp.transform(utf8.decoder).join().timeout(const Duration(seconds:8));c.close();
-  final data=jsonDecode(txt) as Map;
-  final token=data['token']?.toString()??'';
-  final url=data['url']?.toString()??'';
-  if(token.isEmpty||url.isEmpty)throw Exception('token kosong');
-  await lkRoom?.disconnect();
-  await lkRoom?.connect(url,token);
-  await lkRoom?.localParticipant?.setMicrophoneEnabled(true);
-  if(mounted)setState((){micNyala=true;mintaMic=false;micTamuMode=true;joined=true;hostMenunggu=false;tamuMicIds.add(userIdKu);tamuMicInfo[userIdKu]={'id':userIdKu,'nama':namaProfil.value,'foto':fotoProfil.value,'level':levelKu,'gift':tamuMicInfo[userIdKu]?['gift']??0};});
-  await _kirimDataRoom({'t':'mic_naik','id':userIdKu,'nama':namaProfil.value,'foto':fotoProfil.value,'level':levelKu});
-  if(mounted)ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('Mic kamu nyala, kamu naik mic')));
- }catch(e){
-  debugPrint('NYALAKAN MIC TAMU GAGAL: $e');
-  if(mounted){setState(()=>mintaMic=false);ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('Gagal nyalakan mic, coba minta lagi')));}
- }
+  try{
+    final izin=await Permission.microphone.request();
+    if(izin!=PermissionStatus.granted){if(mounted)setState(()=>mintaMic=false);return;}
+    if(mounted)setState((){mintaMic=false;tamuMicIds.add(userIdKu);tamuMicInfo[userIdKu]={'id':userIdKu,'nama':namaProfil.value,'foto':fotoProfil.value,'level':levelKu,'gift':tamuMicInfo[userIdKu]?['gift']??0};});
+    try{
+      await lkRoom?.localParticipant?.setMicrophoneEnabled(true).timeout(const Duration(seconds:5));
+    }catch(_){
+      final c=HttpClient();c.connectionTimeout=const Duration(seconds:8);
+      final r=await c.getUrl(Uri.parse('https://live.kitsunelive.my.id/token?room=${Uri.encodeComponent(widget.host.ownerId!=null?'kitsune-Host${widget.host.ownerId}':'kitsune-${widget.host.name}')}&identity=$userIdKu&name=${Uri.encodeComponent(namaProfil.value)}&host=1'));
+      r.headers.set('apikey',supaKey);
+      final sesi=Supabase.instance.client.auth.currentSession?.accessToken??supaKey;
+      r.headers.set('Authorization','Bearer $sesi');
+      r.headers.set('content-type','application/json');
+      final resp=await r.close().timeout(const Duration(seconds:8));
+      final txt=await resp.transform(utf8.decoder).join().timeout(const Duration(seconds:8));c.close();
+      final data=jsonDecode(txt) as Map;
+      final token=data['token']?.toString()??'';
+      final url=data['url']?.toString()??'';
+      if(token.isEmpty||url.isEmpty)throw Exception('token kosong ${resp.statusCode}');
+      final lama=lkRoom;
+      final room=lk.Room(roomOptions:const lk.RoomOptions(adaptiveStream:true,dynacast:true));
+      lkRoom=room;
+      lkListener=room.createListener()
+        ..on<lk.TrackSubscribedEvent>((e){if(e.track is lk.VideoTrack&&mounted)setState((){lkTrack=e.track as lk.VideoTrack;joined=true;status='Host tersambung';hostMenunggu=false;});})
+        ..on<lk.ParticipantConnectedEvent>((e){if(!tamuMicIds.contains(int.tryParse(e.participant.identity)))tampilMasuk(e.participant.identity,e.participant.name);})
+        ..on<lk.TrackMutedEvent>((e){if(!widget.isHost&&e.publication.source==lk.TrackSource.camera&&mounted)setState(()=>hostMenunggu=true);})
+        ..on<lk.TrackUnmutedEvent>((e){if(!widget.isHost&&e.publication.source==lk.TrackSource.camera&&mounted)setState(()=>hostMenunggu=false);})
+        ..on<lk.ParticipantDisconnectedEvent>((e){if(!widget.isHost&&(widget.host.ownerId==null||e.participant.identity==widget.host.ownerId.toString())&&mounted)setState((){lkTrack=null;hostMenunggu=true;status='Host keluar, menunggu lagi...';});})
+        ..on<lk.DataReceivedEvent>((e){_terimaDataRoom(e.data);});
+      await lama?.disconnect();
+      await room.connect(url,token).timeout(const Duration(seconds:10));
+      await room.localParticipant?.setMicrophoneEnabled(true).timeout(const Duration(seconds:8));
+    }
+    if(mounted)setState((){micNyala=true;mintaMic=false;micTamuMode=true;joined=true;hostMenunggu=false;tamuMicIds.add(userIdKu);tamuMicInfo[userIdKu]={'id':userIdKu,'nama':namaProfil.value,'foto':fotoProfil.value,'level':levelKu,'gift':tamuMicInfo[userIdKu]?['gift']??0};});
+    await _kirimDataRoom({'t':'mic_naik','id':userIdKu,'nama':namaProfil.value,'foto':fotoProfil.value,'level':levelKu});
+    if(mounted)ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('Mic kamu nyala, kamu naik mic')));
+  }catch(e){
+    debugPrint('NYALAKAN MIC TAMU GAGAL: $e');
+    if(mounted){setState(()=>mintaMic=false);ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text('Gagal nyalakan mic: $e',maxLines:3,overflow:TextOverflow.ellipsis)));}
+  }
 }
 
 Widget kursiMic(Map e){
