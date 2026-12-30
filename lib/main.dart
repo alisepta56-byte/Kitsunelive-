@@ -1118,7 +1118,7 @@ return StatefulBuilder(builder:(ctx,setDlg)=>Dialog(insetPadding:EdgeInsets.zero
     saldoPoin = po;
     berlianMerahKu = ka;
     kacangHariIniKu = kh;
-    sayaAdmin = false;sayaReseller=akun['is_reseller']==true;stokDiamondKu=int.tryParse('${akun['stok_diamond']}')??0;saldoStokResellerKu=int.tryParse('${akun['saldo_stok_reseller']}')??0;depositResellerTerbesarKu=int.tryParse('${akun['deposit_reseller_terbesar']}')??0;
+    sayaAdmin = false;sayaReseller=akun['is_reseller']==true;stokDiamondKu=(int.tryParse('${akun['saldo_stok_reseller']}')??0)*40~/17;saldoStokResellerKu=int.tryParse('${akun['saldo_stok_reseller']}')??0;depositResellerTerbesarKu=int.tryParse('${akun['deposit_reseller_terbesar']}')??0;
 
     if ((akun['nama'] ?? '').toString().isNotEmpty) {
       namaProfil.value = akun['nama'].toString();
@@ -2554,7 +2554,7 @@ Future<void> cariTujuan(String teks,void Function(void Function()) set)async{
  final id=int.tryParse(teks.trim());final ke=++cekKe;
  if(id==null){set((){tujuan=null;cekTujuan=false;statusTujuan='';});return;}
  set((){cekTujuan=true;statusTujuan='Mencari nama ID $id...';});
- final r=await supa('POST','rpc/cari_user_untuk_reseller',{'p_ids':[id]});
+ final r=await supa('GET','saldo?id=eq.$id&select=id,nama,foto_profil&limit=1');
  if(ke!=cekKe)return;
  if(r is List&&r.isNotEmpty){set((){tujuan=r.first as Map;cekTujuan=false;statusTujuan='';});}
  else{set((){tujuan=null;cekTujuan=false;statusTujuan='ID tidak ditemukan';});}
@@ -2586,7 +2586,7 @@ return StatefulBuilder(builder:(context,set)=>Scaffold(
     final namaTujuan=(tujuan!['nama']??'').toString();
     set((){proses=true;pesan='';});
     final r=await supa('POST',modeCustom?'rpc/reseller_jual_custom':'rpc/reseller_jual_paket',modeCustom?{'p_tujuan':id,'p_rupiah':nominal}:{'p_tujuan':id,'p_diamond':jml});
-    if('$r'.startsWith('OK:'))saldoStokResellerKu=int.tryParse('$r'.split('|').last)??saldoStokResellerKu-hargaStok;
+    if('$r'.startsWith('OK:'))saldoStokResellerKu=int.tryParse('$r'.split('|').last)??saldoStokResellerKu-hargaStok;stokDiamondKu=saldoStokResellerKu*40~/17;
     set((){proses=false;pesan='$r'.startsWith('OK:')?'Berhasil isi ${formatRupiah(jml)} diamond ke $namaTujuan (ID $id), saldo stok kepotong Rp${formatRupiah(hargaStok)}':'Gagal: $r';});
   },child:Text(proses?'Mengisi...':tujuan==null?'Masukkan ID tujuan dulu':'Isi ke User',style:const TextStyle(fontWeight:FontWeight.bold))),
   const SizedBox(height:14),
@@ -2602,7 +2602,7 @@ return StatefulBuilder(builder:(context,set){
   if(gabung.isNotEmpty||hasil.any((r)=>r is List)){
    data=gabung.values.toList()..sort((a,b)=>'${b['created_at']}'.compareTo('${a['created_at']}'));final ids=<int>{};
    for(final e in data){if(e is Map){final a=int.tryParse('${e['dari_id']}');final b=int.tryParse('${e['ke_id']}');if(a!=null)ids.add(a);if(b!=null)ids.add(b);}}
-   if(ids.isNotEmpty){final q=await supa('POST','rpc/cari_user_untuk_reseller',{'p_ids':ids.toList()});if(q is List){for(final e in q){if(e is Map){final id=int.tryParse('${e['id']}');if(id!=null)orang[id]=e;}}}}
+   if(ids.isNotEmpty){final q=await supa('GET','saldo?id=in.(${ids.join(",")})&select=id,nama,foto_profil');if(q is List){for(final e in q){if(e is Map){final id=int.tryParse('${e['id']}');if(id!=null)orang[id]=e;}}}}
    if(context.mounted)set(()=>pesan=data.isEmpty?'Belum ada riwayat':'');
   }else if(context.mounted){final gagal=hasil.firstWhere((r)=>r is! List,orElse:()=>null);set(()=>pesan='Gagal memuat riwayat: ${gagal is Map?(gagal['message']??gagal):gagal}');}
  }();}
