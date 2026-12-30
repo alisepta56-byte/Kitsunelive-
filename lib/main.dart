@@ -4007,7 +4007,7 @@ Widget bubbleChat(String e){
   if(!_cacheGelembung.containsKey(id))muatGelembungCache(id);
   final asli=bubbleChatAsli(e);
   if(kode.isEmpty)return asli;
-  return Stack(children:[asli,Positioned.fill(child:IgnorePointer(child:Opacity(opacity:0.55,child:Image.network(urlItemToko(kode,'webp'),fit:BoxFit.fill,errorBuilder:(_,__,___)=>const SizedBox())))))]);
+  return Stack(children:[asli,Positioned.fill(child:IgnorePointer(child:Opacity(opacity:0.55,child:Image.network(urlItemToko(kode,'webp'),fit:BoxFit.fill,errorBuilder:(_,__,___)=>const SizedBox()))))]);
  });
 }
 
