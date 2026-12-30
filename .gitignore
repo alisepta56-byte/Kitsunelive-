@@ -9,3 +9,5 @@ android/local.properties
 *.jks
 *.keystore
 key.properties
+android/key.properties
+android/*.jks
