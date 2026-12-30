@@ -4134,7 +4134,7 @@ final chat=<String>['Selamat datang! Dilarang konten vulgar, kekerasan, anak di 
 final input=TextEditingController();
 bool joined=false;bool micOn=true;bool cerminOn=false;double bHalus=beautyHalus;double bCerah=beautyCerah;double bMerah=beautyMerah;lk.Room? lkRoom;List<Map<String,dynamic>> permintaanMic=[];Set<int> tamuMicIds={};Map<int,Map<String,dynamic>> tamuMicInfo={};bool mintaMic=false;bool micNyala=false;bool micTamuMode=false;bool hostMenunggu=false;late final AppLifecycleListener pantauHidup=AppLifecycleListener(onHide:()=>_hostPergi(),onPause:()=>_hostPergi(),onResume:()=>_hostBalik());lk.VideoTrack? lkTrack;lk.EventsListener<lk.RoomEvent>? lkListener;
 String get kunciRoom=>widget.host.ownerId!=null?'Host${widget.host.ownerId}':widget.host.name;String status='Menyambungkan ke server live...';String? masukBanner;int masukId=0;String masukNama="";int masukLevel=1;bool masukHost=false;int tabChat=0;
-List<String> get chatTampil=>chat.where((e)=>tabChat==0?true:tabChat==1?(e.startsWith('\u0001ANGPAU|')||e.startsWith('Selamat datang')||!e.contains(': ')):e.contains(': ')).toList();Timer? timerMasuk;Timer? timerPeti;Timer? timerHadir;int jmlPenonton=0;List<String> penontonIds=[];Map<int,Map> profilPenonton={};int jumlahCekin=0;bool sudahCekin=false;int jumlahPeti=0;int sisaPetiDetik=300;Timer? timerPetiKu;
+List<String> get chatTampil=>chat.where((e)=>tabChat==0?true:tabChat==1?!e.contains('"global":true')&&(e.startsWith('\u0001ANGPAU|')||e.startsWith('Selamat datang')||!e.contains(': ')):e.contains(': ')).toList();Timer? timerMasuk;Timer? timerPeti;Timer? timerHadir;int jmlPenonton=0;List<String> penontonIds=[];Map<int,Map> profilPenonton={};int jumlahCekin=0;bool sudahCekin=false;int jumlahPeti=0;int sisaPetiDetik=300;Timer? timerPetiKu;
 Map<String,dynamic>? sesiAngpau;Timer? timerAngpau;Timer? timerGerakAngpau;final frameAngpauVN=ValueNotifier<int>(0);DateTime? gerakAngpauTerakhir;double sisaSpawnAngpau=0;String tandaPillAngpau='';int sisaTungguAngpau=0;bool hujanAngpau=false;bool suaraAngpau=true;int comboAngpau=0;DateTime? tapAngpauTerakhir;Set<int> globalAngpauDilihat={};List<Map<String,dynamic>> amplopAngpau=[];List<Map<String,dynamic>> melayangAngpau=[];int idAmplopAngpau=0;int putaranPollAngpau=0;final acakAngpau=Random();final pemainAngpau=List.generate(6,(_){final p=AudioPlayer();p.setPlayerMode(PlayerMode.lowLatency);p.setReleaseMode(ReleaseMode.stop);return p;});int pemainAngpauKe=0;final kunciLayar=GlobalKey();Timer? timerWajah;DateTime? wajahHilangSejak;bool peringatan5=false;bool roomDimatikan=false;int menitSesi=0;bool sedangCekWajah=false;FaceDetector? detektorWajah;
 
 String kendaraanKode='';String kendaraanNama='';bool kendaraanTampil=false;Timer? timerKendaraan;int kendaraanKe=0;int kendaraanTingkat=0;List<List<Object>> kendaraanAntrean=[];bool kendaraanSibuk=false;Set<int> kursiDikenal={};DateTime waktuMasukParty=DateTime.now();Set<int> penontonDikenal={};DateTime waktuMasukRoom=DateTime.now();
@@ -4782,8 +4782,7 @@ void _sambungRealtimeGift(){
       final cashback=(data['cashback'] as num?)?.toInt()??0;
       final jackpot=(data['jackpot'] as num?)?.toInt()??0;
       final win=jackpot>0?jackpot:cashback;
-      if(win<20000)return;
-      final seq=++bannerGlobalSeq;
+      if(win<20000)return;_tambahChat(entriGiftChat(data['sender_name']?.toString()??'Pengguna',(data['level'] as num?)?.toInt()??0,data['host']?.toString()??'',data['gift_name']?.toString()??'Gift',cashback,jackpot,data['tier']?.toString()??'',global:true));final seq=++bannerGlobalSeq;
       setState(()=>bannerGlobal={'nama':data['sender_name']?.toString()??'Pengguna','foto':data['sender_photo']?.toString()??'','gift':data['gift_name']?.toString()??'Gift','win':win});
       timerBannerGlobal?.cancel();
       timerBannerGlobal=Timer(const Duration(seconds:4),(){if(mounted&&bannerGlobalSeq==seq)setState(()=>bannerGlobal=null);});
@@ -4792,7 +4791,7 @@ void _sambungRealtimeGift(){
 
 }
 
-String entriGiftChat(String pengirim,int lv,String host,String gift,int cashback,int jackpot,String tier){final win=jackpot>0?' \u2022 ${tier.isEmpty?'JACKPOT':tier} WIN +$jackpot':cashback>0?' \u2022 WIN +$cashback':'';return '\u0001GIFT|${jsonEncode({'lv':lv,'nama':pengirim,'host':host,'gift':gift,'win':win})}';}
+String entriGiftChat(String pengirim,int lv,String host,String gift,int cashback,int jackpot,String tier,{bool global=false}){final win=jackpot>0?' \u2022 ${tier.isEmpty?'JACKPOT':tier} memenangkan ${formatAngka(jackpot)} Berlian':cashback>0?' dan memenangkan ${formatAngka(cashback)} Berlian':'';return '\u0001GIFT|${jsonEncode({'lv':lv,'nama':pengirim,'host':host,'gift':gift,'win':win,'global':global})}';}
 Future<void> _kirimEventGift({
   required String namaGift,
   required int harga,
