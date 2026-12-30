@@ -6162,10 +6162,10 @@ bool get partyVideo=>widget.host.jenis=='party_video';
     }else if(terisi&&foto.startsWith('http')){
       isi=SizedBox(width:ukuran,height:partyVideo?ukuran*1.25:ukuran,child:Image.network(foto,fit:BoxFit.cover));
     }else{
-      isi=Center(child:Icon(terkunci?Icons.lock:(terisi?Icons.person:Icons.event_seat),color:Colors.white54,size:ukuran*0.42));
+      isi=Center(child:Icon(terkunci?Icons.lock:(terisi?Icons.person:Icons.weekend),color:Colors.white54,size:ukuran*0.42));
     }
     if(partyVideo){
-      return GestureDetector(onTap:()=>menuKursi(nomor),child:Container(width:ukuran,height:ukuran*1.25,decoration:BoxDecoration(color:Colors.white10,borderRadius:BorderRadius.circular(16),border:Border.all(color:bicara?const Color(0xFF2EE66B):Colors.white24,width:bicara?3:1),boxShadow:bicara?[const BoxShadow(color:Color(0x662EE66B),blurRadius:14,spreadRadius:2)]:null),child:ClipRRect(borderRadius:BorderRadius.circular(15),child:Stack(fit:StackFit.expand,children:[
+      return GestureDetector(onTap:()=>menuKursi(nomor),child:Container(width:ukuran,height:ukuran*1.25,decoration:BoxDecoration(color:Colors.white10,borderRadius:BorderRadius.circular(16),border:Border.all(color:bicara?const Color(0xFFFF7AC6):const Color(0xFF8B5CF6),width:bicara?3:1),boxShadow:bicara?[const BoxShadow(color:Color(0x662EE66B),blurRadius:14,spreadRadius:2)]:null),child:ClipRRect(borderRadius:BorderRadius.circular(15),child:Stack(fit:StackFit.expand,children:[
         isi,
         Positioned(left:0,right:0,bottom:0,child:Container(padding:const EdgeInsets.symmetric(horizontal:6,vertical:4),decoration:const BoxDecoration(gradient:LinearGradient(begin:Alignment.topCenter,end:Alignment.bottomCenter,colors:[Colors.transparent,Colors.black87])),child:Column(mainAxisSize:MainAxisSize.min,crossAxisAlignment:CrossAxisAlignment.start,children:[
           Text(nama,maxLines:1,overflow:TextOverflow.ellipsis,style:const TextStyle(color:Colors.white,fontSize:11,fontWeight:FontWeight.bold)),
@@ -6186,78 +6186,90 @@ bool get partyVideo=>widget.host.jenis=='party_video';
       if(terisi)Row(mainAxisAlignment:MainAxisAlignment.center,children:[const Icon(Icons.card_giftcard,color:Color(0xFFFFC24B),size:12),const SizedBox(width:3),Text(formatAngka(gift),style:const TextStyle(color:Colors.white70,fontSize:11))]),
     ])));
   }
-  @override Widget build(BuildContext context){
-final barisKursi=jumlahKursi==4?[[1,2],[3,4]]:jumlahKursi==6?[[2,1,3],[4,5,6]]:jumlahKursi==16?[[2,1,3],[4,5,6],[7,8,9,10,11],[12,13,14,15,16]]:[[2,1,3],[4,5,6],[7,8,9]];
-    double ukuranKursi(int isiBaris)=>partyVideo?(isiBaris==2?118:96):(isiBaris==2?88:isiBaris==3?(jumlahKursi==16?68:76):48);
+@override Widget build(BuildContext context){
+    final barisKursi = jumlahKursi==4 ? [[1,2],[3,4]]
+        : jumlahKursi==6 ? [[1,2,3],[4,5,6]]
+        : jumlahKursi==16 ? [[1,2,3],[4,5,6],[7,8,9,10,11],[12,13,14,15,16]]
+        : [[1,2,3],[4,5,6],[7,8,9]];
+    double ukuranKursi(int isi) => partyVideo ? (isi==2?118:96) : (isi==2?72:isi==3?58:44);
+    final totalGift = kursi.fold<int>(0,(a,k)=>a+(((k['gift_total'] as num?)?.toInt()??0)));
     return Scaffold(
-      body:Container(
-        decoration:BoxDecoration(gradient:temaKode.isEmpty?const LinearGradient(begin:Alignment.topCenter,end:Alignment.bottomCenter,colors:[Color(0xFF2A1450),Color(0xFF170A33)]):null,image:temaKode.isEmpty?null:DecorationImage(image:NetworkImage(urlItemToko(temaKode,'jpg')),fit:BoxFit.cover,colorFilter:ColorFilter.mode(Colors.black.withOpacity(0.35),BlendMode.srcATop))),
-        child:SafeArea(child:Column(children:[
-if(kendaraanTampil)Padding(padding:const EdgeInsets.fromLTRB(16,10,16,0),child:overlayKendaraan(kendaraanKode,kendaraanNama)),
-Row(children:[
-            const SizedBox(width:12),
-            Container(width:42,height:42,decoration:BoxDecoration(shape:BoxShape.circle,color:Colors.white12,image:(widget.host.cover!=null&&widget.host.cover!.startsWith('http'))?DecorationImage(image:NetworkImage(widget.host.cover!),fit:BoxFit.cover):null),child:(widget.host.cover!=null&&widget.host.cover!.startsWith('http'))?null:const Icon(Icons.person,color:Colors.white)),
-            const SizedBox(width:10),
-            Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
-              Text(widget.host.namaTampil??widget.host.name,maxLines:1,overflow:TextOverflow.ellipsis,style:const TextStyle(color:Colors.white,fontWeight:FontWeight.bold,fontSize:15)),
-              Text('${widget.host.title.isEmpty?(partyVideo?'Party Video':'Party Audio'):widget.host.title} - $status',maxLines:1,overflow:TextOverflow.ellipsis,style:const TextStyle(color:Colors.white70,fontSize:11)),
+      body: Stack(fit: StackFit.expand, children: [
+        Image.asset('assets/images/bg_party_audio.webp', fit: BoxFit.cover),
+        Container(color: const Color(0xB3160A2E)),
+        SafeArea(child: Column(children: [
+          if (kendaraanTampil) Padding(padding: const EdgeInsets.fromLTRB(16,10,16,0), child: overlayKendaraan(kendaraanKode,kendaraanNama)),
+          Padding(padding: const EdgeInsets.fromLTRB(12,8,12,0), child: Row(children: [
+            Container(width:42,height:42,decoration:BoxDecoration(shape:BoxShape.circle,gradient:const LinearGradient(colors:[Color(0xFFFF7AC6),Color(0xFF8B5CF6)]),image:(widget.host.cover!=null&&widget.host.cover!.startsWith('http'))?DecorationImage(image:NetworkImage(widget.host.cover!),fit:BoxFit.cover):null),
+              child:(widget.host.cover==null||!widget.host.cover!.startsWith('http'))?const Icon(Icons.person,color:Colors.white):null),
+            const SizedBox(width:8),
+            Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(widget.host.namaTampil??widget.host.name,maxLines:1,overflow:TextOverflow.ellipsis,style:const TextStyle(color:Colors.white,fontWeight:FontWeight.bold,fontSize:16)),
+              Text('ID: ${widget.host.ownerId??'-'} - $status',maxLines:1,overflow:TextOverflow.ellipsis,style:const TextStyle(color:Colors.white70,fontSize:11)),
             ])),
-            Container(padding:const EdgeInsets.symmetric(horizontal:10,vertical:5),decoration:BoxDecoration(color:Colors.black38,borderRadius:BorderRadius.circular(16)),child:Row(mainAxisSize:MainAxisSize.min,children:[const Icon(Icons.remove_red_eye,color:Colors.white70,size:15),const SizedBox(width:5),Text('$penonton',style:const TextStyle(color:Colors.white,fontWeight:FontWeight.bold))])),
-            if(widget.isHost)PopupMenuButton<int>(
-              icon:const Icon(Icons.more_vert,color:Colors.white),
-              onSelected:(v){jumlahKursi=v;ubahJumlah(v);},
-              itemBuilder:(c)=>[for(final v in partyVideo?[4,6,9]:[4,6,9,16])PopupMenuItem(value:v,child:Text('$v Kursi'))]),
+            GestureDetector(onTap:(){
+              final urut=[...kursi.where((k)=>k['user_id']!=null)]..sort((a,b)=>(((b['gift_total'] as num?)?.toInt()??0)).compareTo(((a['gift_total'] as num?)?.toInt()??0)));
+              showDialog(context:context,builder:(c)=>AlertDialog(backgroundColor:const Color(0xFF241447),title:const Text('Kontribusi',style:TextStyle(color:Colors.white)),
+                content:SizedBox(width:double.maxFinite,child:urut.isEmpty?const Text('Belum ada kontribusi',style:TextStyle(color:Colors.white70))
+                :ListView(shrinkWrap:true,children:[for(final k in urut)ListTile(
+                  leading:CircleAvatar(backgroundColor:const Color(0xFF2A1450),backgroundImage:'${k['foto']??''}'.startsWith('http')?NetworkImage('${k['foto']}'):null,child:'${k['foto']??''}'.startsWith('http')?null:const Icon(Icons.person,color:Colors.white70)),
+                  title:Text('${k['nama']??'Tamu'}',style:const TextStyle(color:Colors.white)),
+                  trailing:Text(formatAngka(((k['gift_total'] as num?)?.toInt()??0)),style:const TextStyle(color:Color(0xFFFFD166),fontWeight:FontWeight.bold)))]))));
+            },child:Container(padding:const EdgeInsets.symmetric(horizontal:14,vertical:7),decoration:BoxDecoration(gradient:const LinearGradient(colors:[Color(0xFFFF7AC6),Color(0xFF8B5CF6)]),borderRadius:BorderRadius.circular(20)),child:const Text('Kontribusi',style:TextStyle(color:Colors.white,fontWeight:FontWeight.bold,fontSize:13)))),
+            const SizedBox(width:6),
+            Container(padding:const EdgeInsets.symmetric(horizontal:9,vertical:5),decoration:BoxDecoration(color:Colors.black38,borderRadius:BorderRadius.circular(16)),child:Row(mainAxisSize:MainAxisSize.min,children:[const Icon(Icons.remove_red_eye,color:Colors.white,size:14),const SizedBox(width:4),Text('$penonton',style:const TextStyle(color:Colors.white,fontSize:12))])),
+            if (widget.isHost) PopupMenuButton<int>(icon:const Icon(Icons.more_vert,color:Colors.white),onSelected:(v){jumlahKursi=v;ubahJumlah(v);},itemBuilder:(c)=>[for(final v in partyVideo?[4,6,9]:[4,6,9,16])PopupMenuItem(value:v,child:Text('$v Kursi'))]),
             IconButton(icon:const Icon(Icons.close,color:Colors.white),onPressed:keluar),
-          ]),
-const SizedBox(height:12),
-          for(final baris in barisKursi)Padding(padding:const EdgeInsets.only(bottom:10),child:Row(mainAxisAlignment:MainAxisAlignment.spaceEvenly,crossAxisAlignment:CrossAxisAlignment.start,children:[for(final n in baris)kursiWidget(n,ukuranKursi(baris.length))])),
-          const SizedBox(height:2),
-          Expanded(child:Container(
-            margin:const EdgeInsets.symmetric(horizontal:12),
-            padding:const EdgeInsets.all(10),
-            decoration:BoxDecoration(color:Colors.transparent,borderRadius:BorderRadius.circular(16)),
-            child:chat.isEmpty
-              ?const Center(child:Text('Belum ada chat, sapa dulu yuk',style:TextStyle(color:Colors.white70)))
-              :ListView.builder(reverse:true,itemCount:chat.length,itemBuilder:(c,i){
-                  final m=chat[chat.length-1-i];
-                  return Padding(padding:const EdgeInsets.symmetric(vertical:2),child:GestureDetector(onTap:(){final id=int.tryParse('${m['pengirim']}')??0;if(id>0)kartuProfilUmum(context,id);},child:Align(alignment:Alignment.centerLeft,child:Container(padding:const EdgeInsets.symmetric(horizontal:10,vertical:6),decoration:BoxDecoration(color:Colors.black38,borderRadius:BorderRadius.circular(12)),child:RichText(text:TextSpan(style:const TextStyle(color:Colors.white,fontSize:13),children:[TextSpan(text:'${m['nama']??'Pengguna'}: ',style:const TextStyle(color:Color(0xFFB388FF),fontWeight:FontWeight.bold)),TextSpan(text:'${m['pesan']??''}')]))))));
-                }),
-          )),
-          Padding(padding:const EdgeInsets.fromLTRB(12,8,12,12),child:Row(children:[
-            Expanded(child:TextField(controller:input,
-              style:const TextStyle(color:Colors.white),
-              decoration:InputDecoration(hintText:'Tulis pesan...',
-                hintStyle:const TextStyle(color:Colors.white54),
-                filled:true,fillColor:Colors.black26,
+          ])),
+          Container(height:44,margin:const EdgeInsets.fromLTRB(12,8,12,10),decoration:BoxDecoration(borderRadius:BorderRadius.circular(12),image:const DecorationImage(image:AssetImage('assets/images/banner_jackpot_party.webp'),fit:BoxFit.cover)),
+            child:Padding(padding:const EdgeInsets.only(left:86,right:10),child:Align(alignment:Alignment.centerLeft,child:Text('Jackpot Party  ${formatAngka(totalGift)}',style:const TextStyle(color:Colors.white,fontWeight:FontWeight.bold,fontSize:15,shadows:[Shadow(color:Colors.black,blurRadius:6)]))))),
+          for (final baris in barisKursi) Padding(padding:const EdgeInsets.only(bottom:10),child:Row(mainAxisAlignment:MainAxisAlignment.spaceEvenly,crossAxisAlignment:CrossAxisAlignment.start,children:[for(final n in baris) kursiWidget(n,ukuranKursi(baris.length))])),
+          Expanded(child: chat.isEmpty
+            ? const Center(child:Text('Belum ada chat, sapa dulu yuk',style:TextStyle(color:Colors.white70)))
+            : ListView.builder(reverse:true,padding:const EdgeInsets.symmetric(horizontal:12),itemCount:chat.length,itemBuilder:(c,i){
+                final m=chat[chat.length-1-i];
+                final nama='${m['nama']??'Tamu'}';
+                return Padding(padding:const EdgeInsets.only(bottom:8),child:GestureDetector(
+                  onTap:(){final id=int.tryParse('${m['pengirim']}')??0;if(id>0)kartuProfilUmum(context,id);},
+                  child:Row(crossAxisAlignment:CrossAxisAlignment.start,children:[
+                    Container(width:34,height:34,decoration:const BoxDecoration(shape:BoxShape.circle,gradient:LinearGradient(colors:[Color(0xFFFF7AC6),Color(0xFF8B5CF6)])),
+                      alignment:Alignment.center,child:Text(nama.isEmpty?'?':nama[0].toUpperCase(),style:const TextStyle(color:Colors.white,fontWeight:FontWeight.bold))),
+                    const SizedBox(width:8),
+                    Flexible(child:Container(padding:const EdgeInsets.symmetric(horizontal:10,vertical:7),decoration:BoxDecoration(color:const Color(0x662A1450),borderRadius:BorderRadius.circular(14)),
+                      child:RichText(text:TextSpan(children:[
+                        TextSpan(text:'$nama: ',style:const TextStyle(color:Color(0xFFFF7AC6),fontSize:13,fontWeight:FontWeight.bold)),
+                        TextSpan(text:'${m['pesan']??''}',style:const TextStyle(color:Colors.white,fontSize:13)),
+                      ])))),
+                  ])));
+              })),
+          Container(height:40,margin:const EdgeInsets.fromLTRB(12,0,12,8),decoration:BoxDecoration(borderRadius:BorderRadius.circular(12),image:const DecorationImage(image:AssetImage('assets/images/banner_gift_party.webp'),fit:BoxFit.cover)),
+            child:const Padding(padding:EdgeInsets.only(left:76,right:10),child:Align(alignment:Alignment.centerLeft,child:Text('Kirim gift buat dukung host',style:TextStyle(color:Color(0xFFFFD166),fontWeight:FontWeight.bold,fontSize:13))))),
+          Padding(padding:const EdgeInsets.fromLTRB(12,0,12,10),child:Row(children:[
+            if (widget.isHost||kursiKu!=null) IconButton(icon:Icon(micKu?Icons.mic:Icons.mic_off,color:Colors.white),
+              style:IconButton.styleFrom(backgroundColor:micKu?const Color(0xFF8B5CF6):Colors.black38),
+              onPressed:()async{micKu=!micKu;await lkRoom?.localParticipant?.setMicrophoneEnabled(micKu);if(mounted)setState((){});}),
+            if (partyVideo&&(widget.isHost||kursiKu!=null)) IconButton(icon:Icon(kameraKu?Icons.videocam:Icons.videocam_off,color:Colors.white),
+              style:IconButton.styleFrom(backgroundColor:kameraKu?const Color(0xFF8B5CF6):Colors.black38),
+              onPressed:()async{final nyala=!kameraKu;try{await lkRoom?.localParticipant?.setCameraEnabled(nyala);kameraKu=nyala;}catch(e){if(mounted)setState(()=>status='Kamera gagal: $e');}if(mounted)setState((){});}),
+            const SizedBox(width:4),
+            Expanded(child:TextField(controller:input,style:const TextStyle(color:Colors.white),
+              decoration:InputDecoration(hintText:'Tulis pesan...',hintStyle:const TextStyle(color:Colors.white54),filled:true,fillColor:const Color(0x662A1450),
+                contentPadding:const EdgeInsets.symmetric(horizontal:14,vertical:10),
                 border:OutlineInputBorder(borderRadius:BorderRadius.circular(24),borderSide:BorderSide.none)),
               onSubmitted:(_)=>kirimChat())),
             const SizedBox(width:8),
-            if(partyVideo&&(widget.isHost||kursiKu!=null))
-              IconButton(
-                icon:Icon(kameraKu?Icons.videocam:Icons.videocam_off,color:Colors.white),
-                style:IconButton.styleFrom(backgroundColor:kameraKu?const Color(0xFF7B2FF7):Colors.black38),
-                onPressed:()async{
-                  final nyala=!kameraKu;
-                  try{await lkRoom?.localParticipant?.setCameraEnabled(nyala);kameraKu=nyala;}catch(e){if(mounted)setState(()=>status='Kamera gagal: $e');}
-                  if(mounted)setState((){});
-                }),
-            if(widget.isHost||kursiKu!=null)
-              IconButton(
-                icon:Icon(micKu?Icons.mic:Icons.mic_off,color:Colors.white),
-                style:IconButton.styleFrom(backgroundColor:micKu?const Color(0xFF7B2FF7):Colors.black38),
-                onPressed:()async{
-                  micKu=!micKu;
-                  await lkRoom?.localParticipant?.setMicrophoneEnabled(micKu);
-                  if(mounted)setState((){});
-                }),
+            IconButton(icon:const Icon(Icons.card_giftcard,color:Colors.white),
+              style:IconButton.styleFrom(backgroundColor:const Color(0xFFFF7AC6)),
+              onPressed:()=>showDialog(context:context,builder:(c)=>AlertDialog(backgroundColor:const Color(0xFF241447),title:const Text('Gift Party',style:TextStyle(color:Colors.white)),content:const Text('Gift buat Party lagi disambungin, tunggu ya',style:TextStyle(color:Colors.white70)),actions:[TextButton(onPressed:()=>Navigator.pop(c),child:const Text('Oke'))]))),
+            const SizedBox(width:4),
             IconButton(icon:const Icon(Icons.send,color:Colors.white),
-              style:IconButton.styleFrom(backgroundColor:const Color(0xFF7B2FF7)),
-              onPressed:kirimChat),
+              style:IconButton.styleFrom(backgroundColor:const Color(0xFF8B5CF6)),onPressed:kirimChat),
           ])),
         ])),
-      ),
+      ]),
     );
   }
+
 }
 
 
