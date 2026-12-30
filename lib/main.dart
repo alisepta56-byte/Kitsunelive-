@@ -2004,10 +2004,18 @@ Future<void> klaimTugasReward(BuildContext context,String judul,int mode)async{
 
 
 
+Future<void> klaimEarning(BuildContext context)async{
+  final r=await supa('POST','rpc/klaim_earning',{});
+  if(!context.mounted)return;
+  if(r is Map&&r['ok']==true){_tierSudah=(r['sudah_klaim_jam'] as num?)?.toInt()??_tierSudah+1;_tierBisa=_tierSudah<_tierMaks&&_tierMenit>=(_tierSudah+1)*60;}
+  final pesan=(r is Map)?'${r['pesan']??'Klaim gagal'}${r['ok']==true?' (+${r['poin']} Poin)':''}':'Klaim gagal, coba lagi';
+  showDialog(context:context,builder:(c)=>AlertDialog(title:const Text('Reward Tier'),content:Text(pesan),actions:[TextButton(onPressed:()=>Navigator.pop(c),child:const Text('OK'))]));
+}
+
 Widget panelTugasPolicy(){bool tugasMuat=false;
   return StatefulBuilder(builder:(context,setState){
     int mode=0;
-    return StatefulBuilder(builder:(context,setS){if(!tugasMuat){tugasMuat=true;supa('POST','rpc/status_tugas',{}).then((r){if(r is Map&&context.mounted)setS((){_phMenit=(r['menit'] as num?)?.toInt()??0;_phGift=(r['gift'] as num?)?.toInt()??0;_phCekin=(r['cekin'] as num?)?.toInt()??0;_phSudahHost=r['sudah_host']==true;_phSisaBonus=(r['sisa_bonus'] as num?)?.toInt()??0;_phBatasBonus=(r['batas_bonus'] as num?)?.toInt()??0;_phTotalBonus=(r['total_bonus'] as num?)?.toInt()??0;});});}Widget kartu(String judul,String syarat,String hadiah,double progres,String teksProgres){
+    return StatefulBuilder(builder:(context,setS){if(!tugasMuat){tugasMuat=true;supa('POST','rpc/status_tier',{}).then((r){if(r is Map&&context.mounted)setS((){_tierProgres=(r['progres'] as num?)?.toInt()??0;_tierKu='${r['tier']??'-'}';_tierReward=(r['reward_jam'] as num?)?.toInt()??0;_tierMaks=(r['maks_jam'] as num?)?.toInt()??0;_tierSudah=(r['sudah_klaim_jam'] as num?)?.toInt()??0;_tierMenit=(r['menit_live'] as num?)?.toInt()??0;_tierKurang=(r['kurang_naik'] as num?)?.toInt()??0;_tierTargetBesok=(r['target_gift_besok'] as num?)?.toInt()??0;_tierBisa=r['bisa_klaim']==true;});});supa('POST','rpc/status_tugas',{}).then((r){if(r is Map&&context.mounted)setS((){_phMenit=(r['menit'] as num?)?.toInt()??0;_phGift=(r['gift'] as num?)?.toInt()??0;_phCekin=(r['cekin'] as num?)?.toInt()??0;_phSudahHost=r['sudah_host']==true;_phSisaBonus=(r['sisa_bonus'] as num?)?.toInt()??0;_phBatasBonus=(r['batas_bonus'] as num?)?.toInt()??0;_phTotalBonus=(r['total_bonus'] as num?)?.toInt()??0;});});}Widget kartu(String judul,String syarat,String hadiah,double progres,String teksProgres){
         return Container(margin:const EdgeInsets.only(bottom:10),padding:const EdgeInsets.all(14),
           decoration:BoxDecoration(color:Colors.white,borderRadius:BorderRadius.circular(14),
             boxShadow:[BoxShadow(color:Colors.black.withOpacity(0.05),blurRadius:8,offset:const Offset(0,2))]),
@@ -2023,7 +2031,7 @@ Widget panelTugasPolicy(){bool tugasMuat=false;
               child:LinearProgressIndicator(value:progres,minHeight:8,backgroundColor:const Color(0xFFFCE4EC),color:const Color(0xFFC2185B))),
             const SizedBox(height:8),
             Row(children:[Expanded(child:Text(teksProgres,style:const TextStyle(fontSize:12,color:Color(0xFF607D8B)))),
-              ElevatedButton(onPressed:(){if(!_phSudahHost){showDialog(context:context,builder:(c)=>AlertDialog(title:Text(judul),content:const Text('Reward ini khusus Host terverifikasi.'),actions:[TextButton(onPressed:()=>Navigator.pop(c),child:const Text('OK'))]));return;}if(progres>=1){klaimTugasReward(context,judul,mode);return;}
+              ElevatedButton(onPressed:(){if(!_phSudahHost){showDialog(context:context,builder:(c)=>AlertDialog(title:Text(judul),content:const Text('Reward ini khusus Host terverifikasi.'),actions:[TextButton(onPressed:()=>Navigator.pop(c),child:const Text('OK'))]));return;}if(judul.startsWith('Tier Kamu')){klaimEarning(context);return;}if(progres>=1){klaimTugasReward(context,judul,mode);return;}
                 showDialog(context:context,builder:(c)=>AlertDialog(
                   title:Text(judul),
                   content:Text('Syarat: $syarat\nHadiah: $hadiah\n\nKlaim sebelum pukul 00.00 WIB. Hadiah yang tidak diklaim hangus dan progres direset.'),
@@ -2054,9 +2062,11 @@ Widget panelTugasPolicy(){bool tugasMuat=false;
         kartu('Bonus Gift 25.000','Pendapatan Gift hari ini mencapai 25.000 Poin','16.000 Poin',(_phGift/25000).clamp(0,1),'${formatRupiah(_phGift)} / 25.000 Poin'),
       ];
       final level=[
-        ['S','1.500.000','20.000','3 jam'],['A','750.000','12.000','3 jam'],['B','400.000','8.000','3 jam'],
-        ['C','200.000','5.000','3 jam'],['D','100.000','3.000','2 jam'],['E','50.000','2.000','2 jam'],
-        ['F','Di bawah 50.000','1.000','2 jam'],
+        ['S','80.000.000','250.000','4 jam',80000000],['A','50.000.000','160.000','4 jam',50000000],
+        ['B','20.000.000','100.000','4 jam',20000000],['C','12.000.000','80.000','3 jam',12000000],
+        ['D','7.000.000','50.000','3 jam',7000000],['E','4.500.000','35.000','3 jam',4500000],
+        ['F','2.500.000','20.000','3 jam',2500000],['G','1.000.000','15.000','2 jam',1000000],
+        ['H','500.000','10.000','2 jam',500000],['I','300.000','6.000','2 jam',300000],
       ];
       return ListView(padding:const EdgeInsets.all(14),children:[
         Container(padding:const EdgeInsets.all(14),decoration:BoxDecoration(
@@ -2077,7 +2087,7 @@ Widget panelTugasPolicy(){bool tugasMuat=false;
                 foregroundColor:mode==i?Colors.white:const Color(0xFFC2185B),
                 shape:RoundedRectangleBorder(borderRadius:BorderRadius.circular(20),
                   side:const BorderSide(color:Color(0xFFC2185B)))),
-              child:Text(['Host Baru','Host Reguler','Level'][i],maxLines:1,softWrap:false,style:const TextStyle(fontSize:12))))),
+              child:Text(['Host Baru','Host Reguler','Tier'][i],maxLines:1,softWrap:false,style:const TextStyle(fontSize:12))))),
         ]),
         if(mode==0) ...[
           judulBagian('Host Baru, 7 Hari Pertama','Maksimal 60.000 Poin per hari. Cair penuh bila Gift hari ini minimal 50.000 Poin, di bawah itu cair 50%. Total bonus harian termasuk diamond per menit maksimal 50% Gift hari ini.'),
@@ -2088,9 +2098,10 @@ Widget panelTugasPolicy(){bool tugasMuat=false;
           ...tugasReguler,
         ],
         if(mode==2) ...[
-          judulBagian('Level Host','Dari total Gift 7 hari terakhir. Insentif Level menggantikan insentif live per jam, maksimal 35% dari Gift hari ini.'),
+          judulBagian('Tier Host','Progres dari Gift yang masuk. Setiap ganti hari progres lama dipotong 15%, lalu ditambah Gift hari ini. Reward Tier diklaim per genap 1 jam live, di luar tugas Host Reguler.'),
+          kartu('Tier Kamu: $_tierKu','Progres ${formatRupiah(_tierProgres)} Poin. Kurang ${formatRupiah(_tierKurang)} Poin buat naik Tier berikutnya. Besok butuh Gift ${formatRupiah(_tierTargetBesok)} Poin biar Tier tidak turun.','${formatRupiah(_tierReward)} Poin/jam',_tierBisa?1:(_tierMaks==0?0:(_tierMenit/((_tierSudah+1)*60)).clamp(0,1)),'Klaim hari ini $_tierSudah / $_tierMaks jam, live $_tierMenit menit'),
           for(final l in level)
-            kartu('Level ${l[0]}','Target 7 hari ${l[1]} Poin, maksimal ${l[3]} per hari','${l[2]} Poin/jam',0,'0 / ${l[1]} Poin'),
+            kartu('Tier ${l[0]}','Target progres ${l[1]} Poin, maksimal klaim ${l[3]} per hari','${l[2]} Poin/jam',(_tierProgres/(l[4] as int)).clamp(0,1),'${formatRupiah(_tierProgres)} / ${l[1]} Poin'),
         ],
         judulBagian('Tugas Party dan PK','Hadiah Party dan PK dihitung per hari dan direset pukul 00.00 WIB.'),
         kartu('Live Party 1 Jam','Live Party minimal 1 jam','Lucky Gift',0,'0 / 60 menit'),
@@ -2171,7 +2182,7 @@ Container(padding:const EdgeInsets.all(16),decoration:BoxDecoration(color:const 
  ]));
 });
 }
-bool _phMuat=false,_phSudahHost=true;int _phMenit=0,_phGift=0,_phCekin=0,_phSisaBonus=0,_phBatasBonus=0,_phTotalBonus=0;String _phLevel='-';List _phHistori=[];int _phLevelHost=1,_phExpHost=0,_phBonusLevel=0;
+bool _phMuat=false,_phSudahHost=true;int _phMenit=0,_phGift=0,_phCekin=0,_phSisaBonus=0,_phBatasBonus=0,_phTotalBonus=0;String _phLevel='-';List _phHistori=[];int _phLevelHost=1,_phExpHost=0,_phBonusLevel=0;int _tierProgres=0,_tierReward=0,_tierMaks=0,_tierSudah=0,_tierMenit=0,_tierKurang=0,_tierTargetBesok=0;String _tierKu='-';bool _tierBisa=false;
 
 Widget halamanFitur(String label)=>Builder(builder:(context){
   Widget isi;
