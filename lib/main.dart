@@ -1450,10 +1450,10 @@ Widget sultanPage(){
   final warnaTab=sultan?const Color(0xFF9C6B12):warna[tabPesona];
   Widget tombolUtama(String teks,int nilai){
    final aktif=tabUtama==nilai;
-   return InkWell(onTap:()=>setS(()=>tabUtama=nilai),child:Container(padding:const EdgeInsets.symmetric(horizontal:22,vertical:9),decoration:BoxDecoration(color:aktif?Colors.white:Colors.transparent,borderRadius:BorderRadius.circular(999)),child:Text(teks,style:TextStyle(color:aktif?warnaTab:Colors.white,fontWeight:FontWeight.w900,fontSize:16))));
+   return InkWell(onTap:()=>setS(()=>tabUtama=nilai),child:Container(padding:const EdgeInsets.symmetric(horizontal:22,vertical:9),decoration:BoxDecoration(gradient:aktif?const LinearGradient(colors:[Color(0xFFFF2E7E),Color(0xFFFF8A00)]):null,color:aktif?null:const Color(0x66000000),border:Border.all(color:aktif?const Color(0xFFFFD76A):Colors.white24),borderRadius:BorderRadius.circular(999)),child:Text(teks,style:TextStyle(color:Colors.white,fontWeight:FontWeight.w900,fontSize:16))));
   }
   Widget tombolSub(String teks,bool aktif,VoidCallback tekan){
-   return Padding(padding:const EdgeInsets.only(right:8),child:InkWell(onTap:tekan,child:Container(padding:const EdgeInsets.symmetric(horizontal:18,vertical:8),decoration:BoxDecoration(color:aktif?Colors.white:Colors.white24,borderRadius:BorderRadius.circular(999)),child:Text(teks,style:TextStyle(color:aktif?warnaTab:Colors.white,fontWeight:FontWeight.w900)))));
+   return Padding(padding:const EdgeInsets.only(right:8),child:InkWell(onTap:tekan,child:Container(padding:const EdgeInsets.symmetric(horizontal:18,vertical:8),decoration:BoxDecoration(gradient:aktif?const LinearGradient(colors:[Color(0xFFFF2E7E),Color(0xFFFF8A00)]):null,color:aktif?null:const Color(0x66000000),border:Border.all(color:aktif?const Color(0xFFFFD76A):Colors.white24),borderRadius:BorderRadius.circular(999)),child:Text(teks,style:TextStyle(color:Colors.white,fontWeight:FontWeight.w900)))));
   }
   final subTabs=<Widget>[];
   if(sultan){
@@ -1474,21 +1474,25 @@ Widget sultanPage(){
    return Expanded(child:Column(mainAxisSize:MainAxisSize.min,children:[
     Icon(tengah?Icons.emoji_events:Icons.military_tech,color:tengah?const Color(0xFFFFD76A):Colors.white,size:tengah?36:27),
     const SizedBox(height:4),
-    Container(decoration:BoxDecoration(shape:BoxShape.circle,border:Border.all(color:tengah?const Color(0xFFFFD76A):Colors.white,width:tengah?4:3)),child:ada?avatar(e,radius):CircleAvatar(radius:radius,backgroundColor:Colors.white24,child:Text('$rank',style:const TextStyle(color:Colors.white,fontWeight:FontWeight.w900,fontSize:20)))),
+      Stack(alignment:Alignment.center,children:[
+       if(tengah)Image.asset('assets/images/frame_rank1_kitsune.webp',width:(radius*2)+28,height:(radius*2)+22,fit:BoxFit.contain),
+       Container(decoration:BoxDecoration(shape:BoxShape.circle,border:Border.all(color:tengah?const Color(0xFFFFD76A):(idx==1?const Color(0xFFC0C0C0):const Color(0xFFCD7F32)),width:tengah?4:3),boxShadow:[BoxShadow(color:Colors.black.withOpacity(.25),blurRadius:8,offset:const Offset(0,3))]),child:ada?avatar(e,radius):CircleAvatar(radius:radius,backgroundColor:Colors.white24,child:Text('$rank',style:const TextStyle(color:Colors.white,fontWeight:FontWeight.w900,shadows:[Shadow(color:Colors.black54,blurRadius:6)])))),
+      ]),
     const SizedBox(height:6),
     Text(ada?'${e['nama']??'-'}':'-',maxLines:1,overflow:TextOverflow.ellipsis,textAlign:TextAlign.center,style:const TextStyle(color:Colors.white,fontWeight:FontWeight.w900)),
-    Text(ada?labelSkor(kunci,e):'Belum ada',maxLines:1,overflow:TextOverflow.ellipsis,textAlign:TextAlign.center,style:const TextStyle(color:Colors.white70,fontSize:11)),
-    if(!sultan)Padding(padding:const EdgeInsets.only(top:5),child:Container(padding:const EdgeInsets.symmetric(horizontal:9,vertical:4),decoration:BoxDecoration(color:const Color(0xFFFF8A00),borderRadius:BorderRadius.circular(999)),child:Text('${formatRupiah(nominal(kategori[tabPesona],rank))} poin',style:const TextStyle(color:Colors.white,fontWeight:FontWeight.w900,fontSize:11)))),
+    Text(ada?labelSkor(kunci,e):'Belum ada',maxLines:1,overflow:TextOverflow.ellipsis,textAlign:TextAlign.center,style:const TextStyle(color:Colors.white,fontSize:11,shadows:[Shadow(color:Colors.black54,blurRadius:6)])),
+    if(!sultan)Padding(padding:const EdgeInsets.only(top:5),child:Container(padding:const EdgeInsets.symmetric(horizontal:9,vertical:4),decoration:BoxDecoration(gradient:const LinearGradient(colors:[Color(0xFFFF2E7E),Color(0xFFFF8A00)]),border:Border.all(color:const Color(0xFFFFD76A)),borderRadius:BorderRadius.circular(999)),child:Text('${formatRupiah(nominal(kategori[tabPesona],rank))} poin',style:const TextStyle(color:Colors.white,fontWeight:FontWeight.w900,fontSize:11)))),
    ]));
   }
-  return Scaffold(
-   backgroundColor:warnaTab,
-   body:Container(
-    decoration:BoxDecoration(gradient:LinearGradient(begin:Alignment.topCenter,end:Alignment.bottomCenter,colors:[warnaTab,warnaTab.withOpacity(.72),const Color(0xFFFFF1F6)])),
-    child:SafeArea(child:Column(children:[
+    return Scaffold(
+     backgroundColor:const Color(0xFF2A1030),
+     body:Stack(children:[
+      Positioned.fill(child:Image.asset('assets/images/bg_ranking_kitsune.webp',fit:BoxFit.cover)),
+      Positioned.fill(child:Container(decoration:BoxDecoration(gradient:LinearGradient(begin:Alignment.topCenter,end:Alignment.bottomCenter,colors:[warnaTab.withOpacity(.82),warnaTab.withOpacity(.38),const Color(0x59FFF1F6),const Color(0xE6FFF7FA)],stops:const [0,.35,.7,1])))),
+      SafeArea(child:Column(children:[
      Padding(padding:const EdgeInsets.fromLTRB(6,6,6,8),child:Row(children:[
       IconButton(onPressed:()=>Navigator.pop(context),icon:const Icon(Icons.arrow_back,color:Colors.white)),
-      Expanded(child:Center(child:Container(padding:const EdgeInsets.all(3),decoration:BoxDecoration(color:Colors.white24,borderRadius:BorderRadius.circular(999)),child:Row(mainAxisSize:MainAxisSize.min,children:[tombolUtama('Pesona',0),tombolUtama('Sultan',1)])))),
+      Expanded(child:Center(child:Container(padding:const EdgeInsets.all(3),decoration:BoxDecoration(color:const Color(0x66000000),border:Border.all(color:Colors.white24),borderRadius:BorderRadius.circular(999)),child:Row(mainAxisSize:MainAxisSize.min,children:[tombolUtama('Pesona',0),tombolUtama('Sultan',1)])))),
       IconButton(onPressed:(){cache.remove(kunci);setS((){});},icon:const Icon(Icons.refresh,color:Colors.white)),
       IconButton(onPressed:(){
        showDialog(context:context,builder:(c)=>AlertDialog(
@@ -1520,7 +1524,7 @@ Widget sultanPage(){
        if(kunci=='cekin')tambahan='${angka(e['tambahan'])} check-in';
        baris.add(Padding(padding:const EdgeInsets.symmetric(vertical:9),child:Row(children:[
         SizedBox(width:34,child:Text('$rank',textAlign:TextAlign.center,style:TextStyle(fontWeight:FontWeight.w900,color:rank<=3?const Color(0xFFFF8A00):const Color(0xFF1A1A2E),fontSize:16))),
-        avatar(e,22),
+        Container(decoration:BoxDecoration(shape:BoxShape.circle,border:Border.all(color:rank<=3?const Color(0xFFFFB300):const Color(0xFFFFC2D6),width:2)),child:avatar(e,22)),
         const SizedBox(width:10),
         Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
          Text('${e['nama']??'-'}',maxLines:1,overflow:TextOverflow.ellipsis,style:const TextStyle(fontWeight:FontWeight.w900,color:Color(0xFF1A1A2E))),
@@ -1532,13 +1536,13 @@ Widget sultanPage(){
          Text(lolos?'Syarat lolos':'Syarat ${formatRupiah(syaratRank)}',textAlign:TextAlign.right,style:TextStyle(fontSize:10,color:lolos?const Color(0xFF159947):Colors.grey)),
         ])),
        ])));
-       baris.add(const Divider(height:1));
+       baris.add(const Divider(height:1,color:Color(0xFFFFE3EE)));
       }
       if(baris.isNotEmpty)baris.removeLast();
       final tingkatChips=<Widget>[];
       if(!sultan){
        for(final t in tingkat(kategori[tabPesona])){
-        tingkatChips.add(Container(padding:const EdgeInsets.symmetric(horizontal:10,vertical:6),decoration:BoxDecoration(color:warnaTab.withOpacity(.10),borderRadius:BorderRadius.circular(999)),child:Text('Rank ${t[1]}: ${formatRupiah(nominal(kategori[tabPesona],t[0] as int))} poin',style:TextStyle(color:warnaTab,fontWeight:FontWeight.bold,fontSize:11))));
+        tingkatChips.add(Container(padding:const EdgeInsets.symmetric(horizontal:10,vertical:6),decoration:BoxDecoration(color:const Color(0xFFFFE3EE),border:Border.all(color:const Color(0xFFFFB3CD)),borderRadius:BorderRadius.circular(999)),child:Text('Rank ${t[1]}: ${formatRupiah(nominal(kategori[tabPesona],t[0] as int))} poin',style:TextStyle(color:warnaTab,fontWeight:FontWeight.bold,fontSize:11))));
        }
       }
       final rankSaya=angka(saya['peringkat']);
@@ -1561,7 +1565,7 @@ Widget sultanPage(){
       }
       final bagianTingkat=sultan?const SizedBox.shrink():Container(
        padding:const EdgeInsets.all(14),
-       decoration:BoxDecoration(color:Colors.white,borderRadius:BorderRadius.circular(20)),
+       decoration:BoxDecoration(color:const Color(0xF2FFF7FA),borderRadius:BorderRadius.circular(20),border:Border.all(color:const Color(0xFFFFC2D6)),boxShadow:[BoxShadow(color:Colors.black.withOpacity(.12),blurRadius:10,offset:const Offset(0,3))]),
        child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
         const Text('Bonus per Peringkat',style:TextStyle(fontWeight:FontWeight.w900,fontSize:16,color:Color(0xFF1A1A2E))),
         const SizedBox(height:8),
@@ -1570,22 +1574,26 @@ Widget sultanPage(){
       );
       return Column(children:[
        Expanded(child:ListView(padding:const EdgeInsets.fromLTRB(14,2,14,14),children:[
-        Container(
-         padding:const EdgeInsets.all(16),
-         decoration:BoxDecoration(color:Colors.white.withOpacity(.18),borderRadius:BorderRadius.circular(24),border:Border.all(color:const Color(0xFFFFD76A),width:1.5)),
-         child:Column(children:[
+          Container(
+           padding:const EdgeInsets.all(16),
+           decoration:BoxDecoration(gradient:LinearGradient(begin:Alignment.topLeft,end:Alignment.bottomRight,colors:[warnaTab.withOpacity(.85),const Color(0xE62A1030)]),borderRadius:BorderRadius.circular(24),border:Border.all(color:const Color(0xFFFFD76A),width:2),boxShadow:[BoxShadow(color:Colors.black.withOpacity(.22),blurRadius:14,offset:const Offset(0,5))]),
+           child:Row(children:[
+            Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
           const Icon(Icons.emoji_events,color:Color(0xFFFFD76A),size:34),
           const SizedBox(height:4),
-          Text(sultan?'Ranking Sultan ${namaPeriode[tabSultan]}':'Pool Bonus ${namaKategori[tabPesona]}',style:const TextStyle(color:Colors.white70,fontWeight:FontWeight.bold)),
-          Text(sultan?namaPeriode[tabSultan]:formatRupiah(pool),style:const TextStyle(color:Colors.white,fontWeight:FontWeight.w900,fontSize:34)),
+          Text(sultan?'Ranking Sultan ${namaPeriode[tabSultan]}':'Pool Bonus ${namaKategori[tabPesona]}',style:const TextStyle(color:Color(0xFFFFD76A),fontWeight:FontWeight.w900)),
+          Text(sultan?namaPeriode[tabSultan]:formatRupiah(pool),style:const TextStyle(color:Colors.white,fontWeight:FontWeight.w900,fontSize:34,shadows:[Shadow(color:Color(0xFFFF8A00),blurRadius:12)])),
           Text(sultan?'Total diamond gift terkirim':'Bonus poin harian - ${data['tanggal']??''}',style:const TextStyle(color:Colors.white70,fontSize:12)),
-          if(!sultan)const Text('Dibayar otomatis setelah 00.00 WIB',style:const TextStyle(color:Colors.white70,fontSize:12)),
-         ]),
-        ),
+            if(!sultan)const Text('Dibayar otomatis setelah 00.00 WIB',style:const TextStyle(color:Colors.white70,fontSize:12)),
+            ])),
+            const SizedBox(width:8),
+            Image.asset('assets/images/rubah_ranking.webp',width:92,height:82,fit:BoxFit.contain),
+           ]),
+          ),
         const SizedBox(height:12),
         Container(
          padding:const EdgeInsets.all(16),
-         decoration:BoxDecoration(color:Colors.white.withOpacity(.18),borderRadius:BorderRadius.circular(24),border:Border.all(color:Colors.white38)),
+         decoration:BoxDecoration(gradient:const LinearGradient(begin:Alignment.topCenter,end:Alignment.bottomCenter,colors:[Color(0xB32A1030),Color(0x802A1030)]),borderRadius:BorderRadius.circular(24),border:Border.all(color:const Color(0x99FFD76A)),boxShadow:[BoxShadow(color:Colors.black.withOpacity(.18),blurRadius:12,offset:const Offset(0,4))]),
          child:Row(crossAxisAlignment:CrossAxisAlignment.end,children:[
           podiumItem(daftar,1,34,false),
           podiumItem(daftar,0,45,true),
@@ -1597,16 +1605,16 @@ Widget sultanPage(){
         if(!sultan)const SizedBox(height:12),
         Container(
          padding:const EdgeInsets.all(14),
-         decoration:BoxDecoration(color:Colors.white,borderRadius:BorderRadius.circular(20)),
+         decoration:BoxDecoration(color:const Color(0xF2FFF7FA),borderRadius:BorderRadius.circular(20),border:Border.all(color:const Color(0xFFFFC2D6)),boxShadow:[BoxShadow(color:Colors.black.withOpacity(.12),blurRadius:10,offset:const Offset(0,3))]),
          child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:isiDaftar),
         ),
        ])),
-       Container(
-        width:double.infinity,
-        color:Colors.white.withOpacity(.95),
+         Container(
+          width:double.infinity,
+          decoration:const BoxDecoration(gradient:LinearGradient(colors:[Color(0xFFFFF1F6),Color(0xFFFFE3EE)]),border:Border(top:BorderSide(color:Color(0xFFFFD76A),width:2))),
         padding:const EdgeInsets.fromLTRB(16,10,16,12),
         child:Row(children:[
-         Icon(Icons.emoji_events,color:warnaTab),
+         Image.asset('assets/images/rubah_ranking.webp',width:38,height:32,fit:BoxFit.contain),
          const SizedBox(width:10),
          Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
           Text('Peringkat Saya: ${rankSaya>0?rankSaya:'-'}',style:const TextStyle(fontWeight:FontWeight.w900,color:Color(0xFF1A1A2E))),
@@ -1616,9 +1624,9 @@ Widget sultanPage(){
        ),
       ]);
      })),
-    ])),
-   ),
-  );
+      ])),
+     ]),
+    );
  });
 }
 
