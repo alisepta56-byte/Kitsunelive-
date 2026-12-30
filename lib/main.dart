@@ -297,7 +297,7 @@ late final AnimationController c=AnimationController(vsync:this);List<String> st
 String aset(String h){if(h=='macan')return 'assets/images/wild_kitsune_tiger.webp';if(h=='ampau')return 'assets/images/scatter_kitsune_tiger.webp';if(h=='hoki')return 'assets/images/gift_kantong_hoki_rubah.webp';if(h=='lentera')return 'assets/images/gift_lentera.webp';if(h=='berlian')return 'assets/berlian_merah.webp';return 'assets/$h.webp';}
 Widget gambar(String h,double uk){
   if(h=='kosong')return Container(width:uk*0.42,height:uk*0.42,decoration:BoxDecoration(shape:BoxShape.circle,border:Border.all(color:const Color(0xFFD6A419).withOpacity(0.35),width:3)));
-  return Image.asset(aset(h),width:uk,height:uk,fit:BoxFit.contain,cacheWidth:(uk*1.5).round(),filterQuality:FilterQuality.low);}
+  return Image.asset(aset(h),width:uk,height:uk,fit:BoxFit.cover,cacheWidth:(uk*1.5).round(),filterQuality:FilterQuality.low);}
 @override Widget build(BuildContext context){
   final total=(strip.length-1)*widget.tinggiSel;final nyala=!jalan&&(widget.sorot||widget.kunci);
   return Container(height:widget.tinggiSel,clipBehavior:Clip.antiAlias,
@@ -319,7 +319,7 @@ Widget gambar(String h,double uk){
     ]));}}
 class SlotPage extends StatefulWidget{const SlotPage({super.key});@override State<SlotPage> createState()=>_SlotPageState();}
 class _SlotPageState extends State<SlotPage>{int putaran=0;
-@override void initState(){super.initState();mulaiMusikTiger();muatPanelServer().then((_){if(mounted)setState((){});});}
+@override void initState(){super.initState();mulaiMusikTiger();hasil.shuffle();muatPanelServer().then((_){if(mounted)setState((){});});}
 @override void dispose(){stopMusikTiger();super.dispose();}
 static const simbol=['macan','ampau','hoki','koin','berlian','lentera','lonceng','ceri'];static const kolam=['ampau','hoki','koin','koin','berlian','berlian','lentera','lentera','lonceng','lonceng','ceri','ceri','ceri','macan'];static const garis=[[0,1,2],[3,4,5],[6,7,8],[0,4,8],[2,4,6]];
 static const bayar={'macan':250,'ampau':100,'hoki':25,'koin':10,'berlian':8,'lentera':5,'lonceng':5,'ceri':3};
@@ -494,7 +494,7 @@ class _ReelOceanState extends State<ReelOcean> with SingleTickerProviderStateMix
 
 class OceanPage extends StatefulWidget{const OceanPage({super.key});@override State<OceanPage> createState()=>_OceanPageState();}
 class _OceanPageState extends State<OceanPage>{
-  @override void initState(){super.initState();mulaiMusikOcean();muatPanelServer().then((_){if(mounted)setState((){});});}
+  @override void initState(){super.initState();mulaiMusikOcean();hasil.shuffle();muatPanelServer().then((_){if(mounted)setState((){});});}
   @override void dispose(){auto=false;try{musikSlot.stop();}catch(_){}super.dispose();}
   static const simbol=['10','J','Q','K','A','penyu','buntal','kerang','hiu','angler','gurita'];
   static const bayar={'10':3,'J':3,'Q':4,'K':6,'A':5,'penyu':15,'buntal':20,'kerang':25,'hiu':50,'angler':50,'gurita':100};
@@ -607,7 +607,7 @@ class _OceanPageState extends State<OceanPage>{
 class JunglePage extends StatefulWidget{const JunglePage({super.key});
 @override State<JunglePage> createState()=>_JunglePageState();}
 class _JunglePageState extends State<JunglePage>{
-@override void initState(){super.initState();mulaiMusikJungle();muatPanelServer().then((_){if(mounted)setState((){});});}
+@override void initState(){super.initState();mulaiMusikJungle();hasil.shuffle();muatPanelServer().then((_){if(mounted)setState((){});});}
 @override void dispose(){try{jungleMusik.stop();}catch(_){}super.dispose();}
 static const simbol=['10','J','Q','K','A','singa','gorila','buaya','badak','gajah','WILD'];
 static const bayar={'10':3,'J':3,'Q':4,'K':6,'A':5,'singa':100,'gorila':50,'buaya':15,'badak':20,'gajah':25,'WILD':100};
