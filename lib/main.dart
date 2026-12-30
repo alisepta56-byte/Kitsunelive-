@@ -3994,8 +3994,30 @@ Future<void> muatGelembungCache(int id)async{
  _cacheGelembung[id]=m['gelembung']??'';
  versiItemDipakai.value++;
 }
-Widget overlayKendaraan(String kode,String nama){
- return Container(color:Colors.black26,alignment:Alignment.center,padding:const EdgeInsets.symmetric(vertical:18),child:TweenAnimationBuilder<double>(tween:Tween<double>(begin:0,end:1),duration:const Duration(milliseconds:700),builder:(_,v,child)=>Transform.translate(offset:Offset((1-v)*-180,0),child:Opacity(opacity:v<0?0:v>1?1:v,child:child)),child:Column(mainAxisSize:MainAxisSize.min,children:[Image.network(urlItemToko(kode,'webp'),width:320,height:210,fit:BoxFit.contain,errorBuilder:(_,__,___)=>const SizedBox()),const SizedBox(height:8),Container(padding:const EdgeInsets.symmetric(horizontal:16,vertical:8),decoration:BoxDecoration(color:const Color(0xCC1E0A3C),borderRadius:BorderRadius.circular(24),border:Border.all(color:const Color(0xFFFFC24B))),child:Text(nama.isEmpty?'Masuk room':'$nama masuk room',style:const TextStyle(color:Colors.white,fontSize:16,fontWeight:FontWeight.w900)))])));
+Widget overlayKendaraan(String kode,String nama)=>_KendaraanMasuk(kode:kode,nama:nama);
+class _KendaraanMasuk extends StatefulWidget{final String kode;final String nama;const _KendaraanMasuk({required this.kode,required this.nama});@override State<_KendaraanMasuk> createState()=>_KendaraanMasukState();}
+class _KendaraanMasukState extends State<_KendaraanMasuk>{
+ VideoPlayerController? _c;bool _mulai=false;
+ @override void initState(){super.initState();_siapkan();}
+ Future<void> _siapkan()async{
+  final c=VideoPlayerController.networkUrl(Uri.parse(urlItemToko(widget.kode,'mp4')));_c=c;
+  try{
+   await Future.wait([c.initialize(),precacheImage(NetworkImage(urlItemToko(widget.kode,'webp')),context)]);
+   await c.setLooping(false);await c.setVolume(1);
+   if(!mounted)return;
+   setState(()=>_mulai=true);
+   await c.play();
+  }catch(_){if(mounted)setState(()=>_mulai=true);}
+ }
+ @override void dispose(){_c?.dispose();super.dispose();}
+ @override Widget build(BuildContext context){
+  if(!_mulai)return const SizedBox.shrink();
+  return IgnorePointer(child:Container(alignment:Alignment.center,padding:const EdgeInsets.symmetric(vertical:18),child:Column(mainAxisSize:MainAxisSize.min,children:[
+   TweenAnimationBuilder<double>(tween:Tween<double>(begin:0,end:1),duration:const Duration(milliseconds:4200),builder:(_,v,child)=>Transform.translate(offset:Offset(-380+760*v,v<0.5?-18*v:18*(v-1)),child:child),child:Image.network(urlItemToko(widget.kode,'webp'),width:390,height:260,fit:BoxFit.contain,errorBuilder:(_,__,___)=>const SizedBox())),
+   const SizedBox(height:6),
+   Container(padding:const EdgeInsets.symmetric(horizontal:20,vertical:10),decoration:BoxDecoration(gradient:const LinearGradient(colors:[Color(0xFFFF2E7E),Color(0xFF7B2FFF)]),borderRadius:BorderRadius.circular(999),border:Border.all(color:const Color(0xFFFFC24B),width:1.5),boxShadow:const [BoxShadow(color:Color(0xAAFF2E7E),blurRadius:18)]),child:Row(mainAxisSize:MainAxisSize.min,children:[const Icon(Icons.auto_awesome,color:Color(0xFFFFD76A),size:18),const SizedBox(width:8),Text('${widget.nama} masuk room',style:const TextStyle(color:Colors.white,fontSize:17,fontWeight:FontWeight.w900))])),
+  ])));
+ }
 }
 Widget bubbleChat(String e){
  if(e.startsWith('\u0001ANGPAU|')||e.startsWith('\u0001GIFT|'))return bubbleChatAsli(e);
