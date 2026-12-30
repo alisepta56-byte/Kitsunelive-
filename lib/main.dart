@@ -100,15 +100,15 @@ const supaKey='sb_publishable_zPidsMExl837ql8wuf3GVQ_ro21R_iQ';
 String? liveIdAktif;int hbCountKu=0;
 Future<dynamic> supa(String method,String path,[Object? body])async{
 try{
-final c=HttpClient();
+final c=HttpClient();c.connectionTimeout=const Duration(seconds:8);
 final r=await c.openUrl(method,Uri.parse('$supaUrl/rest/v1/$path'));
 r.headers.set('apikey',supaKey);
 final token=Supabase.instance.client.auth.currentSession?.accessToken??supaKey;r.headers.set('Authorization','Bearer $token');
 r.headers.set('Content-Type','application/json');
 r.headers.set('Prefer','return=representation');
 if(body!=null)r.write(jsonEncode(body));
-final resp=await r.close();
-final txt=await resp.transform(utf8.decoder).join();
+final resp=await r.close().timeout(const Duration(seconds:8));
+final txt=await resp.transform(utf8.decoder).join().timeout(const Duration(seconds:8));
 if(resp.statusCode<200||resp.statusCode>=300){
   debugPrint('SUPABASE ERROR ${resp.statusCode} [$method $path]: $txt');
   try {
@@ -987,7 +987,7 @@ Future<void> refreshSaldo() async {
 }
 
 Future<void> muatId() async {
-  final prefs = await SharedPreferences.getInstance();
+  final prefs = await SharedPreferences.getInstance();final idSimpan=prefs.getInt('user_id')??0;if(idSimpan>0&&mounted){setState((){userId=idSimpan;userIdKu=idSimpan;diamond=prefs.getInt('diamond')??diamond;saldoPoin=prefs.getInt('poin')??saldoPoin;expKu=prefs.getInt('exp')??expKu;levelKu=levelDariExpKu(expKu);});final nmSimpan=prefs.getString('nama_profil')??'';if(nmSimpan.isNotEmpty)namaProfil.value=nmSimpan;}
   final u = Supabase.instance.client.auth.currentUser;
 
   if (u == null) {
@@ -1099,7 +1099,7 @@ return StatefulBuilder(builder:(ctx,setDlg)=>Dialog(insetPadding:EdgeInsets.zero
     }
   });
 
-  await prefs.setInt('diamond', d);
+  await prefs.setInt('diamond', d);await prefs.setInt('poin',po);await prefs.setInt('exp',ex);
 
   final admin = await supa(
     'GET',
@@ -3318,10 +3318,10 @@ Future<void> mulaiPK(int matchId,int lawan,String mode)async{
   pkSkorSaya=0;pkSkorLawan=0;pkGiftAwal=giftMasuk;pkMulai=DateTime.now();
   if(mounted)setState((){});
   try{
-    final c=HttpClient();
+    final c=HttpClient();c.connectionTimeout=const Duration(seconds:8);
     final req=await c.getUrl(Uri.parse('https://live.kitsunelive.my.id/token?room=kitsune-Host$lawan&identity=${userIdKu}pk&name=${Uri.encodeComponent(namaProfil.value)}&host=0'));
     final resp=await req.close();
-    final txt=await resp.transform(utf8.decoder).join();
+    final txt=await resp.transform(utf8.decoder).join().timeout(const Duration(seconds:8));
     final data=jsonDecode(txt);
     final token=data['token']?.toString()??'';
     final url=data['url']?.toString()??data['wsUrl']?.toString()??'';
@@ -3451,14 +3451,14 @@ Future<void> initLiveKit()async{
     if(widget.isHost){final izin=await [Permission.camera,Permission.microphone].request();
       if(izin[Permission.camera]!=PermissionStatus.granted||izin[Permission.microphone]!=PermissionStatus.granted){
         if(mounted)setState(()=>status='Izin kamera/mic ditolak, aktifkan di Pengaturan HP');return;}}
-    final c=HttpClient();
+    final c=HttpClient();c.connectionTimeout=const Duration(seconds:8);
     final r=await c.getUrl(Uri.parse('https://live.kitsunelive.my.id/token?room=${Uri.encodeComponent(widget.host.ownerId!=null?'kitsune-Host${widget.host.ownerId}':'kitsune-${widget.host.name}')}&identity=$userIdKu&name=${Uri.encodeComponent(namaProfil.value)}&host=${widget.isHost?1:0}'));
     r.headers.set('apikey',supaKey);
     final sesi=Supabase.instance.client.auth.currentSession?.accessToken??supaKey;
     r.headers.set('Authorization','Bearer $sesi');
     r.headers.set('content-type','application/json');
-    final resp=await r.close();
-    final txt=await resp.transform(utf8.decoder).join();c.close();
+    final resp=await r.close().timeout(const Duration(seconds:8));
+    final txt=await resp.transform(utf8.decoder).join().timeout(const Duration(seconds:8));c.close();
     final data=jsonDecode(txt) as Map;
     final token=data['token']?.toString()??'';
     final url=data['url']?.toString()??'';
