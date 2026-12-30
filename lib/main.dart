@@ -2294,7 +2294,7 @@ Future<void> cariTujuan(String teks,void Function(void Function()) set)async{
  final id=int.tryParse(teks.trim());final ke=++cekKe;
  if(id==null){set((){tujuan=null;cekTujuan=false;statusTujuan='';});return;}
  set((){cekTujuan=true;statusTujuan='Mencari nama ID $id...';});
- final r=await supa('GET','saldo?id=eq.$id&select=*&limit=1');
+ final r=await supa('POST','rpc/cari_user_untuk_reseller',{'p_ids':[id]});
  if(ke!=cekKe)return;
  if(r is List&&r.isNotEmpty){set((){tujuan=r.first as Map;cekTujuan=false;statusTujuan='';});}
  else{set((){tujuan=null;cekTujuan=false;statusTujuan='ID tidak ditemukan';});}
@@ -2342,7 +2342,7 @@ return StatefulBuilder(builder:(context,set){
   if(gabung.isNotEmpty||hasil.any((r)=>r is List)){
    data=gabung.values.toList()..sort((a,b)=>'${b['created_at']}'.compareTo('${a['created_at']}'));final ids=<int>{};
    for(final e in data){if(e is Map){final a=int.tryParse('${e['dari_id']}');final b=int.tryParse('${e['ke_id']}');if(a!=null)ids.add(a);if(b!=null)ids.add(b);}}
-   if(ids.isNotEmpty){final q=await supa('GET','saldo?id=in.(${ids.join(',')})&select=*');if(q is List){for(final e in q){if(e is Map){final id=int.tryParse('${e['id']}');if(id!=null)orang[id]=e;}}}}
+   if(ids.isNotEmpty){final q=await supa('POST','rpc/cari_user_untuk_reseller',{'p_ids':ids.toList()});if(q is List){for(final e in q){if(e is Map){final id=int.tryParse('${e['id']}');if(id!=null)orang[id]=e;}}}}
    if(context.mounted)set(()=>pesan=data.isEmpty?'Belum ada riwayat':'');
   }else if(context.mounted){final gagal=hasil.firstWhere((r)=>r is! List,orElse:()=>null);set(()=>pesan='Gagal memuat riwayat: ${gagal is Map?(gagal['message']??gagal):gagal}');}
  }();}
