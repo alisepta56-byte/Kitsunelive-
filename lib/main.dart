@@ -88,7 +88,7 @@ Future<int> ambilLevelHost(int? id)async{if(id==null)return 1;if(cacheLevelHost.
   return 1;}
 final Map<int,int> cacheLevelUser={};Future<int> ambilLevelUser(int? id)async{if(id==null)return 1;if(cacheLevelUser.containsKey(id))return cacheLevelUser[id]!;try{final r=await supa('GET','profil_publik?id=eq.$id&select=level');if(r is List&&r.isNotEmpty){final lv=int.tryParse('${r[0]['level']}')??1;cacheLevelUser[id]=lv;return lv;}}catch(_){}return 1;}final Map<int,Map> cacheStatusLevelHost={};final Map<int,int> waktuStatusLevelHost={};Future<Map?> ambilStatusLevelHost(int? id)async{if(id==null)return null;final sekarang=DateTime.now().millisecondsSinceEpoch;if(cacheStatusLevelHost.containsKey(id)&&sekarang-(waktuStatusLevelHost[id]??0)<5000)return cacheStatusLevelHost[id];waktuStatusLevelHost[id]=sekarang;try{final r=await supa('POST','rpc/status_level_host',{'p_id':id});if(r is Map){cacheStatusLevelHost[id]=r;return r;}}catch(_){}return cacheStatusLevelHost[id];}int kacangKu=1000;
 Map? agencyKu;
-bool sayaAdmin=false;bool sayaHost=false;String statusHostKu='';bool sayaReseller=false;int stokDiamondKu=0;int saldoStokResellerKu=0;
+bool sayaAdmin=false;bool sayaHost=false;String statusHostKu='';bool sayaReseller=false;int stokDiamondKu=0;int saldoStokResellerKu=0;int depositResellerTerbesarKu=0;
 int kacangHariIniKu=0;
 bool hpRoot=false;
 bool hpEmulator=false;
@@ -1117,7 +1117,7 @@ return StatefulBuilder(builder:(ctx,setDlg)=>Dialog(insetPadding:EdgeInsets.zero
     saldoPoin = po;
     berlianMerahKu = ka;
     kacangHariIniKu = kh;
-    sayaAdmin = false;sayaReseller=akun['is_reseller']==true;stokDiamondKu=int.tryParse('${akun['stok_diamond']}')??0;saldoStokResellerKu=int.tryParse('${akun['saldo_stok_reseller']}')??0;
+    sayaAdmin = false;sayaReseller=akun['is_reseller']==true;stokDiamondKu=int.tryParse('${akun['stok_diamond']}')??0;saldoStokResellerKu=int.tryParse('${akun['saldo_stok_reseller']}')??0;depositResellerTerbesarKu=int.tryParse('${akun['deposit_reseller_terbesar']}')??0;
 
     if ((akun['nama'] ?? '').toString().isNotEmpty) {
       namaProfil.value = akun['nama'].toString();
@@ -2288,7 +2288,7 @@ const SizedBox(height:16),ElevatedButton(style:ElevatedButton.styleFrom(backgrou
 const SizedBox(height:14),Text(pesan,style:const TextStyle(fontWeight:FontWeight.bold)),
 ])));}
 Widget panelResellerPage(){
-final idC=TextEditingController();int pilihPaket=0;final paketReseller=[[10000,5000],[20500,10000],[42000,20000],[110000,50000],[230000,100000],[360000,155000],[590000,252000],[1790000,744000],[2990000,1220000],[6100000,2440000],[18400000,7200000],[26000000,10000000]];
+final idC=TextEditingController();int pilihPaket=0;bool modeCustom=false;final customC=TextEditingController();final paketReseller=[[10000,5000],[20500,10000],[42000,20000],[110000,50000],[230000,100000],[360000,155000],[590000,252000],[1790000,744000],[2990000,1220000],[6100000,2440000],[18400000,7200000],[26000000,10000000]];
 bool proses=false;String pesan='';Map? tujuan;bool cekTujuan=false;String statusTujuan='';int cekKe=0;
 Future<void> cariTujuan(String teks,void Function(void Function()) set)async{
  final id=int.tryParse(teks.trim());final ke=++cekKe;
@@ -2311,17 +2311,21 @@ return StatefulBuilder(builder:(context,set)=>Scaffold(
   if(tujuan!=null)Padding(padding:const EdgeInsets.only(top:12),child:Container(padding:const EdgeInsets.all(14),decoration:BoxDecoration(color:const Color(0xFF1E0B33),borderRadius:BorderRadius.circular(16),border:Border.all(color:const Color(0xFF22B573))),child:Row(children:[CircleAvatar(radius:24,backgroundColor:Colors.purple,backgroundImage:(tujuan!['foto_profil']??tujuan!['foto']??'').toString().isNotEmpty?NetworkImage((tujuan!['foto_profil']??tujuan!['foto']).toString()):null,child:(tujuan!['foto_profil']??tujuan!['foto']??'').toString().isEmpty?const Icon(Icons.person,color:Colors.white):null),const SizedBox(width:12),Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[Text('${tujuan!['nama']??'Tanpa nama'}',style:const TextStyle(color:Colors.white,fontSize:16,fontWeight:FontWeight.w900)),Text('ID ${tujuan!['id']}',style:const TextStyle(color:Colors.white60))])),const Icon(Icons.check_circle,color:Color(0xFF22B573))]))),
   if(statusTujuan.isNotEmpty)Padding(padding:const EdgeInsets.only(top:10),child:Text(statusTujuan,style:TextStyle(color:statusTujuan=='ID tidak ditemukan'?Colors.redAccent:Colors.white60,fontWeight:FontWeight.bold))),
   const SizedBox(height:12),
-  GridView.builder(shrinkWrap:true,physics:const NeverScrollableScrollPhysics(),itemCount:paketReseller.length,gridDelegate:const SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount:3,crossAxisSpacing:8,mainAxisSpacing:8,childAspectRatio:1.1),itemBuilder:(_,i){final pk=paketReseller[i];final aktif=i==pilihPaket;return InkWell(onTap:()=>set(()=>pilihPaket=i),borderRadius:BorderRadius.circular(14),child:Container(padding:const EdgeInsets.all(6),decoration:BoxDecoration(color:aktif?const Color(0xFFFF2E7E):const Color(0xFF1E0B33),borderRadius:BorderRadius.circular(14),border:Border.all(color:aktif?const Color(0xFFFFC24B):Colors.white24)),child:Column(mainAxisAlignment:MainAxisAlignment.center,children:[Text(formatRupiah(pk[0]),style:const TextStyle(color:Colors.white,fontWeight:FontWeight.w900,fontSize:12)),const Text('diamond',style:TextStyle(color:Colors.white70,fontSize:10)),Text('Rp'+formatRupiah(pk[1]*85~/100),style:const TextStyle(color:Color(0xFF7CFFB2),fontWeight:FontWeight.bold,fontSize:10))])));}),
+  if(depositResellerTerbesarKu>10000000)Row(children:[Expanded(child:ChoiceChip(label:const Text('Paket'),selected:!modeCustom,onSelected:(_)=>set(()=>modeCustom=false),selectedColor:const Color(0xFFFF2E7E),backgroundColor:const Color(0xFF1E0B33),labelStyle:TextStyle(color:!modeCustom?Colors.white:Colors.white70,fontWeight:FontWeight.bold),side:BorderSide.none)),const SizedBox(width:10),Expanded(child:ChoiceChip(label:const Text('Custom'),selected:modeCustom,onSelected:(_)=>set(()=>modeCustom=true),selectedColor:const Color(0xFFFF2E7E),backgroundColor:const Color(0xFF1E0B33),labelStyle:TextStyle(color:modeCustom?Colors.white:Colors.white70,fontWeight:FontWeight.bold),side:BorderSide.none))]),
+  if(depositResellerTerbesarKu>10000000)const SizedBox(height:12),
+  if(modeCustom)TextField(controller:customC,onChanged:(_)=>set((){}),keyboardType:TextInputType.number,style:const TextStyle(color:Colors.white),decoration:InputDecoration(labelText:'Nominal jual (Rp), minimal 1.000',helperText:'Pembeli dapat ${formatRupiah((int.tryParse(customC.text.trim())??0)*23~/10)} diamond, saldo stok kepotong Rp${formatRupiah(((int.tryParse(customC.text.trim())??0)*85+99)~/100)}',helperStyle:const TextStyle(color:Color(0xFF7CFFB2)),labelStyle:const TextStyle(color:Colors.white54),border:const OutlineInputBorder())),
+  if(!modeCustom)GridView.builder(shrinkWrap:true,physics:const NeverScrollableScrollPhysics(),itemCount:paketReseller.length,gridDelegate:const SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount:3,crossAxisSpacing:8,mainAxisSpacing:8,childAspectRatio:1.1),itemBuilder:(_,i){final pk=paketReseller[i];final aktif=i==pilihPaket;return InkWell(onTap:()=>set(()=>pilihPaket=i),borderRadius:BorderRadius.circular(14),child:Container(padding:const EdgeInsets.all(6),decoration:BoxDecoration(color:aktif?const Color(0xFFFF2E7E):const Color(0xFF1E0B33),borderRadius:BorderRadius.circular(14),border:Border.all(color:aktif?const Color(0xFFFFC24B):Colors.white24)),child:Column(mainAxisAlignment:MainAxisAlignment.center,children:[Text(formatRupiah(pk[0]),style:const TextStyle(color:Colors.white,fontWeight:FontWeight.w900,fontSize:12)),const Text('diamond',style:TextStyle(color:Colors.white70,fontSize:10)),Text('Rp'+formatRupiah(pk[1]*85~/100),style:const TextStyle(color:Color(0xFF7CFFB2),fontWeight:FontWeight.bold,fontSize:10))])));}),
   const SizedBox(height:16),
   ElevatedButton(style:ElevatedButton.styleFrom(backgroundColor:const Color(0xFFFF2E7E),disabledBackgroundColor:const Color(0xFF3A1459),foregroundColor:Colors.white,disabledForegroundColor:Colors.white54,padding:const EdgeInsets.symmetric(vertical:16)),onPressed:proses||tujuan==null?null:()async{
-    final id=int.tryParse(idC.text.trim());final jml=paketReseller[pilihPaket][0];final hargaStok=paketReseller[pilihPaket][1]*85~/100;
+    final id=int.tryParse(idC.text.trim());final nominal=int.tryParse(customC.text.trim())??0;final jml=modeCustom?nominal*23~/10:paketReseller[pilihPaket][0];final hargaStok=modeCustom?(nominal*85+99)~/100:paketReseller[pilihPaket][1]*85~/100;
     if(id==null){set(()=>pesan='ID harus angka');return;}
+    if(modeCustom&&nominal<1000){set(()=>pesan='Nominal custom minimal Rp1.000');return;}
     if(id==userIdKu){set(()=>pesan='Tidak bisa isi ke ID sendiri');return;}
     if(saldoStokResellerKu<hargaStok){set(()=>pesan='Saldo stok kurang, butuh Rp'+formatRupiah(hargaStok));return;}
     if(id.toString()!='${tujuan!['id']}'){set(()=>pesan='Nama tujuan belum cocok, cek ID lagi');return;}
     final namaTujuan=(tujuan!['nama']??'').toString();
     set((){proses=true;pesan='';});
-    final r=await supa('POST','rpc/reseller_jual_paket',{'p_tujuan':id,'p_diamond':jml});
+    final r=await supa('POST',modeCustom?'rpc/reseller_jual_custom':'rpc/reseller_jual_paket',modeCustom?{'p_tujuan':id,'p_rupiah':nominal}:{'p_tujuan':id,'p_diamond':jml});
     if('$r'.startsWith('OK:'))saldoStokResellerKu=int.tryParse('$r'.split('|').last)??saldoStokResellerKu-hargaStok;
     set((){proses=false;pesan='$r'.startsWith('OK:')?'Berhasil isi ${formatRupiah(jml)} diamond ke $namaTujuan (ID $id), saldo stok kepotong Rp${formatRupiah(hargaStok)}':'Gagal: $r';});
   },child:Text(proses?'Mengisi...':tujuan==null?'Masukkan ID tujuan dulu':'Isi ke User',style:const TextStyle(fontWeight:FontWeight.bold))),
@@ -3208,7 +3212,7 @@ const SizedBox(height:12),
 Container(width:double.infinity,padding:const EdgeInsets.all(14),decoration:BoxDecoration(gradient:const LinearGradient(colors:[Color(0xFFFF2E7E),Color(0xFFFF7A18)]),borderRadius:BorderRadius.circular(18)),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
 const Center(child:Text('KEUNTUNGAN RESELLER',style:TextStyle(color:Colors.white,fontSize:17,fontWeight:FontWeight.bold))),
 const SizedBox(height:10),
-for(var t in ['Untung Rp441.000 dari setiap deposit','Panel Reseller otomatis muncul di profil','Saldo stok Rp2.500.000 langsung diisi admin','WAJIB jual sesuai harga user, dilarang banting harga'])
+for(var t in ['Untung Rp441.000 dari setiap deposit','Panel Reseller otomatis muncul di profil','Saldo stok Rp2.500.000 langsung diisi admin','WAJIB jual sesuai harga user, dilarang banting harga','Deposit sekali di atas Rp10.000.000 kebuka mode Custom nominal bebas'])
 Padding(padding:const EdgeInsets.only(bottom:7),child:Row(crossAxisAlignment:CrossAxisAlignment.start,children:[const Icon(Icons.check_circle,color:Colors.white,size:18),const SizedBox(width:8),Expanded(child:Text(t,style:const TextStyle(color:Colors.white,fontSize:13)))])),
 ])),
 const SizedBox(height:12),
