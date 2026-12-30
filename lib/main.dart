@@ -3982,8 +3982,8 @@ Future<Map<String,String>> itemDipakaiUser(int id)async{
  if(_cacheItemDipakai.containsKey(id))return _cacheItemDipakai[id]!;
  final hasil=<String,String>{};
  try{
-  final r=await supa('GET','koleksi_user?user_id=eq.$id&d dipakai=eq.true&select=item_kode,berakhir');
-  if(r is List){for(final e in r){if(e is Map){final kode='${e['item_kode']??''}';if(kode.isEmpty)continue;final akhir=DateTime.tryParse('${e['berakhir']??''}');if(akhir!=null&&akhir.isBefore(DateTime.now()))continue;hasil[kode.split('_').first]=kode;}}}
+  final r=await supa('GET','koleksi_user?user_id=eq.$id&dipakai=eq.true&select=item_kode,berakhir');
+  if(r is List){for(final e in r){if(e is Map){final kode='${e['item_kode']??''}';if(kode.isEmpty)continue;final akhir=DateTime.tryParse('${e['berakhir']??''}');if(akhir!=null&&akhir.isBefore(DateTime.now()))continue;final k=kode.toLowerCase();hasil[k.contains('bingkai')||k.contains('frame')?'bingkai':k.contains('skin')?'skin':k.contains('gelembung')||k.contains('bubble')?'gelembung':k.contains('kendaraan')||k.contains('vehicle')?'kendaraan':k.contains('tema')||k.contains('theme')?'tema':k.split('_').first]=kode;}}}
  }catch(_){}
  _cacheItemDipakai[id]=hasil;return hasil;
 }
