@@ -29,6 +29,6 @@ flutter:
     - assets/gift/
     - assets/gifts/
     - assets/gift_animations/
-    - assets/cring.wav
-    - assets/musik_slot.wav
-    - assets/jungle.wav
+    - assets/cring.mp3
+    - assets/musik_slot.mp3
+    - assets/jungle.mp3

@@ -15,12 +15,12 @@ import 'fitur_panel.dart';
 const agoraAppId='bc0cc1f5c7a9486894f7b100416d5c8f';
 int luckyWin=0;
 final musikSlot=AudioPlayer();
-Future<void> mulaiMusik()async{try{await musikSlot.stop();await musikSlot.setReleaseMode(ReleaseMode.loop);await musikSlot.setVolume(0.6);await musikSlot.play(AssetSource('musik_slot.wav'));}catch(_){}}
-Future<void> mulaiMusikJungle()async{try{await jungleMusik.stop();await jungleMusik.setReleaseMode(ReleaseMode.loop);await jungleMusik.setVolume(0.6);await jungleMusik.play(AssetSource('jungle.wav'));}catch(_){}}
+Future<void> mulaiMusik()async{try{await musikSlot.stop();await musikSlot.setReleaseMode(ReleaseMode.loop);await musikSlot.setVolume(0.6);await musikSlot.play(AssetSource('musik_slot.mp3'));}catch(_){}}
+Future<void> mulaiMusikJungle()async{try{await jungleMusik.stop();await jungleMusik.setReleaseMode(ReleaseMode.loop);await jungleMusik.setVolume(0.6);await jungleMusik.play(AssetSource('jungle.mp3'));}catch(_){}}
 void stopMusik(){try{musikSlot.stop();}catch(_){}}
 final jungleMusik=AudioPlayer();
-void cring(){try{AudioPlayer().play(AssetSource('cring.wav'));}catch(_){}}
-Future<void> bunyiSlot(double rate,double vol)async{try{final p=AudioPlayer();await p.setVolume(vol);await p.setPlaybackRate(rate);await p.play(AssetSource('cring.wav'));p.onPlayerComplete.listen((_)=>p.dispose());}catch(_){}}
+void cring(){try{AudioPlayer().play(AssetSource('cring.mp3'));}catch(_){}}
+Future<void> bunyiSlot(double rate,double vol)async{try{final p=AudioPlayer();await p.setVolume(vol);await p.setPlaybackRate(rate);await p.play(AssetSource('cring.mp3'));p.onPlayerComplete.listen((_)=>p.dispose());}catch(_){}}
 Future<void> suaraMenang(int menang,int taruhan)async{
 if(menang<=0)return;
 if(menang>=taruhan*50){for(int i=0;i<8;i++){bunyiSlot(0.8+i*0.15,1);await Future.delayed(const Duration(milliseconds:180));}}
@@ -271,7 +271,7 @@ TextButton(onPressed:()=>setState(()=>taruhan=5000),child:const Text('👑 MAX B
 class JunglePage extends StatefulWidget{const JunglePage({super.key});
 @override State<JunglePage> createState()=>_JunglePageState();}
 class _JunglePageState extends State<JunglePage>{
-@override void initState(){super.initState();mulaiMusikJungle();muatPanelServer().then((_){if(mounted)setState((){});});try{jungleMusik.setReleaseMode(ReleaseMode.loop);jungleMusik.setVolume(0.4);jungleMusik.play(AssetSource('jungle.wav'));}catch(_){}}
+@override void initState(){super.initState();mulaiMusikJungle();muatPanelServer().then((_){if(mounted)setState((){});});try{jungleMusik.setReleaseMode(ReleaseMode.loop);jungleMusik.setVolume(0.4);jungleMusik.play(AssetSource('jungle.mp3'));}catch(_){}}
 @override void dispose(){try{jungleMusik.stop();}catch(_){}super.dispose();}
 static const simbol=['10','J','Q','K','A','singa','gorila','buaya','badak','gajah','WILD'];
 static const bayar={'10':3,'J':3,'Q':4,'K':6,'A':5,'singa':100,'gorila':50,'buaya':15,'badak':20,'gajah':25,'WILD':100};

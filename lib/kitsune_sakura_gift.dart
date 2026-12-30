@@ -8,7 +8,7 @@ import 'package:flutter/material.dart';
 /// Add to pubspec.yaml:
 /// flutter:
 ///   assets:
-///     - assets/gifts/kitsune_sakura.png
+///     - assets/gifts/kitsune_sakura.webp
 ///
 /// The supplied PNG is a 4-column x 4-row sprite sheet (16 frames).
 class KitsuneSakuraGift extends StatefulWidget {
@@ -54,7 +54,7 @@ class _KitsuneSakuraGiftState extends State<KitsuneSakuraGift>
       }
     });
 
-    final provider = const AssetImage('assets/gifts/kitsune_sakura.png');
+    final provider = const AssetImage('assets/gifts/kitsune_sakura.webp');
     _stream = provider.resolve(const ImageConfiguration());
     _listener = ImageStreamListener((info, _) {
       if (!mounted) return;

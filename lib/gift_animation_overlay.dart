@@ -36,18 +36,18 @@ class _GiftAnimationOverlayState extends State<GiftAnimationOverlay>
     if (name.contains('bola api') && !name.contains('lucky')) return 'assets/images/gift_bola_api.webp';
     if (name.contains('bulan')) return 'assets/images/gift_bulan.webp';
     if (name.contains('lentera') && !name.contains('lucky')) return 'assets/images/gift_lentera.webp';
-    if (name.contains('mobil')) return 'assets/gift_animations/gift_mobil_neon.gif';
-    if (name.contains('kitsune') && !name.contains('sakura') && !name.contains('berlian')) return 'assets/gift_animations/gift_kitsune_neon.gif';
-    if (name.contains('berlian')) return 'assets/gift_animations/gift_berlian_neon.gif';
-    if (name.contains('bintang')) return 'assets/gift/bintang.png';
-    if (name.contains('hati')) return 'assets/gift/hati.png';
-    if (name.contains('istana')) return 'assets/gift/istana.png';
-    if (name.contains('kotak')) return 'assets/gift/kotak.png';
-    if (name.contains('kue')) return 'assets/gift/kue.png';
-    if (name.contains('lucky')) return name.contains('lonceng')?'assets/images/lucky_lonceng.webp':name.contains('lentera')?'assets/images/lucky_lentera.webp':name.contains('kipas')?'assets/images/lucky_kipas.webp':name.contains('bola')?'assets/images/lucky_bola_api.webp':name.contains('cincin')?'assets/images/lucky_cincin.webp':name.contains('tas')?'assets/images/lucky_tas.webp':name.contains('keranjang')?'assets/images/lucky_keranjang.webp':name.contains('rubah')?'assets/images/lucky_rubah.webp':'assets/gift/lucky.png';
-    if (name.contains('mahkota')) return 'assets/gift/mahkota.png';
-    if (name.contains('mawar')) return 'assets/gift/mawar.png';
-    if (name.contains('mobil')) return 'assets/gift/mobil.png';
+    if (name.contains('mobil')) return 'assets/gift_animations/gift_mobil_neon.webp';
+    if (name.contains('kitsune') && !name.contains('sakura') && !name.contains('berlian')) return 'assets/gift_animations/gift_kitsune_neon.webp';
+    if (name.contains('berlian')) return 'assets/gift_animations/gift_berlian_neon.webp';
+    if (name.contains('bintang')) return 'assets/gift/bintang.webp';
+    if (name.contains('hati')) return 'assets/gift/hati.webp';
+    if (name.contains('istana')) return 'assets/gift/istana.webp';
+    if (name.contains('kotak')) return 'assets/gift/kotak.webp';
+    if (name.contains('kue')) return 'assets/gift/kue.webp';
+    if (name.contains('lucky')) return name.contains('lonceng')?'assets/images/lucky_lonceng.webp':name.contains('lentera')?'assets/images/lucky_lentera.webp':name.contains('kipas')?'assets/images/lucky_kipas.webp':name.contains('bola')?'assets/images/lucky_bola_api.webp':name.contains('cincin')?'assets/images/lucky_cincin.webp':name.contains('tas')?'assets/images/lucky_tas.webp':name.contains('keranjang')?'assets/images/lucky_keranjang.webp':name.contains('rubah')?'assets/images/lucky_rubah.webp':'assets/gift/lucky.webp';
+    if (name.contains('mahkota')) return 'assets/gift/mahkota.webp';
+    if (name.contains('mawar')) return 'assets/gift/mawar.webp';
+    if (name.contains('mobil')) return 'assets/gift/mobil.webp';
     return '';
   }
 

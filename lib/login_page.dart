@@ -46,7 +46,7 @@ class _LoginPageState extends State<LoginPage> {
               ),
               child: ClipRRect(
                 borderRadius: BorderRadius.circular(36),
-                child: Image.asset('assets/images/logo_kitsune.png', width: 245, height: 245, fit: BoxFit.cover),
+                child: Image.asset('assets/images/logo_kitsune.webp', width: 245, height: 245, fit: BoxFit.cover),
               ),
             ),
             const Spacer(flex: 2),
