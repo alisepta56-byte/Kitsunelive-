@@ -3994,8 +3994,10 @@ Future<void> muatGelembungCache(int id)async{
  _cacheGelembung[id]=m['gelembung']??'';
  versiItemDipakai.value++;
 }
-Widget overlayKendaraan(String kode,String nama,{bool penuh=false})=>_KendaraanMasuk(kode:kode,nama:nama,penuh:penuh);
-class _KendaraanMasuk extends StatefulWidget{final String kode;final String nama;final bool penuh;const _KendaraanMasuk({required this.kode,required this.nama,this.penuh=false});@override State<_KendaraanMasuk> createState()=>_KendaraanMasukState();}
+Color warnaMasukLevel(int lv)=>HSLColor.fromAHSL(1,(lv*1.2)%360,0.78,0.56).toColor();
+Color warnaMasukLevelGelap(int lv)=>HSLColor.fromAHSL(1,(lv*1.2)%360,0.82,0.42).toColor();
+Widget overlayKendaraan(String kode,String nama,{bool penuh=false,int tingkat=0})=>_KendaraanMasuk(kode:kode,nama:nama,penuh:penuh,tingkat:tingkat);
+class _KendaraanMasuk extends StatefulWidget{final String kode;final String nama;final bool penuh;final int tingkat;const _KendaraanMasuk({required this.kode,required this.nama,this.penuh=false,this.tingkat=0});@override State<_KendaraanMasuk> createState()=>_KendaraanMasukState();}
 class _KendaraanMasukState extends State<_KendaraanMasuk>{
 VideoPlayerController? _c;
 @override void initState(){super.initState();_siapkan();}
@@ -4007,7 +4009,7 @@ Future<void> _siapkan()async{
 @override Widget build(BuildContext context){
  return IgnorePointer(child:RepaintBoundary(child:Align(alignment:Alignment.topCenter,child:SizedBox(height:widget.penuh?double.infinity:250,width:double.infinity,child:Stack(clipBehavior:Clip.none,children:[
   Positioned(top:widget.penuh?86:4,left:0,right:0,child:TweenAnimationBuilder<double>(tween:Tween<double>(begin:0,end:1),duration:const Duration(milliseconds:4200),curve:Curves.easeInOutCubic,builder:(_,v,child)=>Transform.translate(offset:Offset(-430+860*v,-(1-(2*v-1).abs())*16),child:child),child:Center(child:Image.network(urlItemToko(widget.kode,'webp'),width:320,fit:BoxFit.contain,errorBuilder:(_,__,___)=>const SizedBox())))),
-  Positioned(left:12,bottom:widget.penuh?196:8,child:TweenAnimationBuilder<double>(tween:Tween<double>(begin:0,end:1),duration:const Duration(milliseconds:480),curve:Curves.easeOutCubic,builder:(_,v,child)=>Transform.translate(offset:Offset(-280*(1-v),0),child:Opacity(opacity:v,child:child)),child:Container(constraints:const BoxConstraints(maxWidth:260),padding:const EdgeInsets.fromLTRB(6,5,14,5),decoration:BoxDecoration(color:Colors.black.withOpacity(.55),borderRadius:BorderRadius.circular(999),border:Border.all(color:const Color(0xFFFFD76A).withOpacity(.8))),child:Row(mainAxisSize:MainAxisSize.min,children:[CircleAvatar(radius:14,backgroundColor:const Color(0xFFFF2E7E),child:Text(widget.nama.isEmpty?'?':widget.nama[0].toUpperCase(),style:const TextStyle(color:Colors.white,fontSize:13,fontWeight:FontWeight.w900))),const SizedBox(width:8),Flexible(child:Text.rich(TextSpan(children:[TextSpan(text:widget.nama,style:const TextStyle(color:Colors.white,fontWeight:FontWeight.w900)),const TextSpan(text:' masuk room',style:TextStyle(color:Colors.white70,fontWeight:FontWeight.w600))]),maxLines:1,overflow:TextOverflow.ellipsis,style:const TextStyle(fontSize:13)))])))),
+  Positioned(left:8,bottom:widget.penuh?188:8,child:TweenAnimationBuilder<double>(tween:Tween<double>(begin:0,end:1),duration:const Duration(milliseconds:480),curve:Curves.easeOutCubic,builder:(_,v,child)=>Transform.translate(offset:Offset(-280*(1-v),0),child:Opacity(opacity:v,child:child)),child:Container(constraints:const BoxConstraints(maxWidth:235),padding:const EdgeInsets.fromLTRB(4,3,12,3),decoration:BoxDecoration(gradient:LinearGradient(colors:[warnaMasukLevel(widget.tingkat),warnaMasukLevelGelap(widget.tingkat)]),borderRadius:BorderRadius.circular(999)),child:Row(mainAxisSize:MainAxisSize.min,children:[CircleAvatar(radius:11,backgroundColor:const Color(0xFFFF2E7E),child:Text(widget.nama.isEmpty?'?':widget.nama[0].toUpperCase(),style:const TextStyle(color:Colors.white,fontSize:11,fontWeight:FontWeight.w900))),const SizedBox(width:6),if(widget.tingkat>0)Padding(padding:const EdgeInsets.only(right:5),child:Row(mainAxisSize:MainAxisSize.min,children:[const Icon(Icons.star,size:13,color:Color(0xFFFFD76A)),Text('${widget.tingkat}',style:const TextStyle(color:Colors.white,fontSize:12,fontWeight:FontWeight.w900))])),Flexible(child:Text.rich(TextSpan(children:[TextSpan(text:widget.nama,style:const TextStyle(color:Colors.white,fontWeight:FontWeight.w900)),const TextSpan(text:' bergabung',style:TextStyle(color:Colors.white70,fontWeight:FontWeight.w600))]),maxLines:1,overflow:TextOverflow.ellipsis,style:const TextStyle(fontSize:12)))])))),
  ])))));
 }
 }
@@ -4135,9 +4137,9 @@ String get kunciRoom=>widget.host.ownerId!=null?'Host${widget.host.ownerId}':wid
 List<String> get chatTampil=>chat.where((e)=>tabChat==0?(e.startsWith('\u0001ANGPAU|')||e.startsWith('Selamat datang')):tabChat==1?!e.startsWith('\u0001ANGPAU|'):e.contains(': ')).toList();Timer? timerMasuk;Timer? timerPeti;Timer? timerHadir;int jmlPenonton=0;List<String> penontonIds=[];Map<int,Map> profilPenonton={};int jumlahCekin=0;bool sudahCekin=false;int jumlahPeti=0;int sisaPetiDetik=300;Timer? timerPetiKu;
 Map<String,dynamic>? sesiAngpau;Timer? timerAngpau;Timer? timerGerakAngpau;final frameAngpauVN=ValueNotifier<int>(0);DateTime? gerakAngpauTerakhir;double sisaSpawnAngpau=0;String tandaPillAngpau='';int sisaTungguAngpau=0;bool hujanAngpau=false;bool suaraAngpau=true;int comboAngpau=0;DateTime? tapAngpauTerakhir;Set<int> globalAngpauDilihat={};List<Map<String,dynamic>> amplopAngpau=[];List<Map<String,dynamic>> melayangAngpau=[];int idAmplopAngpau=0;int putaranPollAngpau=0;final acakAngpau=Random();final pemainAngpau=List.generate(6,(_){final p=AudioPlayer();p.setPlayerMode(PlayerMode.lowLatency);p.setReleaseMode(ReleaseMode.stop);return p;});int pemainAngpauKe=0;final kunciLayar=GlobalKey();Timer? timerWajah;DateTime? wajahHilangSejak;bool peringatan5=false;bool roomDimatikan=false;int menitSesi=0;bool sedangCekWajah=false;FaceDetector? detektorWajah;
 
-String kendaraanKode='';String kendaraanNama='';bool kendaraanTampil=false;Timer? timerKendaraan;int kendaraanKe=0;List<List<Object>> kendaraanAntrean=[];bool kendaraanSibuk=false;Set<int> kursiDikenal={};DateTime waktuMasukParty=DateTime.now();Set<int> penontonDikenal={};DateTime waktuMasukRoom=DateTime.now();
-Future<void> tampilKendaraan(int id,String nama)async{
- kendaraanAntrean.add(<Object>[id,nama]);
+String kendaraanKode='';String kendaraanNama='';bool kendaraanTampil=false;Timer? timerKendaraan;int kendaraanKe=0;int kendaraanTingkat=0;List<List<Object>> kendaraanAntrean=[];bool kendaraanSibuk=false;Set<int> kursiDikenal={};DateTime waktuMasukParty=DateTime.now();Set<int> penontonDikenal={};DateTime waktuMasukRoom=DateTime.now();
+Future<void> tampilKendaraan(int id,String nama,{int tingkat=0})async{
+ kendaraanAntrean.add(<Object>[id,nama,tingkat]);
  if(kendaraanSibuk)return;
  kendaraanSibuk=true;
  while(kendaraanAntrean.isNotEmpty&&mounted){
@@ -4147,7 +4149,7 @@ Future<void> tampilKendaraan(int id,String nama)async{
   if(k.isEmpty){_cacheItemDipakai.remove(a[0] as int);m=await itemDipakaiUser(a[0] as int);k=m['kendaraan']??'';}
   if(k.isEmpty||!mounted)continue;
   timerKendaraan?.cancel();
-  setState((){kendaraanKode=k;kendaraanNama=a[1] as String;kendaraanTampil=true;kendaraanKe++;});
+  setState((){kendaraanKode=k;kendaraanNama=a[1] as String;kendaraanTingkat=a[2] as int;kendaraanTampil=true;kendaraanKe++;});
   await Future.delayed(const Duration(milliseconds:4400));
   if(mounted)setState(()=>kendaraanTampil=false);
   await Future.delayed(const Duration(milliseconds:160));
@@ -4155,8 +4157,8 @@ Future<void> tampilKendaraan(int id,String nama)async{
  kendaraanSibuk=false;
 }
 
-void cekKendaraanPenonton(){final sekarang=<int>{};for(final pid in penontonAsli){sekarang.add((pid as num).toInt());}if(DateTime.now().difference(waktuMasukRoom).inSeconds<8){penontonDikenal=sekarang;return;}final baru=sekarang.difference(penontonDikenal);penontonDikenal=sekarang;for(final id in baru){if(id==userIdKu||id<=0)continue;()async{final p=await supa('GET','profil_publik?id=eq.$id&select=nama');var nama='ID $id';if(p is List&&p.isNotEmpty&&'${p.first['nama']??''}'.trim().isNotEmpty)nama='${p.first['nama']}'.trim();await tampilKendaraan(id,nama);}();}}
-@override void initState(){super.initState();if(!widget.isHost)Future.delayed(const Duration(milliseconds:150),(){if(mounted)tampilKendaraan(userIdKu,namaProfil.value);});if(!widget.host.isTestRoom){initLiveKit();}else status='ROOM TES GIFT';mulaiHadir();mulaiBot();mulaiAngpau();if(widget.isHost&&!widget.host.isTestRoom){menitSesi=1;supa('POST','rpc/catat_menit_live',{});timerPeti=Timer.periodic(const Duration(minutes:1),(_){if(mounted){menitSesi++;supa('POST','rpc/catat_menit_live',{});}});timerWajah=Timer.periodic(const Duration(seconds:15),(_)=>cekWajah());}muatCekin();mulaiPantauanPK();mulaiBonusPermenit();_sambungRealtimeGift();}
+void cekKendaraanPenonton(){final sekarang=<int>{};for(final pid in penontonAsli){sekarang.add((pid as num).toInt());}if(DateTime.now().difference(waktuMasukRoom).inSeconds<8){penontonDikenal=sekarang;return;}final baru=sekarang.difference(penontonDikenal);penontonDikenal=sekarang;for(final id in baru){if(id==userIdKu||id<=0)continue;()async{final p=await supa('GET','profil_publik?id=eq.$id&select=nama,level');var nama='ID $id';var tingkat=0;if(p is List&&p.isNotEmpty){if('${p.first['nama']??''}'.trim().isNotEmpty)nama='${p.first['nama']}'.trim();tingkat=int.tryParse('${p.first['level']??0}')??0;}await tampilKendaraan(id,nama,tingkat:tingkat);}();}}
+@override void initState(){super.initState();if(!widget.isHost)Future.delayed(const Duration(milliseconds:150),(){if(mounted)tampilKendaraan(userIdKu,namaProfil.value,tingkat:levelKu);});if(!widget.host.isTestRoom){initLiveKit();}else status='ROOM TES GIFT';mulaiHadir();mulaiBot();mulaiAngpau();if(widget.isHost&&!widget.host.isTestRoom){menitSesi=1;supa('POST','rpc/catat_menit_live',{});timerPeti=Timer.periodic(const Duration(minutes:1),(_){if(mounted){menitSesi++;supa('POST','rpc/catat_menit_live',{});}});timerWajah=Timer.periodic(const Duration(seconds:15),(_)=>cekWajah());}muatCekin();mulaiPantauanPK();mulaiBonusPermenit();_sambungRealtimeGift();}
 
 
 int? pkMatchId;int? pkLawanId;String pkMode='';int pkSkorSaya=0;int pkSkorLawan=0;
@@ -5172,7 +5174,7 @@ return GestureDetector(onTap:tap,child:Column(mainAxisSize:MainAxisSize.min,chil
 Widget tombolKecil(String teks,IconData ikon,VoidCallback? tap){return GestureDetector(onTap:tap,child:Container(padding:const EdgeInsets.symmetric(horizontal:10,vertical:5),decoration:BoxDecoration(color:Colors.black45,borderRadius:BorderRadius.circular(16),border:Border.all(color:Colors.white24)),child:Row(mainAxisSize:MainAxisSize.min,children:[Icon(ikon,color:const Color(0xFFFFD76A),size:15),const SizedBox(width:5),Text(teks,style:const TextStyle(color:Colors.white,fontWeight:FontWeight.bold,fontSize:12))])));}
 return Scaffold(resizeToAvoidBottomInset:false,backgroundColor:Colors.black,body:Stack(children:[
 Positioned.fill(child:videoArea()),
-if(kendaraanTampil)Positioned.fill(key:ValueKey(kendaraanKe),child:IgnorePointer(child:overlayKendaraan(kendaraanKode,kendaraanNama,penuh:true))),
+if(kendaraanTampil)Positioned.fill(key:ValueKey(kendaraanKe),child:IgnorePointer(child:overlayKendaraan(kendaraanKode,kendaraanNama,penuh:true,tingkat:kendaraanTingkat))),
 if(hujanAngpau||amplopAngpau.isNotEmpty)Positioned.fill(child:lapisanHujanAngpau()),const Positioned(top:0,left:0,right:0,height:200,child:DecoratedBox(decoration:BoxDecoration(gradient:LinearGradient(begin:Alignment.topCenter,end:Alignment.bottomCenter,colors:[Colors.black87,Colors.transparent])))),
 Positioned(top:-100,right:8,child:GestureDetector(
   onTap:()=>showModalBottomSheet(context:context,backgroundColor:const Color(0xFF1A0A2E),
@@ -5969,10 +5971,10 @@ class _PartyRoomState extends State<PartyRoom>{
     return null;
   }
   
-String temaKode='';String kendaraanKode='';String kendaraanNama='';bool kendaraanTampil=false;Timer? timerKendaraan;int kendaraanKe=0;List<List<Object>> kendaraanAntrean=[];bool kendaraanSibuk=false;Set<int> kursiDikenal={};DateTime waktuMasukParty=DateTime.now();
+String temaKode='';String kendaraanKode='';String kendaraanNama='';bool kendaraanTampil=false;Timer? timerKendaraan;int kendaraanKe=0;int kendaraanTingkat=0;List<List<Object>> kendaraanAntrean=[];bool kendaraanSibuk=false;Set<int> kursiDikenal={};DateTime waktuMasukParty=DateTime.now();
 Future<void> muatTemaParty()async{final id=widget.host.ownerId??0;if(id<=0)return;final m=await itemDipakaiUser(id);final k=m['tema']??'';if(k.isNotEmpty&&mounted)setState(()=>temaKode=k);}
-Future<void> tampilKendaraan(int id,String nama)async{
- kendaraanAntrean.add(<Object>[id,nama]);
+Future<void> tampilKendaraan(int id,String nama,{int tingkat=0})async{
+ kendaraanAntrean.add(<Object>[id,nama,tingkat]);
  if(kendaraanSibuk)return;
  kendaraanSibuk=true;
  while(kendaraanAntrean.isNotEmpty&&mounted){
@@ -5982,7 +5984,7 @@ Future<void> tampilKendaraan(int id,String nama)async{
   if(k.isEmpty){_cacheItemDipakai.remove(a[0] as int);m=await itemDipakaiUser(a[0] as int);k=m['kendaraan']??'';}
   if(k.isEmpty||!mounted)continue;
   timerKendaraan?.cancel();
-  setState((){kendaraanKode=k;kendaraanNama=a[1] as String;kendaraanTampil=true;kendaraanKe++;});
+  setState((){kendaraanKode=k;kendaraanNama=a[1] as String;kendaraanTingkat=a[2] as int;kendaraanTampil=true;kendaraanKe++;});
   await Future.delayed(const Duration(milliseconds:4400));
   if(mounted)setState(()=>kendaraanTampil=false);
   await Future.delayed(const Duration(milliseconds:160));
@@ -5995,10 +5997,10 @@ void cekKendaraanKursi(){
  if(DateTime.now().difference(waktuMasukParty).inSeconds<8){kursiDikenal=sekarang;return;}
  final baru=sekarang.difference(kursiDikenal);
  kursiDikenal=sekarang;
- for(final id in baru){if(id==userIdKu)continue;()async{final p=await supa('GET','profil_publik?id=eq.$id&select=nama');var nama='ID $id';if(p is List&&p.isNotEmpty&&'${p.first['nama']??''}'.trim().isNotEmpty)nama='${p.first['nama']}'.trim();await tampilKendaraan(id,nama);}();}
+ for(final id in baru){if(id==userIdKu)continue;()async{final p=await supa('GET','profil_publik?id=eq.$id&select=nama,level');var nama='ID $id';var tingkat=0;if(p is List&&p.isNotEmpty){if('${p.first['nama']??''}'.trim().isNotEmpty)nama='${p.first['nama']}'.trim();tingkat=int.tryParse('${p.first['level']??0}')??0;}await tampilKendaraan(id,nama,tingkat:tingkat);}();}
 }
 
-@override void initState(){super.initState();muatTemaParty();if(!widget.isHost)Future.delayed(const Duration(milliseconds:150),(){if(mounted)tampilKendaraan(userIdKu,namaProfil.value);});jumlahKursi=widget.host.jumlahKursi;mulai();}
+@override void initState(){super.initState();muatTemaParty();if(!widget.isHost)Future.delayed(const Duration(milliseconds:150),(){if(mounted)tampilKendaraan(userIdKu,namaProfil.value,tingkat:levelKu);});jumlahKursi=widget.host.jumlahKursi;mulai();}
   Future<void> mulai()async{
     await muatKursi();await muatChat();await sambung(widget.isHost);
     if(!widget.isHost){
@@ -6234,7 +6236,7 @@ bool get partyVideo=>widget.host.jenis=='party_video';
         Image.asset('assets/images/bg_party_audio.webp', fit: BoxFit.cover),
         Container(color: const Color(0xB3160A2E)),
         SafeArea(child: Column(children: [
-          if (kendaraanTampil) Padding(key:ValueKey(kendaraanKe),padding: const EdgeInsets.fromLTRB(16,10,16,0), child: overlayKendaraan(kendaraanKode,kendaraanNama)),
+          if (kendaraanTampil) Padding(key:ValueKey(kendaraanKe),padding: const EdgeInsets.fromLTRB(16,10,16,0), child: overlayKendaraan(kendaraanKode,kendaraanNama,tingkat:kendaraanTingkat)),
           Padding(padding: const EdgeInsets.fromLTRB(12,8,12,0), child: Row(children: [
             Container(width:42,height:42,decoration:BoxDecoration(shape:BoxShape.circle,gradient:const LinearGradient(colors:[Color(0xFFFF7AC6),Color(0xFF8B5CF6)]),image:(widget.host.cover!=null&&widget.host.cover!.startsWith('http'))?DecorationImage(image:NetworkImage(widget.host.cover!),fit:BoxFit.cover):null),
               child:(widget.host.cover==null||!widget.host.cover!.startsWith('http'))?const Icon(Icons.person,color:Colors.white):null),
