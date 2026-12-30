@@ -3242,7 +3242,7 @@ return Scaffold(body:AnimatedSwitcher(duration:const Duration(milliseconds:350),
 currentIndex:tab,type:BottomNavigationBarType.fixed,backgroundColor:Colors.white,
 selectedItemColor:const Color(0xFFFF2E7E),unselectedItemColor:const Color(0xFF9A9AB0),
 onTap:(i){if(i==2&&!sayaHost){Navigator.push(context,MaterialPageRoute(builder:(_)=>DaftarHostPage()));}else if(i==2){Navigator.push(context,MaterialPageRoute(builder:(_)=>PersiapanPage(onMulai:(cover,judul,efek){efekSaya=efek;Navigator.pop(context);bukaRoom(Host(namaProfil.value.isNotEmpty?namaProfil.value:'Host$userIdKu',0,judul,cover:cover,ownerId:userIdKu,namaTampil:namaProfil.value),true);})));}else{setState(()=>tab=i);}},
-items:const[
+items:[
 BottomNavigationBarItem(icon:Opacity(opacity:.45,child:Image.asset('assets/images/icon_home.webp',width:30,height:30)),activeIcon:Image.asset('assets/images/icon_home.webp',width:34,height:34),label:'Home'),
 BottomNavigationBarItem(icon:Opacity(opacity:.45,child:Image.asset('assets/images/icon_jelajah.webp',width:30,height:30)),activeIcon:Image.asset('assets/images/icon_jelajah.webp',width:34,height:34),label:'Jelajah'),
 BottomNavigationBarItem(icon:Image.asset('assets/images/icon_live.webp',width:46,height:46),activeIcon:Image.asset('assets/images/icon_live.webp',width:50,height:50),label:'GO LIVE'),
