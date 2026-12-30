@@ -660,25 +660,70 @@ class AdminPenarikanPage extends StatefulWidget {
 }
 class _AdminPenarikanPageState extends State<AdminPenarikanPage> {
   final db = Supabase.instance.client;
-  List<Map<String,dynamic>> data = []; String? error; bool loading = true;
-  @override void initState() { super.initState(); muat(); }
+  List<Map<String, dynamic>> data = [];
+  String? error;
+  bool loading = true;
+  final Set<int> proses = {};
+
+  @override
+  void initState() { super.initState(); muat(); }
+
+  String formatAngka(dynamic v) {
+    final s = '${(v as num?)?.toInt() ?? 0}';
+    return s.replaceAllMapped(RegExp(r'\B(?=(\d{3})+(?!\d))'), (x) => '.');
+  }
+
   Future<void> muat() async {
-    setState(() { loading = true; error = null; });
+    if (mounted) setState(() { loading = true; error = null; });
     try {
       final hasil = await db.rpc('admin_penarikan_list');
-      data = (hasil as List).map((e) => Map<String,dynamic>.from(e as Map)).toList();
+      data = (hasil as List).map((e) => Map<String, dynamic>.from(e as Map)).toList();
     } catch (e) { error = e.toString(); }
     if (mounted) setState(() => loading = false);
   }
-  Future<void> ubahStatus(int id, String status) async {
+
+  Future<void> ubahStatus(Map<String, dynamic> t, String status) async {
+    final id = (t['id'] as num).toInt();
+    if (proses.contains(id)) return;
+    final dibayar = status == 'dibayar';
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (c) => AlertDialog(
+        title: Text(dibayar ? 'Sudah ditransfer?' : 'Tolak penarikan?'),
+        content: Text(dibayar
+            ? 'Pastikan uangnya sudah benar-benar terkirim ke ${t['metode']} ${t['nomor']} atas nama ${t['nama_penerima']}. Host langsung dapat Notifikasi Sistem.'
+            : 'Penarikan ID ${t['user_id']} ditolak dan poinnya dikembalikan ke saldo host. Host langsung dapat Notifikasi Sistem.'),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('Batal')),
+          ElevatedButton(
+            style: ElevatedButton.styleFrom(backgroundColor: dibayar ? Colors.green : Colors.red),
+            onPressed: () => Navigator.pop(c, true),
+            child: Text(dibayar ? 'Ya, Sudah Transfer' : 'Ya, Tolak', style: const TextStyle(color: Colors.white)),
+          ),
+        ],
+      ),
+    );
+    if (ok != true || !mounted) return;
+    setState(() => proses.add(id));
     try {
       await db.rpc('admin_penarikan_status', params: {'p_id': id, 'p_status': status});
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+          content: Text(dibayar
+              ? 'Berhasil. Notifikasi Sistem terkirim ke host.'
+              : 'Ditolak. Poin dikembalikan, notifikasi terkirim ke host.'),
+        ));
+      }
       await muat();
     } catch (e) {
       if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Gagal: $e')));
+    } finally {
+      if (mounted) setState(() => proses.remove(id));
     }
   }
-  @override Widget build(BuildContext context) {
+
+  @override
+  Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: const Text('Penarikan'),
         actions: [IconButton(icon: const Icon(Icons.refresh), onPressed: muat)]),
@@ -687,18 +732,30 @@ class _AdminPenarikanPageState extends State<AdminPenarikanPage> {
         : data.isEmpty ? const Center(child: Text('Belum ada penarikan.'))
         : ListView.builder(itemCount: data.length, itemBuilder: (context, i) {
             final t = data[i];
+            final id = (t['id'] as num).toInt();
+            final status = '${t['status'] ?? ''}';
+            final selesai = ['dibayar', 'selesai', 'berhasil', 'ditolak'].contains(status);
+            final jumlah = (t['jumlah'] as num?)?.toInt() ?? 0;
+            final waktu = '${t['created_at']}'.replaceFirst('T', ' ').split('.').first;
             return Card(margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
               child: ListTile(
-                leading: const Icon(Icons.payments, color: Colors.deepPurple),
-                title: Text('${t['jumlah']} - ${t['status']}'),
-                subtitle: Text('ID ${t['user_id']} - ${t['metode']} ${t['nomor']}\n${t['nama_penerima']} - ${t['created_at']}'),
+                leading: Icon(Icons.payments, color: status == 'ditolak' ? Colors.red : Colors.deepPurple),
+                title: Text('${formatAngka(jumlah)} poin (Rp${formatAngka(jumlah ~/ 4)}) - $status',
+                  style: TextStyle(fontWeight: FontWeight.w900,
+                    color: status == 'ditolak' ? Colors.red : (selesai ? Colors.green : null))),
+                subtitle: Text('ID ${t['user_id']} ${t['nama'] ?? ''} - ${t['metode']} ${t['nomor']}\n${t['nama_penerima']} - $waktu'),
                 isThreeLine: true,
-                trailing: Row(mainAxisSize: MainAxisSize.min, children: [
-                  IconButton(icon: const Icon(Icons.check_circle, color: Colors.green),
-                    onPressed: () => ubahStatus(t['id'] as int, 'dibayar')),
-                  IconButton(icon: const Icon(Icons.cancel, color: Colors.red),
-                    onPressed: () => ubahStatus(t['id'] as int, 'ditolak')),
-                ]),
+                trailing: selesai
+                  ? Icon(status == 'ditolak' ? Icons.cancel : Icons.check_circle,
+                      color: status == 'ditolak' ? Colors.red : Colors.green)
+                  : proses.contains(id)
+                    ? const SizedBox(width: 24, height: 24, child: CircularProgressIndicator(strokeWidth: 2))
+                    : Row(mainAxisSize: MainAxisSize.min, children: [
+                        IconButton(icon: const Icon(Icons.check_circle, color: Colors.green),
+                          onPressed: () => ubahStatus(t, 'dibayar')),
+                        IconButton(icon: const Icon(Icons.cancel, color: Colors.red),
+                          onPressed: () => ubahStatus(t, 'ditolak')),
+                      ]),
               ));
           }),
     );
