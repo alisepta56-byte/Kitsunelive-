@@ -30,7 +30,7 @@ Future<void> _keluar(BuildContext c,String judul)async{
  if(c.mounted)Navigator.popUntil(c,(r)=>r.isFirst);
 }
 
-Widget pengaturanKitsune(BuildContext context,{required int versi,required int userId,required String keamanan}){
+Widget pengaturanKitsune(BuildContext context,{required int versi,required int userId,required String keamanan,VoidCallback? onCekUpdate}){
  return Container(color:const Color(0xFFF5F5F7),child:ListView(children:[
   _baris(context,'Bahasa',kanan:'Indonesia',onTap:()=>showDialog(context:context,
    builder:(_)=>AlertDialog(title:const Text('Bahasa'),content:const Text('Bahasa Indonesia (terpilih)\n\nBahasa lain menyusul.'),actions:[TextButton(onPressed:()=>Navigator.pop(context),child:const Text('OK'))]))),
@@ -42,7 +42,7 @@ Widget pengaturanKitsune(BuildContext context,{required int versi,required int u
   _baris(context,'Kode keamanan',onTap:()=>_kodeKeamanan(context)),
   _baris(context,'Daftar Hitam',onTap:()=>_ke(context,daftarHitamPage())),
   const SizedBox(height:10),
-  _baris(context,'KITSUNE',kanan:'Version 1.0.$versi'),
+  _baris(context,'KITSUNE',kanan:'Version 1.0.$versi',onTap:onCekUpdate),
   _baris(context,'Tentang KITSUNE',onTap:()=>_ke(context,tentangKitsune(versi))),
   _baris(context,'Hapus Cache',onTap:()async{
 Future<int> ukuran(dynamic dir)async{var total=0;try{await for(final e in dir.list(recursive:true,followLinks:false)){try{final n=await (e as dynamic).length();if(n is int)total+=n;}catch(_){}}}catch(_){}return total;}
