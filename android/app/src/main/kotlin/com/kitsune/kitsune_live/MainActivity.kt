@@ -5,12 +5,27 @@ import android.content.Intent
 import android.os.Build
 import android.provider.Settings
 import android.util.Rational
+import android.view.WindowManager
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
 
 class MainActivity : FlutterActivity() {
     companion object { var sedangLive = false }
+    private fun layarTetapNyala(nyala: Boolean) {
+        if (nyala) {
+            window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+            val lp = window.attributes
+            lp.screenBrightness = 1f
+            window.attributes = lp
+        } else {
+            window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+            val lp = window.attributes
+            lp.screenBrightness = -1f
+            window.attributes = lp
+        }
+    }
+
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
@@ -20,6 +35,7 @@ class MainActivity : FlutterActivity() {
                 "androidId" -> result.success(Settings.Secure.getString(
                     contentResolver, Settings.Secure.ANDROID_ID))
                 "mulaiLiveService" -> {
+                        layarTetapNyala(true)
                     sedangLive = false
                     val i = Intent(this, LiveService::class.java)
                     if (Build.VERSION.SDK_INT >= 26)
@@ -27,12 +43,14 @@ class MainActivity : FlutterActivity() {
                     result.success(true)
                 }
                 "berhentiLiveService" -> {
+                        layarTetapNyala(false)
                     sedangLive = false
                     stopService(Intent(this, LiveService::class.java))
                     result.success(true)
                 }
                 "aturPiP" -> {
                     sedangLive = call.arguments == true
+                        layarTetapNyala(sedangLive)
                     result.success(true)
                 }
                 "terangLayar" -> {
