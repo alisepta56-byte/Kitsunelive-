@@ -3,6 +3,7 @@ package com.kitsune.kitsune_live
 import android.app.PictureInPictureParams
 import android.content.Intent
 import android.os.Build
+import android.os.Bundle
 import android.provider.Settings
 import android.util.Rational
 import android.view.WindowManager
@@ -11,7 +12,8 @@ import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
 
 class MainActivity : FlutterActivity() {
-    companion object { var sedangLive = false }
+    companion object { var sedangLive = false; var kodeUndangan: String? = null }
+    private var saluran: MethodChannel? = null
     private fun layarTetapNyala(nyala: Boolean) {
         if (nyala) {
             window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
@@ -29,8 +31,9 @@ class MainActivity : FlutterActivity() {
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
-        MethodChannel(flutterEngine.dartExecutor.binaryMessenger,
-            "kitsune/perangkat").setMethodCallHandler { call, result ->
+        saluran = MethodChannel(flutterEngine.dartExecutor.binaryMessenger,
+            "kitsune/perangkat")
+        saluran?.setMethodCallHandler { call, result ->
             when (call.method) {
                 "androidId" -> result.success(Settings.Secure.getString(
                     contentResolver, Settings.Secure.ANDROID_ID))
@@ -48,6 +51,11 @@ class MainActivity : FlutterActivity() {
                     stopService(Intent(this, LiveService::class.java))
                     result.success(true)
                 }
+                "ambilKodeUndangan" -> {
+                    val kd = kodeUndangan
+                    kodeUndangan = null
+                    result.success(kd)
+                }
                 "aturPiP" -> {
                     sedangLive = call.arguments == true
                         layarTetapNyala(sedangLive)
@@ -63,6 +71,23 @@ result.success(true)
 else -> result.notImplemented()
             }
         }
+    }
+
+    private fun tangkapUndangan(i: Intent?) {
+        val data = i?.data ?: return
+        if (data.scheme == "kitsunelive") kodeUndangan = data.getQueryParameter("kode")
+    }
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        tangkapUndangan(intent)
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        tangkapUndangan(intent)
+        saluran?.invokeMethod("kodeUndangan", kodeUndangan)
     }
 
     override fun onUserLeaveHint() {

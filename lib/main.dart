@@ -1350,6 +1350,39 @@ Future<void> refreshSaldo() async {
   });
 }
 
+
+Future<void> prosesUndanganOtomatis()async{
+  const MethodChannel('kitsune/perangkat').setMethodCallHandler((call)async{
+    if(call.method=='kodeUndangan')await prosesUndanganOtomatis();
+  });
+  try{
+    int? kode;
+    try{
+      final k=await const MethodChannel('kitsune/perangkat').invokeMethod('ambilKodeUndangan');
+      kode=int.tryParse('${k??''}');
+    }catch(_){}
+    bool dariClipboard=false;
+    if(kode==null){
+      final c=await Clipboard.getData('text/plain');
+      final m=RegExp(r'KITSUNE_UNDANG_(\d+)').firstMatch(c?.text??'');
+      if(m!=null){kode=int.tryParse(m.group(1)!);dariClipboard=true;}
+    }
+    if(kode==null||kode<=0||kode==userIdKu)return;
+    final st=await supa('POST','rpc/status_kode_undangan',{});
+    if(st is Map&&st['terikat']==true){
+      if(dariClipboard)await Clipboard.setData(const ClipboardData(text:''));
+      return;
+    }
+    await supa('POST','rpc/tautkan_kode_undangan',{'p_kode':kode});
+    if(dariClipboard)await Clipboard.setData(const ClipboardData(text:''));
+    final st2=await supa('POST','rpc/status_kode_undangan',{});
+    if(mounted&&st2 is Map&&st2['terikat']==true){
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content:Text('Kode undangan $kode berhasil terhubung')));
+    }
+  }catch(_){}
+}
+
 Future<void> muatId() async {
   final prefs = await SharedPreferences.getInstance();final idSimpan=prefs.getInt('user_id')??0;if(idSimpan>0&&mounted){setState((){userId=idSimpan;userIdKu=idSimpan;diamond=prefs.getInt('diamond')??diamond;saldoPoin=prefs.getInt('poin')??saldoPoin;expKu=prefs.getInt('exp')??expKu;levelKu=levelDariExpKu(expKu);});final nmSimpan=prefs.getString('nama_profil')??'';if(nmSimpan.isNotEmpty)namaProfil.value=nmSimpan;}
   final u = Supabase.instance.client.auth.currentUser;
@@ -1515,6 +1548,7 @@ return StatefulBuilder(builder:(ctx,setDlg)=>Dialog(insetPadding:EdgeInsets.zero
     setState(() => agencyKu = agency.first);
   }
   if (mounted) await sambungRealtimeTopup(id);
+  if (mounted) await prosesUndanganOtomatis();
 }
 
 void topUp(){Navigator.push(context,MaterialPageRoute(builder:(_)=>halamanTopUp()));}
