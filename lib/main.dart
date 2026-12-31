@@ -3602,7 +3602,7 @@ Widget profilStat(BuildContext context,IconData i,String n,String l)=>Expanded(c
 Widget profilBanner(BuildContext context,String asset,String title,String sub,String desc,String btn,VoidCallback tap)=>GestureDetector(onTap:tap,child:ClipRRect(borderRadius:BorderRadius.circular(16),child:Stack(children:[profilFox(asset,h:110),Container(height:110,decoration:const BoxDecoration(gradient:LinearGradient(colors:[Colors.black87,Colors.transparent]))),Padding(padding:const EdgeInsets.all(14),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[Text(title,style:const TextStyle(fontSize:17,fontWeight:FontWeight.w900,color:Color(0xFFFFC24B))),if(sub.isNotEmpty)Text(sub,style:const TextStyle(fontWeight:FontWeight.bold)),Text(desc,style:const TextStyle(fontSize:12)),const SizedBox(height:6),Container(padding:const EdgeInsets.symmetric(horizontal:12,vertical:5),decoration:BoxDecoration(color:const Color(0xFFFF7A18),borderRadius:BorderRadius.circular(20)),child:Text(btn,style:const TextStyle(fontWeight:FontWeight.bold,fontSize:12)))]))])));
 Widget profilSaldo(IconData i,String l,String n,VoidCallback tap)=>GestureDetector(onTap:tap,child:Container(padding:const EdgeInsets.all(12),decoration:profilBox(),child:Row(children:[l=='Berlian'?logoBerlian(42):IkonGambar(ikonProfil(l),ukuran:42),const SizedBox(width:8),Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[Text(l,style:const TextStyle(color:Colors.white70,fontSize:12)),FittedBox(fit:BoxFit.scaleDown,alignment:Alignment.centerLeft,child:Text(n,maxLines:1,softWrap:false,style:const TextStyle(fontSize:20,fontWeight:FontWeight.bold)))])),Container(width:34,height:34,decoration:BoxDecoration(shape:BoxShape.circle,border:Border.all(color:const Color(0xFFFFC24B))),child:const Icon(Icons.add,color:Color(0xFFFFC24B)))])));
 Widget profilMenu(BuildContext context,IconData i,String l)=>Expanded(child:GestureDetector(onTap:()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>l=='Game'?gameHubPage():halamanFitur(l))),child:Column(children:[Container(width:54,height:54,decoration:BoxDecoration(shape:BoxShape.circle,color:Colors.transparent,border:Border.all(color:const Color(0xFFFFC24B),width:1.2)),child:Center(child:IkonGambar(ikonProfil(l),ukuran:40,cadangan:i))),const SizedBox(height:5),Text(l,style:const TextStyle(fontSize:12))])));
-Widget profilItem(BuildContext context,IconData i,String l,String r)=>InkWell(onTap:()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>l=='Edit Profil'?EditProfilPage():l=='Level'?levelPage():l=='Verifikasi'?VerifikasiIdentitasPage():l=='My Agent'?agenSayaPage():halamanFitur(l))),child:SizedBox(height:58,child:Padding(padding:const EdgeInsets.symmetric(horizontal:16),child:Row(children:[SizedBox(width:34,child:Center(child:IkonGambar(ikonProfil(l),ukuran:30,cadangan:i))),const SizedBox(width:12),Expanded(child:Text(l,style:const TextStyle(color:Colors.white,fontSize:15),maxLines:1,overflow:TextOverflow.ellipsis)),if(r.isNotEmpty)Text(r,style:const TextStyle(color:Colors.white54,fontSize:12)),const Icon(Icons.chevron_right,color:Colors.white38)]))));
+Widget profilItem(BuildContext context,IconData i,String l,String r)=>InkWell(onTap:()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>l=='Edit Profil'?EditProfilPage():l=='Level'?levelPage():l=='Verifikasi'?VerifikasiIdentitasPage():l=='My Agent'?agenSayaPage():l=='Dekorku'?const TokoKitsunePage(dekor:true):l=='Toko'?const TokoKitsunePage():halamanFitur(l))),child:SizedBox(height:58,child:Padding(padding:const EdgeInsets.symmetric(horizontal:16),child:Row(children:[SizedBox(width:34,child:Center(child:IkonGambar(ikonProfil(l),ukuran:30,cadangan:i))),const SizedBox(width:12),Expanded(child:Text(l,style:const TextStyle(color:Colors.white,fontSize:15),maxLines:1,overflow:TextOverflow.ellipsis)),if(r.isNotEmpty)Text(r,style:const TextStyle(color:Colors.white54,fontSize:12)),const Icon(Icons.chevron_right,color:Colors.white38)]))));
 Widget gameHubPage()=>Scaffold(backgroundColor:const Color(0xFF12071F),appBar:AppBar(backgroundColor:const Color(0xFF1E0B33),title:const Text('🎮 Game')),body:ListView(padding:const EdgeInsets.all(16),children:[
 GestureDetector(onTap:()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>const SlotPage())),child:ClipRRect(borderRadius:BorderRadius.circular(16),child:Image.asset('assets/images/banner_tiger_kitsune.webp',height:118,width:double.infinity,fit:BoxFit.cover))),const SizedBox(height:10),
 GestureDetector(onTap:()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>const JunglePage())),child:ClipRRect(borderRadius:BorderRadius.circular(16),child:Image.asset('assets/images/banner_jungle_kitsune.webp',height:118,width:double.infinity,fit:BoxFit.cover))),const SizedBox(height:10),GestureDetector(onTap:()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>const OceanPage())),child:Container(height:118,width:double.infinity,alignment:Alignment.bottomLeft,padding:const EdgeInsets.all(12),decoration:BoxDecoration(borderRadius:BorderRadius.circular(14),image:const DecorationImage(image:AssetImage('assets/images/banner_ocean_kitsune.webp'),fit:BoxFit.cover)),child:const SizedBox.shrink())),const SizedBox(height:10),
@@ -3857,7 +3857,7 @@ Row(children:[profilMenu(context,Icons.shopping_bag,'Toko'),profilMenu(context,I
 const SizedBox(height:12),
 Container(decoration:profilBox(),child:Column(children:[
 profilItem(context,Icons.workspace_premium,'Level','Lv.$levelKu'),
-profilItem(context,Icons.chair,'Dekorku','Tema: Api Ungu'),
+profilItem(context,Icons.chair,'Dekorku','Koleksi dan VIP'),
 profilItem(context,Icons.groups,'My Agent','Komisi 4% sampai 12%'),
 
 if(sayaHost||userIdKu==6666)profilItem(context,Icons.mic,'Pusat Host','Lihat Statistik'),if(!sayaHost&&userIdKu!=6666)profilItem(context,Icons.verified_user,'Verifikasi',statusHostKu=='menunggu'?'Menunggu persetujuan':'Daftar jadi Host'),
@@ -6809,14 +6809,14 @@ bool get partyVideo=>widget.host.jenis=='party_video';
 }
 
 
-class TokoKitsunePage extends StatefulWidget{const TokoKitsunePage({super.key});@override State<TokoKitsunePage> createState()=>_TokoKitsunePageState();}
+class TokoKitsunePage extends StatefulWidget{const TokoKitsunePage({super.key,this.dekor=false});final bool dekor;@override State<TokoKitsunePage> createState()=>_TokoKitsunePageState();}
 class _TokoKitsunePageState extends State<TokoKitsunePage>{
  static const _kat=[['bingkai','Bingkai'],['skin','Skin Profil'],['gelembung','Gelembung Chat'],['tema','Tema Pesta'],['kendaraan','Kendaraan']];
  bool _muat=true;bool _koleksiSaja=false;String _kategori='bingkai';String? _proses;
  List<Map<String,dynamic>> _items=[];Map<String,Map<String,dynamic>> _koleksi={};int _diamond=0;
  String _fmt(int v)=>v.toString().replaceAllMapped(RegExp(r'(\d)(?=(\d{3})+$)'),(m)=>'${m[1]}.');
  String _url(Map it,String ext)=>'https://live.kitsunelive.my.id/toko/${it['kode']}.$ext';
- @override void initState(){super.initState();_muatData();}
+ @override void initState(){super.initState();_koleksiSaja=widget.dekor;if(widget.dekor)_kategori='semua';_muatData();}
  Future<void> _muatData() async{
   try{
    final a=await supa('GET','toko_item?select=*&order=kategori.asc,urutan.asc');
@@ -6907,22 +6907,22 @@ class _TokoKitsunePageState extends State<TokoKitsunePage>{
   ]))));
  }
  @override Widget build(BuildContext context){
-  final daftar=_items.where((it)=>_koleksiSaja?_aktif(it):it['kategori']==_kategori).toList();
+  final daftar=_items.where((it)=>_koleksiSaja?(_aktif(it)&&(widget.dekor==false||_kategori=='semua'||it['kategori']==_kategori)):it['kategori']==_kategori).toList();
   return Scaffold(
    backgroundColor:const Color(0xFF1B1035),
-   appBar:AppBar(backgroundColor:const Color(0xFF1B1035),elevation:0,title:const Text('Toko Kitsune',style:TextStyle(color:Colors.white,fontWeight:FontWeight.w900)),iconTheme:const IconThemeData(color:Colors.white),actions:[
+   appBar:AppBar(backgroundColor:const Color(0xFF1B1035),elevation:0,title:Text(widget.dekor?'Dekorku':'Toko Kitsune',style:TextStyle(color:Colors.white,fontWeight:FontWeight.w900)),iconTheme:const IconThemeData(color:Colors.white),actions:[
     Padding(padding:const EdgeInsets.only(right:14),child:Row(children:[const Icon(Icons.diamond,color:Color(0xFFFFD76A),size:19),const SizedBox(width:5),Text(_fmt(_diamond),style:const TextStyle(color:Colors.white,fontWeight:FontWeight.w900))])),
    ]),
-   body:_muat?const Center(child:CircularProgressIndicator(color:Color(0xFFFF5C8A))):Column(children:[
-    Padding(padding:const EdgeInsets.fromLTRB(14,6,14,0),child:Row(children:[
+   body:_muat?const Center(child:CircularProgressIndicator(color:Color(0xFFFF5C8A))):Column(children:[if(widget.dekor)const Padding(padding:EdgeInsets.fromLTRB(14,10,14,2),child:VipBanner()),
+    if(widget.dekor==false)Padding(padding:const EdgeInsets.fromLTRB(14,6,14,0),child:Row(children:[
      ChoiceChip(label:const Text('Semua Item'),selected:!_koleksiSaja,onSelected:(_)=>setState(()=>_koleksiSaja=false)),
      const SizedBox(width:8),
      ChoiceChip(label:const Text('Koleksi Saya'),selected:_koleksiSaja,onSelected:(_)=>setState(()=>_koleksiSaja=true)),
     ])),
-    if(!_koleksiSaja)SizedBox(height:52,child:ListView(scrollDirection:Axis.horizontal,padding:const EdgeInsets.symmetric(horizontal:14,vertical:8),children:[
-     for(final k in _kat)Padding(padding:const EdgeInsets.only(right:8),child:ChoiceChip(label:Text(k[1]),selected:_kategori==k[0],selectedColor:const Color(0xFFFF5C8A),labelStyle:TextStyle(color:_kategori==k[0]?Colors.white:Colors.black87,fontWeight:FontWeight.w800),onSelected:(_)=>setState(()=>_kategori=k[0]))),
+    if(_koleksiSaja==false||widget.dekor)SizedBox(height:52,child:ListView(scrollDirection:Axis.horizontal,padding:const EdgeInsets.symmetric(horizontal:14,vertical:8),children:[
+     if(widget.dekor)Padding(padding:const EdgeInsets.only(right:8),child:ChoiceChip(label:const Text('Semua'),selected:_kategori=='semua',selectedColor:const Color(0xFFFF5C8A),onSelected:(_)=>setState(()=>_kategori='semua'))),for(final k in _kat)Padding(padding:const EdgeInsets.only(right:8),child:ChoiceChip(label:Text(k[1]),selected:_kategori==k[0],selectedColor:const Color(0xFFFF5C8A),labelStyle:TextStyle(color:_kategori==k[0]?Colors.white:Colors.black87,fontWeight:FontWeight.w800),onSelected:(_)=>setState(()=>_kategori=k[0]))),
     ])),
-    Expanded(child:daftar.isEmpty?Center(child:Text(_koleksiSaja?'Koleksi kamu masih kosong':'Item belum ada',style:const TextStyle(color:Colors.white70))):GridView.builder(
+    Expanded(child:daftar.isEmpty?Center(child:Text(_koleksiSaja?(widget.dekor?'Koleksi kategori ini masih kosong':'Koleksi kamu masih kosong'):'Item belum ada',style:const TextStyle(color:Colors.white70))):GridView.builder(
      padding:const EdgeInsets.all(14),
      gridDelegate:const SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount:3,crossAxisSpacing:10,mainAxisSpacing:10,childAspectRatio:0.62),
      itemCount:daftar.length,
