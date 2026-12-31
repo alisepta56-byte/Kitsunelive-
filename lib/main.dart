@@ -943,7 +943,7 @@ String kodeTugasDariJudul(String judul,bool baru){
   if(j.contains('5 tiket')) return baru?'baru_cekin_5':'reguler_cekin_5';
   if(j.contains('10 tiket')) return baru?'baru_cekin_10':'reguler_cekin_10';
   if(j.contains('bonus gift 10.000')) return 'baru_gift_10000';
-  if(j.contains('bonus gift 25.000')) return baru?'baru_gift_25000':'reguler_gift_25000';
+  if(j.contains('bonus gift 100.000')) return 'baru_gift_100000';if(j.contains('bonus gift 50.000')) return 'baru_gift_50000';if(j.contains('bonus gift 25.000')) return baru?'baru_gift_25000':'reguler_gift_25000';
   if(j.contains('selesaikan pk')) return 'pk_selesai';
   if(j.contains('menangkan pk')) return 'pk_menang';
   if(j.contains('skor pk')) return 'pk_skor_10000';
@@ -992,7 +992,7 @@ Widget panelTugasPolicy(){bool tugasMuat=false;
             Row(children:[Expanded(child:Text(judul,style:const TextStyle(fontSize:15,fontWeight:FontWeight.bold,color:Color(0xFF263238)))),
               Container(padding:const EdgeInsets.symmetric(horizontal:10,vertical:4),
                 decoration:BoxDecoration(color:const Color(0xFFFCE4EC),borderRadius:BorderRadius.circular(20)),
-                child:Text(hadiah,style:const TextStyle(color:Color(0xFFC2185B),fontWeight:FontWeight.bold,fontSize:13)))]),
+                child:Text('$hadiah = Rp${formatRupiah((int.tryParse(hadiah.replaceAll(RegExp(r'[^0-9]'),''))??0)~/4)}',style:const TextStyle(color:Color(0xFFC2185B),fontWeight:FontWeight.bold,fontSize:13)))]),
             const SizedBox(height:4),
             Text(syarat,style:const TextStyle(fontSize:12.5,height:1.35,color:Color(0xFF607D8B))),
             const SizedBox(height:10),
@@ -1020,15 +1020,15 @@ Widget panelTugasPolicy(){bool tugasMuat=false;
         kartu('Live Jam Ke-2','Live total 2 jam, wajah terlihat jelas, syarat Gift hari ini minimal 15.000 Poin','14.000 Poin',((_phMenit/120)<(_phGift/15000)?(_phMenit/120):(_phGift/15000)).clamp(0,1),'$_phMenit / 120 menit, Gift ${formatRupiah(_phGift)} / 15.000 Poin'),
         kartu('5 Tiket Check-in','Kumpulkan 5 tiket check-in penonton','8.000 Poin',(_phCekin/5).clamp(0,1),'$_phCekin / 5 tiket'),
         kartu('10 Tiket Check-in','Kumpulkan 10 tiket check-in penonton','Total 16.000 Poin',(_phCekin/10).clamp(0,1),'$_phCekin / 10 tiket'),
-        kartu('Bonus Gift 10.000','Pendapatan Gift hari ini mencapai 10.000 Poin','10.000 Poin',(_phGift/10000).clamp(0,1),'${formatRupiah(_phGift)} / 10.000 Poin'),
-        kartu('Bonus Gift 25.000','Pendapatan Gift hari ini mencapai 25.000 Poin','24.000 Poin',(_phGift/25000).clamp(0,1),'${formatRupiah(_phGift)} / 25.000 Poin'),
-      ];
+        kartu('Bonus Gift 10.000','Pendapatan Gift hari ini mencapai 10.000 Poin','3.000 Poin',(_phGift/10000).clamp(0,1),'${formatRupiah(_phGift)} / 10.000 Poin'),
+        kartu('Bonus Gift 25.000','Pendapatan Gift hari ini mencapai 25.000 Poin','7.500 Poin',(_phGift/25000).clamp(0,1),'${formatRupiah(_phGift)} / 25.000 Poin'),
+      kartu('Bonus Gift 50.000','Pendapatan Gift hari ini mencapai 50.000 Poin','15.000 Poin',(_phGift/50000).clamp(0,1),'${formatRupiah(_phGift)} / 50.000 Poin'),kartu('Bonus Gift 100.000','Pendapatan Gift hari ini mencapai 100.000 Poin','30.000 Poin',(_phGift/100000).clamp(0,1),'${formatRupiah(_phGift)} / 100.000 Poin'),];
       final tugasReguler=[
         kartu('Live Jam Ke-1','Live total 1 jam, syarat Gift hari ini minimal 15.000 Poin','2.000 Poin',(_phMenit/60).clamp(0,1),'$_phMenit / 60 menit'),
         kartu('Live Jam Ke-2','Live total 2 jam, syarat Gift hari ini minimal 15.000 Poin','6.000 Poin',(_phMenit/120).clamp(0,1),'$_phMenit / 120 menit'),
         kartu('5 Tiket Check-in','Kumpulkan 5 tiket check-in penonton','4.000 Poin',(_phCekin/5).clamp(0,1),'$_phCekin / 5 tiket'),
         kartu('10 Tiket Check-in','Kumpulkan 10 tiket check-in penonton','Total 10.000 Poin',(_phCekin/10).clamp(0,1),'$_phCekin / 10 tiket'),
-        kartu('Bonus Gift 25.000','Pendapatan Gift hari ini mencapai 25.000 Poin','16.000 Poin',(_phGift/25000).clamp(0,1),'${formatRupiah(_phGift)} / 25.000 Poin'),
+        kartu('Bonus Gift 25.000','Pendapatan Gift hari ini mencapai 25.000 Poin','7.500 Poin',(_phGift/25000).clamp(0,1),'${formatRupiah(_phGift)} / 25.000 Poin'),
       ];
       final level=[
         ['S','112.000.000','250.000','4 jam',112000000],['A','70.000.000','160.000','4 jam',70000000],
@@ -1737,27 +1737,27 @@ TextField(controller:nomor,keyboardType:TextInputType.phone,decoration:InputDeco
 const SizedBox(height:12),
 TextField(controller:nama,decoration:const InputDecoration(labelText:'Nama pemilik',border:OutlineInputBorder())),
 const SizedBox(height:12),
-TextField(controller:jumlah,keyboardType:TextInputType.number,decoration:InputDecoration(labelText:'Jumlah penarikan (poin)',helperText:'Saldo ${formatRupiah(saldoPoin)} poin = Rp${formatRupiah(saldoPoin~/4)} - Pertama minimal 800.000 poin, selanjutnya 400.000 poin',border:const OutlineInputBorder())),
-const SizedBox(height:20),
+TextField(controller:jumlah,keyboardType:TextInputType.number,decoration:InputDecoration(labelText:'Jumlah penarikan (poin)',helperText:'Saldo ${formatRupiah(saldoPoin)} poin = Rp${formatRupiah(saldoPoin~/4)} - WD pertama Rp20.000-Rp50.000 kelipatan Rp10.000, selanjutnya minimal Rp100.000 kelipatan Rp50.000',border:const OutlineInputBorder())),
+Padding(padding:const EdgeInsets.only(top:8),child:Wrap(spacing:8,runSpacing:8,children:[for(final n in [80000,120000,160000,200000,400000,600000,800000])ActionChip(label:Text('Rp${formatRupiah(n~/4)}'),onPressed:()=>jumlah.text='$n'),ActionChip(label:const Text('Tarik Semua'),onPressed:(){final t=saldoPoin<=350000?(saldoPoin~/40000)*40000:(saldoPoin~/200000)*200000;jumlah.text=t>200000&&t<400000?'200000':'$t';})])),const SizedBox(height:20),
 SizedBox(width:double.infinity,child:ElevatedButton(onPressed:loading?null:()async{
 final j=int.tryParse(jumlah.text.replaceAll('.','').replaceAll(',','').trim())??0;
 String pesan;
 bool berhasil=false;
 if(nomor.text.trim().isEmpty||nama.text.trim().isEmpty){pesan='Nomor dan nama wajib diisi.';}
-else if(j<400000){pesan='Jumlah minimal 400.000 poin (Rp100.000). Penarikan pertama minimal 800.000 poin (Rp200.000).';}
+else if(!((j>=80000&&j<=200000&&j%40000==0)||(j>=400000&&j%200000==0))){pesan='WD pertama Rp20.000-Rp50.000 kelipatan Rp10.000 (80.000-200.000 poin), selanjutnya minimal Rp100.000 kelipatan Rp50.000.';}
 else if(nomor.text.replaceAll(RegExp(r'[^0-9]'),'').length<9){pesan='Nomor tidak valid, minimal 9 angka.';}else if(j>saldoPoin){pesan='Saldo tidak cukup. Saldo kamu ${formatRupiah(saldoPoin)} poin.';}
 else{
 setLocal(()=>loading=true);
 var potong=await supa('POST','rpc/tarik_poin',{'p_id':userIdKu,'p_jumlah':j,'p_metode':m,'p_nomor':nomor.text.trim(),'p_nama':nama.text.trim()});if(potong is List&&potong.isNotEmpty)berhasil=await kirimTelegram(['Pengajuan penarikan','Metode: $m','Nomor: ${nomor.text.trim()}','Nama: ${nama.text.trim()}','Jumlah: ${formatRupiah(j)} poin = Rp${formatRupiah(j~/4)}','Sisa saldo: ${formatRupiah(saldoPoin-j)} poin'].join('\n'));
 if(potong is List&&potong.isNotEmpty&&mounted)setState(()=>saldoPoin=potong[0]['sisa'] as int);
-pesan=(potong is List&&potong.isNotEmpty)?'Pengajuan terkirim, poin sudah dipotong, sedang diproses.':'Ditolak server. Penarikan pertama minimal 800.000 poin, selanjutnya 400.000 poin, saldo harus cukup, tidak ada pengajuan pending, dan nomor serta perangkat tidak dipakai akun lain.';
+pesan=(potong is List&&potong.isNotEmpty)?'Pengajuan terkirim, poin sudah dipotong, sedang diproses.':'Ditolak server. WD pertama Rp20.000-Rp50.000 kelipatan Rp10.000, selanjutnya minimal Rp100.000 kelipatan Rp50.000, WD pertama wajib pernah terima gift dari penonton lain, saldo harus cukup, tidak ada pengajuan pending, dan nomor serta perangkat tidak dipakai akun lain.';
 if(context.mounted)setLocal(()=>loading=false);
 }
 if(context.mounted)showDialog(context:context,builder:(_)=>AlertDialog(content:Text(pesan),actions:[TextButton(onPressed:(){Navigator.pop(context);if(berhasil)Navigator.pop(context);},child:const Text('OK'))]));
 },child:Text(loading?'Mengirim...':'Ajukan Penarikan'))),
 ]))));
 }
-Widget opsiTarik(String m,IconData i,Color c)=>Builder(builder:(context)=>Card(child:ListTile(leading:CircleAvatar(backgroundColor:c,child:Icon(i,color:Colors.white)),title:Text(m),subtitle:const Text('Pertama minimal 800.000 poin, selanjutnya 400.000 poin'),trailing:const Icon(Icons.chevron_right),onTap:()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>tarikPage(m))))));
+Widget opsiTarik(String m,IconData i,Color c)=>Builder(builder:(context)=>Card(child:ListTile(leading:CircleAvatar(backgroundColor:c,child:Icon(i,color:Colors.white)),title:Text(m),subtitle:const Text('WD pertama Rp20.000-Rp50.000 kelipatan Rp10.000, selanjutnya minimal Rp100.000 kelipatan Rp50.000'),trailing:const Icon(Icons.chevron_right),onTap:()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>tarikPage(m))))));
 
 Widget sultanPage(){
  int tabUtama=0;
@@ -5745,7 +5745,7 @@ lingkaran(Icons.grid_view_rounded,menuKotak,gambar:'assets/images/ikon_menu.webp
 const SizedBox(width:6),
 Stack(clipBehavior:Clip.none,children:[lingkaran(Icons.link,widget.isHost?bukaPermintaanMic:tekanGabungMic,gambar:'assets/images/ikon_tautan.webp'),if(widget.isHost&&permintaanMic.isNotEmpty)Positioned(right:-2,top:-2,child:Container(padding:const EdgeInsets.symmetric(horizontal:5,vertical:1),decoration:BoxDecoration(color:const Color(0xFFFF2E7E),borderRadius:BorderRadius.circular(999),border:Border.all(color:Colors.white,width:1.5)),child:Text('${permintaanMic.length}',style:const TextStyle(color:Colors.white,fontSize:10,fontWeight:FontWeight.w900))))]),
 const SizedBox(width:6),
-lingkaran(Icons.card_giftcard,panelGift,gambar:'assets/images/logo_gift.webp'),
+if(widget.isHost)...[lingkaran(Icons.sports_mma,menuPK,gambar:'assets/images/logo_pk_kitsune.webp'),const SizedBox(width:6)],lingkaran(Icons.card_giftcard,panelGift,gambar:'assets/images/logo_gift.webp'),
 ])),
 const SizedBox(height:8),
 ])),
