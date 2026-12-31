@@ -103,7 +103,8 @@ final HttpClient _httpSupa=HttpClient()..connectionTimeout=const Duration(second
 Future<dynamic> supa(String method,String path,[Object? body])async{
 try{
 final c=_httpSupa;
-final r=await c.openUrl(method,Uri.parse('$supaUrl/rest/v1/$path'));
+final lewatCache=(method=='GET'&&(path.startsWith('hosts?')||path.startsWith('profil_publik?')))||(method=='POST'&&(path.startsWith('rpc/daftar_angpau')||path.startsWith('rpc/rank_room_host')||path.startsWith('rpc/ranking_')||path.startsWith('rpc/status_level_host')));
+final r=await c.openUrl(method,Uri.parse(lewatCache?'https://live.kitsunelive.my.id/cache/$path':'$supaUrl/rest/v1/$path'));
 r.headers.set('apikey',supaKey);
 final token=Supabase.instance.client.auth.currentSession?.accessToken??supaKey;r.headers.set('Authorization','Bearer $token');
 r.headers.set('Content-Type','application/json');
