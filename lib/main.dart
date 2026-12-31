@@ -1014,25 +1014,25 @@ Widget panelTugasPolicy(){bool tugasMuat=false;
       }
       final tugasBaru=[
         kartu('Live Jam Ke-1','Live total 1 jam, wajah terlihat jelas, tanpa syarat Gift','6.000 Poin',(_phMenit/60).clamp(0,1),'$_phMenit / 60 menit'),
-        kartu('Live Jam Ke-2','Live total 2 jam, wajah terlihat jelas, syarat Gift hari ini minimal 8.000 Poin','14.000 Poin',((_phMenit/120)<(_phGift/8000)?(_phMenit/120):(_phGift/8000)).clamp(0,1),'$_phMenit / 120 menit, Gift ${formatRupiah(_phGift)} / 8.000 Poin'),
+        kartu('Live Jam Ke-2','Live total 2 jam, wajah terlihat jelas, syarat Gift hari ini minimal 15.000 Poin','14.000 Poin',((_phMenit/120)<(_phGift/15000)?(_phMenit/120):(_phGift/15000)).clamp(0,1),'$_phMenit / 120 menit, Gift ${formatRupiah(_phGift)} / 15.000 Poin'),
         kartu('5 Tiket Check-in','Kumpulkan 5 tiket check-in penonton','8.000 Poin',(_phCekin/5).clamp(0,1),'$_phCekin / 5 tiket'),
         kartu('10 Tiket Check-in','Kumpulkan 10 tiket check-in penonton','Total 16.000 Poin',(_phCekin/10).clamp(0,1),'$_phCekin / 10 tiket'),
         kartu('Bonus Gift 10.000','Pendapatan Gift hari ini mencapai 10.000 Poin','10.000 Poin',(_phGift/10000).clamp(0,1),'${formatRupiah(_phGift)} / 10.000 Poin'),
         kartu('Bonus Gift 25.000','Pendapatan Gift hari ini mencapai 25.000 Poin','24.000 Poin',(_phGift/25000).clamp(0,1),'${formatRupiah(_phGift)} / 25.000 Poin'),
       ];
       final tugasReguler=[
-        kartu('Live Jam Ke-1','Live total 1 jam, syarat Gift hari ini minimal 8.000 Poin','2.000 Poin',(_phMenit/60).clamp(0,1),'$_phMenit / 60 menit'),
-        kartu('Live Jam Ke-2','Live total 2 jam, syarat Gift hari ini minimal 8.000 Poin','6.000 Poin',(_phMenit/120).clamp(0,1),'$_phMenit / 120 menit'),
+        kartu('Live Jam Ke-1','Live total 1 jam, syarat Gift hari ini minimal 15.000 Poin','2.000 Poin',(_phMenit/60).clamp(0,1),'$_phMenit / 60 menit'),
+        kartu('Live Jam Ke-2','Live total 2 jam, syarat Gift hari ini minimal 15.000 Poin','6.000 Poin',(_phMenit/120).clamp(0,1),'$_phMenit / 120 menit'),
         kartu('5 Tiket Check-in','Kumpulkan 5 tiket check-in penonton','4.000 Poin',(_phCekin/5).clamp(0,1),'$_phCekin / 5 tiket'),
         kartu('10 Tiket Check-in','Kumpulkan 10 tiket check-in penonton','Total 10.000 Poin',(_phCekin/10).clamp(0,1),'$_phCekin / 10 tiket'),
         kartu('Bonus Gift 25.000','Pendapatan Gift hari ini mencapai 25.000 Poin','16.000 Poin',(_phGift/25000).clamp(0,1),'${formatRupiah(_phGift)} / 25.000 Poin'),
       ];
       final level=[
-        ['S','80.000.000','250.000','4 jam',80000000],['A','50.000.000','160.000','4 jam',50000000],
-        ['B','20.000.000','100.000','4 jam',20000000],['C','12.000.000','80.000','3 jam',12000000],
-        ['D','7.000.000','50.000','3 jam',7000000],['E','4.500.000','35.000','3 jam',4500000],
-        ['F','2.500.000','20.000','3 jam',2500000],['G','1.000.000','15.000','2 jam',1000000],
-        ['H','500.000','10.000','2 jam',500000],['I','300.000','6.000','2 jam',300000],
+        ['S','160.000.000','250.000','4 jam',160000000],['A','100.000.000','160.000','4 jam',100000000],
+        ['B','40.000.000','100.000','4 jam',40000000],['C','24.000.000','80.000','3 jam',24000000],
+        ['D','14.000.000','50.000','3 jam',14000000],['E','9.000.000','35.000','3 jam',9000000],
+        ['F','5.000.000','20.000','3 jam',5000000],['G','2.000.000','15.000','2 jam',2000000],
+        ['H','1.000.000','10.000','2 jam',1000000],['I','450.000','6.000','2 jam',450000],
       ];
       return ListView(padding:const EdgeInsets.all(14),children:[
         Container(padding:const EdgeInsets.all(14),decoration:BoxDecoration(
@@ -1055,7 +1055,7 @@ Widget panelTugasPolicy(){bool tugasMuat=false;
               child:Text(['Baru','Reguler','Tier','Party/PK'][i],maxLines:1,softWrap:false,style:const TextStyle(fontSize:12))))),
         ]),
         if(mode==0) ...[
-          judulBagian('Host Baru, 7 Hari Pertama','Maksimal 60.000 Poin per hari. Live Jam Ke-1 cair penuh tanpa syarat Gift. Live Jam Ke-2 syarat Gift hari ini minimal 8.000 Poin. Tugas lain cair penuh bila Gift hari ini minimal 50.000 Poin, di bawah itu cair 50%.'),
+          judulBagian('Host Baru, 7 Hari Pertama','Maksimal 60.000 Poin per hari. Live Jam Ke-1 cair penuh tanpa syarat Gift. Live Jam Ke-2 syarat Gift hari ini minimal 15.000 Poin. Tugas lain cair penuh bila Gift hari ini minimal 50.000 Poin, di bawah itu cair 50%.'),
           hostStarRewardCard(),...tugasBaru,
         ],
         if(mode==1) ...[
