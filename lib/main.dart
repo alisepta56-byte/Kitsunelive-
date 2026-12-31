@@ -1013,8 +1013,8 @@ Widget panelTugasPolicy(){bool tugasMuat=false;
           Text(sub,style:const TextStyle(fontSize:12.5,height:1.35,color:Color(0xFF607D8B)))]));
       }
       final tugasBaru=[
-        kartu('Live Jam Ke-1','Live total 1 jam, wajah terlihat jelas','6.000 Poin',(_phMenit/60).clamp(0,1),'$_phMenit / 60 menit'),
-        kartu('Live Jam Ke-2','Live total 2 jam, wajah terlihat jelas','14.000 Poin',(_phMenit/120).clamp(0,1),'$_phMenit / 120 menit'),
+        kartu('Live Jam Ke-1','Live total 1 jam, wajah terlihat jelas, tanpa syarat Gift','6.000 Poin',(_phMenit/60).clamp(0,1),'$_phMenit / 60 menit'),
+        kartu('Live Jam Ke-2','Live total 2 jam, wajah terlihat jelas, syarat Gift hari ini minimal 8.000 Poin','14.000 Poin',((_phMenit/120)<(_phGift/8000)?(_phMenit/120):(_phGift/8000)).clamp(0,1),'$_phMenit / 120 menit, Gift ${formatRupiah(_phGift)} / 8.000 Poin'),
         kartu('5 Tiket Check-in','Kumpulkan 5 tiket check-in penonton','8.000 Poin',(_phCekin/5).clamp(0,1),'$_phCekin / 5 tiket'),
         kartu('10 Tiket Check-in','Kumpulkan 10 tiket check-in penonton','Total 16.000 Poin',(_phCekin/10).clamp(0,1),'$_phCekin / 10 tiket'),
         kartu('Bonus Gift 10.000','Pendapatan Gift hari ini mencapai 10.000 Poin','10.000 Poin',(_phGift/10000).clamp(0,1),'${formatRupiah(_phGift)} / 10.000 Poin'),
@@ -1055,7 +1055,7 @@ Widget panelTugasPolicy(){bool tugasMuat=false;
               child:Text(['Baru','Reguler','Tier','Party/PK'][i],maxLines:1,softWrap:false,style:const TextStyle(fontSize:12))))),
         ]),
         if(mode==0) ...[
-          judulBagian('Host Baru, 7 Hari Pertama','Maksimal 60.000 Poin per hari. Cair penuh bila Gift hari ini minimal 50.000 Poin, di bawah itu cair 50%. Total bonus harian termasuk diamond per menit maksimal 50% Gift hari ini.'),
+          judulBagian('Host Baru, 7 Hari Pertama','Maksimal 60.000 Poin per hari. Live Jam Ke-1 cair penuh tanpa syarat Gift. Live Jam Ke-2 syarat Gift hari ini minimal 8.000 Poin. Tugas lain cair penuh bila Gift hari ini minimal 50.000 Poin, di bawah itu cair 50%.'),
           hostStarRewardCard(),...tugasBaru,
         ],
         if(mode==1) ...[
