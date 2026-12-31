@@ -99,9 +99,10 @@ const versiApp=int.fromEnvironment('BUILD',defaultValue:101);
 const supaUrl='https://vfycfdlrvbeqrnanmxua.supabase.co';
 const supaKey='sb_publishable_tYxzH5oO1Vl9-g8rv0GLUA_CWPecngS';
 String? liveIdAktif;int hbCountKu=0;
+final HttpClient _httpSupa=HttpClient()..connectionTimeout=const Duration(seconds:8)..idleTimeout=const Duration(seconds:60);
 Future<dynamic> supa(String method,String path,[Object? body])async{
 try{
-final c=HttpClient();c.connectionTimeout=const Duration(seconds:8);
+final c=_httpSupa;
 final r=await c.openUrl(method,Uri.parse('$supaUrl/rest/v1/$path'));
 r.headers.set('apikey',supaKey);
 final token=Supabase.instance.client.auth.currentSession?.accessToken??supaKey;r.headers.set('Authorization','Bearer $token');
@@ -127,7 +128,6 @@ if(resp.statusCode<200||resp.statusCode>=300){
     );
   } catch (_) {}
 }
-c.close();
 return txt.isEmpty?null:jsonDecode(txt);
 }catch(e){
   debugPrint('SUPABASE CONNECTION ERROR [$method $path]: $e');
@@ -5300,7 +5300,7 @@ void antreCombo(int harga,String nama,int jumlah){
   comboBufferNama=nama;comboBufferJumlah+=jumlah;comboBufferHarga+=harga;
   _giftSenderName=namaProfil.value;
   if(!giftLucky(nama))setState(()=>mintaAnimGift(nama));
-  if(comboBufferTimer?.isActive!=true)comboBufferTimer=Timer(const Duration(milliseconds:250),(){comboBufferTimer=null;
+  if(comboBufferTimer?.isActive!=true)comboBufferTimer=Timer(const Duration(milliseconds:120),(){comboBufferTimer=null;
     final totalHarga=comboBufferHarga;final totalJumlah=comboBufferJumlah;final namaGift=comboBufferNama;
     comboBufferHarga=0;comboBufferJumlah=0;comboBufferNama='';
     if(totalHarga>0)kirimGift(totalHarga,'$namaGift x$totalJumlah');
