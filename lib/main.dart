@@ -913,6 +913,182 @@ class Host{
 }
 int efekSaya=2;double beautyHalus=.38,beautyCerah=.40,beautyMerah=.12;
 const List<List<double>> efekMatriks=[[1,0,0,0,0,0,1,0,0,0,0,0,1,0,0,0,0,0,1,0],[1.05,0,0,0,10,0,1.04,0,0,8,0,0,1.05,0,10,0,0,0,1,0],[1.04,0,0,0,8,0,1.02,0,0,6,0,0,1.03,0,8,0,0,0,1,0],[1.06,0,0,0,14,0,1.06,0,0,14,0,0,1.06,0,14,0,0,0,1,0],[1.05,0,.02,0,10,0,1.02,0,0,6,.02,0,1.05,0,10,0,0,0,1,0]];
+bool _phMuat=false,_phSudahHost=true,_phHostBaru=true;int _phSisaHariBaru=0;int _phMenit=0,_phGift=0,_phCekin=0,_phSisaBonus=0,_phBatasBonus=0,_phTotalBonus=0;String _phLevel='-';List _phHistori=[];int _phLevelHost=1,_phExpHost=0,_phBonusLevel=0;int _tierProgres=0,_tierReward=0,_tierMaks=0,_tierSudah=0,_tierMenit=0,_tierKurang=0,_tierTargetBesok=0;String _tierKu='-';bool _tierBisa=false;
+
+Future<Map<String,dynamic>> infoPerangkatReward()async{
+  String model=''; bool fisik=true; String alasan='';
+  try{
+    final info=await DeviceInfoPlugin().androidInfo;
+    model='${info.brand} ${info.model}';
+    fisik=info.isPhysicalDevice;
+    final tanda='${info.model} ${info.product} ${info.hardware} ${info.manufacturer}'.toLowerCase();
+    if(!fisik||tanda.contains('emulator')||tanda.contains('sdk_gphone')||tanda.contains('generic')){
+      alasan='emulator';
+    }
+  }catch(_){}
+  final androidId=await ambilPerangkatId()??'';
+  if(androidId.isEmpty||androidId.startsWith('tanpa-android-id')) alasan='identitas perangkat tidak wajar';
+  return {'sidik':'$androidId|$model','android_id':androidId,'model':model,
+    'curang':alasan.isNotEmpty,'alasan':alasan};
+}
+
+String kodeTugasDariJudul(String judul,bool baru){
+  final j=judul.toLowerCase();
+  if(j.contains('live jam ke-1')) return baru?'baru_live_1':'reguler_live_1';
+  if(j.contains('live jam ke-2')) return baru?'baru_live_2':'reguler_live_2';
+  if(j.contains('5 tiket')) return baru?'baru_cekin_5':'reguler_cekin_5';
+  if(j.contains('10 tiket')) return baru?'baru_cekin_10':'reguler_cekin_10';
+  if(j.contains('bonus gift 10.000')) return 'baru_gift_10000';
+  if(j.contains('bonus gift 25.000')) return baru?'baru_gift_25000':'reguler_gift_25000';
+  if(j.contains('selesaikan pk')) return 'pk_selesai';
+  if(j.contains('menangkan pk')) return 'pk_menang';
+  if(j.contains('skor pk')) return 'pk_skor_10000';
+  return '';
+}
+
+Future<void> klaimTugasReward(BuildContext context,String judul,int mode)async{
+  final kode=kodeTugasDariJudul(judul,mode==0);
+  if(kode.isEmpty){
+    showDialog(context:context,builder:(c)=>AlertDialog(title:Text(judul),
+      content:const Text('Tugas ini diklaim otomatis oleh sistem setelah syaratnya tercapai.'),
+      actions:[TextButton(onPressed:()=>Navigator.pop(c),child:const Text('Tutup')),ElevatedButton(onPressed:(){Navigator.pop(c);klaimTugasReward(context,judul,mode);},child:const Text('Klaim Sekarang'))]));
+    return;
+  }
+  final d=await infoPerangkatReward();
+  final r=await supa('POST','rpc/klaim_tugas_reward',{
+    'p_akun_id':'$userIdKu','p_sidik_jari':d['sidik'],'p_android_id':d['android_id'],
+    'p_model_hp':d['model'],'p_curang':d['curang'],'p_alasan':d['alasan'],'p_kode_tugas':kode});
+  if(!context.mounted)return;
+  final pesan=(r is Map)?'${r['pesan']??'Klaim gagal'}${r['ok']==true?' (+${r['poin']} Poin)':''}':'Klaim gagal, coba lagi';
+  showDialog(context:context,builder:(c)=>AlertDialog(title:Text(judul),content:Text(pesan),
+    actions:[TextButton(onPressed:()=>Navigator.pop(c),child:const Text('OK'))]));
+}
+
+
+
+
+
+Future<void> klaimEarning(BuildContext context)async{
+  final r=await supa('POST','rpc/klaim_earning',{});
+  if(!context.mounted)return;
+  if(r is Map&&r['ok']==true){_tierSudah=(r['sudah_klaim_jam'] as num?)?.toInt()??_tierSudah+1;_tierBisa=_tierSudah<_tierMaks&&_tierMenit>=(_tierSudah+1)*60;}
+  final pesan=(r is Map)?'${r['pesan']??'Klaim gagal'}${r['ok']==true?' (+${r['poin']} Poin)':''}':'Klaim gagal, coba lagi';
+  showDialog(context:context,builder:(c)=>AlertDialog(title:const Text('Reward Tier'),content:Text(pesan),actions:[TextButton(onPressed:()=>Navigator.pop(c),child:const Text('OK'))]));
+}
+
+Widget panelTugasPolicy(){bool tugasMuat=false;
+  return StatefulBuilder(builder:(context,setState){
+    int mode=0;
+    return StatefulBuilder(builder:(context,setS){if(!tugasMuat){tugasMuat=true;supa('POST','rpc/status_tier',{}).then((r){if(r is Map&&context.mounted)setS((){_tierProgres=(r['progres'] as num?)?.toInt()??0;_tierKu='${r['tier']??'-'}';_tierReward=(r['reward_jam'] as num?)?.toInt()??0;_tierMaks=(r['maks_jam'] as num?)?.toInt()??0;_tierSudah=(r['sudah_klaim_jam'] as num?)?.toInt()??0;_tierMenit=(r['menit_live'] as num?)?.toInt()??0;_tierKurang=(r['kurang_naik'] as num?)?.toInt()??0;_tierTargetBesok=(r['target_gift_besok'] as num?)?.toInt()??0;_tierBisa=r['bisa_klaim']==true;});});supa('POST','rpc/status_tugas',{}).then((r){if(r is Map&&context.mounted)setS((){_phMenit=(r['menit'] as num?)?.toInt()??0;_phGift=(r['gift'] as num?)?.toInt()??0;_phCekin=(r['cekin'] as num?)?.toInt()??0;_phSudahHost=r['sudah_host']==true;_phHostBaru=r['host_baru']==true;_phSisaHariBaru=(r['sisa_hari'] as num?)?.toInt()??0;_phSisaBonus=(r['sisa_bonus'] as num?)?.toInt()??0;_phBatasBonus=(r['batas_bonus'] as num?)?.toInt()??0;_phTotalBonus=(r['total_bonus'] as num?)?.toInt()??0;if('$userIdKu'!='6666'&&mode==0&&!_phHostBaru)mode=1;if('$userIdKu'!='6666'&&mode==1&&_phHostBaru)mode=0;});});}Widget kartu(String judul,String syarat,String hadiah,double progres,String teksProgres){
+        return Container(margin:const EdgeInsets.only(bottom:10),padding:const EdgeInsets.all(14),
+          decoration:BoxDecoration(color:Colors.white,borderRadius:BorderRadius.circular(14),
+            boxShadow:[BoxShadow(color:Colors.black.withOpacity(0.05),blurRadius:8,offset:const Offset(0,2))]),
+          child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
+            Row(children:[Expanded(child:Text(judul,style:const TextStyle(fontSize:15,fontWeight:FontWeight.bold,color:Color(0xFF263238)))),
+              Container(padding:const EdgeInsets.symmetric(horizontal:10,vertical:4),
+                decoration:BoxDecoration(color:const Color(0xFFFCE4EC),borderRadius:BorderRadius.circular(20)),
+                child:Text(hadiah,style:const TextStyle(color:Color(0xFFC2185B),fontWeight:FontWeight.bold,fontSize:13)))]),
+            const SizedBox(height:4),
+            Text(syarat,style:const TextStyle(fontSize:12.5,height:1.35,color:Color(0xFF607D8B))),
+            const SizedBox(height:10),
+            ClipRRect(borderRadius:BorderRadius.circular(6),
+              child:LinearProgressIndicator(value:progres,minHeight:8,backgroundColor:const Color(0xFFFCE4EC),color:const Color(0xFFC2185B))),
+            const SizedBox(height:8),
+            Row(children:[Expanded(child:Text(teksProgres,style:const TextStyle(fontSize:12,color:Color(0xFF607D8B)))),
+              ElevatedButton(onPressed:(){if(!_phSudahHost&&'$userIdKu'!='6666'){showDialog(context:context,builder:(c)=>AlertDialog(title:Text(judul),content:const Text('Reward ini khusus Host terverifikasi.'),actions:[TextButton(onPressed:()=>Navigator.pop(c),child:const Text('OK'))]));return;}if('$userIdKu'!='6666'&&_phSudahHost&&((mode==0&&!_phHostBaru)||(mode==1&&_phHostBaru))){showDialog(context:context,builder:(c)=>AlertDialog(title:Text(judul),content:const Text('Reward ini sedang tidak aktif untuk masa host kamu.'),actions:[TextButton(onPressed:()=>Navigator.pop(c),child:const Text('OK'))]));return;}if(judul.startsWith('Tier Jam Ke-')){final jam=int.tryParse(judul.replaceAll('Tier Jam Ke-',''))??0;String? pesan;if(_tierMaks==0)pesan='Capai Tier I dulu, target progres 300.000 Poin.';else if(jam<=_tierSudah)pesan='Reward jam ini sudah diklaim hari ini.';else if(jam>_tierSudah+1)pesan='Klaim Jam Ke-${_tierSudah+1} dulu.';else if(_tierMenit<jam*60)pesan='Live belum genap $jam jam. Sekarang $_tierMenit menit.';if(pesan!=null){showDialog(context:context,builder:(c)=>AlertDialog(title:Text(judul),content:Text(pesan!),actions:[TextButton(onPressed:()=>Navigator.pop(c),child:const Text('OK'))]));return;}klaimEarning(context).then((_){if(context.mounted)setS((){});});return;}if(judul.startsWith('Tier ')&&!judul.startsWith('Tier Kamu')){showDialog(context:context,builder:(c)=>AlertDialog(title:Text(judul),content:const Text('Ini daftar target Tier, bukan tempat klaim. Klaim reward dari kartu Tier Jam di atas daftar ini, sesuai Tier Kamu.'),actions:[TextButton(onPressed:()=>Navigator.pop(c),child:const Text('OK'))]));return;}if(judul.startsWith('Tier Kamu')){showDialog(context:context,builder:(c)=>AlertDialog(title:Text(judul),content:const Text('Klaim reward dari kartu Jam Ke-1, Jam Ke-2, dan seterusnya di bawah kartu ini.'),actions:[TextButton(onPressed:()=>Navigator.pop(c),child:const Text('OK'))]));return;}if(progres>=1){klaimTugasReward(context,judul,mode);return;}
+                showDialog(context:context,builder:(c)=>AlertDialog(
+                  title:Text(judul),
+                  content:Text('Syarat: $syarat\nHadiah: $hadiah\n\nKlaim sebelum pukul 00.00 WIB. Hadiah yang tidak diklaim hangus dan progres direset.'),
+                  actions:[TextButton(onPressed:()=>Navigator.pop(c),child:const Text('Tutup'))]));
+              },style:ElevatedButton.styleFrom(backgroundColor:(progres>=1&&!(judul.startsWith('Tier ')&&!judul.startsWith('Tier Kamu')&&!judul.startsWith('Tier Jam')))?const Color(0xFFC2185B):Colors.grey.shade400,foregroundColor:Colors.white,
+                shape:RoundedRectangleBorder(borderRadius:BorderRadius.circular(20))),
+                child:const Text('Klaim'))]),
+          ]));
+      }
+      Widget judulBagian(String t,String sub){
+        return Padding(padding:const EdgeInsets.only(top:14,bottom:10),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
+          Text(t,style:const TextStyle(fontSize:17,fontWeight:FontWeight.bold,color:Color(0xFFC2185B))),
+          Text(sub,style:const TextStyle(fontSize:12.5,height:1.35,color:Color(0xFF607D8B)))]));
+      }
+      final tugasBaru=[
+        kartu('Live Jam Ke-1','Live total 1 jam, wajah terlihat jelas','6.000 Poin',(_phMenit/60).clamp(0,1),'$_phMenit / 60 menit'),
+        kartu('Live Jam Ke-2','Live total 2 jam, wajah terlihat jelas','14.000 Poin',(_phMenit/120).clamp(0,1),'$_phMenit / 120 menit'),
+        kartu('5 Tiket Check-in','Kumpulkan 5 tiket check-in penonton','8.000 Poin',(_phCekin/5).clamp(0,1),'$_phCekin / 5 tiket'),
+        kartu('10 Tiket Check-in','Kumpulkan 10 tiket check-in penonton','Total 16.000 Poin',(_phCekin/10).clamp(0,1),'$_phCekin / 10 tiket'),
+        kartu('Bonus Gift 10.000','Pendapatan Gift hari ini mencapai 10.000 Poin','10.000 Poin',(_phGift/10000).clamp(0,1),'${formatRupiah(_phGift)} / 10.000 Poin'),
+        kartu('Bonus Gift 25.000','Pendapatan Gift hari ini mencapai 25.000 Poin','24.000 Poin',(_phGift/25000).clamp(0,1),'${formatRupiah(_phGift)} / 25.000 Poin'),
+      ];
+      final tugasReguler=[
+        kartu('Live Jam Ke-1','Live total 1 jam, syarat Gift hari ini minimal 8.000 Poin','2.000 Poin',(_phMenit/60).clamp(0,1),'$_phMenit / 60 menit'),
+        kartu('Live Jam Ke-2','Live total 2 jam, syarat Gift hari ini minimal 8.000 Poin','6.000 Poin',(_phMenit/120).clamp(0,1),'$_phMenit / 120 menit'),
+        kartu('5 Tiket Check-in','Kumpulkan 5 tiket check-in penonton','4.000 Poin',(_phCekin/5).clamp(0,1),'$_phCekin / 5 tiket'),
+        kartu('10 Tiket Check-in','Kumpulkan 10 tiket check-in penonton','Total 10.000 Poin',(_phCekin/10).clamp(0,1),'$_phCekin / 10 tiket'),
+        kartu('Bonus Gift 25.000','Pendapatan Gift hari ini mencapai 25.000 Poin','16.000 Poin',(_phGift/25000).clamp(0,1),'${formatRupiah(_phGift)} / 25.000 Poin'),
+      ];
+      final level=[
+        ['S','80.000.000','250.000','4 jam',80000000],['A','50.000.000','160.000','4 jam',50000000],
+        ['B','20.000.000','100.000','4 jam',20000000],['C','12.000.000','80.000','3 jam',12000000],
+        ['D','7.000.000','50.000','3 jam',7000000],['E','4.500.000','35.000','3 jam',4500000],
+        ['F','2.500.000','20.000','3 jam',2500000],['G','1.000.000','15.000','2 jam',1000000],
+        ['H','500.000','10.000','2 jam',500000],['I','300.000','6.000','2 jam',300000],
+      ];
+      return ListView(padding:const EdgeInsets.all(14),children:[
+        Container(padding:const EdgeInsets.all(14),decoration:BoxDecoration(
+          gradient:const LinearGradient(colors:[Color(0xFFC2185B),Color(0xFFF06292)]),
+          borderRadius:BorderRadius.circular(16)),
+          child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
+            Text(mode==0?(_phSudahHost?'Reward Host Baru, sisa $_phSisaHariBaru hari':'Reward Host Baru'):mode==1?'Reward Host Reguler':mode==2?'Reward Tier Host':'Tugas Party dan PK',style:const TextStyle(color:Colors.white,fontSize:19,fontWeight:FontWeight.bold)),
+            const SizedBox(height:4),
+            Text(mode==0?'Host baru raih hingga 420.000 Poin di minggu pertama. Klaim sebelum pukul 00.00 WIB, lewat hangus.':mode==1?'Maksimal 34.000 Poin per hari setelah masa Host Baru selesai. Klaim sebelum pukul 00.00 WIB, lewat hangus.':mode==2?'Tier Kamu $_tierKu, reward ${formatRupiah(_tierReward)} Poin per jam live. Naik tier otomatis kalau progres Gift tembus target berikutnya.':'Hadiah Party dan PK dihitung per hari dan direset pukul 00.00 WIB.',style:const TextStyle(color:Colors.white,fontSize:12.5)),
+          ])),
+        const SizedBox(height:12),
+        Row(children:[
+          for(int i=0;i<4;i++) Expanded(child:Padding(padding:EdgeInsets.only(right:i<3?8:0),
+            child:ElevatedButton(onPressed:(){if(i==0&&'$userIdKu'!='6666'&&_phSudahHost&&!_phHostBaru){showDialog(context:context,builder:(c)=>AlertDialog(title:const Text('Host Baru'),content:const Text('Bonus Host Baru sudah tidak aktif, masa 7 hari selesai atau hangus permanen karena room 2x dirobohkan sistem. Reward yang aktif sekarang Host Reguler.'),actions:[TextButton(onPressed:()=>Navigator.pop(c),child:const Text('OK'))]));return;}if(i==1&&'$userIdKu'!='6666'&&_phSudahHost&&_phHostBaru){showDialog(context:context,builder:(c)=>AlertDialog(title:const Text('Host Reguler'),content:Text('Reward Host Reguler aktif setelah masa Host Baru selesai. Sisa masa Host Baru $_phSisaHariBaru hari lagi.'),actions:[TextButton(onPressed:()=>Navigator.pop(c),child:const Text('OK'))]));return;}setS(()=>mode=i);if(i==2)supa('POST','rpc/status_tier',{}).then((r){if(r is Map&&context.mounted)setS((){_tierProgres=(r['progres'] as num?)?.toInt()??0;_tierKu='${r['tier']??'-'}';_tierReward=(r['reward_jam'] as num?)?.toInt()??0;_tierMaks=(r['maks_jam'] as num?)?.toInt()??0;_tierSudah=(r['sudah_klaim_jam'] as num?)?.toInt()??0;_tierMenit=(r['menit_live'] as num?)?.toInt()??0;_tierKurang=(r['kurang_naik'] as num?)?.toInt()??0;_tierTargetBesok=(r['target_gift_besok'] as num?)?.toInt()??0;_tierBisa=r['bisa_klaim']==true;});});},
+              style:ElevatedButton.styleFrom(
+                backgroundColor:((i==0&&!_phHostBaru)||(i==1&&_phHostBaru))&&_phSudahHost&&'$userIdKu'!='6666'?const Color(0xFFEEEEEE):mode==i?const Color(0xFFC2185B):Colors.white,
+                foregroundColor:mode==i?Colors.white:const Color(0xFFC2185B),
+                shape:RoundedRectangleBorder(borderRadius:BorderRadius.circular(20),
+                  side:const BorderSide(color:Color(0xFFC2185B)))),
+              child:Text(['Baru','Reguler','Tier','Party/PK'][i],maxLines:1,softWrap:false,style:const TextStyle(fontSize:12))))),
+        ]),
+        if(mode==0) ...[
+          judulBagian('Host Baru, 7 Hari Pertama','Maksimal 60.000 Poin per hari. Cair penuh bila Gift hari ini minimal 50.000 Poin, di bawah itu cair 50%. Total bonus harian termasuk diamond per menit maksimal 50% Gift hari ini.'),
+          hostStarRewardCard(),...tugasBaru,
+        ],
+        if(mode==1) ...[
+          judulBagian('Host Reguler','Maksimal 34.000 Poin per hari setelah masa Host Baru selesai. Total bonus harian termasuk diamond per menit maksimal 50% Gift hari ini.'),
+          ...tugasReguler,
+        ],
+        if(mode==2) ...[
+          judulBagian('Tier Host','Progres dari Gift yang masuk. Setiap ganti hari progres lama dipotong 15%, lalu ditambah Gift hari ini. Reward Tier diklaim per genap 1 jam live, di luar tugas Host Reguler.'),
+          kartu('Tier Kamu: $_tierKu','Progres ${formatRupiah(_tierProgres)} Poin. Kurang ${formatRupiah(_tierKurang)} Poin buat naik Tier berikutnya. Besok butuh Gift ${formatRupiah(_tierTargetBesok)} Poin biar Tier tidak turun.','${formatRupiah(_tierReward)} Poin/jam',_tierBisa?1:(_tierMaks==0?0:(_tierMenit/((_tierSudah+1)*60)).clamp(0,1)),'Klaim hari ini $_tierSudah / $_tierMaks jam, live $_tierMenit menit'),
+          for(int jam=1;jam<=_tierMaks;jam++)
+            kartu('Tier Jam Ke-$jam','Live total $jam jam, Tier $_tierKu','${formatRupiah(_tierReward)} Poin',jam<=_tierSudah?1:(_tierMenit/(jam*60)).clamp(0,1),jam<=_tierSudah?'Sudah diklaim hari ini':'$_tierMenit / ${jam*60} menit'),
+          if(_tierMaks==0)
+            kartu('Tier Jam Ke-1','Capai Tier I dulu, target progres 300.000 Poin','6.000 Poin',(_tierProgres/300000).clamp(0,1),'${formatRupiah(_tierProgres)} / 300.000 Poin'),
+          judulBagian('Daftar Target Tier','Ini cuma daftar target, bukan tempat klaim. Klaimnya dari kartu Tier Jam di atas.'),
+          for(final l in level)
+            kartu('Tier ${l[0]}${l[0]==_tierKu?" - Tier Kamu":""}','Target progres ${l[1]} Poin, maksimal klaim ${l[3]} per hari. Klaim dari Tier Jam di atas','${l[2]} Poin/jam',(_tierProgres/(l[4] as int)).clamp(0,1),'${formatRupiah(_tierProgres)} / ${l[1]} Poin'),
+        ],
+        if(mode==3) ...[
+          judulBagian('Tugas Party dan PK','Hadiah Party dan PK dihitung per hari dan direset pukul 00.00 WIB.'),
+        kartu('Live Party 1 Jam','Live Party minimal 1 jam','Lucky Gift',0,'0 / 60 menit'),
+        kartu('Selesaikan PK Acak','Selesaikan 1 PK Acak hari ini','200 Poin',0,'0 / 1 PK'),
+        kartu('Menangkan PK Acak','Menangkan 1 PK Acak hari ini','400 Poin',0,'0 / 1 kemenangan'),
+        kartu('Skor PK 10.000','Capai skor PK 10.000 hari ini','2.000 Poin',0,'0 / 10.000 skor'),
+        ],
+        const SizedBox(height:6),
+        Container(padding:const EdgeInsets.all(12),decoration:BoxDecoration(color:const Color(0xFFFFF3E0),borderRadius:BorderRadius.circular(12)),
+          child:const Text('Aturan Reward: semua tugas reset setiap hari pukul 00.00 WIB mengikuti jam server. Satu HP hanya untuk satu akun. Penggunaan IP palsu, IMEI palsu, emulator, dan reset pabrik untuk mengganti identitas perangkat dilarang. Apabila terdeteksi, seluruh hadiah tugas menjadi 5 Poin per klaim. Gift dari akun sendiri, akun satu Agency untuk manipulasi, dan akun satu perangkat tidak dihitung. Wajah wajib terlihat selama Live, durasi yang dihentikan sistem tidak dihitung.',
+            style:TextStyle(fontSize:12,color:Color(0xFF6D4C00)))),
+      ]);
+    });
+  });
+}
+
+Widget pusatRewardPage(){return panelTugasPolicy();}
+
 class MainShell extends StatefulWidget{const MainShell({super.key});@override State<MainShell> createState()=>_MainShellState();}
 class _MainShellState extends State<MainShell>{
 int tab=0;int diamond=0;int userId=0;
@@ -1962,179 +2138,6 @@ final sembunyiMap=<int,DateTime>{if(semua[5] is List)for(final e in semua[5] as 
  });}));
 
 
-Future<Map<String,dynamic>> infoPerangkatReward()async{
-  String model=''; bool fisik=true; String alasan='';
-  try{
-    final info=await DeviceInfoPlugin().androidInfo;
-    model='${info.brand} ${info.model}';
-    fisik=info.isPhysicalDevice;
-    final tanda='${info.model} ${info.product} ${info.hardware} ${info.manufacturer}'.toLowerCase();
-    if(!fisik||tanda.contains('emulator')||tanda.contains('sdk_gphone')||tanda.contains('generic')){
-      alasan='emulator';
-    }
-  }catch(_){}
-  final androidId=await ambilPerangkatId()??'';
-  if(androidId.isEmpty||androidId.startsWith('tanpa-android-id')) alasan='identitas perangkat tidak wajar';
-  return {'sidik':'$androidId|$model','android_id':androidId,'model':model,
-    'curang':alasan.isNotEmpty,'alasan':alasan};
-}
-
-String kodeTugasDariJudul(String judul,bool baru){
-  final j=judul.toLowerCase();
-  if(j.contains('live jam ke-1')) return baru?'baru_live_1':'reguler_live_1';
-  if(j.contains('live jam ke-2')) return baru?'baru_live_2':'reguler_live_2';
-  if(j.contains('5 tiket')) return baru?'baru_cekin_5':'reguler_cekin_5';
-  if(j.contains('10 tiket')) return baru?'baru_cekin_10':'reguler_cekin_10';
-  if(j.contains('bonus gift 10.000')) return 'baru_gift_10000';
-  if(j.contains('bonus gift 25.000')) return baru?'baru_gift_25000':'reguler_gift_25000';
-  if(j.contains('selesaikan pk')) return 'pk_selesai';
-  if(j.contains('menangkan pk')) return 'pk_menang';
-  if(j.contains('skor pk')) return 'pk_skor_10000';
-  return '';
-}
-
-Future<void> klaimTugasReward(BuildContext context,String judul,int mode)async{
-  final kode=kodeTugasDariJudul(judul,mode==0);
-  if(kode.isEmpty){
-    showDialog(context:context,builder:(c)=>AlertDialog(title:Text(judul),
-      content:const Text('Tugas ini diklaim otomatis oleh sistem setelah syaratnya tercapai.'),
-      actions:[TextButton(onPressed:()=>Navigator.pop(c),child:const Text('Tutup')),ElevatedButton(onPressed:(){Navigator.pop(c);klaimTugasReward(context,judul,mode);},child:const Text('Klaim Sekarang'))]));
-    return;
-  }
-  final d=await infoPerangkatReward();
-  final r=await supa('POST','rpc/klaim_tugas_reward',{
-    'p_akun_id':'$userIdKu','p_sidik_jari':d['sidik'],'p_android_id':d['android_id'],
-    'p_model_hp':d['model'],'p_curang':d['curang'],'p_alasan':d['alasan'],'p_kode_tugas':kode});
-  if(!context.mounted)return;
-  final pesan=(r is Map)?'${r['pesan']??'Klaim gagal'}${r['ok']==true?' (+${r['poin']} Poin)':''}':'Klaim gagal, coba lagi';
-  showDialog(context:context,builder:(c)=>AlertDialog(title:Text(judul),content:Text(pesan),
-    actions:[TextButton(onPressed:()=>Navigator.pop(c),child:const Text('OK'))]));
-}
-
-
-
-
-
-Future<void> klaimEarning(BuildContext context)async{
-  final r=await supa('POST','rpc/klaim_earning',{});
-  if(!context.mounted)return;
-  if(r is Map&&r['ok']==true){_tierSudah=(r['sudah_klaim_jam'] as num?)?.toInt()??_tierSudah+1;_tierBisa=_tierSudah<_tierMaks&&_tierMenit>=(_tierSudah+1)*60;}
-  final pesan=(r is Map)?'${r['pesan']??'Klaim gagal'}${r['ok']==true?' (+${r['poin']} Poin)':''}':'Klaim gagal, coba lagi';
-  showDialog(context:context,builder:(c)=>AlertDialog(title:const Text('Reward Tier'),content:Text(pesan),actions:[TextButton(onPressed:()=>Navigator.pop(c),child:const Text('OK'))]));
-}
-
-Widget panelTugasPolicy(){bool tugasMuat=false;
-  return StatefulBuilder(builder:(context,setState){
-    int mode=0;
-    return StatefulBuilder(builder:(context,setS){if(!tugasMuat){tugasMuat=true;supa('POST','rpc/status_tier',{}).then((r){if(r is Map&&context.mounted)setS((){_tierProgres=(r['progres'] as num?)?.toInt()??0;_tierKu='${r['tier']??'-'}';_tierReward=(r['reward_jam'] as num?)?.toInt()??0;_tierMaks=(r['maks_jam'] as num?)?.toInt()??0;_tierSudah=(r['sudah_klaim_jam'] as num?)?.toInt()??0;_tierMenit=(r['menit_live'] as num?)?.toInt()??0;_tierKurang=(r['kurang_naik'] as num?)?.toInt()??0;_tierTargetBesok=(r['target_gift_besok'] as num?)?.toInt()??0;_tierBisa=r['bisa_klaim']==true;});});supa('POST','rpc/status_tugas',{}).then((r){if(r is Map&&context.mounted)setS((){_phMenit=(r['menit'] as num?)?.toInt()??0;_phGift=(r['gift'] as num?)?.toInt()??0;_phCekin=(r['cekin'] as num?)?.toInt()??0;_phSudahHost=r['sudah_host']==true;_phHostBaru=r['host_baru']==true;_phSisaHariBaru=(r['sisa_hari'] as num?)?.toInt()??0;_phSisaBonus=(r['sisa_bonus'] as num?)?.toInt()??0;_phBatasBonus=(r['batas_bonus'] as num?)?.toInt()??0;_phTotalBonus=(r['total_bonus'] as num?)?.toInt()??0;if('$userIdKu'!='6666'&&mode==0&&!_phHostBaru)mode=1;if('$userIdKu'!='6666'&&mode==1&&_phHostBaru)mode=0;});});}Widget kartu(String judul,String syarat,String hadiah,double progres,String teksProgres){
-        return Container(margin:const EdgeInsets.only(bottom:10),padding:const EdgeInsets.all(14),
-          decoration:BoxDecoration(color:Colors.white,borderRadius:BorderRadius.circular(14),
-            boxShadow:[BoxShadow(color:Colors.black.withOpacity(0.05),blurRadius:8,offset:const Offset(0,2))]),
-          child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
-            Row(children:[Expanded(child:Text(judul,style:const TextStyle(fontSize:15,fontWeight:FontWeight.bold,color:Color(0xFF263238)))),
-              Container(padding:const EdgeInsets.symmetric(horizontal:10,vertical:4),
-                decoration:BoxDecoration(color:const Color(0xFFFCE4EC),borderRadius:BorderRadius.circular(20)),
-                child:Text(hadiah,style:const TextStyle(color:Color(0xFFC2185B),fontWeight:FontWeight.bold,fontSize:13)))]),
-            const SizedBox(height:4),
-            Text(syarat,style:const TextStyle(fontSize:12.5,height:1.35,color:Color(0xFF607D8B))),
-            const SizedBox(height:10),
-            ClipRRect(borderRadius:BorderRadius.circular(6),
-              child:LinearProgressIndicator(value:progres,minHeight:8,backgroundColor:const Color(0xFFFCE4EC),color:const Color(0xFFC2185B))),
-            const SizedBox(height:8),
-            Row(children:[Expanded(child:Text(teksProgres,style:const TextStyle(fontSize:12,color:Color(0xFF607D8B)))),
-              ElevatedButton(onPressed:(){if(!_phSudahHost&&'$userIdKu'!='6666'){showDialog(context:context,builder:(c)=>AlertDialog(title:Text(judul),content:const Text('Reward ini khusus Host terverifikasi.'),actions:[TextButton(onPressed:()=>Navigator.pop(c),child:const Text('OK'))]));return;}if('$userIdKu'!='6666'&&_phSudahHost&&((mode==0&&!_phHostBaru)||(mode==1&&_phHostBaru))){showDialog(context:context,builder:(c)=>AlertDialog(title:Text(judul),content:const Text('Reward ini sedang tidak aktif untuk masa host kamu.'),actions:[TextButton(onPressed:()=>Navigator.pop(c),child:const Text('OK'))]));return;}if(judul.startsWith('Tier Jam Ke-')){final jam=int.tryParse(judul.replaceAll('Tier Jam Ke-',''))??0;String? pesan;if(_tierMaks==0)pesan='Capai Tier I dulu, target progres 300.000 Poin.';else if(jam<=_tierSudah)pesan='Reward jam ini sudah diklaim hari ini.';else if(jam>_tierSudah+1)pesan='Klaim Jam Ke-${_tierSudah+1} dulu.';else if(_tierMenit<jam*60)pesan='Live belum genap $jam jam. Sekarang $_tierMenit menit.';if(pesan!=null){showDialog(context:context,builder:(c)=>AlertDialog(title:Text(judul),content:Text(pesan!),actions:[TextButton(onPressed:()=>Navigator.pop(c),child:const Text('OK'))]));return;}klaimEarning(context).then((_){if(context.mounted)setS((){});});return;}if(judul.startsWith('Tier ')&&!judul.startsWith('Tier Kamu')){showDialog(context:context,builder:(c)=>AlertDialog(title:Text(judul),content:const Text('Ini daftar target Tier, bukan tempat klaim. Klaim reward dari kartu Tier Jam di atas daftar ini, sesuai Tier Kamu.'),actions:[TextButton(onPressed:()=>Navigator.pop(c),child:const Text('OK'))]));return;}if(judul.startsWith('Tier Kamu')){showDialog(context:context,builder:(c)=>AlertDialog(title:Text(judul),content:const Text('Klaim reward dari kartu Jam Ke-1, Jam Ke-2, dan seterusnya di bawah kartu ini.'),actions:[TextButton(onPressed:()=>Navigator.pop(c),child:const Text('OK'))]));return;}if(progres>=1){klaimTugasReward(context,judul,mode);return;}
-                showDialog(context:context,builder:(c)=>AlertDialog(
-                  title:Text(judul),
-                  content:Text('Syarat: $syarat\nHadiah: $hadiah\n\nKlaim sebelum pukul 00.00 WIB. Hadiah yang tidak diklaim hangus dan progres direset.'),
-                  actions:[TextButton(onPressed:()=>Navigator.pop(c),child:const Text('Tutup'))]));
-              },style:ElevatedButton.styleFrom(backgroundColor:(progres>=1&&!(judul.startsWith('Tier ')&&!judul.startsWith('Tier Kamu')&&!judul.startsWith('Tier Jam')))?const Color(0xFFC2185B):Colors.grey.shade400,foregroundColor:Colors.white,
-                shape:RoundedRectangleBorder(borderRadius:BorderRadius.circular(20))),
-                child:const Text('Klaim'))]),
-          ]));
-      }
-      Widget judulBagian(String t,String sub){
-        return Padding(padding:const EdgeInsets.only(top:14,bottom:10),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
-          Text(t,style:const TextStyle(fontSize:17,fontWeight:FontWeight.bold,color:Color(0xFFC2185B))),
-          Text(sub,style:const TextStyle(fontSize:12.5,height:1.35,color:Color(0xFF607D8B)))]));
-      }
-      final tugasBaru=[
-        kartu('Live Jam Ke-1','Live total 1 jam, wajah terlihat jelas','6.000 Poin',(_phMenit/60).clamp(0,1),'$_phMenit / 60 menit'),
-        kartu('Live Jam Ke-2','Live total 2 jam, wajah terlihat jelas','14.000 Poin',(_phMenit/120).clamp(0,1),'$_phMenit / 120 menit'),
-        kartu('5 Tiket Check-in','Kumpulkan 5 tiket check-in penonton','8.000 Poin',(_phCekin/5).clamp(0,1),'$_phCekin / 5 tiket'),
-        kartu('10 Tiket Check-in','Kumpulkan 10 tiket check-in penonton','Total 16.000 Poin',(_phCekin/10).clamp(0,1),'$_phCekin / 10 tiket'),
-        kartu('Bonus Gift 10.000','Pendapatan Gift hari ini mencapai 10.000 Poin','10.000 Poin',(_phGift/10000).clamp(0,1),'${formatRupiah(_phGift)} / 10.000 Poin'),
-        kartu('Bonus Gift 25.000','Pendapatan Gift hari ini mencapai 25.000 Poin','24.000 Poin',(_phGift/25000).clamp(0,1),'${formatRupiah(_phGift)} / 25.000 Poin'),
-      ];
-      final tugasReguler=[
-        kartu('Live Jam Ke-1','Live total 1 jam, syarat Gift hari ini minimal 8.000 Poin','2.000 Poin',(_phMenit/60).clamp(0,1),'$_phMenit / 60 menit'),
-        kartu('Live Jam Ke-2','Live total 2 jam, syarat Gift hari ini minimal 8.000 Poin','6.000 Poin',(_phMenit/120).clamp(0,1),'$_phMenit / 120 menit'),
-        kartu('5 Tiket Check-in','Kumpulkan 5 tiket check-in penonton','4.000 Poin',(_phCekin/5).clamp(0,1),'$_phCekin / 5 tiket'),
-        kartu('10 Tiket Check-in','Kumpulkan 10 tiket check-in penonton','Total 10.000 Poin',(_phCekin/10).clamp(0,1),'$_phCekin / 10 tiket'),
-        kartu('Bonus Gift 25.000','Pendapatan Gift hari ini mencapai 25.000 Poin','16.000 Poin',(_phGift/25000).clamp(0,1),'${formatRupiah(_phGift)} / 25.000 Poin'),
-      ];
-      final level=[
-        ['S','80.000.000','250.000','4 jam',80000000],['A','50.000.000','160.000','4 jam',50000000],
-        ['B','20.000.000','100.000','4 jam',20000000],['C','12.000.000','80.000','3 jam',12000000],
-        ['D','7.000.000','50.000','3 jam',7000000],['E','4.500.000','35.000','3 jam',4500000],
-        ['F','2.500.000','20.000','3 jam',2500000],['G','1.000.000','15.000','2 jam',1000000],
-        ['H','500.000','10.000','2 jam',500000],['I','300.000','6.000','2 jam',300000],
-      ];
-      return ListView(padding:const EdgeInsets.all(14),children:[
-        Container(padding:const EdgeInsets.all(14),decoration:BoxDecoration(
-          gradient:const LinearGradient(colors:[Color(0xFFC2185B),Color(0xFFF06292)]),
-          borderRadius:BorderRadius.circular(16)),
-          child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
-            Text(mode==0?(_phSudahHost?'Reward Host Baru, sisa $_phSisaHariBaru hari':'Reward Host Baru'):mode==1?'Reward Host Reguler':mode==2?'Reward Tier Host':'Tugas Party dan PK',style:const TextStyle(color:Colors.white,fontSize:19,fontWeight:FontWeight.bold)),
-            const SizedBox(height:4),
-            Text(mode==0?'Host baru raih hingga 420.000 Poin di minggu pertama. Klaim sebelum pukul 00.00 WIB, lewat hangus.':mode==1?'Maksimal 34.000 Poin per hari setelah masa Host Baru selesai. Klaim sebelum pukul 00.00 WIB, lewat hangus.':mode==2?'Tier Kamu $_tierKu, reward ${formatRupiah(_tierReward)} Poin per jam live. Naik tier otomatis kalau progres Gift tembus target berikutnya.':'Hadiah Party dan PK dihitung per hari dan direset pukul 00.00 WIB.',style:const TextStyle(color:Colors.white,fontSize:12.5)),
-          ])),
-        const SizedBox(height:12),
-        Row(children:[
-          for(int i=0;i<4;i++) Expanded(child:Padding(padding:EdgeInsets.only(right:i<3?8:0),
-            child:ElevatedButton(onPressed:(){if(i==0&&'$userIdKu'!='6666'&&_phSudahHost&&!_phHostBaru){showDialog(context:context,builder:(c)=>AlertDialog(title:const Text('Host Baru'),content:const Text('Bonus Host Baru sudah tidak aktif, masa 7 hari selesai atau hangus permanen karena room 2x dirobohkan sistem. Reward yang aktif sekarang Host Reguler.'),actions:[TextButton(onPressed:()=>Navigator.pop(c),child:const Text('OK'))]));return;}if(i==1&&'$userIdKu'!='6666'&&_phSudahHost&&_phHostBaru){showDialog(context:context,builder:(c)=>AlertDialog(title:const Text('Host Reguler'),content:Text('Reward Host Reguler aktif setelah masa Host Baru selesai. Sisa masa Host Baru $_phSisaHariBaru hari lagi.'),actions:[TextButton(onPressed:()=>Navigator.pop(c),child:const Text('OK'))]));return;}setS(()=>mode=i);if(i==2)supa('POST','rpc/status_tier',{}).then((r){if(r is Map&&context.mounted)setS((){_tierProgres=(r['progres'] as num?)?.toInt()??0;_tierKu='${r['tier']??'-'}';_tierReward=(r['reward_jam'] as num?)?.toInt()??0;_tierMaks=(r['maks_jam'] as num?)?.toInt()??0;_tierSudah=(r['sudah_klaim_jam'] as num?)?.toInt()??0;_tierMenit=(r['menit_live'] as num?)?.toInt()??0;_tierKurang=(r['kurang_naik'] as num?)?.toInt()??0;_tierTargetBesok=(r['target_gift_besok'] as num?)?.toInt()??0;_tierBisa=r['bisa_klaim']==true;});});},
-              style:ElevatedButton.styleFrom(
-                backgroundColor:((i==0&&!_phHostBaru)||(i==1&&_phHostBaru))&&_phSudahHost&&'$userIdKu'!='6666'?const Color(0xFFEEEEEE):mode==i?const Color(0xFFC2185B):Colors.white,
-                foregroundColor:mode==i?Colors.white:const Color(0xFFC2185B),
-                shape:RoundedRectangleBorder(borderRadius:BorderRadius.circular(20),
-                  side:const BorderSide(color:Color(0xFFC2185B)))),
-              child:Text(['Baru','Reguler','Tier','Party/PK'][i],maxLines:1,softWrap:false,style:const TextStyle(fontSize:12))))),
-        ]),
-        if(mode==0) ...[
-          judulBagian('Host Baru, 7 Hari Pertama','Maksimal 60.000 Poin per hari. Cair penuh bila Gift hari ini minimal 50.000 Poin, di bawah itu cair 50%. Total bonus harian termasuk diamond per menit maksimal 50% Gift hari ini.'),
-          hostStarRewardCard(),...tugasBaru,
-        ],
-        if(mode==1) ...[
-          judulBagian('Host Reguler','Maksimal 34.000 Poin per hari setelah masa Host Baru selesai. Total bonus harian termasuk diamond per menit maksimal 50% Gift hari ini.'),
-          ...tugasReguler,
-        ],
-        if(mode==2) ...[
-          judulBagian('Tier Host','Progres dari Gift yang masuk. Setiap ganti hari progres lama dipotong 15%, lalu ditambah Gift hari ini. Reward Tier diklaim per genap 1 jam live, di luar tugas Host Reguler.'),
-          kartu('Tier Kamu: $_tierKu','Progres ${formatRupiah(_tierProgres)} Poin. Kurang ${formatRupiah(_tierKurang)} Poin buat naik Tier berikutnya. Besok butuh Gift ${formatRupiah(_tierTargetBesok)} Poin biar Tier tidak turun.','${formatRupiah(_tierReward)} Poin/jam',_tierBisa?1:(_tierMaks==0?0:(_tierMenit/((_tierSudah+1)*60)).clamp(0,1)),'Klaim hari ini $_tierSudah / $_tierMaks jam, live $_tierMenit menit'),
-          for(int jam=1;jam<=_tierMaks;jam++)
-            kartu('Tier Jam Ke-$jam','Live total $jam jam, Tier $_tierKu','${formatRupiah(_tierReward)} Poin',jam<=_tierSudah?1:(_tierMenit/(jam*60)).clamp(0,1),jam<=_tierSudah?'Sudah diklaim hari ini':'$_tierMenit / ${jam*60} menit'),
-          if(_tierMaks==0)
-            kartu('Tier Jam Ke-1','Capai Tier I dulu, target progres 300.000 Poin','6.000 Poin',(_tierProgres/300000).clamp(0,1),'${formatRupiah(_tierProgres)} / 300.000 Poin'),
-          judulBagian('Daftar Target Tier','Ini cuma daftar target, bukan tempat klaim. Klaimnya dari kartu Tier Jam di atas.'),
-          for(final l in level)
-            kartu('Tier ${l[0]}${l[0]==_tierKu?" - Tier Kamu":""}','Target progres ${l[1]} Poin, maksimal klaim ${l[3]} per hari. Klaim dari Tier Jam di atas','${l[2]} Poin/jam',(_tierProgres/(l[4] as int)).clamp(0,1),'${formatRupiah(_tierProgres)} / ${l[1]} Poin'),
-        ],
-        if(mode==3) ...[
-          judulBagian('Tugas Party dan PK','Hadiah Party dan PK dihitung per hari dan direset pukul 00.00 WIB.'),
-        kartu('Live Party 1 Jam','Live Party minimal 1 jam','Lucky Gift',0,'0 / 60 menit'),
-        kartu('Selesaikan PK Acak','Selesaikan 1 PK Acak hari ini','200 Poin',0,'0 / 1 PK'),
-        kartu('Menangkan PK Acak','Menangkan 1 PK Acak hari ini','400 Poin',0,'0 / 1 kemenangan'),
-        kartu('Skor PK 10.000','Capai skor PK 10.000 hari ini','2.000 Poin',0,'0 / 10.000 skor'),
-        ],
-        const SizedBox(height:6),
-        Container(padding:const EdgeInsets.all(12),decoration:BoxDecoration(color:const Color(0xFFFFF3E0),borderRadius:BorderRadius.circular(12)),
-          child:const Text('Aturan Reward: semua tugas reset setiap hari pukul 00.00 WIB mengikuti jam server. Satu HP hanya untuk satu akun. Penggunaan IP palsu, IMEI palsu, emulator, dan reset pabrik untuk mengganti identitas perangkat dilarang. Apabila terdeteksi, seluruh hadiah tugas menjadi 5 Poin per klaim. Gift dari akun sendiri, akun satu Agency untuk manipulasi, dan akun satu perangkat tidak dihitung. Wajah wajib terlihat selama Live, durasi yang dihentikan sistem tidak dihitung.',
-            style:TextStyle(fontSize:12,color:Color(0xFF6D4C00)))),
-      ]);
-    });
-  });
-}
-
-Widget pusatRewardPage(){return panelTugasPolicy();}
 
 
 Widget pusatHostPage(){bool levelMuat=false;return StatefulBuilder(builder:(context,setS){if(!levelMuat){levelMuat=true;supa('POST','rpc/status_level_host',{'p_id':userIdKu}).then((r){if(r is Map&&context.mounted)setS((){_phExpHost=(r['exp_host'] as num?)?.toInt()??0;_phLevelHost=(r['level_host'] as num?)?.toInt()??1;_phBonusLevel=(r['bonus_tersedia'] as num?)?.toInt()??0;});});}
@@ -2199,7 +2202,6 @@ Container(padding:const EdgeInsets.all(16),decoration:BoxDecoration(color:const 
  ]));
 });
 }
-bool _phMuat=false,_phSudahHost=true,_phHostBaru=true;int _phSisaHariBaru=0;int _phMenit=0,_phGift=0,_phCekin=0,_phSisaBonus=0,_phBatasBonus=0,_phTotalBonus=0;String _phLevel='-';List _phHistori=[];int _phLevelHost=1,_phExpHost=0,_phBonusLevel=0;int _tierProgres=0,_tierReward=0,_tierMaks=0,_tierSudah=0,_tierMenit=0,_tierKurang=0,_tierTargetBesok=0;String _tierKu='-';bool _tierBisa=false;
 
 
 static const _faqBantuan = <String,List<List<String>>>{
@@ -4580,7 +4582,7 @@ Text('Room pengujian hadiah dan chat.\nTidak ada siaran video.',textAlign:TextAl
 ),
 );
 }
-if(lkTrack==null)return Center(child:(status.contains('gagal')||status.contains('keluar'))?Text(status,textAlign:TextAlign.center,style:const TextStyle(color:Colors.white70)):Column(mainAxisSize:MainAxisSize.min,children:[CircularProgressIndicator(color:Color(0xFFFF2E88)),SizedBox(height:16),Text('KITSUNE LIVE',style:TextStyle(color:Colors.white,fontSize:22,fontWeight:FontWeight.w900,letterSpacing:4))]));if(!widget.isHost&&hostMenunggu)return Container(color:Colors.black,child:const Center(child:Text('Mohon menunggu host kembali',style:TextStyle(color:Colors.white70,fontSize:15))));if(pkTrack!=null)return Stack(children:[SizedBox.expand(child:Row(crossAxisAlignment:CrossAxisAlignment.stretch,children:[Expanded(child:(pkHukuman&&!pkSayaMenang)?ColorFiltered(colorFilter:const ColorFilter.matrix(<double>[0.2126,0.7152,0.0722,0,0,0.2126,0.7152,0.0722,0,0,0.2126,0.7152,0.0722,0,0,0,0,0,1,0]),child:videoSamaHost(lkTrack!,!widget.isHost||cerminOn)):videoSamaHost(lkTrack!,!widget.isHost||cerminOn)),Expanded(child:(pkHukuman&&pkSayaMenang)?ColorFiltered(colorFilter:const ColorFilter.matrix(<double>[0.2126,0.7152,0.0722,0,0,0.2126,0.7152,0.0722,0,0,0.2126,0.7152,0.0722,0,0,0,0,0,1,0]),child:videoSamaHost(pkTrack!,true)):videoSamaHost(pkTrack!,true))])))]);return RepaintBoundary(key:kunciLayar,child:SizedBox.expand(child:videoSamaHost(lkTrack!,!widget.isHost||cerminOn)));
+if(lkTrack==null)return Center(child:(status.contains('gagal')||status.contains('keluar'))?Text(status,textAlign:TextAlign.center,style:const TextStyle(color:Colors.white70)):Column(mainAxisSize:MainAxisSize.min,children:[CircularProgressIndicator(color:Color(0xFFFF2E88)),SizedBox(height:16),Text('KITSUNE LIVE',style:TextStyle(color:Colors.white,fontSize:22,fontWeight:FontWeight.w900,letterSpacing:4))]));if(!widget.isHost&&hostMenunggu)return Container(color:Colors.black,child:const Center(child:Text('Mohon menunggu host kembali',style:TextStyle(color:Colors.white70,fontSize:15))));if(pkTrack!=null)return Stack(children:[SizedBox.expand(child:Row(crossAxisAlignment:CrossAxisAlignment.stretch,children:[Expanded(child:(pkHukuman&&!pkSayaMenang)?ColorFiltered(colorFilter:const ColorFilter.matrix(<double>[0.2126,0.7152,0.0722,0,0,0.2126,0.7152,0.0722,0,0,0.2126,0.7152,0.0722,0,0,0,0,0,1,0]),child:videoSamaHost(lkTrack!,!widget.isHost||cerminOn)):videoSamaHost(lkTrack!,!widget.isHost||cerminOn)),Expanded(child:(pkHukuman&&pkSayaMenang)?ColorFiltered(colorFilter:const ColorFilter.matrix(<double>[0.2126,0.7152,0.0722,0,0,0.2126,0.7152,0.0722,0,0,0.2126,0.7152,0.0722,0,0,0,0,0,1,0]),child:videoSamaHost(pkTrack!,true)):videoSamaHost(pkTrack!,true))]))]);return RepaintBoundary(key:kunciLayar,child:SizedBox.expand(child:videoSamaHost(lkTrack!,!widget.isHost||cerminOn)));
 }
 
 void tambahExp(int n){expKu+=n;levelKu=levelDariExpKu(expKu);levelUser=levelKu;expUser=expKu;
