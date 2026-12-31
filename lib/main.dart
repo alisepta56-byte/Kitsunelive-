@@ -96,8 +96,8 @@ bool hpEmulator=false;
 String? perangkatIdKu;
 Future<String?> ambilPerangkatId()async{if(perangkatIdKu!=null)return perangkatIdKu;try{perangkatIdKu=await const MethodChannel('kitsune/perangkat').invokeMethod<String>('androidId');}catch(_){}if(perangkatIdKu==null||perangkatIdKu!.length<8){try{final info=await DeviceInfoPlugin().androidInfo;perangkatIdKu='tanpa-android-id-'+info.model;}catch(_){}}return perangkatIdKu;}
 const versiApp=int.fromEnvironment('BUILD',defaultValue:101);
-const supaUrl='https://dxgccarbzmnrldtkpyoe.supabase.co';
-const supaKey='sb_publishable_zPidsMExl837ql8wuf3GVQ_ro21R_iQ';
+const supaUrl='https://vfycfdlrvbeqrnanmxua.supabase.co';
+const supaKey='sb_publishable_tYxzH5oO1Vl9-g8rv0GLUA_CWPecngS';
 String? liveIdAktif;int hbCountKu=0;
 Future<dynamic> supa(String method,String path,[Object? body])async{
 try{
