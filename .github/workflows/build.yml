@@ -89,3 +89,12 @@ jobs:
           tag_name: build-1${{ github.run_number }}
           name: Kitsune Live Build 1${{ github.run_number }}
           files: build/app/outputs/flutter-apk/app-release.apk
+
+      - name: Upload APK ke server
+        env:
+          VPS_SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
+        run: |
+          mkdir -p ~/.ssh
+          echo "$VPS_SSH_KEY" > ~/.ssh/deploy
+          chmod 600 ~/.ssh/deploy
+          scp -i ~/.ssh/deploy -o StrictHostKeyChecking=no build/app/outputs/flutter-apk/app-release.apk kitsune@103.191.92.82:/var/www/download/kitsunelive.apk
