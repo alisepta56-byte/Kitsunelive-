@@ -1222,6 +1222,97 @@ Widget halamanUndangHost(){
 
 Widget pusatRewardPage(){return panelTugasPolicy();}
 
+Widget halamanTopUpUmum(int diamond){
+int tab=0;int metode=0;int pilih=0;int? nominalOrder;int qrisKeOrder=1;int jmlOrder=0;bool proses=false;Timer? cekOrder;bool orderBerhasil=false;bool orderDitolak=false;
+final idCtrl=TextEditingController(text:'$userIdKu');
+final metodes=['QRIS','DANA'];
+final paket=[[10000,5],[20500,10],[42000,20],[110000,50],[230000,100],[360000,155],[590000,252],[1790000,744],[2990000,1220],[6100000,2440],[18400000,7200],[26000000,10000]];
+String fmt(int n){final t='$n';final b=StringBuffer();for(int i=0;i<t.length;i++){if(i>0&&(t.length-i)%3==0)b.write('.');b.write(t[i]);}return b.toString();}
+return StatefulBuilder(builder:(context,setSt)=>Scaffold(backgroundColor:const Color(0xFFF4F4F6),body:SafeArea(child:ListView(padding:const EdgeInsets.fromLTRB(14,8,14,24),children:[
+Row(children:[
+GestureDetector(onTap:()=>Navigator.pop(context),child:const Icon(Icons.arrow_back_ios_new,color:Color(0xFF222222),size:22)),
+const Expanded(child:Text('Isi Ulang',textAlign:TextAlign.center,style:TextStyle(color:Color(0xFF222222),fontSize:21,fontWeight:FontWeight.bold))),
+const Icon(Icons.swap_horiz,color:Color(0xFF222222),size:24),
+]),
+const SizedBox(height:14),
+Container(padding:const EdgeInsets.fromLTRB(16,14,16,14),decoration:BoxDecoration(borderRadius:BorderRadius.circular(14),gradient:const LinearGradient(colors:[Color(0xFFF59E0B),Color(0xFFD97706)])),child:Row(children:[
+Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
+const Text('Saldo Diamond',style:TextStyle(color:Colors.white70,fontSize:14)),
+Text(fmt(diamond),style:const TextStyle(color:Colors.white,fontSize:30,fontWeight:FontWeight.bold)),
+const Text('Untuk isi ulang melalui QRIS dan DANA.',style:TextStyle(color:Colors.white70,fontSize:12)),
+])),
+Container(padding:const EdgeInsets.symmetric(horizontal:18,vertical:8),decoration:BoxDecoration(color:const Color(0xFFFFF3D6),borderRadius:BorderRadius.circular(20)),child:const Text('Details',style:TextStyle(color:Color(0xFF9A3412),fontWeight:FontWeight.bold))),
+])),
+const SizedBox(height:18),
+Row(children:[
+for(int i=0;i<2;i++)Expanded(child:GestureDetector(onTap:()=>setSt(()=>tab=i),child:Column(children:[
+Text(i==0?'Promo':'C2C',textAlign:TextAlign.center,style:TextStyle(color:tab==i?const Color(0xFF222222):const Color(0xFF9CA3AF),fontSize:19,fontWeight:FontWeight.bold)),
+const SizedBox(height:6),
+Container(width:26,height:3,decoration:BoxDecoration(color:tab==i?const Color(0xFF222222):Colors.transparent,borderRadius:BorderRadius.circular(2))),
+]))),
+]),
+const SizedBox(height:16),
+if(tab==1)GestureDetector(onTap:()=>showDialog(context:context,builder:(_)=>AlertDialog(title:const Text('Agent Reseller'),content:const Text('Beli diamond lewat Agent Reseller resmi Kitsune Live. Daftar jadi Agent Reseller lewat WA: 082379846686'),actions:[TextButton(onPressed:()=>Navigator.pop(context),child:const Text('Tutup'))])),child:ClipRRect(borderRadius:BorderRadius.circular(14),child:Image.asset('assets/images/banner_agent.webp',width:double.infinity,fit:BoxFit.cover))),
+if(tab==1)const SizedBox(height:14),
+Row(children:[
+for(int i=0;i<2;i++)Expanded(child:GestureDetector(onTap:()=>setSt(()=>metode=i),child:Container(margin:EdgeInsets.only(right:i==0?10:0),padding:const EdgeInsets.symmetric(horizontal:16,vertical:14),decoration:BoxDecoration(color:metode==i?const Color(0xFFEDE9FE):Colors.white,borderRadius:BorderRadius.circular(26),border:Border.all(color:metode==i?const Color(0xFF7C3AED):const Color(0xFFE5E7EB),width:metode==i?1.6:1)),child:Row(children:[
+Expanded(child:Text(metodes[i],style:const TextStyle(color:Color(0xFF222222),fontSize:17,fontWeight:FontWeight.bold))),
+Text(i==0?'QRIS':'DANA',style:TextStyle(color:i==0?const Color(0xFFB91C1C):const Color(0xFF0284C7),fontSize:11,fontWeight:FontWeight.w900)),
+])))),
+]),
+const SizedBox(height:14),
+Container(padding:const EdgeInsets.symmetric(horizontal:14,vertical:4),decoration:BoxDecoration(color:Colors.white,borderRadius:BorderRadius.circular(14),border:Border.all(color:const Color(0xFFE5E7EB))),child:TextField(controller:idCtrl,keyboardType:TextInputType.number,style:const TextStyle(color:Color(0xFF222222),fontSize:18,fontWeight:FontWeight.bold),decoration:const InputDecoration(border:InputBorder.none,labelText:'ID Akun Tujuan',labelStyle:TextStyle(color:Color(0xFF6B7280)),hintText:'Masukkan ID akun'))),
+const SizedBox(height:14),
+GridView.builder(shrinkWrap:true,physics:const NeverScrollableScrollPhysics(),itemCount:paket.length,gridDelegate:const SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount:3,mainAxisExtent:150,crossAxisSpacing:10,mainAxisSpacing:10),itemBuilder:(_,i){
+final jml=paket[i][0];final harga=paket[i][1];
+return GestureDetector(onTap:()=>setSt(()=>pilih=i),child:Container(padding:const EdgeInsets.all(8),decoration:BoxDecoration(color:Colors.white,borderRadius:BorderRadius.circular(14),border:Border.all(color:pilih==i?const Color(0xFF7C3AED):const Color(0xFFE5E7EB),width:pilih==i?1.8:1)),child:Column(mainAxisAlignment:MainAxisAlignment.center,children:[
+Image.asset('assets/images/ikon_berlian.webp',width:(38+i*3).toDouble(),height:46,fit:BoxFit.contain),
+const SizedBox(height:6),
+FittedBox(child:Text(fmt(jml),style:const TextStyle(color:Color(0xFF222222),fontSize:17,fontWeight:FontWeight.bold))),
+const Text('Diamond',style:TextStyle(color:Color(0xFF9CA3AF),fontSize:12)),
+const SizedBox(height:6),
+Container(padding:const EdgeInsets.symmetric(horizontal:14,vertical:5),decoration:BoxDecoration(color:const Color(0xFFEDE9FE),borderRadius:BorderRadius.circular(16)),child:FittedBox(child:Text('Rp ${harga}K',style:const TextStyle(color:Color(0xFF6D28D9),fontWeight:FontWeight.bold)))),
+])));
+}),
+const SizedBox(height:16),
+const Text('Informasi pemesanan',style:TextStyle(color:Color(0xFF1E3A5F),fontSize:17,fontWeight:FontWeight.bold)),
+const SizedBox(height:8),
+Container(padding:const EdgeInsets.all(14),decoration:BoxDecoration(color:Colors.white,borderRadius:BorderRadius.circular(14)),child:Column(children:[
+Row(children:[const Expanded(child:Text('Paket',style:TextStyle(color:Color(0xFF6B7280)))),Text('${fmt(paket[pilih][0])} Diamond',style:const TextStyle(fontWeight:FontWeight.bold))]),
+const SizedBox(height:8),
+Row(children:[const Expanded(child:Text('Metode',style:TextStyle(color:Color(0xFF6B7280)))),Text(metodes[metode],style:const TextStyle(fontWeight:FontWeight.bold))]),
+const SizedBox(height:8),
+Row(children:[const Expanded(child:Text('Harga',style:TextStyle(color:Color(0xFF6B7280)))),Text('Rp${fmt(paket[pilih][1]*1000)}',style:const TextStyle(fontWeight:FontWeight.bold))]),
+const SizedBox(height:8),
+const Text('BONUS TOP UP PERTAMA +10%, otomatis masuk, hanya 1x per akun. Jangan bayar ganda.',style:TextStyle(color:Color(0xFFB45309),fontSize:12)),
+])),
+const SizedBox(height:14),
+GestureDetector(onTap:proses?null:()async{
+final idTujuan=int.tryParse(idCtrl.text.trim())??0;
+if(idTujuan<=0){ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('ID akun belum diisi')));return;}
+setSt(()=>proses=true);
+final cek=await supa('POST','rpc/cek_id_ada',{'p_id':idTujuan});
+if(cek!=true){setSt(()=>proses=false);if(context.mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text('ID $idTujuan tidak ditemukan, cek lagi ID-nya')));return;}
+final jml=paket[pilih][0];final harga=paket[pilih][1];
+final qrisKe=idTujuan%2==0?2:1;final kode=100+DateTime.now().millisecondsSinceEpoch%900;final nominal=harga*1000+kode;
+final hasilOrder=await supa('POST','topup_order',{'user_id':idTujuan,'diamond':jml,'harga':harga*1000,'nominal':nominal,'qris_ke':qrisKe,'metode':metodes[metode]});if(hasilOrder is! List||hasilOrder.isEmpty){setSt(()=>proses=false);if(context.mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text(hasilOrder is Map?'Order ditolak server: ${hasilOrder['message']??hasilOrder}':'Order gagal, cek koneksi lalu coba lagi')));return;}
+setSt((){proses=false;nominalOrder=nominal;qrisKeOrder=qrisKe;jmlOrder=jml;orderBerhasil=false;orderDitolak=false;});cekOrder?.cancel();cekOrder=Timer.periodic(const Duration(seconds:3),(_)async{if(!context.mounted){cekOrder?.cancel();return;}final r=await supa('GET','topup_order?user_id=eq.$idTujuan&nominal=eq.$nominal&select=status&order=created_at.desc&limit=1');if(r is List&&r.isNotEmpty){final st='${r.first['status']}';if(st!='menunggu'){cekOrder?.cancel();await refreshSaldo();if(context.mounted)setSt((){nominalOrder=null;orderBerhasil=st=='lunas'||st=='disetujui'||st=='sukses'||st=='berhasil';orderDitolak=!orderBerhasil;});}}});
+},child:Container(padding:const EdgeInsets.symmetric(vertical:15),alignment:Alignment.center,decoration:BoxDecoration(borderRadius:BorderRadius.circular(26),gradient:const LinearGradient(colors:[Color(0xFF7C3AED),Color(0xFF9D4DFF)])),child:Text(proses?'Memproses...':'Bayar Sekarang',style:const TextStyle(color:Colors.white,fontSize:17,fontWeight:FontWeight.bold)))),
+if(orderBerhasil)const SizedBox(height:16),if(orderBerhasil)Container(padding:const EdgeInsets.all(16),decoration:BoxDecoration(color:const Color(0xFFDCFCE7),borderRadius:BorderRadius.circular(16)),child:Text('Top up berhasil. ${fmt(jmlOrder)} Diamond sudah masuk ke ID ${idCtrl.text.trim()}.',textAlign:TextAlign.center,style:const TextStyle(color:Color(0xFF166534),fontSize:16,fontWeight:FontWeight.bold))),if(orderDitolak)const SizedBox(height:16),if(orderDitolak)Container(padding:const EdgeInsets.all(16),decoration:BoxDecoration(color:const Color(0xFFFEE2E2),borderRadius:BorderRadius.circular(16)),child:const Text('Top up ditolak admin. Hubungi admin kalau kamu sudah bayar.',textAlign:TextAlign.center,style:TextStyle(color:Color(0xFF991B1B),fontSize:16,fontWeight:FontWeight.bold))),if(nominalOrder!=null)const SizedBox(height:16),
+if(nominalOrder!=null)Container(padding:const EdgeInsets.all(16),decoration:BoxDecoration(color:Colors.white,borderRadius:BorderRadius.circular(16)),child:Column(children:[
+Align(alignment:Alignment.centerLeft,child:Text(metode==0?'Pembayaran menggunakan QRIS':'Pembayaran menggunakan DANA',style:const TextStyle(color:Color(0xFF1E3A5F),fontSize:18,fontWeight:FontWeight.bold))),
+const SizedBox(height:6),
+const Align(alignment:Alignment.centerLeft,child:Text('QR Code Standar Pembayaran Nasional',style:TextStyle(color:Color(0xFF6B7280),fontSize:12))),
+const SizedBox(height:12),
+Image.asset('assets/images/qris$qrisKeOrder.webp',width:260,errorBuilder:(_,__,___)=>const Text('QRIS belum dipasang')),
+const SizedBox(height:12),
+Text('Scan QRIS di atas, bayar persis Rp${fmt(nominalOrder!)}',textAlign:TextAlign.center,style:const TextStyle(color:Color(0xFFB45309),fontSize:19,fontWeight:FontWeight.bold)),
+const SizedBox(height:8),
+Text('Nominal harus persis sampai angka terakhir, itu kode order kamu. ${fmt(jmlOrder)} Diamond masuk ke ID ${idCtrl.text.trim()} setelah admin cocokkan mutasi.',textAlign:TextAlign.center,style:const TextStyle(color:Color(0xFF6B7280))),
+])),
+]))));
+}
+
 class MainShell extends StatefulWidget{const MainShell({super.key});@override State<MainShell> createState()=>_MainShellState();}
 class _MainShellState extends State<MainShell>{
 int tab=0;int diamond=0;int userId=0;
@@ -1551,98 +1642,7 @@ return StatefulBuilder(builder:(ctx,setDlg)=>Dialog(insetPadding:EdgeInsets.zero
   if (mounted) await prosesUndanganOtomatis();
 }
 
-void topUp(){Navigator.push(context,MaterialPageRoute(builder:(_)=>halamanTopUp()));}
-Widget halamanTopUp(){
-int tab=0;int metode=0;int pilih=0;int? nominalOrder;int qrisKeOrder=1;int jmlOrder=0;bool proses=false;Timer? cekOrder;bool orderBerhasil=false;bool orderDitolak=false;
-final idCtrl=TextEditingController(text:'$userIdKu');
-final metodes=['QRIS','DANA'];
-final paket=[[10000,5],[20500,10],[42000,20],[110000,50],[230000,100],[360000,155],[590000,252],[1790000,744],[2990000,1220],[6100000,2440],[18400000,7200],[26000000,10000]];
-String fmt(int n){final t='$n';final b=StringBuffer();for(int i=0;i<t.length;i++){if(i>0&&(t.length-i)%3==0)b.write('.');b.write(t[i]);}return b.toString();}
-return StatefulBuilder(builder:(context,setSt)=>Scaffold(backgroundColor:const Color(0xFFF4F4F6),body:SafeArea(child:ListView(padding:const EdgeInsets.fromLTRB(14,8,14,24),children:[
-Row(children:[
-GestureDetector(onTap:()=>Navigator.pop(context),child:const Icon(Icons.arrow_back_ios_new,color:Color(0xFF222222),size:22)),
-const Expanded(child:Text('Isi Ulang',textAlign:TextAlign.center,style:TextStyle(color:Color(0xFF222222),fontSize:21,fontWeight:FontWeight.bold))),
-const Icon(Icons.swap_horiz,color:Color(0xFF222222),size:24),
-]),
-const SizedBox(height:14),
-Container(padding:const EdgeInsets.fromLTRB(16,14,16,14),decoration:BoxDecoration(borderRadius:BorderRadius.circular(14),gradient:const LinearGradient(colors:[Color(0xFFF59E0B),Color(0xFFD97706)])),child:Row(children:[
-Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
-const Text('Saldo Diamond',style:TextStyle(color:Colors.white70,fontSize:14)),
-Text(fmt(diamond),style:const TextStyle(color:Colors.white,fontSize:30,fontWeight:FontWeight.bold)),
-const Text('Untuk isi ulang melalui QRIS dan DANA.',style:TextStyle(color:Colors.white70,fontSize:12)),
-])),
-Container(padding:const EdgeInsets.symmetric(horizontal:18,vertical:8),decoration:BoxDecoration(color:const Color(0xFFFFF3D6),borderRadius:BorderRadius.circular(20)),child:const Text('Details',style:TextStyle(color:Color(0xFF9A3412),fontWeight:FontWeight.bold))),
-])),
-const SizedBox(height:18),
-Row(children:[
-for(int i=0;i<2;i++)Expanded(child:GestureDetector(onTap:()=>setSt(()=>tab=i),child:Column(children:[
-Text(i==0?'Promo':'C2C',textAlign:TextAlign.center,style:TextStyle(color:tab==i?const Color(0xFF222222):const Color(0xFF9CA3AF),fontSize:19,fontWeight:FontWeight.bold)),
-const SizedBox(height:6),
-Container(width:26,height:3,decoration:BoxDecoration(color:tab==i?const Color(0xFF222222):Colors.transparent,borderRadius:BorderRadius.circular(2))),
-]))),
-]),
-const SizedBox(height:16),
-if(tab==1)GestureDetector(onTap:()=>showDialog(context:context,builder:(_)=>AlertDialog(title:const Text('Agent Reseller'),content:const Text('Beli diamond lewat Agent Reseller resmi Kitsune Live. Daftar jadi Agent Reseller lewat WA: 082379846686'),actions:[TextButton(onPressed:()=>Navigator.pop(context),child:const Text('Tutup'))])),child:ClipRRect(borderRadius:BorderRadius.circular(14),child:Image.asset('assets/images/banner_agent.webp',width:double.infinity,fit:BoxFit.cover))),
-if(tab==1)const SizedBox(height:14),
-Row(children:[
-for(int i=0;i<2;i++)Expanded(child:GestureDetector(onTap:()=>setSt(()=>metode=i),child:Container(margin:EdgeInsets.only(right:i==0?10:0),padding:const EdgeInsets.symmetric(horizontal:16,vertical:14),decoration:BoxDecoration(color:metode==i?const Color(0xFFEDE9FE):Colors.white,borderRadius:BorderRadius.circular(26),border:Border.all(color:metode==i?const Color(0xFF7C3AED):const Color(0xFFE5E7EB),width:metode==i?1.6:1)),child:Row(children:[
-Expanded(child:Text(metodes[i],style:const TextStyle(color:Color(0xFF222222),fontSize:17,fontWeight:FontWeight.bold))),
-Text(i==0?'QRIS':'DANA',style:TextStyle(color:i==0?const Color(0xFFB91C1C):const Color(0xFF0284C7),fontSize:11,fontWeight:FontWeight.w900)),
-])))),
-]),
-const SizedBox(height:14),
-Container(padding:const EdgeInsets.symmetric(horizontal:14,vertical:4),decoration:BoxDecoration(color:Colors.white,borderRadius:BorderRadius.circular(14),border:Border.all(color:const Color(0xFFE5E7EB))),child:TextField(controller:idCtrl,keyboardType:TextInputType.number,style:const TextStyle(color:Color(0xFF222222),fontSize:18,fontWeight:FontWeight.bold),decoration:const InputDecoration(border:InputBorder.none,labelText:'ID Akun Tujuan',labelStyle:TextStyle(color:Color(0xFF6B7280)),hintText:'Masukkan ID akun'))),
-const SizedBox(height:14),
-GridView.builder(shrinkWrap:true,physics:const NeverScrollableScrollPhysics(),itemCount:paket.length,gridDelegate:const SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount:3,mainAxisExtent:150,crossAxisSpacing:10,mainAxisSpacing:10),itemBuilder:(_,i){
-final jml=paket[i][0];final harga=paket[i][1];
-return GestureDetector(onTap:()=>setSt(()=>pilih=i),child:Container(padding:const EdgeInsets.all(8),decoration:BoxDecoration(color:Colors.white,borderRadius:BorderRadius.circular(14),border:Border.all(color:pilih==i?const Color(0xFF7C3AED):const Color(0xFFE5E7EB),width:pilih==i?1.8:1)),child:Column(mainAxisAlignment:MainAxisAlignment.center,children:[
-Image.asset('assets/images/ikon_berlian.webp',width:(38+i*3).toDouble(),height:46,fit:BoxFit.contain),
-const SizedBox(height:6),
-FittedBox(child:Text(fmt(jml),style:const TextStyle(color:Color(0xFF222222),fontSize:17,fontWeight:FontWeight.bold))),
-const Text('Diamond',style:TextStyle(color:Color(0xFF9CA3AF),fontSize:12)),
-const SizedBox(height:6),
-Container(padding:const EdgeInsets.symmetric(horizontal:14,vertical:5),decoration:BoxDecoration(color:const Color(0xFFEDE9FE),borderRadius:BorderRadius.circular(16)),child:FittedBox(child:Text('Rp ${harga}K',style:const TextStyle(color:Color(0xFF6D28D9),fontWeight:FontWeight.bold)))),
-])));
-}),
-const SizedBox(height:16),
-const Text('Informasi pemesanan',style:TextStyle(color:Color(0xFF1E3A5F),fontSize:17,fontWeight:FontWeight.bold)),
-const SizedBox(height:8),
-Container(padding:const EdgeInsets.all(14),decoration:BoxDecoration(color:Colors.white,borderRadius:BorderRadius.circular(14)),child:Column(children:[
-Row(children:[const Expanded(child:Text('Paket',style:TextStyle(color:Color(0xFF6B7280)))),Text('${fmt(paket[pilih][0])} Diamond',style:const TextStyle(fontWeight:FontWeight.bold))]),
-const SizedBox(height:8),
-Row(children:[const Expanded(child:Text('Metode',style:TextStyle(color:Color(0xFF6B7280)))),Text(metodes[metode],style:const TextStyle(fontWeight:FontWeight.bold))]),
-const SizedBox(height:8),
-Row(children:[const Expanded(child:Text('Harga',style:TextStyle(color:Color(0xFF6B7280)))),Text('Rp${fmt(paket[pilih][1]*1000)}',style:const TextStyle(fontWeight:FontWeight.bold))]),
-const SizedBox(height:8),
-const Text('BONUS TOP UP PERTAMA +10%, otomatis masuk, hanya 1x per akun. Jangan bayar ganda.',style:TextStyle(color:Color(0xFFB45309),fontSize:12)),
-])),
-const SizedBox(height:14),
-GestureDetector(onTap:proses?null:()async{
-final idTujuan=int.tryParse(idCtrl.text.trim())??0;
-if(idTujuan<=0){ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('ID akun belum diisi')));return;}
-setSt(()=>proses=true);
-final cek=await supa('POST','rpc/cek_id_ada',{'p_id':idTujuan});
-if(cek!=true){setSt(()=>proses=false);if(context.mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text('ID $idTujuan tidak ditemukan, cek lagi ID-nya')));return;}
-final jml=paket[pilih][0];final harga=paket[pilih][1];
-final qrisKe=idTujuan%2==0?2:1;final kode=100+DateTime.now().millisecondsSinceEpoch%900;final nominal=harga*1000+kode;
-final hasilOrder=await supa('POST','topup_order',{'user_id':idTujuan,'diamond':jml,'harga':harga*1000,'nominal':nominal,'qris_ke':qrisKe,'metode':metodes[metode]});if(hasilOrder is! List||hasilOrder.isEmpty){setSt(()=>proses=false);if(context.mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text(hasilOrder is Map?'Order ditolak server: ${hasilOrder['message']??hasilOrder}':'Order gagal, cek koneksi lalu coba lagi')));return;}
-setSt((){proses=false;nominalOrder=nominal;qrisKeOrder=qrisKe;jmlOrder=jml;orderBerhasil=false;orderDitolak=false;});cekOrder?.cancel();cekOrder=Timer.periodic(const Duration(seconds:3),(_)async{if(!context.mounted){cekOrder?.cancel();return;}final r=await supa('GET','topup_order?user_id=eq.$idTujuan&nominal=eq.$nominal&select=status&order=created_at.desc&limit=1');if(r is List&&r.isNotEmpty){final st='${r.first['status']}';if(st!='menunggu'){cekOrder?.cancel();await refreshSaldo();if(context.mounted)setSt((){nominalOrder=null;orderBerhasil=st=='lunas'||st=='disetujui'||st=='sukses'||st=='berhasil';orderDitolak=!orderBerhasil;});}}});
-},child:Container(padding:const EdgeInsets.symmetric(vertical:15),alignment:Alignment.center,decoration:BoxDecoration(borderRadius:BorderRadius.circular(26),gradient:const LinearGradient(colors:[Color(0xFF7C3AED),Color(0xFF9D4DFF)])),child:Text(proses?'Memproses...':'Bayar Sekarang',style:const TextStyle(color:Colors.white,fontSize:17,fontWeight:FontWeight.bold)))),
-if(orderBerhasil)const SizedBox(height:16),if(orderBerhasil)Container(padding:const EdgeInsets.all(16),decoration:BoxDecoration(color:const Color(0xFFDCFCE7),borderRadius:BorderRadius.circular(16)),child:Text('Top up berhasil. ${fmt(jmlOrder)} Diamond sudah masuk ke ID ${idCtrl.text.trim()}.',textAlign:TextAlign.center,style:const TextStyle(color:Color(0xFF166534),fontSize:16,fontWeight:FontWeight.bold))),if(orderDitolak)const SizedBox(height:16),if(orderDitolak)Container(padding:const EdgeInsets.all(16),decoration:BoxDecoration(color:const Color(0xFFFEE2E2),borderRadius:BorderRadius.circular(16)),child:const Text('Top up ditolak admin. Hubungi admin kalau kamu sudah bayar.',textAlign:TextAlign.center,style:TextStyle(color:Color(0xFF991B1B),fontSize:16,fontWeight:FontWeight.bold))),if(nominalOrder!=null)const SizedBox(height:16),
-if(nominalOrder!=null)Container(padding:const EdgeInsets.all(16),decoration:BoxDecoration(color:Colors.white,borderRadius:BorderRadius.circular(16)),child:Column(children:[
-Align(alignment:Alignment.centerLeft,child:Text(metode==0?'Pembayaran menggunakan QRIS':'Pembayaran menggunakan DANA',style:const TextStyle(color:Color(0xFF1E3A5F),fontSize:18,fontWeight:FontWeight.bold))),
-const SizedBox(height:6),
-const Align(alignment:Alignment.centerLeft,child:Text('QR Code Standar Pembayaran Nasional',style:TextStyle(color:Color(0xFF6B7280),fontSize:12))),
-const SizedBox(height:12),
-Image.asset('assets/images/qris$qrisKeOrder.webp',width:260,errorBuilder:(_,__,___)=>const Text('QRIS belum dipasang')),
-const SizedBox(height:12),
-Text('Scan QRIS di atas, bayar persis Rp${fmt(nominalOrder!)}',textAlign:TextAlign.center,style:const TextStyle(color:Color(0xFFB45309),fontSize:19,fontWeight:FontWeight.bold)),
-const SizedBox(height:8),
-Text('Nominal harus persis sampai angka terakhir, itu kode order kamu. ${fmt(jmlOrder)} Diamond masuk ke ID ${idCtrl.text.trim()} setelah admin cocokkan mutasi.',textAlign:TextAlign.center,style:const TextStyle(color:Color(0xFF6B7280))),
-])),
-]))));
-}
-
+void topUp(){Navigator.push(context,MaterialPageRoute(builder:(_)=>halamanTopUpUmum(diamond)));}
 Future<void> bukaParty(String judul,int kursi,bool audio)async{
 final r=await supa('POST','rpc/party_buat_room',{'p_judul':judul,'p_jumlah_kursi':kursi,'p_audio':audio});
 if(r is! Map||r['room_id']==null){if(mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text('Gagal buka party: ${r is Map?(r['message']??r):r}')));return;}
@@ -2095,7 +2095,7 @@ Future<void> _cekNotifSistemBaru() async {
     _notifSistemSiap = false;
   }
   try {
-    final r = await supa('GET', 'notif_sistem?or=(user_id.is.null,user_id.eq.$userIdKu)&select=id&order=id.desc&limit=1');
+    final r = await supa('GET', 'notif_sistem?or=(user_id.is.null,user_id.eq.$userIdKu)&select=id,judul,isi&order=id.desc&limit=1');
     if (r is! List) return;
     if (r.isEmpty) { _notifSistemSiap = true; return; }
     final id = ((r.first as Map)['id'] as num?)?.toInt() ?? 0;
@@ -2106,14 +2106,38 @@ Future<void> _cekNotifSistemBaru() async {
     }
     if (id > _notifSistemTerakhir) {
       _notifSistemTerakhir = id;
-      cring();
+      cring();final _n=Map.from(r.first as Map);tampilNotifHp('${_n['judul']??'Kitsune Live'}','${_n['isi']??''}',id%100000+1000);
     }
   } catch (_) {}
+}
+
+Future<void> tampilNotifHp(String judul,String isi,int id)async{try{await const MethodChannel('kitsune/perangkat').invokeMethod('notifikasi',{'judul':judul,'isi':isi,'id':id});}catch(_){}}
+Map<String,int> _kejadianTerakhir={};bool _kejadianSiap=false;int _kejadianUser=0;
+Future<void> _cekKejadianBaru()async{
+ if(userIdKu<=0)return;
+ if(_kejadianUser!=userIdKu){_kejadianUser=userIdKu;_kejadianTerakhir={};_kejadianSiap=false;}
+ final ringkas=<String>[];
+ Future<void> cek(String kunci,String url,String judul,String Function(Map e) isi,{bool ringkasAwal=false})async{
+  try{final r=await supa('GET',url);if(r is! List||r.isEmpty)return;
+  final e=Map.from(r.first as Map);final id=((e['id'] as num?)?.toInt())??0;if(id<=0)return;
+  final lama=_kejadianTerakhir[kunci]??0;_kejadianTerakhir[kunci]=id;
+  if(!_kejadianSiap){if(ringkasAwal)ringkas.add(judul);return;}
+  if(id>lama){cring();tampilNotifHp(judul,isi(e),id%100000+5000);}
+  }catch(_){}
+ }
+ await cek('pesan','pesan_pribadi?ke_id=eq.$userIdKu&dibaca=eq.false&select=*&order=id.desc&limit=1','Pesan Baru',(e)=>'Dari ID ${e['dari_id']}: ${e['isi']??e['pesan']??'Ada pesan masuk'}');
+ if(sayaAdmin||userIdKu==6666){
+  await cek('topup','topup_order?status=eq.menunggu&select=id,user_id,diamond,harga&order=id.desc&limit=1','Top Up Masuk',(e)=>'ID ${e['user_id']} top up ${e['diamond']} diamond, bayar Rp${e['harga']}. Cek Order Top Up.',ringkasAwal:true);
+  await cek('host','verifikasi_host?status=eq.menunggu&select=id,user_id,nama&order=id.desc&limit=1','Host Baru Daftar',(e)=>'${e['nama']??'Calon host'} (ID ${e['user_id']}) menunggu persetujuan host.',ringkasAwal:true);
+  await cek('agency','agency?status=eq.menunggu&select=id,user_id,nama&order=id.desc&limit=1','Agency Baru Daftar',(e)=>'${e['nama']??'Agency'} (ID ${e['user_id']}) menunggu persetujuan agency.',ringkasAwal:true);
+  await cek('tiket','tiket_bantuan?dibaca_admin=eq.false&select=id,user_id&order=id.desc&limit=1','Tiket Bantuan Baru',(e)=>'ID ${e['user_id']} kirim tiket bantuan.',ringkasAwal:true);
+ }
+ if(!_kejadianSiap){_kejadianSiap=true;if(ringkas.isNotEmpty)tampilNotifHp('Ada yang menunggu di Panel Admin',ringkas.join(', '),999);}
 }
 void mulaiPantauNotifSistem() {
   _timerNotifSistem?.cancel();
   _cekNotifSistemBaru();
-  _timerNotifSistem = Timer.periodic(const Duration(seconds: 30), (_) => _cekNotifSistemBaru());
+  Permission.notification.request();_cekKejadianBaru();_timerNotifSistem = Timer.periodic(const Duration(seconds: 15), (_) {_cekNotifSistemBaru();_cekKejadianBaru();});
 }
 Widget _badgePesan(int n)=>n<=0?const SizedBox.shrink():Container(padding:const EdgeInsets.symmetric(horizontal:7,vertical:2),decoration:BoxDecoration(color:const Color(0xFFFF2E7E),borderRadius:BorderRadius.circular(20)),child:Text('$n',style:const TextStyle(color:Colors.white,fontSize:12,fontWeight:FontWeight.w900)));
 Future<bool> _konfirmasiHapus(BuildContext c,String teks)async{
@@ -2290,13 +2314,46 @@ Widget halamanSistemPesan(List rows){
     );
   });
 }
+Widget isiPesanChat(BuildContext context,Map e,List rows,Future<void> Function() muat){
+ final isi='${e['isi']??''}';final dariSaya=(e['dari_id'] as num?)?.toInt()==userIdKu;
+ Text teksBiasa(String t)=>Text(t,style:TextStyle(color:dariSaya?Colors.white:const Color(0xFF1A1A2E),fontSize:15));
+ if(isi.startsWith('[UNDANG_AGENCY_JAWAB]')){
+  try{final d=Map<String,dynamic>.from(jsonDecode(isi.substring(21)) as Map);return teksBiasa(d['jawab']=='setuju'?'Saya setuju join agency ${d['agency_nama']??''}':'Saya menolak undangan agency ${d['agency_nama']??''}');}catch(_){return teksBiasa(isi);}
+ }
+ if(!isi.startsWith('[UNDANG_AGENCY]'))return teksBiasa(isi);
+ Map d={};try{d=Map<String,dynamic>.from(jsonDecode(isi.substring(15)) as Map);}catch(_){return teksBiasa(isi);}
+ final jenis='${d['jenis']??'host'}';final namaAgency='${d['agency_nama']??'Agency'}';
+ final sudahDijawab=rows.any((x)=>'${x['isi']??''}'.startsWith('[UNDANG_AGENCY_JAWAB]')&&'${x['isi']}'.contains('"undang_id":"${d['undang_id']}"'));
+ Future<void> jawab(bool setuju)async{
+  if(setuju){
+   final cek=await supa('GET','agency_host?host_id=eq.$userIdKu&jenis=eq.$jenis&select=id,agency_id&limit=1');
+   if(cek is List&&cek.isNotEmpty){if(context.mounted)ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('Kamu sudah masuk agency')));return;}
+   final simpan=await supa('POST','agency_host',{'agency_id':d['agency_id'],'host_id':userIdKu,'whatsapp':'','jenis':jenis});
+   if(simpan is Map&&(simpan['message']!=null||simpan['code']!=null)){if(context.mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text('Gagal masuk agency: ${simpan['message']??simpan['code']}')));return;}
+  }
+  await supa('POST','pesan_pribadi',{'dari_id':userIdKu,'ke_id':(e['dari_id'] as num?)?.toInt(),'isi':'[UNDANG_AGENCY_JAWAB]${jsonEncode({'undang_id':'${d['undang_id']}','jawab':setuju?'setuju':'tolak','agency_nama':namaAgency})}'});
+  if(context.mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text(setuju?'Berhasil masuk agency $namaAgency':'Undangan agency ditolak')));
+  await muat();
+ }
+ return Column(crossAxisAlignment:CrossAxisAlignment.start,mainAxisSize:MainAxisSize.min,children:[
+  Text('Agency $namaAgency mengundang anda untuk join ke agency nya sebagai ${jenis=='agen'?'Agen':'Host'}',style:TextStyle(color:dariSaya?Colors.white:const Color(0xFF1A1A2E),fontSize:15,fontWeight:FontWeight.w700)),
+  const SizedBox(height:8),
+  if(dariSaya)Text(sudahDijawab?'Undangan sudah dijawab':'Menunggu jawaban',style:TextStyle(color:dariSaya?Colors.white70:Colors.black45,fontSize:12))
+  else if(sudahDijawab)const Text('Sudah dijawab',style:TextStyle(color:Colors.black45,fontSize:12))
+  else Row(mainAxisSize:MainAxisSize.min,children:[
+   ElevatedButton(style:ElevatedButton.styleFrom(backgroundColor:const Color(0xFF9333EA),foregroundColor:Colors.white),onPressed:()=>jawab(true),child:const Text('Setuju')),
+   const SizedBox(width:8),
+   OutlinedButton(onPressed:()=>jawab(false),child:const Text('Tolak')),
+  ]),
+ ]);
+}
 Widget halamanChatPribadi(int lawanId,String lawanNama){
  final input=TextEditingController();List rows=[];bool muatAwal=false;Timer? tmr;
  return StatefulBuilder(builder:(context,setS){
   Future<void> muat()async{final r=await supa('GET','pesan_pribadi?or=(and(dari_id.eq.$userIdKu,ke_id.eq.$lawanId),and(dari_id.eq.$lawanId,ke_id.eq.$userIdKu))&order=created_at.asc&limit=200');if(context.mounted&&r is List)setS(()=>rows=r);supa('PATCH','pesan_pribadi?dari_id=eq.$lawanId&ke_id=eq.$userIdKu&dibaca=eq.false',{'dibaca':true});}
   if(!muatAwal){muatAwal=true;muat();tmr=Timer.periodic(const Duration(seconds:3),(_){if(!context.mounted){tmr?.cancel();return;}muat();});}
   return Scaffold(backgroundColor:const Color(0xFFFFF7FA),appBar:AppBar(backgroundColor:Colors.white,elevation:0,iconTheme:const IconThemeData(color:Color(0xFF1A1A2E)),title:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[Text(lawanNama,style:const TextStyle(color:Color(0xFF1A1A2E),fontWeight:FontWeight.w900,fontSize:17)),Text('ID $lawanId',style:const TextStyle(color:Colors.black45,fontSize:12))])),
-  body:Column(children:[Expanded(child:rows.isEmpty?const Center(child:Text('Belum ada pesan. Sapa duluan yuk.')):ListView(padding:const EdgeInsets.all(12),children:[for(final e in rows)Align(alignment:(e['dari_id'] as num?)?.toInt()==userIdKu?Alignment.centerRight:Alignment.centerLeft,child:Container(margin:const EdgeInsets.only(bottom:8),padding:const EdgeInsets.symmetric(horizontal:14,vertical:10),constraints:BoxConstraints(maxWidth:MediaQuery.of(context).size.width*0.75),decoration:BoxDecoration(color:(e['dari_id'] as num?)?.toInt()==userIdKu?const Color(0xFFFF2E7E):Colors.white,borderRadius:BorderRadius.circular(18)),child:Column(crossAxisAlignment:CrossAxisAlignment.end,mainAxisSize:MainAxisSize.min,children:[Text('${e['isi']}',style:TextStyle(color:(e['dari_id'] as num?)?.toInt()==userIdKu?Colors.white:const Color(0xFF1A1A2E),fontSize:15)),Text(_jamPesan(e['created_at']),style:TextStyle(color:(e['dari_id'] as num?)?.toInt()==userIdKu?Colors.white70:Colors.black38,fontSize:11))])))])),
+  body:Column(children:[Expanded(child:rows.isEmpty?const Center(child:Text('Belum ada pesan. Sapa duluan yuk.')):ListView(padding:const EdgeInsets.all(12),children:[for(final e in rows)Align(alignment:(e['dari_id'] as num?)?.toInt()==userIdKu?Alignment.centerRight:Alignment.centerLeft,child:Container(margin:const EdgeInsets.only(bottom:8),padding:const EdgeInsets.symmetric(horizontal:14,vertical:10),constraints:BoxConstraints(maxWidth:MediaQuery.of(context).size.width*0.75),decoration:BoxDecoration(color:(e['dari_id'] as num?)?.toInt()==userIdKu?const Color(0xFFFF2E7E):Colors.white,borderRadius:BorderRadius.circular(18)),child:Column(crossAxisAlignment:CrossAxisAlignment.end,mainAxisSize:MainAxisSize.min,children:[isiPesanChat(context,e,rows,muat),Text(_jamPesan(e['created_at']),style:TextStyle(color:(e['dari_id'] as num?)?.toInt()==userIdKu?Colors.white70:Colors.black38,fontSize:11))])))])),
   Container(color:Colors.white,padding:const EdgeInsets.fromLTRB(12,8,12,12),child:Row(children:[Expanded(child:TextField(controller:input,decoration:InputDecoration(hintText:'Katakan sesuatu...',filled:true,fillColor:const Color(0xFFFFF0F5),border:OutlineInputBorder(borderRadius:BorderRadius.circular(30),borderSide:BorderSide.none),contentPadding:const EdgeInsets.symmetric(horizontal:16,vertical:10)))),const SizedBox(width:8),CircleAvatar(backgroundColor:const Color(0xFFFF2E7E),child:IconButton(icon:const Icon(Icons.send,color:Colors.white,size:20),onPressed:()async{final isi=input.text.trim();if(isi.isEmpty)return;input.clear();await supa('POST','pesan_pribadi',{'dari_id':userIdKu,'ke_id':lawanId,'isi':isi});muat();}))]))]));
  });
 }
@@ -2436,7 +2493,7 @@ static const _faqBantuan = <String,List<List<String>>>{
 ['Sudah bayar, diamond-nya belum masuk. Gimana?','Jangan bayar dua kali dulu. Tunggu beberapa menit lalu cek status ordernya, pembayaran kadang butuh waktu buat terverifikasi. Kalau sudah lewat 30 menit belum masuk juga, kirim tiket lewat tombol Tanya Admin, pilih Top up & penarikan, tulis nominal dan jam bayarnya.'],
 ['Penarikan sudah diajukan, uangnya kapan sampai?','Pengajuan dicek admin satu per satu, jadi tidak selalu cair di jam yang sama. Pastikan nomor DANA atau rekening yang kamu tulis sudah benar. 1 poin nilainya Rp0,25. Penarikan pertama minimal 1.000.000 poin, berikutnya minimal 400.000 poin.'],
 ['Poin menunggu konfirmasi itu maksudnya apa?','Itu poin dari gift yang baru masuk dan masih dalam masa pengecekan. Selama masih menunggu, poinnya belum bisa ditarik. Setelah masa ceknya lewat, poin pindah sendiri ke saldo yang bisa ditarik.'],
-['Gimana cara gabung ke agensi?','Akunmu harus jadi host terverifikasi dulu. Setelah itu buka menu Agen Saya, masukkan ID agensi yang mengajakmu, lalu tunggu disetujui pemilik agensinya.'],
+['Gimana cara gabung ke agensi?','Akunmu harus jadi host terverifikasi dulu. Agency akan cari ID kamu di menu Tambah Host, lalu undangan otomatis masuk ke pesan kamu. Buka pesannya, pilih Setuju kalau mau join, Tolak kalau tidak. Kalau setuju kamu langsung masuk agency itu.'],
 ['Verifikasi wajah saya gagal terus. Kenapa?','Cari tempat yang cahayanya cukup, hadapkan wajah penuh ke kamera, lepas masker dan kacamata gelap. Jangan pakai foto dari layar HP lain, sistem bisa menolaknya.'],
 ],
 'Kendala Siaran':[
@@ -2703,7 +2760,7 @@ for(var b in [
 ['Host Baru 7 Hari Pertama','7 hari pertama sejak verifikasi wajah adalah masa perlindungan host baru.\nHost baru yang masuk rank 1 sampai 10 bisa dapat diamond gratis dengan syarat gift tertentu, dan bonusnya dihitung 3x di belakang layar.'],
 ['Level Host dan Bonus','Naikkan level host kamu sampai level 300. Setiap naik level ada bonus poin yang bisa diklaim di Pusat Host.\nMakin tinggi level, makin besar bonusnya, dan EXP yang dibutuhkan makin besar juga.'],
 ['Host Star','Host Star adalah tier promosi untuk host terbaik. Syaratnya minimal level host 5, makeup dan cover tampil bagus, dan mencapai target evaluasi harian.\nStatus Host Star bisa dicabut kalau evaluasi turun. Pendaftaran dibuka dari banner Host Star, semua syarat harus hijau dulu baru bisa daftar dan direview admin.'],
-['Agency','Gabung agency dengan memasukkan kode ID agency di menu My Agent, atau rekrut host sendiri dan jadi agency.\nKomisi agency dibayar harian dari total poin host di bawahnya: mulai 4%, naik 7% di pendapatan 5.000.000, dan 12% di 16.000.000, dinilai dari 7 hari terakhir.'],
+['Agency','Agency mengundang host dengan cari ID host di menu Tambah Host, undangan otomatis masuk ke pesan host, host pilih Setuju atau Tolak. Kamu juga bisa daftar jadi agency sendiri dan rekrut host.\nKomisi agency dibayar harian dari total poin host di bawahnya: mulai 4%, naik 7% di pendapatan 5.000.000, dan 12% di 16.000.000, dinilai dari 7 hari terakhir.'],
 ['Aturan Siaran','Wajah harus terlihat jelas selama live. Kalau wajah tidak terlihat, gelap, atau menunduk selama 7 menit, room dimatikan sistem, ada peringatan di menit ke-5, dan kamu harus menunggu 30 menit sebelum live lagi. Durasi saat room dimatikan sistem tidak dihitung.\n1 akun hanya untuk 1 HP. Akun yang terdeteksi curang, pakai emulator, IP palsu, atau IMEI palsu, poinnya dipotong jadi 5.'],
 ['Catatan Penting','1. Tugas host hanya untuk pengguna perempuan yang sudah verifikasi wajah. Hanya akun yang lolos verifikasi yang bisa memulai siaran.\n2. Semua hadiah tugas berupa poin. Ambil di Pusat Reward dan jangan sampai terlewat.\n3. Pendapatan tugas dihitung dari gift di room live. Poin dari hadiah platform dan obrolan pribadi tidak dihitung.\n4. Pelanggaran ringan biasanya tidak langsung diblokir, tapi level tugas bisa diturunkan. Pelanggaran berat seperti layar hitam, tidak aktif saat live, atau memakai rekaman ulang bisa kehilangan hadiah tugas dan peringkat hari itu.'],
 ])
@@ -2951,7 +3008,7 @@ Widget panelAdminPage() => Scaffold(
   body: Builder(builder: (context) => ListView(
     padding: const EdgeInsets.all(16),
     children: [
-      Card(color: Colors.white, child: ListTile(
+      Card(color: Colors.white, child: ListTile(textColor:const Color(0xFF1A1A2E),iconColor:const Color(0xFF1A1A2E),
         leading: const Icon(Icons.verified, color: Color(0xFF9333EA)),
         title: const Text('Persetujuan Agency'),
         subtitle: const Text('Setujui atau tolak pendaftar agency'),
@@ -2959,8 +3016,8 @@ Widget panelAdminPage() => Scaffold(
         onTap: () => Navigator.push(context,
             MaterialPageRoute(builder: (_) => persetujuanAgencyPage())),
       )),
-Card(color:Colors.white,child:ListTile(leading:logoBerlian(28),title:const Text('Isi Diamond'),subtitle:const Text('Pilih User Biasa atau Agent Reseller'),trailing:const Icon(Icons.chevron_right),onTap:()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>isiDiamondAdminPage())))),
-      Card(color: Colors.white, child: ListTile(
+Card(color:Colors.white,child:ListTile(textColor:const Color(0xFF1A1A2E),iconColor:const Color(0xFF1A1A2E),leading:logoBerlian(28),title:const Text('Isi Diamond'),subtitle:const Text('Pilih User Biasa atau Agent Reseller'),trailing:const Icon(Icons.chevron_right),onTap:()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>isiDiamondAdminPage())))),
+      Card(color: Colors.white, child: ListTile(textColor:const Color(0xFF1A1A2E),iconColor:const Color(0xFF1A1A2E),
         leading: const Icon(Icons.qr_code_2, color: Color(0xFFFF2E7E)),
         title: const Text('Order Top Up'),
         subtitle: const Text('Cocokkan mutasi QRIS, setujui diamond masuk'),
@@ -2968,7 +3025,7 @@ Card(color:Colors.white,child:ListTile(leading:logoBerlian(28),title:const Text(
         onTap: () => Navigator.push(context,
             MaterialPageRoute(builder: (_) => orderTopUpPage())),
       )),
-      Card(color: Colors.white, child: ListTile(
+      Card(color: Colors.white, child: ListTile(textColor:const Color(0xFF1A1A2E),iconColor:const Color(0xFF1A1A2E),
         leading: const Icon(Icons.verified_user, color: Color(0xFF16A34A)),
         title: const Text('Persetujuan Host'),
         subtitle: const Text('Periksa selfie pendaftar host'),
@@ -2976,9 +3033,9 @@ Card(color:Colors.white,child:ListTile(leading:logoBerlian(28),title:const Text(
         onTap: () => Navigator.push(context,
             MaterialPageRoute(builder: (_) => persetujuanHostPage())),
       )),
-    Card(color:Colors.white,child:ListTile(leading:const Icon(Icons.campaign,color:Color(0xFF7B1FA2)),title:const Text('Kirim Pengumuman'),subtitle:const Text('Masuk ke Notifikasi Sistem semua akun atau ID tertentu'),trailing:const Icon(Icons.chevron_right),onTap:()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>halamanKirimPengumuman())))),
-Card(color:Colors.white,child:ListTile(leading:const Icon(Icons.emoji_events,color:Color(0xFFFFB300)),title:const Text('Set Jackpot'),subtitle:const Text('Kasih jackpot ke ID user tertentu'),trailing:const Icon(Icons.chevron_right),onTap:()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>setJackpotPage())))),
-      Card(color:Colors.white,child:ListTile(leading:const Icon(Icons.support_agent,color:Color(0xFF16A34A)),title:const Text('Tiket Bantuan'),subtitle:FutureBuilder<dynamic>(future:supa('GET','tiket_bantuan?dibaca_admin=eq.false&select=id'),builder:(c,snap){final n=snap.data is List?(snap.data as List).length:0;return Text(n>0?'$n tiket belum dibaca':'Balas pertanyaan dan keluhan user');}),trailing:const Icon(Icons.chevron_right),onTap:()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>daftarTiketBantuanPage(admin:true))))),
+    Card(color:Colors.white,child:ListTile(textColor:const Color(0xFF1A1A2E),iconColor:const Color(0xFF1A1A2E),leading:const Icon(Icons.campaign,color:Color(0xFF7B1FA2)),title:const Text('Kirim Pengumuman'),subtitle:const Text('Masuk ke Notifikasi Sistem semua akun atau ID tertentu'),trailing:const Icon(Icons.chevron_right),onTap:()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>halamanKirimPengumuman())))),
+Card(color:Colors.white,child:ListTile(textColor:const Color(0xFF1A1A2E),iconColor:const Color(0xFF1A1A2E),leading:const Icon(Icons.emoji_events,color:Color(0xFFFFB300)),title:const Text('Set Jackpot'),subtitle:const Text('Kasih jackpot ke ID user tertentu'),trailing:const Icon(Icons.chevron_right),onTap:()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>setJackpotPage())))),
+      Card(color:Colors.white,child:ListTile(textColor:const Color(0xFF1A1A2E),iconColor:const Color(0xFF1A1A2E),leading:const Icon(Icons.support_agent,color:Color(0xFF16A34A)),title:const Text('Tiket Bantuan'),subtitle:FutureBuilder<dynamic>(future:supa('GET','tiket_bantuan?dibaca_admin=eq.false&select=id'),builder:(c,snap){final n=snap.data is List?(snap.data as List).length:0;return Text(n>0?'$n tiket belum dibaca':'Balas pertanyaan dan keluhan user');}),trailing:const Icon(Icons.chevron_right),onTap:()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>daftarTiketBantuanPage(admin:true))))),
 ],
   )),
 );
@@ -3276,7 +3333,7 @@ Widget daftarAgencyPage(){
 }
 Widget kelolaAgenPage(){
   final a=agencyKu!;
-  Widget menu(IconData i,String t)=>ListTile(leading:Icon(i,color:const Color(0xFF555770)),title:Text(t,style:const TextStyle(color:Color(0xFF1A1A2E),fontWeight:FontWeight.w600)),trailing:const Icon(Icons.chevron_right,color:Colors.grey),onTap:()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>t=='Gabung Agency'?gabungAgencyPage():subAgencyPage(t))));
+  Widget menu(IconData i,String t,[String sub=''])=>ListTile(leading:Icon(i,color:const Color(0xFF555770)),title:Text(t,style:const TextStyle(color:Color(0xFF1A1A2E),fontWeight:FontWeight.w600)),subtitle:sub.isEmpty?null:Text(sub,style:const TextStyle(color:Colors.grey,fontSize:12)),trailing:const Icon(Icons.chevron_right,color:Colors.grey),onTap:()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>t=='Gabung Agency'?gabungAgencyPage():subAgencyPage(t))));
   return Scaffold(backgroundColor:Colors.white,
   appBar:AppBar(backgroundColor:Colors.white,elevation:0,iconTheme:const IconThemeData(color:Color(0xFF1A1A2E)),title:const Text('My Agent',style:TextStyle(color:Color(0xFF1A1A2E),fontWeight:FontWeight.w900)),actions:[const Padding(padding:EdgeInsets.only(right:14),child:Center(child:Text('🏆\nAgen',textAlign:TextAlign.center,style:TextStyle(fontSize:11,fontWeight:FontWeight.bold))))]),
   body:ListView(padding:const EdgeInsets.all(14),children:[
@@ -3303,15 +3360,15 @@ Widget kelolaAgenPage(){
     const SizedBox(height:20),
     const Text('Manajemen',style:TextStyle(color:Colors.grey,fontSize:16)),
 
-    menu(Icons.list,'Daftar Anchor'),
-    menu(Icons.person_add,'Tambah Host'),
-    menu(Icons.groups,'Agen Saya'),
-    menu(Icons.group_add,'Tambah Agen'),
+    menu(Icons.list,'Daftar Anchor','Host di bawah agency ini dan pendapatannya'),
+    menu(Icons.person_add,'Tambah Host','Cari ID host, kirim undangan ke pesannya'),
+    menu(Icons.groups,'Agen Saya','Struktur agency, agen di bawahmu, cara naik komisi'),
+    menu(Icons.group_add,'Tambah Agen','Cari ID agen, kirim undangan ke pesannya'),
     const SizedBox(height:16),
     const Text('Alat Penghasilan',style:TextStyle(color:Colors.grey,fontSize:16)),
-    menu(Icons.swap_horiz,'Perdagangan Berlian'),
-    menu(Icons.card_giftcard,'Hadiah'),
-    menu(Icons.emoji_events,'Peringkat Pendapatan Host Agen'),
+    menu(Icons.swap_horiz,'Perdagangan Berlian','Jual diamond lewat Reseller Agent resmi'),
+    menu(Icons.card_giftcard,'Hadiah','Bonus dan hadiah platform buat agency'),
+    menu(Icons.emoji_events,'Peringkat Pendapatan Host Agen','Host paling besar pendapatannya'),
   ]));
 }
 Future<Map>? _futAgency;DateTime? _waktuAgency;
@@ -3340,7 +3397,7 @@ Future<Map> dataAgencyLengkap()async{
   hosts.add({...e,'profil':profil[id],'hari':ha,'minggu':mi,'bulan':bu,'total':se});}
  int komHari=jumlahUntuk(userIdKu,['Komisi'],hariIni);int kom7=jumlahUntuk(userIdKu,['Komisi'],tujuh);
  int kom30=jumlahUntuk(userIdKu,['Komisi'],tigaPuluh);int komTotal=jumlahUntuk(userIdKu,['Komisi'],null);
- return {'persen':persen,'hosts':hosts,'jumlahHost':hosts.where((e)=>(e['jenis']??'host')=='host').length,
+ return {'persen':persen,'hosts':hosts,'jumlahHost':hosts.where((e)=>(e['jenis']??'host')=='host').length,'jumlahAgen':hosts.where((e)=>e['jenis']=='agen').length,
  'pendHari':totHari,'pend7':tot7,'pend30':tot30,'pendTotal':totSemua,
  'komisiHari':komHari,'komisi7':kom7,'komisi30':kom30,'komisiTotal':komTotal,
  'estHari':totHari*persen~/100,'est7':tot7*persen~/100,'est30':tot30*persen~/100,'estTotal':totSemua*persen~/100};
@@ -3362,6 +3419,10 @@ Widget kartuRingkasanAgency(Map d){
   Text('${estimasi?'Estimasi komisi':'Komisi masuk'}: hari ini ${formatRupiah(komH)} - 7 hari ${formatRupiah(kom7)} - 30 hari ${formatRupiah(kom30)} poin',style:const TextStyle(color:Colors.white,fontWeight:FontWeight.bold)),
   const SizedBox(height:4),
   Text(target,style:const TextStyle(color:Colors.white70,fontSize:12)),
+  const SizedBox(height:10),
+  Text('Struktur agency: Agency di atas, di bawahnya ada ${d['jumlahHost']} Host dan ${d['jumlahAgen']??0} Agen. Host yang live dan dapat gift, dari pendapatan host itulah komisi agency dihitung. Agen bantu cari dan bina host.',style:const TextStyle(color:Colors.white,fontSize:12,height:1.45)),
+  const SizedBox(height:6),
+  const Text('Cara naik komisi: mulai 4%. Naik 7% kalau total pendapatan host 7 hari terakhir tembus 5.000.000 poin. Naik 12% kalau tembus 16.000.000 poin. Komisi dibayar harian ke poin agency, tidak memotong poin host. Tier naik langsung begitu tembus, turunnya bertahap satu tingkat.',style:TextStyle(color:Colors.white70,fontSize:12,height:1.45)),
  ]));
 }
 Widget kartuHostAgency(Map e,int persen){
@@ -3387,30 +3448,56 @@ Widget kartuHostAgency(Map e,int persen){
  ])));
 }
 Widget subAgencyPage(String judul){
- int tab=0;final idC=TextEditingController();final waC=TextEditingController();
+ int tab=0;final idC=TextEditingController();Map? hasilCari;bool prosesCari=false;bool prosesUndang=false;
  return Scaffold(backgroundColor:const Color(0xFFFFF7FA),
  appBar:AppBar(backgroundColor:const Color(0xFFFFF7FA),elevation:0,iconTheme:const IconThemeData(color:Color(0xFF1A1A2E)),title:Text(judul,style:const TextStyle(color:Color(0xFF1A1A2E),fontWeight:FontWeight.w900))),
  body:StatefulBuilder(builder:(context,set){
   if(judul=='Tambah Host'||judul=='Tambah Agen'){
-   return Padding(padding:const EdgeInsets.all(20),child:Column(children:[
-    TextField(controller:idC,keyboardType:TextInputType.number,decoration:InputDecoration(labelText:judul=='Tambah Host'?'ID Host':'ID Agen',filled:true,fillColor:Colors.white,border:OutlineInputBorder(borderRadius:BorderRadius.circular(16)))),
+   final jenis=judul=='Tambah Host'?'host':'agen';
+   void pesan(String t){if(context.mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text(t)));}
+   return Padding(padding:const EdgeInsets.all(20),child:ListView(children:[
+    Text(judul=='Tambah Host'?'Masukkan ID host, cari namanya, lalu kirim undangan. Undangan otomatis masuk ke pesan host, host pilih Setuju atau Tolak. Kalau setuju, host langsung masuk agency ini.':'Masukkan ID agen, cari namanya, lalu kirim undangan. Undangan otomatis masuk ke pesan agen, agen pilih Setuju atau Tolak. Kalau setuju, agen langsung masuk agency ini.',style:const TextStyle(color:Colors.grey,height:1.5)),
+    const SizedBox(height:18),
+    TextField(controller:idC,keyboardType:TextInputType.number,onChanged:(_){if(hasilCari!=null)set(()=>hasilCari=null);},decoration:InputDecoration(labelText:judul=='Tambah Host'?'ID Host':'ID Agen',hintText:'Contoh: 775663',filled:true,fillColor:Colors.white,border:OutlineInputBorder(borderRadius:BorderRadius.circular(16)))),
     const SizedBox(height:14),
-    TextField(controller:waC,keyboardType:TextInputType.phone,decoration:InputDecoration(labelText:'Nomor WhatsApp',filled:true,fillColor:Colors.white,border:OutlineInputBorder(borderRadius:BorderRadius.circular(16)))),
-    const SizedBox(height:22),
-    SizedBox(width:double.infinity,height:52,child:ElevatedButton(style:ElevatedButton.styleFrom(backgroundColor:const Color(0xFF9333EA)),onPressed:()async{
+    SizedBox(width:double.infinity,height:52,child:OutlinedButton(style:OutlinedButton.styleFrom(foregroundColor:const Color(0xFF9333EA),side:const BorderSide(color:Color(0xFF9333EA)),shape:RoundedRectangleBorder(borderRadius:BorderRadius.circular(16))),onPressed:prosesCari?null:()async{
      final id=int.tryParse(idC.text.trim())??0;
-     void pesan(String t){if(context.mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text(t)));}
      if(id==0){pesan('ID wajib angka');return;}
-     if(id==userIdKu){pesan('Tidak bisa tambah diri sendiri');return;}
-     var cek=await supa('GET','profil_publik?id=eq.$id&select=id,nama&limit=1');
-     if(cek is List&&cek.isEmpty){pesan('ID $id tidak ditemukan');return;}
-     var data=await dataAgencyCache();var hosts=(data['hosts'] as List?)??[];
-     if(hosts.any((e)=>'${e['host_id']}'=='$id'&&'${e['jenis']??'host'}'==(judul=='Tambah Host'?'host':'agen'))){pesan('ID $id sudah terdaftar di agency ini');return;}
-     var simpan=await supa('POST','agency_host',{'agency_id':agencyKu?['id'],'host_id':id,'whatsapp':waC.text.trim(),'jenis':judul=='Tambah Host'?'host':'agen'});
-     if(simpan is Map&&(simpan['message']!=null||simpan['code']!=null)){pesan('Gagal simpan: ${simpan['message']??simpan['code']}');return;}
-     _futAgency=null;pesan('Tersimpan di server');
-     if(context.mounted)Navigator.pop(context);
-    },child:Text(judul,style:const TextStyle(color:Colors.white,fontWeight:FontWeight.bold)))),
+     if(id==userIdKu){pesan('Tidak bisa undang diri sendiri');return;}
+     set(()=>prosesCari=true);
+     final cek=await supa('GET','profil_publik?id=eq.$id&select=id,nama,foto_profil,level,level_host,is_host&limit=1');
+     if(!context.mounted)return;
+     set(()=>prosesCari=false);
+     if(cek is! List||cek.isEmpty){set(()=>hasilCari=null);pesan('ID $id tidak ditemukan');return;}
+     set(()=>hasilCari=Map<String,dynamic>.from(cek.first as Map));
+    },child:Text(prosesCari?'Mencari...':'Cari Nama',style:const TextStyle(fontWeight:FontWeight.bold,fontSize:16)))),
+    if(hasilCari!=null)...[
+     const SizedBox(height:18),
+     Card(color:Colors.white,shape:RoundedRectangleBorder(borderRadius:BorderRadius.circular(18)),child:Padding(padding:const EdgeInsets.all(16),child:Row(children:[
+      CircleAvatar(radius:28,backgroundColor:const Color(0xFFFF5C8A),backgroundImage:'${hasilCari!['foto_profil']??''}'.isNotEmpty&&'${hasilCari!['foto_profil']}'!='null'?NetworkImage('${hasilCari!['foto_profil']}'):null,child:'${hasilCari!['foto_profil']??''}'.isEmpty||'${hasilCari!['foto_profil']}'=='null'?LogoRubah(ukuran:36):null),
+      const SizedBox(width:12),
+      Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
+       Text('${hasilCari!['nama']??'Pengguna'}',style:const TextStyle(fontSize:17,fontWeight:FontWeight.w900,color:Color(0xFF1A1A2E))),
+       Text('ID ${hasilCari!['id']} - Lv User ${hasilCari!['level']??1} - Lv Host ${hasilCari!['level_host']??1}',style:const TextStyle(color:Colors.grey,fontSize:12)),
+       Text(hasilCari!['is_host']==true?'Host terverifikasi':'Belum host terverifikasi',style:TextStyle(color:hasilCari!['is_host']==true?Colors.green:Colors.orange,fontSize:12,fontWeight:FontWeight.bold)),
+      ])),
+     ]))),
+     const SizedBox(height:14),
+     SizedBox(width:double.infinity,height:52,child:ElevatedButton(style:ElevatedButton.styleFrom(backgroundColor:const Color(0xFF9333EA),shape:RoundedRectangleBorder(borderRadius:BorderRadius.circular(16))),onPressed:prosesUndang?null:()async{
+      final id=int.tryParse('${hasilCari!['id']}')??0;final nama='${hasilCari!['nama']??'Pengguna'}';
+      set(()=>prosesUndang=true);
+      final sudah=await supa('GET','agency_host?host_id=eq.$id&jenis=eq.$jenis&select=id,agency_id&limit=1');
+      if(!context.mounted)return;
+      if(sudah is List&&sudah.isNotEmpty){set(()=>prosesUndang=false);pesan('$nama sudah masuk agency');return;}
+      final undangId='${DateTime.now().millisecondsSinceEpoch}_${userIdKu}_$id';
+      final kirim=await supa('POST','pesan_pribadi',{'dari_id':userIdKu,'ke_id':id,'isi':'[UNDANG_AGENCY]${jsonEncode({'undang_id':undangId,'agency_id':agencyKu?['id'],'agency_user_id':userIdKu,'agency_nama':'${agencyKu?['nama']??'Agency'}','jenis':jenis})}','dibaca':false});
+      if(!context.mounted)return;
+      set(()=>prosesUndang=false);
+      if(kirim is Map&&(kirim['message']!=null||kirim['code']!=null)){pesan('Gagal kirim undangan: ${kirim['message']??kirim['code']}');return;}
+      pesan('Undangan terkirim ke $nama, otomatis masuk ke pesannya');
+      Navigator.pop(context);
+     },child:Text(prosesUndang?'Mengirim...':'Kirim Undangan ke ${hasilCari!['nama']??'Pengguna'}',style:const TextStyle(color:Colors.white,fontWeight:FontWeight.bold,fontSize:16)))),
+    ],
    ]));
   }
   return FutureBuilder<Map>(future:dataAgencyCache(),builder:(c,snap){
@@ -3418,16 +3505,17 @@ Widget subAgencyPage(String judul){
    var d=snap.data!;
    if(d['error']!=null)return Center(child:Padding(padding:const EdgeInsets.all(24),child:Column(mainAxisSize:MainAxisSize.min,children:[Text('${d['error']}',textAlign:TextAlign.center),const SizedBox(height:14),ElevatedButton(onPressed:(){_futAgency=null;set((){});},child:const Text('Coba Lagi'))])));
    var hosts=(d['hosts'] as List).cast<Map>();var persen=d['persen'] as int;
+   var daftarHost=hosts.where((e)=>(e['jenis']??'host')=='host').toList();var daftarAgen=hosts.where((e)=>e['jenis']=='agen').toList();
    if(judul=='Daftar Anchor'){
     return ListView(padding:const EdgeInsets.all(14),children:[
      kartuRingkasanAgency(d),const SizedBox(height:14),
-     if(hosts.isEmpty)const Padding(padding:EdgeInsets.only(top:40),child:Center(child:Text('Belum ada host di agency ini.\nTambah lewat menu Tambah Host, atau kasih Kode ID Agency ke host buat gabung sendiri.',textAlign:TextAlign.center))),
-     ...hosts.map((e)=>kartuHostAgency(e,persen)),
+     if(daftarHost.isEmpty)const Padding(padding:EdgeInsets.only(top:40),child:Center(child:Text('Belum ada host di agency ini.\nTambah lewat menu Tambah Host, atau kasih Kode ID Agency ke host buat gabung sendiri.',textAlign:TextAlign.center))),
+     ...daftarHost.map((e)=>kartuHostAgency(e,persen)),
     ]);
    }
    if(judul=='Peringkat Pendapatan Host Agen'){
     var kunci=['hari','minggu','bulan'][tab];
-    var urut=[...hosts]..sort((a,b)=>(b[kunci] as int).compareTo(a[kunci] as int));
+    var urut=[...daftarHost]..sort((a,b)=>(b[kunci] as int).compareTo(a[kunci] as int));
     return ListView(padding:const EdgeInsets.all(14),children:[
      kartuRingkasanAgency(d),const SizedBox(height:14),
      Row(children:[for(var i=0;i<3;i++)Expanded(child:Padding(padding:EdgeInsets.only(right:i<2?8:0),child:ElevatedButton(style:ElevatedButton.styleFrom(backgroundColor:tab==i?const Color(0xFF9333EA):Colors.white,foregroundColor:tab==i?Colors.white:const Color(0xFF1A1A2E)),onPressed:()=>set(()=>tab=i),child:Text(['Hari Ini','Mingguan','Bulanan'][i]))))]),
@@ -3444,10 +3532,17 @@ Widget subAgencyPage(String judul){
    return ListView(padding:const EdgeInsets.all(14),children:[
     kartuRingkasanAgency(d),const SizedBox(height:14),
     Card(color:Colors.white,child:Padding(padding:const EdgeInsets.all(16),child:Text(
-     judul=='Agen Saya'?'Agency kamu: ${agencyKu?['nama']}\nKode ID Agency: $userIdKu\nKomisi saat ini $persen% (naik sampai 12%)\nWhatsApp ${agencyKu?['whatsapp']}\nJumlah host: ${d['jumlahHost']}\nPendapatan host 30 hari: ${formatRupiah(d['pend30'])} poin'
-     :judul=='Perdagangan Berlian'?'Perdagangan berlian dilakukan lewat Reseller Agent resmi. Diamond diisi manual oleh admin setelah pembayaran terkonfirmasi.'
-     :'Hadiah platform dan bonus agency masuk ke poin agency. Cek di menu Poin kategori Komisi dan Hadiah Platform.',
+     judul=='Agen Saya'?'Agency kamu: ${agencyKu?['nama']}\nKode ID Agency: $userIdKu\nKomisi saat ini $persen%\nWhatsApp ${agencyKu?['whatsapp']}\n\nSTRUKTUR AGENCY\nAgency (kamu) di paling atas.\nDi bawahmu ada ${d['jumlahHost']} Host dan ${d['jumlahAgen']??0} Agen.\nHost: yang live, dapat gift, pendapatannya jadi dasar komisi agency.\nAgen: bantu cari dan bina host di bawah agency ini.\n\nCARA NAIK KOMISI\nMulai 4% dari total pendapatan host.\nNaik 7% kalau pendapatan host 7 hari terakhir tembus 5.000.000 poin.\nNaik 12% kalau tembus 16.000.000 poin.\nPendapatan host 7 hari sekarang: ${formatRupiah(d['pend7'])} poin.\nPendapatan host 30 hari: ${formatRupiah(d['pend30'])} poin.\nKomisi dibayar harian ke poin agency, tidak memotong poin host.'
+     :judul=='Perdagangan Berlian'?'PERDAGANGAN BERLIAN\n\nIni beda dengan komisi agency. Di sini agency yang jadi Reseller Agent bisa jual diamond ke user.\n\nSyarat jadi Reseller Agent: deposit Rp2.500.000 ke admin.\nUntung reseller 15% dari penjualan.\nHarga jual ke user wajib ikut harga resmi, dilarang potong harga.\nDiamond diisi manual oleh admin setelah pembayaran terkonfirmasi.\n\nMau daftar reseller, hubungi admin lewat WhatsApp.'
+     :'HADIAH AGENCY\n\nIni beda dengan komisi harian. Hadiah adalah bonus tambahan dari platform buat agency, misalnya bonus event atau pencapaian target.\n\nHadiah masuk ke poin agency dan bisa dicek di menu Poin, kategori Hadiah Platform.\nKomisi harian cek di kategori Komisi.',
      style:const TextStyle(fontSize:15,height:1.5,color:Color(0xFF1A1A2E))))),
+   if(judul=='Agen Saya')...[
+    const SizedBox(height:16),
+    const Text('Agen di bawah agency ini',style:TextStyle(fontSize:16,fontWeight:FontWeight.w900,color:Color(0xFF1A1A2E))),
+    const SizedBox(height:10),
+    if(daftarAgen.isEmpty)const Text('Belum ada agen. Tambah lewat menu Tambah Agen, cari ID-nya lalu kirim undangan.',style:TextStyle(color:Colors.grey,height:1.45)),
+    ...daftarAgen.map((e)=>kartuHostAgency(e,persen)),
+   ],
    ]);
   });
  }));
@@ -4380,7 +4475,7 @@ class _LiveRoomState extends State<LiveRoom>{
 Future<void> _hostPergi()async{if(!widget.isHost)return;try{await lkRoom?.localParticipant?.setCameraEnabled(false);await lkRoom?.localParticipant?.setMicrophoneEnabled(false);}catch(_){}}
 Future<void> _hostBalik()async{if(!widget.isHost||lkRoom==null)return;try{await lkRoom?.localParticipant?.setCameraEnabled(true,cameraCaptureOptions:await OrbitBeauty.cameraOptions(OrbitBeautySettings.of(OrbitBeautyProfile.softGlow).copyWith(smooth:beautyHalus,whiten:beautyCerah,rosy:beautyMerah),base:const lk.CameraCaptureOptions(params:lk.VideoParameters(dimensions:lk.VideoDimensions(540,1170),encoding:lk.VideoEncoding(maxBitrate:1800000,maxFramerate:25)))));await lkRoom?.localParticipant?.setMicrophoneEnabled(micOn);final pub=lkRoom?.localParticipant?.videoTrackPublications;if(pub!=null&&pub.isNotEmpty&&mounted)setState(()=>lkTrack=pub.first.track);}catch(_){}}
 
-late int diamond=widget.diamond;void popupTopUp(){final paket=[[10000,5],[20500,10],[42000,20],[110000,50],[230000,100],[360000,155],[590000,252],[1790000,744],[2990000,1220],[6100000,2440],[18400000,7200],[26000000,10000]];showModalBottomSheet(context:context,backgroundColor:Colors.transparent,builder:(_)=>Container(decoration:const BoxDecoration(color:Color(0xFF1D1038),borderRadius:BorderRadius.vertical(top:Radius.circular(24))),padding:const EdgeInsets.fromLTRB(16,16,16,24),child:Column(mainAxisSize:MainAxisSize.min,children:[Container(width:double.infinity,padding:const EdgeInsets.all(12),decoration:BoxDecoration(gradient:const LinearGradient(colors:[Color(0xFFFF5FA2),Color(0xFF7B2FF7)]),borderRadius:BorderRadius.circular(16)),child:const Text('Diamond Kurang\nBONUS TOP UP PERTAMA +10%, 1x per akun',textAlign:TextAlign.center,style:TextStyle(color:Colors.white,fontSize:18,fontWeight:FontWeight.bold))),const SizedBox(height:10),Text('Saldo kamu $diamond diamond',style:const TextStyle(color:Colors.white70)),const SizedBox(height:12),GridView.count(crossAxisCount:2,shrinkWrap:true,physics:const NeverScrollableScrollPhysics(),childAspectRatio:2.4,mainAxisSpacing:10,crossAxisSpacing:10,children:[for(final pk in paket)InkWell(onTap:()=>showDialog(context:context,builder:(_)=>AlertDialog(backgroundColor:const Color(0xFF1D1038),title:Text('${pk[0]} Diamond',style:const TextStyle(color:Colors.white)),content:Text('Bayar Rp ${pk[1]}K.\nOrder WA: 082379846686\nSebutkan ID kamu. Bonus pertama +10% otomatis masuk, hanya 1x per akun.',style:const TextStyle(color:Colors.white70)),actions:[TextButton(onPressed:()=>Navigator.pop(context),child:const Text('Tutup'))])),child:Container(decoration:BoxDecoration(color:const Color(0xFF2A1850),borderRadius:BorderRadius.circular(14),border:Border.all(color:const Color(0xFFFF5FA2))),child:Column(mainAxisAlignment:MainAxisAlignment.center,children:[Text('${pk[0]} Diamond',style:const TextStyle(color:Colors.white,fontWeight:FontWeight.bold)),Text('Rp ${pk[1]}K',style:const TextStyle(color:Color(0xFFFFC24B),fontWeight:FontWeight.bold))])))]),const SizedBox(height:8),TextButton(onPressed:()=>Navigator.pop(context),child:const Text('Nanti',style:TextStyle(color:Color(0xFFFF8A3D))))]))); }
+late int diamond=widget.diamond;void popupTopUp(){Navigator.push(context,MaterialPageRoute(builder:(_)=>halamanTopUpUmum(diamond)));}
 int totalCashbackCombo=0;
 int giftMasuk=0;int giftAnimKe=0;int giftAnimAntre=0;DateTime? giftAnimMulai;int botPenonton=50;Timer? timerBot;List<String> namaBot=[];List<String> fotoBot=[];int levelUser=levelKu;int expUser=expKu;List? giftPilih;int jumlahGift=1;List? comboGift;int comboHarga=0;int comboHitung=0;double comboSisa=0;Timer? comboTimer;final comboSisaVN=ValueNotifier<double>(15);final comboHitungVN=ValueNotifier<int>(0);int luckyBannerSeq=0;void Function(void Function())? panelSet;String? giftAnim;Timer? giftTimer;int jackpotSuper=0;int jackpotKe=0;String jackpotKunci='';DateTime? jackpotTerakhir;String jackpotNama='';String jackpotFoto='';Timer? jackpotTimer;void tampilJackpot(int nilai,[String? nama,String? foto,bool paksa=false]){if(!paksa&&nilai<50000)return;final kunci='$nilai|${nama??namaProfil.value}';final sekarang=DateTime.now();if(kunci==jackpotKunci&&jackpotTerakhir!=null&&sekarang.difference(jackpotTerakhir!).inMilliseconds<2500)return;jackpotKunci=kunci;jackpotTerakhir=sekarang;jackpotTimer?.cancel();setState((){jackpotKe++;jackpotSuper=nilai;jackpotNama=(nama==null||nama.isEmpty)?namaProfil.value:nama;jackpotFoto=foto??fotoProfil.value;});suaraJackpot();jackpotTimer=Timer(const Duration(seconds:5),(){if(mounted)setState(()=>jackpotSuper=0);});}int luckyKali=0;int luckyCombo=0;int luckyTime=0;bool eventTampil=true;int luckyHarga=0;String? luckyBanner;String luckyNama='';String luckyFoto='';List rankHost=[];Map rankSaya={};String sesiRank='';int hitungUlangDetik=0;DateTime? rankTerakhir;DateTime? terakhirGift;
 static const String _giftEventPrefix='__KITLIVE_GIFT__:';
@@ -4812,7 +4907,90 @@ Future<void> muatProfilPenonton()async{final belum=penontonIds.map((e)=>int.tryP
 String namaPenonton(int id){final n='${profilPenonton[id]?['nama']??''}'.trim();return n.isEmpty?'ID $id':n;}
 Widget avatarAsli(int id,double radius){final f='${profilPenonton[id]?['foto_profil']??''}';return CircleAvatar(radius:radius,backgroundColor:const Color(0xFFFF5C8A),backgroundImage:f.isNotEmpty?NetworkImage(f):null,child:f.isEmpty?Text(namaPenonton(id)[0].toUpperCase(),style:TextStyle(color:Colors.white,fontWeight:FontWeight.bold,fontSize:radius*0.9)):null);}
 Widget avatarBaris(int i,double radius){final asli=penontonAsli;if(i<asli.length)return GestureDetector(onTap:()=>kartuProfil(asli[i]),child:avatarAsli(asli[i],radius));return CircleAvatar(radius:radius,backgroundColor:Colors.purple,backgroundImage:fotoBot.isEmpty?null:AssetImage(fotoBot[(i-asli.length)%fotoBot.length]));}
-Widget daftarPenonton(){final asli=penontonAsli;return ListView.builder(itemCount:asli.length+botPenonton,itemBuilder:(_,i){if(i<asli.length){final id=asli[i];return ListTile(leading:avatarAsli(id,20),title:Text(namaPenonton(id),style:const TextStyle(color:Colors.white,fontWeight:FontWeight.bold)),subtitle:Text('ID: $id',style:const TextStyle(color:Colors.white54)),onTap:(){Navigator.pop(context);kartuProfil(id);});}final b=i-asli.length;return ListTile(leading:CircleAvatar(backgroundImage:AssetImage(fotoBot[b%fotoBot.length])),title:Text(namaBot[b],style:const TextStyle(color:Colors.white)),subtitle:const Text('Penonton',style:TextStyle(color:Colors.white54)));});}
+
+Widget panelPenontonKontribusi(){
+ int tab=0;int periode=0;final cache=<int,Future<List>>{};
+ Future<List> muatKontribusi(int per)async{
+  final hostId=widget.host.ownerId??userIdKu;
+  final hari=per==0?1:per==1?7:30;
+  final awal=DateTime.now().toUtc().subtract(Duration(days:hari)).toIso8601String();
+  final r=await supa('GET','kontribusi_gift?ke_id=eq.$hostId&created_at=gte.$awal&select=dari_id,jumlah&limit=5000');
+  final total=<int,int>{};
+  if(r is List)for(final e in r){final id=((e['dari_id'] as num?)?.toInt())??0;if(id>0)total[id]=(total[id]??0)+(((e['jumlah'] as num?)?.toInt())??0);}
+  final ids=total.keys.toList()..sort((a,b)=>total[b]!.compareTo(total[a]!));
+  final profil=<int,Map>{};
+  if(ids.isNotEmpty){final pr=await supa('GET','profil_publik?id=in.(${ids.take(100).join(',')})&select=id,nama,foto_profil,level,level_host');if(pr is List)for(final e in pr)profil[((e['id'] as num).toInt())]=Map.from(e);}
+  return [for(final id in ids.take(100)){'id':id,'total':total[id],'nama':profil[id]?['nama']??'ID $id','foto':profil[id]?['foto_profil']??'','level':profil[id]?['level']??1,'level_host':profil[id]?['level_host']??0}];
+ }
+ Widget lencana(String teks,Color warna)=>Container(padding:const EdgeInsets.symmetric(horizontal:8,vertical:2),decoration:BoxDecoration(color:warna,borderRadius:BorderRadius.circular(20)),child:Text(teks,style:const TextStyle(color:Colors.white,fontSize:11,fontWeight:FontWeight.w900)));
+ Widget barisPenonton(String nama,String foto,int level,int levelHost,VoidCallback? tap)=>ListTile(onTap:tap,leading:CircleAvatar(radius:24,backgroundColor:const Color(0xFFFFE3EE),backgroundImage:foto.isNotEmpty?NetworkImage(foto):null,child:foto.isEmpty?const Icon(Icons.person,color:Color(0xFFFF2E7E)):null),title:Text(nama,maxLines:1,overflow:TextOverflow.ellipsis,style:const TextStyle(color:Color(0xFF1A1A2E),fontWeight:FontWeight.w800,fontSize:16)),subtitle:Padding(padding:const EdgeInsets.only(top:4),child:Row(children:[lencana('Lv $level',const Color(0xFFFF2E7E)),if(levelHost>0)...[const SizedBox(width:6),lencana('Host $levelHost',const Color(0xFF3B82F6))]])));
+ return StatefulBuilder(builder:(context,setS){
+  final asli=penontonAsli;
+  Widget isiPenonton()=>ListView.builder(itemCount:asli.length+botPenonton,itemBuilder:(_,i){
+   if(i<asli.length){final id=asli[i];final pr=profilPenonton[id]??{};return barisPenonton(namaPenonton(id),'${pr['foto_profil']??''}',((pr['level'] as num?)?.toInt())??1,((pr['level_host'] as num?)?.toInt())??0,(){Navigator.pop(context);kartuProfil(id);});}
+   final b=i-asli.length;return barisPenonton(namaBot.isEmpty?'Penonton':namaBot[b%namaBot.length],'',b%35+3,b%9,null);
+  });
+  Widget podium(Map e,int rank,Color warna,double tinggi)=>Expanded(child:Column(mainAxisAlignment:MainAxisAlignment.end,children:[
+   Icon(Icons.emoji_events,color:rank==1?const Color(0xFFFFB300):rank==2?const Color(0xFF9E9E9E):const Color(0xFFCD7F32),size:rank==1?30:24),
+   CircleAvatar(radius:rank==1?34:28,backgroundColor:const Color(0xFFFFE3EE),backgroundImage:'${e['foto']}'.isNotEmpty?NetworkImage('${e['foto']}'):null,child:'${e['foto']}'.isEmpty?const Icon(Icons.person,color:Color(0xFFFF2E7E)):null),
+   const SizedBox(height:6),
+   Container(height:tinggi,width:double.infinity,padding:const EdgeInsets.all(8),decoration:BoxDecoration(color:warna,borderRadius:const BorderRadius.vertical(top:Radius.circular(16))),child:Column(children:[
+    Text('${e['nama']}',maxLines:1,overflow:TextOverflow.ellipsis,textAlign:TextAlign.center,style:const TextStyle(fontWeight:FontWeight.w900,color:Color(0xFF1A1A2E))),
+    const SizedBox(height:4),lencana('Lv ${e['level']}',const Color(0xFF3B82F6)),
+    const SizedBox(height:4),Text(formatRupiah(e['total'] as int),style:const TextStyle(fontWeight:FontWeight.w900,color:Color(0xFF7B1FA2))),
+   ])),
+  ]));
+  Widget isiKontribusi()=>Column(children:[
+   Padding(padding:const EdgeInsets.fromLTRB(16,4,16,8),child:Container(padding:const EdgeInsets.all(4),decoration:BoxDecoration(color:const Color(0xFFF1F1F4),borderRadius:BorderRadius.circular(30)),child:Row(children:[
+    for(int i=0;i<3;i++)Expanded(child:GestureDetector(onTap:()=>setS(()=>periode=i),child:Container(padding:const EdgeInsets.symmetric(vertical:9),decoration:BoxDecoration(color:periode==i?Colors.white:Colors.transparent,borderRadius:BorderRadius.circular(30)),child:Text(['Harian','7 hari terakhir','Bulanan'][i],textAlign:TextAlign.center,style:TextStyle(fontWeight:periode==i?FontWeight.w900:FontWeight.w600,color:periode==i?const Color(0xFF1A1A2E):Colors.black45))))),
+   ]))),
+   Expanded(child:FutureBuilder<List>(future:cache.putIfAbsent(periode,()=>muatKontribusi(periode)),builder:(c,snap){
+    if(!snap.hasData)return const Center(child:CircularProgressIndicator(color:Color(0xFFFF2E7E)));
+    final daftar=snap.data!;
+    if(daftar.isEmpty)return const Center(child:Text('Belum ada kontribusi. Kirim gift, jadi peringkat 1.',style:TextStyle(color:Colors.black54)));
+    final sayaIdx=daftar.indexWhere((e)=>e['id']==userIdKu);
+    final sayaTotal=sayaIdx>=0?daftar[sayaIdx]['total'] as int:0;
+    return Column(children:[
+     if(daftar.length>=3)Padding(padding:const EdgeInsets.fromLTRB(16,8,16,0),child:SizedBox(height:190,child:Row(crossAxisAlignment:CrossAxisAlignment.end,children:[
+      podium(daftar[1],2,const Color(0xFFD9F2F2),92),const SizedBox(width:8),
+      podium(daftar[0],1,const Color(0xFFFFF0C2),112),const SizedBox(width:8),
+      podium(daftar[2],3,const Color(0xFFFFE3C2),82),
+     ]))),
+     Expanded(child:ListView.builder(itemCount:daftar.length<3?daftar.length:daftar.length-3,itemBuilder:(_,i){
+      final idx=daftar.length<3?i:i+3;final e=daftar[idx];
+      return ListTile(leading:Row(mainAxisSize:MainAxisSize.min,children:[SizedBox(width:28,child:Text('${idx+1}',style:const TextStyle(fontWeight:FontWeight.w900,color:Colors.black54))),CircleAvatar(radius:22,backgroundColor:const Color(0xFFFFE3EE),backgroundImage:'${e['foto']}'.isNotEmpty?NetworkImage('${e['foto']}'):null,child:'${e['foto']}'.isEmpty?const Icon(Icons.person,color:Color(0xFFFF2E7E)):null)]),
+       title:Text('${e['nama']}',maxLines:1,overflow:TextOverflow.ellipsis,style:const TextStyle(color:Color(0xFF1A1A2E),fontWeight:FontWeight.w800)),
+       subtitle:Padding(padding:const EdgeInsets.only(top:3),child:Row(children:[lencana('Lv ${e['level']}',const Color(0xFFFF2E7E))])) ,
+       trailing:Text(formatRupiah(e['total'] as int),style:const TextStyle(fontWeight:FontWeight.w900,color:Color(0xFF7B1FA2),fontSize:15)),
+       onTap:(){Navigator.pop(context);kartuProfil(e['id'] as int);});
+     })),
+     Container(padding:const EdgeInsets.fromLTRB(16,10,16,16),decoration:const BoxDecoration(border:Border(top:BorderSide(color:Color(0xFFEEEEEE)))),child:Row(children:[
+      Text(sayaIdx>=0?'${sayaIdx+1}':'100+',style:const TextStyle(fontWeight:FontWeight.w900,color:Colors.black54)),
+      const SizedBox(width:10),
+      CircleAvatar(radius:22,backgroundColor:const Color(0xFFFFE3EE),backgroundImage:fotoProfil.value.isNotEmpty?NetworkImage(fotoProfil.value):null,child:fotoProfil.value.isEmpty?const Icon(Icons.person,color:Color(0xFFFF2E7E)):null),
+      const SizedBox(width:10),
+      Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
+       Text(namaProfil.value.isEmpty?'Kamu':namaProfil.value,maxLines:1,overflow:TextOverflow.ellipsis,style:const TextStyle(fontWeight:FontWeight.w900,color:Color(0xFF1A1A2E))),
+       Text(sayaTotal>0?'Kontribusi ${formatRupiah(sayaTotal)}':'Kirim gift, masuk peringkat',style:const TextStyle(color:Colors.black45,fontSize:12)),
+      ])),
+      Text(formatRupiah(sayaTotal),style:const TextStyle(fontWeight:FontWeight.w900,color:Color(0xFF7B1FA2))),
+      const SizedBox(width:10),
+      ElevatedButton(style:ElevatedButton.styleFrom(backgroundColor:const Color(0xFF9333EA),shape:RoundedRectangleBorder(borderRadius:BorderRadius.circular(24))),onPressed:(){Navigator.pop(context);panelGift();},child:const Text('Kirim',style:TextStyle(color:Colors.white,fontWeight:FontWeight.w900))),
+     ])),
+    ]);
+   })),
+  ]);
+  return Container(height:MediaQuery.of(context).size.height*0.74,decoration:const BoxDecoration(color:Colors.white,borderRadius:BorderRadius.vertical(top:Radius.circular(24))),child:Column(children:[
+   Padding(padding:const EdgeInsets.fromLTRB(20,18,20,6),child:Row(children:[
+    GestureDetector(onTap:()=>setS(()=>tab=0),child:Text('Penonton online (${botPenonton+jmlPenonton})',style:TextStyle(fontSize:17,fontWeight:tab==0?FontWeight.w900:FontWeight.w600,color:tab==0?const Color(0xFF1A1A2E):Colors.black38))),
+    const SizedBox(width:22),
+    GestureDetector(onTap:()=>setS(()=>tab=1),child:Text('Kontribusi',style:TextStyle(fontSize:17,fontWeight:tab==1?FontWeight.w900:FontWeight.w600,color:tab==1?const Color(0xFF1A1A2E):Colors.black38))),
+   ])),
+   Expanded(child:tab==0?isiPenonton():isiKontribusi()),
+  ]));
+ });
+}
+
 Widget halamanChatRoom(int lawanId,String lawanNama){final input=TextEditingController();List rows=[];bool muatAwal=false;Timer? tmr;return StatefulBuilder(builder:(context,setS){Future<void> muat()async{final r=await supa('GET','pesan_pribadi?or=(and(dari_id.eq.$userIdKu,ke_id.eq.$lawanId),and(dari_id.eq.$lawanId,ke_id.eq.$userIdKu))&order=created_at.asc&limit=200');if(context.mounted&&r is List)setS(()=>rows=r);supa('PATCH','pesan_pribadi?dari_id=eq.$lawanId&ke_id=eq.$userIdKu&dibaca=eq.false',{'dibaca':true});}if(!muatAwal){muatAwal=true;muat();tmr=Timer.periodic(const Duration(seconds:3),(_){if(!context.mounted){tmr?.cancel();return;}muat();});}return Scaffold(backgroundColor:const Color(0xFFFFF7FA),appBar:AppBar(backgroundColor:Colors.white,elevation:0,iconTheme:const IconThemeData(color:Color(0xFF1A1A2E)),title:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[Text(lawanNama,style:const TextStyle(color:Color(0xFF1A1A2E),fontWeight:FontWeight.w900,fontSize:17)),Text('ID $lawanId',style:const TextStyle(color:Colors.black45,fontSize:12))])),body:Column(children:[Expanded(child:rows.isEmpty?const Center(child:Text('Belum ada pesan. Sapa duluan yuk.')):ListView(padding:const EdgeInsets.all(12),children:[for(final e in rows)Align(alignment:(e['dari_id'] as num?)?.toInt()==userIdKu?Alignment.centerRight:Alignment.centerLeft,child:Container(margin:const EdgeInsets.only(bottom:8),padding:const EdgeInsets.symmetric(horizontal:14,vertical:10),constraints:BoxConstraints(maxWidth:MediaQuery.of(context).size.width*0.75),decoration:BoxDecoration(color:(e['dari_id'] as num?)?.toInt()==userIdKu?const Color(0xFFFF2E7E):Colors.white,borderRadius:BorderRadius.circular(18)),child:Text('${e['isi']}',style:TextStyle(color:(e['dari_id'] as num?)?.toInt()==userIdKu?Colors.white:const Color(0xFF1A1A2E),fontSize:15))))])),Container(color:Colors.white,padding:const EdgeInsets.fromLTRB(12,8,12,12),child:Row(children:[Expanded(child:TextField(controller:input,decoration:InputDecoration(hintText:'Tulis pesan...',filled:true,fillColor:const Color(0xFFFFF0F5),border:OutlineInputBorder(borderRadius:BorderRadius.circular(30),borderSide:BorderSide.none),contentPadding:const EdgeInsets.symmetric(horizontal:16,vertical:10)))),const SizedBox(width:8),CircleAvatar(backgroundColor:const Color(0xFFFF2E7E),child:IconButton(icon:const Icon(Icons.send,color:Colors.white,size:20),onPressed:()async{final isi=input.text.trim();if(isi.isEmpty)return;input.clear();await supa('POST','pesan_pribadi',{'dari_id':userIdKu,'ke_id':lawanId,'isi':isi});muat();}))]))]));});}
 Future<void> kartuProfil(int id)=>kartuProfilUmum(context,id,onGift:panelGift);
 
@@ -4837,12 +5015,12 @@ if(lkTrack==null)return Center(child:(status.contains('gagal')||status.contains(
 
 void tambahExp(int n){expKu+=n;levelKu=levelDariExpKu(expKu);levelUser=levelKu;expUser=expKu;
     Future.microtask((){if(mounted)setState((){});panelSet?.call((){});});}
-  int? get hostIdUntukGift => widget.host.ownerId;
+  int? giftTargetId;String giftTargetNama='';int? get hostIdUntukGift => giftTargetId??widget.host.ownerId;
 
 void _tambahChat(String s){if(!mounted)return;setState((){chat.add(s);if(chat.length>80)chat.removeRange(0,chat.length-80);});}
 Future<void> _kirimDataRoom(Map<String,dynamic> payload)async{try{await lkRoom?.localParticipant?.publishData(utf8.encode(jsonEncode(payload)),reliable:true);}catch(e){debugPrint('KIRIM DATA ROOM GAGAL: $e');}}
 
-Future<void> tekanGabungMic()async{
+Future<void> tekanGabungMic()async{if(tamuMicIds.contains(userIdKu)){await toggleMicKursi();return;}
  if(micNyala){
   try{await lkRoom?.localParticipant?.setMicrophoneEnabled(false);}catch(_){}
   await _kirimDataRoom({'t':'mic_turun','id':userIdKu});
@@ -4920,14 +5098,26 @@ Future<void> _nyalakanMicTamu()async{
 }
 
 Set<String> bicaraIds={};
+Future<void> toggleMicKursi()async{
+ if(!tamuMicIds.contains(userIdKu))return;
+ final nyala=!micNyala;
+ try{await lkRoom?.localParticipant?.setMicrophoneEnabled(nyala);}catch(_){}
+ if(mounted)setState((){micNyala=nyala;if(tamuMicInfo[userIdKu]!=null)tamuMicInfo[userIdKu]!['mic']=nyala;});
+ await _kirimDataRoom({'t':'mic_status','id':userIdKu,'mic':nyala});
+}
+Future<void> turunMicKursi()async{
+ try{await lkRoom?.localParticipant?.setMicrophoneEnabled(false);}catch(_){}
+ await _kirimDataRoom({'t':'mic_turun','id':userIdKu});
+ if(mounted){setState((){micNyala=false;mintaMic=false;tamuMicIds.remove(userIdKu);tamuMicInfo.remove(userIdKu);});ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('Kamu turun dari mic')));}
+}
 Widget kursiMic(Map e){
  final foto='${e['foto']??''}';
  final gift=(e['gift'] as num?)?.toInt()??0;
- return GestureDetector(onTap:widget.isHost?bukaPermintaanMic:null,child:Container(width:88,margin:const EdgeInsets.only(bottom:8),padding:const EdgeInsets.fromLTRB(6,4,6,6),decoration:BoxDecoration(color:bicaraIds.contains('${e['id']}')?const Color(0x66FF4D8D):Colors.black.withOpacity(.55),borderRadius:BorderRadius.circular(14),border:Border.all(color:bicaraIds.contains('${e['id']}')?const Color(0xFFFF4D8D):Colors.white24,width:bicaraIds.contains('${e['id']}')?2.5:1),boxShadow:bicaraIds.contains('${e['id']}')?const [BoxShadow(color:Color(0xAAFF4D8D),blurRadius:14,spreadRadius:2)]:null),child:Column(mainAxisSize:MainAxisSize.min,children:[
+ return GestureDetector(onTap:()=>panelGift(targetId:int.tryParse('${e['id']}')??0,targetNama:'${e['nama']??'Pengguna'}'),onLongPress:(!widget.isHost&&int.tryParse('${e['id']}')==userIdKu)?turunMicKursi:null,child:Container(width:88,margin:const EdgeInsets.only(bottom:8),padding:const EdgeInsets.fromLTRB(6,4,6,6),decoration:BoxDecoration(color:bicaraIds.contains('${e['id']}')?const Color(0x66FF4D8D):Colors.black.withOpacity(.55),borderRadius:BorderRadius.circular(14),border:Border.all(color:bicaraIds.contains('${e['id']}')?const Color(0xFFFF4D8D):Colors.white24,width:bicaraIds.contains('${e['id']}')?2.5:1),boxShadow:bicaraIds.contains('${e['id']}')?const [BoxShadow(color:Color(0xAAFF4D8D),blurRadius:14,spreadRadius:2)]:null),child:Column(mainAxisSize:MainAxisSize.min,children:[
   Row(mainAxisAlignment:MainAxisAlignment.end,children:[const Icon(Icons.card_giftcard,color:Color(0xFFFFC24B),size:12),const SizedBox(width:2),Text(formatRupiah(gift),style:const TextStyle(color:Colors.white,fontSize:10,fontWeight:FontWeight.bold))]),
   CircleAvatar(radius:24,backgroundColor:const Color(0xFF3A1459),backgroundImage:foto.isNotEmpty?NetworkImage(foto):null,child:foto.isEmpty?const Icon(Icons.person,color:Colors.white):null),
   const SizedBox(height:4),
-  Row(mainAxisAlignment:MainAxisAlignment.center,children:[const Icon(Icons.mic,color:Colors.white70,size:12),const SizedBox(width:2),Flexible(child:Text('${e['nama']??'Pengguna'}',maxLines:1,overflow:TextOverflow.ellipsis,style:const TextStyle(color:Colors.white,fontSize:11,fontWeight:FontWeight.bold)))]),
+  Row(mainAxisAlignment:MainAxisAlignment.center,children:[GestureDetector(onTap:(!widget.isHost&&int.tryParse('${e['id']}')==userIdKu)?toggleMicKursi:null,child:Container(padding:const EdgeInsets.all(3),decoration:BoxDecoration(color:(int.tryParse('${e['id']}')==userIdKu?micNyala:e['mic']!=false)?const Color(0xFFFF2E7E):Colors.black54,shape:BoxShape.circle),child:Icon((int.tryParse('${e['id']}')==userIdKu?micNyala:e['mic']!=false)?Icons.mic:Icons.mic_off,color:Colors.white,size:13))),const SizedBox(width:2),Flexible(child:Text('${e['nama']??'Pengguna'}',maxLines:1,overflow:TextOverflow.ellipsis,style:const TextStyle(color:Colors.white,fontSize:11,fontWeight:FontWeight.bold)))]),
  ])));
 }
 void bukaPermintaanMic(){
@@ -5007,6 +5197,7 @@ if(_t=='mic_batal'||_t=='mic_turun'){
  if(mounted)setState((){permintaanMic.removeWhere((e)=>e['id'].toString()==id.toString());tamuMicIds.remove(id);tamuMicInfo.remove(id);});
  return;
 }
+if(_t=='mic_status'){final id=int.tryParse('${payload['id']}')??0;if(id>0&&mounted&&tamuMicInfo.containsKey(id))setState(()=>tamuMicInfo[id]!['mic']=payload['mic']==true);return;}
 if(_t=='mic_naik'){
  final id=int.tryParse('${payload['id']}')??0;
  if(id>0&&mounted)setState((){tamuMicIds.add(id);tamuMicInfo[id]={'id':id,'nama':payload['nama']??'Pengguna','foto':payload['foto']??'','level':payload['level']??1,'gift':tamuMicInfo[id]?['gift']??0};});
@@ -5040,8 +5231,8 @@ final namaGift=data['gift_name']?.toString()??'Gift';
 final pengirim=data['sender_name']?.toString()??'Pengguna';
 final jenis=data['kind']?.toString()??'normal';
 final harga=(data['price'] as num?)?.toInt()??0;
- final _pengirimId=int.tryParse('${payload['id']}')??0;
- if(tamuMicInfo.containsKey(_pengirimId)&&mounted)setState((){tamuMicInfo[_pengirimId]!['gift']=((tamuMicInfo[_pengirimId]!['gift'] as num?)?.toInt()??0)+harga;});
+ final _targetId=int.tryParse('${data['target_id']}')??0;
+ if(tamuMicInfo.containsKey(_targetId)&&mounted)setState((){tamuMicInfo[_targetId]!['gift']=((tamuMicInfo[_targetId]!['gift'] as num?)?.toInt()??0)+harga;});
 final cashback=(data['cashback'] as num?)?.toInt()??0;
 final jackpot=(data['jackpot'] as num?)?.toInt()??0;
 final tingkat=data['tier']?.toString()??'';
@@ -5105,14 +5296,14 @@ Future<void> _kirimEventGift({
   final data={
     'kind':jenis,
     'gift_name':namaGift,
-    'sender_name':namaProfil.value,'sender_photo':fotoProfil.value,'level':levelKu,'host':widget.host.namaTampil??widget.host.name,
+    'sender_name':namaProfil.value,'sender_photo':fotoProfil.value,'level':levelKu,'host':giftTargetNama.isNotEmpty?giftTargetNama:(widget.host.namaTampil??widget.host.name),'target_id':giftTargetId??widget.host.ownerId??0,'target_name':giftTargetNama,
     'price':harga,
     'cashback':cashback,
     'jackpot':jackpot,
     'tier':tier,
     'winner':winner,
   };
-  _tambahChat(entriGiftChat(namaProfil.value,levelKu,widget.host.namaTampil??widget.host.name,namaGift,cashback,jackpot,tier));
+  _tambahChat(entriGiftChat(namaProfil.value,levelKu,giftTargetNama.isNotEmpty?giftTargetNama:(widget.host.namaTampil??widget.host.name),namaGift,cashback,jackpot,tier));
     await _kirimDataRoom({'t':'gift','id':userIdKu,'data':data});if(jackpot>0||cashback>=100000)await _kirimDataRoom({'t':'jackpot_anim','id':userIdKu,'nilai':jackpot>0?jackpot:cashback,'nama':namaProfil.value,'foto':fotoProfil.value});
 if((jackpot>0?jackpot:cashback)>=20000)await supa('POST','chat_room',{'room':kunciRoom,'pengirim':userIdKu,'nama':'[GIFT_EVENT]','pesan':'$_giftEventPrefix${jsonEncode(data)}'});
 }Widget expBar()=>Row(children:[Text('Lv.$levelUser',style:const TextStyle(color:Colors.amber,fontWeight:FontWeight.bold)),const SizedBox(width:8),Expanded(child:ClipRRect(borderRadius:BorderRadius.circular(8),child:LinearProgressIndicator(value:progresExpKu(),minHeight:10,backgroundColor:Colors.white24,color:Colors.amber)))]);void menuKotak(){showModalBottomSheet(context:context,backgroundColor:Colors.white,shape:const RoundedRectangleBorder(borderRadius:BorderRadius.vertical(top:Radius.circular(24))),builder:(c)=>StatefulBuilder(builder:(c,setSheet){
@@ -5170,7 +5361,7 @@ Widget pillAngpau(){final pool=(sesiAngpau?['pool_sisa'] as num?)?.toInt()??0;if
 Widget lapisanHujanAngpau()=>ValueListenableBuilder<int>(valueListenable:frameAngpauVN,builder:(_,__,___)=>LayoutBuilder(builder:(c,b)=>Stack(children:[for(final a in amplopAngpau)Positioned(left:(a['x'] as double)*b.maxWidth+sin(a['f'] as double)*10,top:(a['y'] as double)*b.maxHeight,child:GestureDetector(onTap:()=>bukaAmplopAngpau(a['id'] as int),child:Transform.rotate(angle:a['r'] as double,child:Container(decoration:BoxDecoration(borderRadius:BorderRadius.circular(9),boxShadow:const [BoxShadow(color:Color(0x88FFC24B),blurRadius:14)]),child:logoAngpau(54,68))))),for(final m in melayangAngpau)Positioned(left:(m['x'] as double)*b.maxWidth,top:(m['y'] as double)*b.maxHeight,child:Text(m['teks'].toString(),style:const TextStyle(color:Color(0xFFFFD76A),fontSize:20,fontWeight:FontWeight.w900,shadows:[Shadow(color:Colors.black,blurRadius:6)])))])));
 void panelAngpau(){String jenis='ruangan';int paket=25000;bool proses=false;showModalBottomSheet(context:context,isScrollControlled:true,backgroundColor:Colors.transparent,builder:(c)=>StatefulBuilder(builder:(c,set)=>Container(padding:const EdgeInsets.fromLTRB(16,14,16,20),decoration:BoxDecoration(gradient:const LinearGradient(begin:Alignment.topCenter,end:Alignment.bottomCenter,colors:[Color(0xFF2A0A4A),Color(0xFF160722)]),borderRadius:const BorderRadius.vertical(top:Radius.circular(26)),border:Border.all(color:const Color(0x66FFC24B))),child:Column(mainAxisSize:MainAxisSize.min,children:[Row(children:[logoAngpau(62,78),const SizedBox(width:12),Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[const Text('Angpau Kitsune',style:TextStyle(color:Colors.white,fontSize:21,fontWeight:FontWeight.w900)),const Text('85% dibagikan ke penonton',style:TextStyle(color:Colors.white70,fontSize:12)),Text('Saldo ${formatAngka(diamond)} diamond',style:const TextStyle(color:Color(0xFFFFD76A),fontWeight:FontWeight.bold))]))]),const SizedBox(height:14),Row(children:[for(final j in ['ruangan','global'])Expanded(child:Padding(padding:const EdgeInsets.symmetric(horizontal:4),child:GestureDetector(onTap:()=>set((){jenis=j;if(j=='global')paket=150000;}),child:Container(padding:const EdgeInsets.symmetric(vertical:11),decoration:BoxDecoration(gradient:jenis==j?const LinearGradient(colors:[Color(0xFFFF2E88),Color(0xFF7B2FF7)]):null,color:jenis==j?null:Colors.white10,borderRadius:BorderRadius.circular(14),border:Border.all(color:jenis==j?const Color(0xFFFFC24B):Colors.white24)),child:Text(j=='ruangan'?'Ruangan':'Global',textAlign:TextAlign.center,style:const TextStyle(color:Colors.white,fontWeight:FontWeight.w900))))))]),const SizedBox(height:12),Row(children:[for(final p in [25000,50000,100000,150000])Expanded(child:Padding(padding:const EdgeInsets.symmetric(horizontal:3),child:GestureDetector(onTap:(jenis=='global'&&p!=150000)?null:()=>set(()=>paket=p),child:Opacity(opacity:(jenis=='global'&&p!=150000)?0.35:1,child:Container(padding:const EdgeInsets.symmetric(vertical:10),decoration:BoxDecoration(color:paket==p?const Color(0x33FFC24B):Colors.white10,borderRadius:BorderRadius.circular(13),border:Border.all(color:paket==p?const Color(0xFFFFC24B):Colors.white24)),child:Column(children:[Text(formatAngka(p),style:const TextStyle(color:Colors.white,fontWeight:FontWeight.w900,fontSize:13)),Text(jenis=='global'&&p!=150000?'Terkunci':'diamond',style:const TextStyle(color:Colors.white60,fontSize:10))]))))))]),const SizedBox(height:10),Text(jenis=='global'?'Notif masuk tab Semua, penonton klik masuk ke room':'Hujan hanya di room ini',style:const TextStyle(color:Color(0xFFFF7AC2),fontSize:12,fontWeight:FontWeight.bold)),Text('Pool ${formatAngka(paket*85~/100)} - Host ${formatAngka(paket*10~/100)} poin - Jackpot ${formatAngka(paket*2~/100)}',style:const TextStyle(color:Colors.white60,fontSize:11)),const SizedBox(height:14),GestureDetector(onTap:proses?null:()async{if(diamond<paket){Navigator.pop(c);popupTopUp();return;}set(()=>proses=true);final r=await supa('POST','rpc/buat_angpau',{'p_pengirim':userIdKu,'p_nama':namaProfil.value,'p_host':widget.host.ownerId??0,'p_host_nama':widget.host.namaTampil??widget.host.name,'p_host_cover':widget.host.cover??'','p_jenis':jenis,'p_paket':paket});if(!mounted)return;if(r is Map&&r['ok']==true){setState((){diamond=(r['diamond'] as num).toInt();sesiAngpau=Map<String,dynamic>.from(r['sesi'] as Map);});if(c.mounted)Navigator.pop(c);pollAngpau();}else{set(()=>proses=false);ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text(r is Map?r['pesan']?.toString()??'Angpau gagal':'Angpau gagal')));}},child:Container(width:double.infinity,padding:const EdgeInsets.symmetric(vertical:14),decoration:BoxDecoration(gradient:const LinearGradient(colors:[Color(0xFFFF2E88),Color(0xFF7B2FF7)]),borderRadius:BorderRadius.circular(999)),child:Text(proses?'Mengirim...':'Kirim Angpau',textAlign:TextAlign.center,style:const TextStyle(color:Colors.white,fontSize:16,fontWeight:FontWeight.w900))))]))));}
 
-void panelGift(){
+void panelGift({int? targetId,String targetNama=''}){giftTargetId=(targetId!=null&&targetId>0)?targetId:null;giftTargetNama=targetNama;
 int tabGift=1;
 final semua=[['✦','Kantong Hoki Rubah',500,'Lucky',1,0],['✦','Hujan Sakura',4000,'Lucky',1,0],['✦','Ekor Sakura',200,'Lucky',1,0],['✦','Bintang Ekor',500,'Lucky',1,0],['✦','Bulan Kitsune',1000,'Lucky',1,0],['✦','Lentera Kitsune',2000,'Lucky',1,0],['✦','Permata Ekor',200,'Lucky',1,5],['✦','Lonceng Rubah',200,'Lucky',1,5],['✦','Cermin Rubah',500,'Lucky',1,5],['✦','Topeng Rubah',200,'Lucky',1,5],['✦','Sembilan Ekor',1000,'Lucky',1,3],['✦','Payung Sakura',500,'Lucky',1,3],['✦','Gelang Lonceng',500,'Lucky',1,5],['✦','Rubah Emas',2000,'Lucky',1,5],['✦','Peti Rubah',1000,'Lucky',1,3],['✦','Kipas Sakura',200,'Lucky',1,3],['✦','Kipas Sembilan Ekor',500,'Lucky',1,3],['✦','Api Rubah',500,'Lucky',1,3],['✦','Mahkota Rubah',1000,'Lucky',1,3],['✦','Torii Sakura',1000,'Lucky',1,3],['✦','Keranjang Sakura',2000,'Lucky',1,3],['✦','Berlian Ekor',2000,'Lucky',1,3],['🌹','Mawar',100,'Event',0],['🚗','Mobil',35000,'Seru',2],['🦊','Kitsune',9600,'Vibe',2],['🎁','Kotak',500,'Event',0],['❤️','Hati',50,'',0],['⭐','Bintang',200,'',0],['👑','Mahkota',5000,'Seru',2],['💎','Berlian',10000,'Vibe',2],['🎂','Kue',2000,'Event',0],['✦','Kitsune Lentera',30000,'Vibe',2],['✦','Kitsune Bola Api',30000,'Vibe',2],['✦','Kitsune Sakura',50000,'Vibe',2],['✦','Kitsune Bulan',50000,'Vibe',2],['✦','Kitsune Torii',100000,'Vibe',2],['✦','Kitsune Berlian',100000,'Vibe',2],['✦','Angpau Kitsune',25000,'Global',2],];
 showModalBottomSheet(context:context,isScrollControlled:true,backgroundColor:Colors.transparent,builder:(c)=>StatefulBuilder(builder:(c,set){panelSet=set;
@@ -5178,7 +5369,7 @@ final tampil=semua.where((g)=>tabGift==0||g[4]==tabGift).toList();
 return Container(decoration:const BoxDecoration(gradient:LinearGradient(begin:Alignment.topCenter,end:Alignment.bottomCenter,colors:[Color(0xFF33202F),Color(0xFF140B16)]),borderRadius:BorderRadius.vertical(top:Radius.circular(20))),padding:const EdgeInsets.fromLTRB(16,14,16,20),child:Column(mainAxisSize:MainAxisSize.min,children:[
 Container(width:44,height:4,decoration:BoxDecoration(color:Colors.white30,borderRadius:BorderRadius.circular(4))),const SizedBox(height:12),
 const SizedBox(height:14),
-Container(margin:const EdgeInsets.only(bottom:10),padding:const EdgeInsets.symmetric(horizontal:14,vertical:10),decoration:BoxDecoration(color:const Color(0xFF453243),borderRadius:BorderRadius.circular(12)),child:Row(children:[const Icon(Icons.star,color:Color(0xFFFFD76A),size:22),const SizedBox(width:8),Text('Lv.$levelKu  +${(giftPilih?[2] as int?)??0} EXP',style:const TextStyle(color:Colors.white,fontWeight:FontWeight.w900,fontSize:15)),const SizedBox(width:12),Expanded(child:ClipRRect(borderRadius:BorderRadius.circular(6),child:LinearProgressIndicator(value:progresExpKu(),minHeight:8,backgroundColor:Colors.white24,color:const Color(0xFFB388FF)))),const SizedBox(width:8),const Icon(Icons.chevron_right,color:Colors.white54,size:18)])),
+Container(margin:const EdgeInsets.only(bottom:6),padding:const EdgeInsets.symmetric(horizontal:14,vertical:7),decoration:BoxDecoration(color:const Color(0xFF453243),borderRadius:BorderRadius.circular(12)),child:Row(children:[const Icon(Icons.star,color:Color(0xFFFFD76A),size:22),const SizedBox(width:8),Text('Lv.$levelKu  +${(giftPilih?[2] as int?)??0} EXP',style:const TextStyle(color:Colors.white,fontWeight:FontWeight.w900,fontSize:15)),const SizedBox(width:12),Expanded(child:ClipRRect(borderRadius:BorderRadius.circular(6),child:LinearProgressIndicator(value:progresExpKu(),minHeight:8,backgroundColor:Colors.white24,color:const Color(0xFFB388FF)))),const SizedBox(width:8),const Icon(Icons.chevron_right,color:Colors.white54,size:18)])),
 Row(children:[
   for(var t in ['Hadiah','Beruntung','Seru','Klub Penggemar'].asMap().entries)
     Expanded(child:Padding(
@@ -5195,10 +5386,10 @@ Row(children:[
             boxShadow:null,
           ),
           child:Center(child:Text(
-            t.value,
+            t.value,maxLines:1,softWrap:false,
             style:TextStyle(
               color:tabGift==t.key?Colors.white:Colors.white38,
-              fontSize:15,
+              fontSize:13.5,
               fontWeight:FontWeight.w900,
             ),
           )),
@@ -5207,13 +5398,13 @@ Row(children:[
     )),
 ]),
 const SizedBox(height:12),
-SizedBox(height:340,child:GridView.count(
+SizedBox(height:232,child:GridView.count(
   crossAxisCount:4,
   shrinkWrap:false,
   physics:const ClampingScrollPhysics(),
   mainAxisSpacing:9,
   crossAxisSpacing:9,
-  childAspectRatio:0.72,
+  childAspectRatio:0.80,
   children:[
     for(var g in tampil)
       GestureDetector(
@@ -5257,8 +5448,8 @@ SizedBox(height:340,child:GridView.count(
                           :(g[1] as String)=='Kitsune Berlian'
                           ?'assets/images/logo_gift_kitsune_berlian.webp'
                            :(g[1] as String)=='Angpau Kitsune'?'assets/images/gift_angpau_kitsune.webp':g[3]=='Lucky'?gambarGift(g[1] as String):'assets/gift/'+(g[1] as String).split(' ')[0].toLowerCase().replaceAll('kitsune','istana')+'.webp',
-                        width:70,
-                        height:70,
+                        width:54,
+                        height:54,
                         fit:BoxFit.contain,
                         errorBuilder:(_,__,___)=>Text(g[0] as String,style:const TextStyle(fontSize:38)),
                       ),
@@ -5381,7 +5572,7 @@ Future<void> kirimLucky(int harga,String nama)async{
     final tingkat=r[0]['jackpot_tingkat']?.toString();
     final jackpot=(r[0]['jackpot_menang'] as num?)?.toInt()??0;
     final pemenang=r[0]['pemenang']?.toString()??'-';
-    _kirimEventGift(namaGift:nama,harga:harga,jenis:'lucky',cashback:cashback,jackpot:jackpot,tier:tingkat??'',winner:pemenang);
+    supa('POST','kontribusi_gift',{'dari_id':userIdKu,'ke_id':hostId,'jumlah':harga});_kirimEventGift(namaGift:nama,harga:harga,jenis:'lucky',cashback:cashback,jackpot:jackpot,tier:tingkat??'',winner:pemenang);if(giftTargetId!=null&&tamuMicInfo.containsKey(giftTargetId)&&mounted)setState((){tamuMicInfo[giftTargetId]!['gift']=((tamuMicInfo[giftTargetId]!['gift'] as num?)?.toInt()??0)+harga;});
     _giftSenderName=namaProfil.value;
     final nilaiMenang=jackpot>0?jackpot:cashback;
     if(cashback>0||jackpot>0)cring();if(jackpot>0)tampilJackpot(jackpot,null,null,true);else if(cashback>=100000)tampilJackpot(cashback);
@@ -5437,7 +5628,7 @@ Future<void> kirimGift(int harga,String nama)async{
     'p_pengirim':userIdKu,'p_harga':harga,'p_cashback':0,'p_host':hostId,'p_nama_gift':nama.replaceAll(RegExp(r' x\d+$'),'').split(' ').skip(1).join(' '),'p_jumlah':int.tryParse(RegExp(r'x(\d+)$').firstMatch(nama)?.group(1)??'1')??1,
   });
   if(r is List&&r.isNotEmpty&&mounted){
-    _kirimEventGift(namaGift:nama,harga:harga,jenis:'normal');
+    supa('POST','kontribusi_gift',{'dari_id':userIdKu,'ke_id':hostId,'jumlah':harga});_kirimEventGift(namaGift:nama,harga:harga,jenis:'normal');if(giftTargetId!=null&&tamuMicInfo.containsKey(giftTargetId)&&mounted)setState((){tamuMicInfo[giftTargetId]!['gift']=((tamuMicInfo[giftTargetId]!['gift'] as num?)?.toInt()??0)+harga;});
     _giftSenderName=namaProfil.value;
     final saldoBaru=(r[0]['saldo'] as num).toInt();
     setState(()=>diamond=saldoBaru);
@@ -5484,8 +5675,7 @@ if(pkHukuman)Padding(padding:const EdgeInsets.only(top:6),child:Container(paddin
 if(kendaraanTampil)Positioned.fill(key:ValueKey(kendaraanKe),child:IgnorePointer(child:overlayKendaraan(kendaraanKode,kendaraanNama,penuh:true,tingkat:kendaraanTingkat))),
 if(hujanAngpau||amplopAngpau.isNotEmpty)Positioned.fill(child:lapisanHujanAngpau()),const Positioned(top:0,left:0,right:0,height:200,child:DecoratedBox(decoration:BoxDecoration(gradient:LinearGradient(begin:Alignment.topCenter,end:Alignment.bottomCenter,colors:[Colors.black87,Colors.transparent])))),
 Positioned(top:-100,right:8,child:GestureDetector(
-  onTap:()=>showModalBottomSheet(context:context,backgroundColor:const Color(0xFF1A0A2E),
-    builder:(_)=>daftarPenonton()),
+  onTap:()=>showModalBottomSheet(context:context,isScrollControlled:true,backgroundColor:Colors.transparent,builder:(_)=>panelPenontonKontribusi()),
   child:Container(padding:const EdgeInsets.symmetric(horizontal:6,vertical:3),
     decoration:BoxDecoration(color:Colors.black45,borderRadius:BorderRadius.circular(999),
       border:Border.all(color:Colors.white24)),
@@ -5518,7 +5708,7 @@ GestureDetector(onTap:()async{if(widget.host.ownerId==null)return;await supa('PO
 const SizedBox(height:3),
 const SizedBox.shrink(),
 ])),
-GestureDetector(onTap:()=>showModalBottomSheet(context:context,backgroundColor:const Color(0xFF1A0A2E),builder:(_)=>daftarPenonton()),child:Row(mainAxisSize:MainAxisSize.min,children:[for(int i=0;i<3;i++)Padding(padding:EdgeInsets.only(left:i==0?0:3),child:avatarBaris(i,11)),const SizedBox(width:6),Text('${botPenonton+jmlPenonton}',style:const TextStyle(color:Colors.white,fontWeight:FontWeight.w900,fontSize:13,shadows:[Shadow(color:Colors.black,blurRadius:4)]))])),
+GestureDetector(onTap:()=>showModalBottomSheet(context:context,isScrollControlled:true,backgroundColor:Colors.transparent,builder:(_)=>panelPenontonKontribusi()),child:Row(mainAxisSize:MainAxisSize.min,children:[for(int i=0;i<3;i++)Padding(padding:EdgeInsets.only(left:i==0?0:3),child:avatarBaris(i,11)),const SizedBox(width:6),Text('${botPenonton+jmlPenonton}',style:const TextStyle(color:Colors.white,fontWeight:FontWeight.w900,fontSize:13,shadows:[Shadow(color:Colors.black,blurRadius:4)]))])),
 const SizedBox(width:5),
 Container(decoration:const BoxDecoration(color:Colors.black45,shape:BoxShape.circle),child:IconButton(icon:const Icon(Icons.close,color:Colors.white,size:18),padding:const EdgeInsets.all(5),constraints:const BoxConstraints(),onPressed:(){if(!widget.isHost){Navigator.pop(context,diamond);return;}showDialog(context:context,builder:(c)=>AlertDialog(title:const Text('Akhiri live?'),content:const Text('Live akan ditutup untuk semua penonton.'),actions:[TextButton(onPressed:()=>Navigator.pop(c),child:const Text('Cancel')),ElevatedButton(onPressed:(){Navigator.pop(c);Navigator.pop(context,diamond);},child:const Text('Akhiri'))]));})),
 ]),
@@ -5557,8 +5747,7 @@ lingkaran(Icons.card_giftcard,panelGift,gambar:'assets/images/logo_gift.webp'),
 const SizedBox(height:8),
 ])),
 Positioned(right:8,bottom:92,child:Column(children:[
-if(!widget.isHost)GestureDetector(onTap:tekanGabungMic,child:Container(width:88,padding:const EdgeInsets.symmetric(vertical:10,horizontal:6),decoration:BoxDecoration(color:micNyala?const Color(0xFFFF2E7E):Colors.black.withOpacity(.55),borderRadius:BorderRadius.circular(16),border:Border.all(color:micNyala?Colors.white:Colors.white24)),child:Column(mainAxisSize:MainAxisSize.min,children:[Icon(micNyala?Icons.mic:Icons.add,color:Colors.white,size:30),const SizedBox(height:2),Text(micNyala?'Mic Nyala':mintaMic?'Menunggu...':'Gabung Mic',textAlign:TextAlign.center,style:const TextStyle(color:Colors.white,fontWeight:FontWeight.bold,fontSize:12))]))),
-const SizedBox(height:8),
+
 ...tamuMicInfo.values.take(4).map((e)=>kursiMic(e)),if(tamuMicInfo.length>4)Container(width:88,margin:const EdgeInsets.only(bottom:8),padding:const EdgeInsets.symmetric(vertical:4),decoration:BoxDecoration(color:Colors.black.withOpacity(.55),borderRadius:BorderRadius.circular(12)),child:Row(mainAxisAlignment:MainAxisAlignment.center,children:[Text('+${tamuMicInfo.length-4} lagi',style:const TextStyle(color:Colors.white,fontSize:11,fontWeight:FontWeight.bold)),const Icon(Icons.keyboard_arrow_down,color:Colors.white,size:16)])),GestureDetector(onTap:()=>setState(()=>eventTampil=!eventTampil),child:Container(width:22,height:22,decoration:BoxDecoration(color:Colors.black54,shape:BoxShape.circle,border:Border.all(color:const Color(0xFFFFC24B))),child:Icon(eventTampil?Icons.remove:Icons.add,color:Colors.white,size:16))),const SizedBox(height:4),if(eventTampil)GestureDetector(onTap:bukaRankHost,child:SizedBox(width:84,height:112,child:Stack(children:[
 Positioned.fill(child:ClipRRect(borderRadius:BorderRadius.circular(14),child:Image.asset('assets/images/banner_event_rank_host.webp',fit:BoxFit.cover,errorBuilder:(_,__,___)=>Container(decoration:BoxDecoration(gradient:const LinearGradient(begin:Alignment.topCenter,end:Alignment.bottomCenter,colors:[Color(0xFF4A0E8F),Color(0xFF1A0A2E)]),borderRadius:BorderRadius.circular(14),border:Border.all(color:const Color(0xFFFFC24B),width:1.5)),child:const Center(child:Text('EVENT\nRank Room Host\nHarian',textAlign:TextAlign.center,style:TextStyle(color:Color(0xFFFFD76A),fontWeight:FontWeight.w900,fontSize:11))))))),
 Positioned(left:4,right:4,bottom:6,child:Container(padding:const EdgeInsets.symmetric(vertical:4,horizontal:2),decoration:BoxDecoration(color:Colors.black54,borderRadius:BorderRadius.circular(14)),child:Column(mainAxisSize:MainAxisSize.min,children:[Text(((rankSaya['rank'] as num?)?.toInt()??0)>0?'Rank #${rankSaya['rank']}':'Belum masuk',textAlign:TextAlign.center,maxLines:1,style:const TextStyle(color:Color(0xFFFFD76A),fontSize:11,fontWeight:FontWeight.w900)),Row(mainAxisAlignment:MainAxisAlignment.center,mainAxisSize:MainAxisSize.min,children:[logoBerlian(12),const SizedBox(width:3),Text('${(rankSaya['rate'] as num?)?.toInt()??0}/menit',maxLines:1,style:const TextStyle(color:Colors.white,fontSize:10,fontWeight:FontWeight.bold))]),Text('Masuk ${formatRupiah((rankSaya['sudah_masuk'] as num?)?.toInt()??0)}',textAlign:TextAlign.center,maxLines:1,style:const TextStyle(color:Colors.white70,fontSize:9))]))),
