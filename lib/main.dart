@@ -2562,33 +2562,17 @@ const SizedBox(height:6),
 const Text('Benefit eksklusif untuk host perempuan. Cukup pakai satu HP saja, kamu sudah bisa mulai live dan langsung dapat reward misi.',textAlign:TextAlign.center,style:TextStyle(color:Colors.black54,height:1.4)),
 ])),
 for(var b in [
-['Penghasilan dari Gift','Gift biasa: host dapat 70% dari nilai gift, masuk sebagai poin.
-Lucky Gift: host dapat 4% dari nilai gift, masuk sebagai poin.
-Kirim hadiah senilai 1.000 diamond, host bisa memperoleh sampai 700 poin.
-1 poin = Rp0,25. Poin bisa ditarik jadi uang lewat DANA, OVO, 【entity-GoPay¦canonical_name=GoPay】, atau bank.'],
-['Tugas Live Harian','Live 2 jam dengan pendapatan 25.000 poin, dapat bonus 30.000 poin.
-Tugas direset setiap hari pukul 00:00 WIB. Reward dicek dan diambil di Pusat Reward, jangan sampai terlewat.'],
-['Tugas Check-in Room','Penonton check-in di room kamu memberi poin tambahan.
-5 check-in = 4.000 poin, 10 check-in = 8.000 poin.
-Maksimal 10 check-in per room per hari, 1 penonton hanya bisa check-in di 1 room per hari, dan host tidak bisa check-in di room sendiri.'],
-['Peti Kitsune dan Hujan Angpau','Peti muncul setiap 60 menit di room, isinya 1.000 sampai 7.000 poin tergantung gift yang masuk hari itu.
-Hujan angpau paket 2.000 turun otomatis setiap 10 menit di semua room host, biar penonton betah dan room makin ramai.'],
-['Rank Room per Menit','Host diranking 1 sampai 50 dari poin gift, dihitung ulang setiap 6 menit.
-Selama masuk rank kamu dapat reward diamond per menit. Pukul 00:00 sampai 09:00 reward-nya flat 5 diamond per menit.'],
-['Host Baru 7 Hari Pertama','7 hari pertama sejak verifikasi wajah adalah masa perlindungan host baru.
-Host baru yang masuk rank 1 sampai 10 bisa dapat diamond gratis dengan syarat gift tertentu, dan bonusnya dihitung 3x di belakang layar.'],
-['Level Host dan Bonus','Naikkan level host kamu sampai level 300. Setiap naik level ada bonus poin yang bisa diklaim di Pusat Host.
-Makin tinggi level, makin besar bonusnya, dan EXP yang dibutuhkan makin besar juga.'],
-['Host Star','Host Star adalah tier promosi untuk host terbaik. Syaratnya minimal level host 5, makeup dan cover tampil bagus, dan mencapai target evaluasi harian.
-Status Host Star bisa dicabut kalau evaluasi turun. Pendaftaran dibuka dari banner Host Star, semua syarat harus hijau dulu baru bisa daftar dan direview admin.'],
-['Agency','Gabung agency dengan memasukkan kode ID agency di menu My Agent, atau rekrut host sendiri dan jadi agency.
-Komisi agency dibayar harian dari total poin host di bawahnya: mulai 4%, naik 7% di pendapatan 5.000.000, dan 12% di 16.000.000, dinilai dari 7 hari terakhir.'],
-['Aturan Siaran','Wajah harus terlihat jelas selama live. Kalau wajah tidak terlihat, gelap, atau menunduk selama 7 menit, room dimatikan sistem, ada peringatan di menit ke-5, dan kamu harus menunggu 30 menit sebelum live lagi. Durasi saat room dimatikan sistem tidak dihitung.
-1 akun hanya untuk 1 HP. Akun yang terdeteksi curang, pakai emulator, IP palsu, atau IMEI palsu, poinnya dipotong jadi 5.'],
-['Catatan Penting','1. Tugas host hanya untuk pengguna perempuan yang sudah verifikasi wajah. Hanya akun yang lolos verifikasi yang bisa memulai siaran.
-2. Semua hadiah tugas berupa poin. Ambil di Pusat Reward dan jangan sampai terlewat.
-3. Pendapatan tugas dihitung dari gift di room live. Poin dari hadiah platform dan obrolan pribadi tidak dihitung.
-4. Pelanggaran ringan biasanya tidak langsung diblokir, tapi level tugas bisa diturunkan. Pelanggaran berat seperti layar hitam, tidak aktif saat live, atau memakai rekaman ulang bisa kehilangan hadiah tugas dan peringkat hari itu.'],
+['Penghasilan dari Gift','Gift biasa: host dapat 70% dari nilai gift, masuk sebagai poin.\nLucky Gift: host dapat 4% dari nilai gift, masuk sebagai poin.\nKirim hadiah senilai 1.000 diamond, host bisa memperoleh sampai 700 poin.\n1 poin = Rp0,25. Poin bisa ditarik jadi uang lewat DANA, OVO, 【entity-GoPay¦canonical_name=GoPay】, atau bank.'],
+['Tugas Live Harian','Live 2 jam dengan pendapatan 25.000 poin, dapat bonus 30.000 poin.\nTugas direset setiap hari pukul 00:00 WIB. Reward dicek dan diambil di Pusat Reward, jangan sampai terlewat.'],
+['Tugas Check-in Room','Penonton check-in di room kamu memberi poin tambahan.\n5 check-in = 4.000 poin, 10 check-in = 8.000 poin.\nMaksimal 10 check-in per room per hari, 1 penonton hanya bisa check-in di 1 room per hari, dan host tidak bisa check-in di room sendiri.'],
+['Peti Kitsune dan Hujan Angpau','Peti muncul setiap 60 menit di room, isinya 1.000 sampai 7.000 poin tergantung gift yang masuk hari itu.\nHujan angpau paket 2.000 turun otomatis setiap 10 menit di semua room host, biar penonton betah dan room makin ramai.'],
+['Rank Room per Menit','Host diranking 1 sampai 50 dari poin gift, dihitung ulang setiap 6 menit.\nSelama masuk rank kamu dapat reward diamond per menit. Pukul 00:00 sampai 09:00 reward-nya flat 5 diamond per menit.'],
+['Host Baru 7 Hari Pertama','7 hari pertama sejak verifikasi wajah adalah masa perlindungan host baru.\nHost baru yang masuk rank 1 sampai 10 bisa dapat diamond gratis dengan syarat gift tertentu, dan bonusnya dihitung 3x di belakang layar.'],
+['Level Host dan Bonus','Naikkan level host kamu sampai level 300. Setiap naik level ada bonus poin yang bisa diklaim di Pusat Host.\nMakin tinggi level, makin besar bonusnya, dan EXP yang dibutuhkan makin besar juga.'],
+['Host Star','Host Star adalah tier promosi untuk host terbaik. Syaratnya minimal level host 5, makeup dan cover tampil bagus, dan mencapai target evaluasi harian.\nStatus Host Star bisa dicabut kalau evaluasi turun. Pendaftaran dibuka dari banner Host Star, semua syarat harus hijau dulu baru bisa daftar dan direview admin.'],
+['Agency','Gabung agency dengan memasukkan kode ID agency di menu My Agent, atau rekrut host sendiri dan jadi agency.\nKomisi agency dibayar harian dari total poin host di bawahnya: mulai 4%, naik 7% di pendapatan 5.000.000, dan 12% di 16.000.000, dinilai dari 7 hari terakhir.'],
+['Aturan Siaran','Wajah harus terlihat jelas selama live. Kalau wajah tidak terlihat, gelap, atau menunduk selama 7 menit, room dimatikan sistem, ada peringatan di menit ke-5, dan kamu harus menunggu 30 menit sebelum live lagi. Durasi saat room dimatikan sistem tidak dihitung.\n1 akun hanya untuk 1 HP. Akun yang terdeteksi curang, pakai emulator, IP palsu, atau IMEI palsu, poinnya dipotong jadi 5.'],
+['Catatan Penting','1. Tugas host hanya untuk pengguna perempuan yang sudah verifikasi wajah. Hanya akun yang lolos verifikasi yang bisa memulai siaran.\n2. Semua hadiah tugas berupa poin. Ambil di Pusat Reward dan jangan sampai terlewat.\n3. Pendapatan tugas dihitung dari gift di room live. Poin dari hadiah platform dan obrolan pribadi tidak dihitung.\n4. Pelanggaran ringan biasanya tidak langsung diblokir, tapi level tugas bisa diturunkan. Pelanggaran berat seperti layar hitam, tidak aktif saat live, atau memakai rekaman ulang bisa kehilangan hadiah tugas dan peringkat hari itu.'],
 ])
 Container(margin:const EdgeInsets.fromLTRB(16,8,16,0),padding:const EdgeInsets.all(16),decoration:BoxDecoration(color:const Color(0xFFFFF0F7),borderRadius:BorderRadius.circular(16),border:Border.all(color:const Color(0xFFF3B8D8))),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
 Text(b[0],style:const TextStyle(fontSize:16,fontWeight:FontWeight.w900,color:Color(0xFFB0307A))),
