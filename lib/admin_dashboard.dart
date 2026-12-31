@@ -424,7 +424,7 @@ class AdminJackpotPage extends StatefulWidget {
 }
 class _AdminJackpotPageState extends State<AdminJackpotPage> {
   final db = Supabase.instance.client;
-  final idCtrl = TextEditingController();
+  final idCtrl = TextEditingController(); final cariCtrl = TextEditingController(); String cariJp = '';
   final namaCtrl = TextEditingController();
   final saldoCtrl = TextEditingController(text: '100000');
   final menitNaikCtrl = TextEditingController(text: '5');
@@ -435,7 +435,7 @@ class _AdminJackpotPageState extends State<AdminJackpotPage> {
   int hadiah = 50000;
   Map<String,dynamic>? data; String? error; bool loading = true; bool simpan = false; Timer? timer; int? terpilih;
   @override void initState() { super.initState(); muat(); timer = Timer.periodic(const Duration(seconds: 10), (_) => muatDiam()); }
-  @override void dispose() { timer?.cancel(); idCtrl.dispose(); menitCtrl.dispose(); namaCtrl.dispose(); saldoCtrl.dispose(); menitNaikCtrl.dispose(); naikCtrl.dispose(); menitTurunCtrl.dispose(); turunCtrl.dispose(); super.dispose(); }
+  @override void dispose() { timer?.cancel(); idCtrl.dispose(); cariCtrl.dispose(); menitCtrl.dispose(); namaCtrl.dispose(); saldoCtrl.dispose(); menitNaikCtrl.dispose(); naikCtrl.dispose(); menitTurunCtrl.dispose(); turunCtrl.dispose(); super.dispose(); }
   Future<void> muat() async {
     setState(() { loading = true; error = null; });
     try {
@@ -515,6 +515,38 @@ class _AdminJackpotPageState extends State<AdminJackpotPage> {
     }
     if (mounted) setState(() => simpan = false);
   }
+  Future<void> cepatNaik(int id) async {
+    setState(() => simpan = true);
+    try {
+      await db.rpc('admin_jadwal_id', params: {
+        'p_user': id,
+        'p_menit_naik': int.tryParse(menitNaikCtrl.text.trim()) ?? 5,
+        'p_naik': int.tryParse(naikCtrl.text.trim()) ?? 100000,
+        'p_menit_turun': 0, 'p_turun': 0,
+      });
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('ID $id naik JP ${naikCtrl.text} dalam ${menitNaikCtrl.text} menit.')));
+      await muat();
+    } catch (e) {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Gagal: $e')));
+    }
+    if (mounted) setState(() => simpan = false);
+  }
+  Future<void> cepatTurun(int id) async {
+    setState(() => simpan = true);
+    try {
+      await db.rpc('admin_jp_target_set',
+        params: {'p_user': id, 'p_menit': 5, 'p_hadiah': hadiah});
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('ID $id JP $hadiah turun otomatis 5 menit lagi.')));
+      await muat();
+    } catch (e) {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Gagal: $e')));
+    }
+    if (mounted) setState(() => simpan = false);
+  }
   Future<void> hapus(int id) async {
     try {
       await db.rpc('admin_jp_target_hapus', params: {'p_user': id});
@@ -528,7 +560,12 @@ class _AdminJackpotPageState extends State<AdminJackpotPage> {
     final tanda = (data?['tanda'] as List?) ?? [];
     final terakhir = (data?['terakhir'] as List?) ?? [];
     final jadwal = (data?['jadwal'] as List?) ?? [];
-    final pengguna = (data?['pengguna'] as List?) ?? [];
+    final pengguna = ((data?['pengguna'] as List?) ?? []).where((e) {
+      if (cariJp.isEmpty) return true;
+      final u = Map<String,dynamic>.from(e as Map);
+      return '${u['id']}'.contains(cariJp) ||
+          '${u['nama'] ?? ''}'.toLowerCase().contains(cariJp.toLowerCase());
+    }).toList();
     return Scaffold(
       appBar: AppBar(title: const Text('Lucky Gift Jackpot'),
         actions: [IconButton(icon: const Icon(Icons.refresh), onPressed: muat)]),
@@ -545,10 +582,16 @@ class _AdminJackpotPageState extends State<AdminJackpotPage> {
             const SizedBox(height: 16),
             const Text('Pilih User', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
             const Text('Centang satu, ID-nya langsung kepakai. Saldo di kanan.'),
+            const SizedBox(height: 8),
+            TextField(controller: cariCtrl, keyboardType: TextInputType.text,
+              onChanged: (v) => setState(() => cariJp = v.trim()),
+              decoration: const InputDecoration(
+                labelText: 'Cari ID / Nama', prefixIcon: Icon(Icons.search),
+                border: OutlineInputBorder())),
             if (pengguna.isEmpty) const Text('Belum ada user.'),
             ...pengguna.map((e) { final u = Map<String,dynamic>.from(e as Map);
               final uid = u['id'] as int;
-              return Card(child: CheckboxListTile(
+              return Card(child: Column(children: [CheckboxListTile(
                 value: terpilih == uid,
                 onChanged: (v) => setState(() {
                   terpilih = v == true ? uid : null;
@@ -558,7 +601,9 @@ class _AdminJackpotPageState extends State<AdminJackpotPage> {
                 subtitle: Text(u['is_bot'] == true ? 'Akun jadwal' : 'User'),
                 secondary: Text('${u['diamond'] ?? 0}',
                   style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Colors.deepPurple)),
-              )); }),
+              ),
+            Padding(padding: const EdgeInsets.fromLTRB(12, 0, 12, 12), child: Row(children: [Expanded(child: ElevatedButton(onPressed: simpan ? null : () => cepatNaik(uid), style: ElevatedButton.styleFrom(backgroundColor: Colors.green, foregroundColor: Colors.white), child: const Text('Naik JP'))), const SizedBox(width: 8), Expanded(child: ElevatedButton(onPressed: simpan ? null : () => cepatTurun(uid), style: ElevatedButton.styleFrom(backgroundColor: Colors.red, foregroundColor: Colors.white), child: const Text('Turun JP 5 Menit')))])),
+            ])); }),
             const SizedBox(height: 16),
             const Text('Atur Target Jackpot', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
             const SizedBox(height: 8),
