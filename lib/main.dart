@@ -5214,7 +5214,7 @@ Future.delayed(const Duration(milliseconds:1800),(){if(c.mounted)set(()=>{});});
 ]));}));
 }
 Future<void> kirimLucky(int harga,String nama)async{
-  if(widget.isHost && !sayaAdmin){ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('Tidak bisa kirim gift ke room sendiri')));return;}
+  
   if(diamond<harga){popupTopUp();return;}
   final hostId=hostIdUntukGift;
   if(hostId==null){ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('ID host tidak valid. Gift belum dikirim.')));return;}
@@ -5261,7 +5261,7 @@ Future<void> kirimLucky(int harga,String nama)async{
 
 Timer? comboBufferTimer;int comboBufferJumlah=0;int comboBufferHarga=0;String comboBufferNama='';
 void antreCombo(int harga,String nama,int jumlah){
-  if(widget.isHost && !sayaAdmin){ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('Tidak bisa kirim gift ke room sendiri')));return;}
+  
   if(diamond<harga*(comboBufferJumlah+jumlah)/jumlah){popupTopUp();return;}
   comboBufferNama=nama;comboBufferJumlah+=jumlah;comboBufferHarga+=harga;
   _giftSenderName=namaProfil.value;
@@ -5273,7 +5273,7 @@ void antreCombo(int harga,String nama,int jumlah){
   });
 }
 Future<void> kirimGift(int harga,String nama)async{
-  if(widget.isHost && !sayaAdmin){ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('Tidak bisa kirim gift ke room sendiri')));return;}
+  
   final skrg=DateTime.now();
   if(terakhirGift!=null&&skrg.difference(terakhirGift!).inMilliseconds<400&&!giftLucky(nama))return;
   terakhirGift=skrg;
