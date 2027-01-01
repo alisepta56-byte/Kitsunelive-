@@ -4992,12 +4992,13 @@ Future<void> cekSuara()async{
 if(!mounted||!widget.isHost||roomDimatikan)return;
 final lp=lkRoom?.localParticipant;
 if(lp==null){suaraHilangSejak=DateTime.now();return;}
-final adaSuara=micOn&&lp.isMicrophoneEnabled()&&(lp.isSpeaking||lp.audioLevel>0.02||bicaraIds.contains('$userIdKu'));
+if(micOn&&!lp.isMicrophoneEnabled()){suaraHilangSejak=DateTime.now();return;}
+final adaSuara=micOn&&lp.isMicrophoneEnabled()&&(lp.isSpeaking||lp.audioLevel>0.005||bicaraIds.contains('$userIdKu'));
 if(adaSuara){suaraHilangSejak=DateTime.now();if(popupSuaraTampil&&mounted){popupSuaraTampil=false;Navigator.of(context,rootNavigator:true).pop();}return;}
 suaraHilangSejak??=DateTime.now();
 final hilang=DateTime.now().difference(suaraHilangSejak!);
 if(hilang>=const Duration(minutes:5)){await turunkanHost(alasan:'host tidak ada suara / mic dimute',pesan:'Room telah dimatikan karena 5 menit tidak ada suara bicara host.');return;}
-if(hilang>=const Duration(seconds:30)&&!popupSuaraTampil&&(popupSuaraTerakhir==null||DateTime.now().difference(popupSuaraTerakhir!)>=const Duration(seconds:60))){
+if(hilang>=const Duration(seconds:60)&&!popupSuaraTampil&&(popupSuaraTerakhir==null||DateTime.now().difference(popupSuaraTerakhir!)>=const Duration(minutes:4))){
 popupSuaraTampil=true;popupSuaraTerakhir=DateTime.now();
 showDialog(context:context,builder:(c)=>AlertDialog(title:const Text('Suara Tidak Ada'),content:const Text('Suara tidak ada, jangan dimute.\n\nBicara lagi sekarang. Kalau 5 menit tidak ada suara bicara, room akan ditutup sistem.'),actions:[TextButton(onPressed:()async{micOn=true;try{await lkRoom?.localParticipant?.setMicrophoneEnabled(true,audioCaptureOptions:opsiMicLive);}catch(_){}if(mounted)setState((){});if(c.mounted)Navigator.pop(c);},child:const Text('Nyalakan Mic')),ElevatedButton(onPressed:()=>Navigator.pop(c),child:const Text('Oke'))])).then((_){popupSuaraTampil=false;});
 }
