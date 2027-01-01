@@ -4575,12 +4575,12 @@ Future<void> mulaiPK(int matchId,int lawan,String mode)async{
     final token=data['token']?.toString()??'';
     final url=data['url']?.toString()??data['wsUrl']?.toString()??'';
     if(token.isNotEmpty&&url.isNotEmpty){
-      final room=lk.Room();pkRoom=room;
+      final room=lk.Room(roomOptions:const lk.RoomOptions(adaptiveStream:false,dynacast:false));pkRoom=room;
       pkListener=room.createListener()
         ..on<lk.TrackSubscribedEvent>((e){if(e.track is lk.VideoTrack)e.publication.setVideoQuality(lk.VideoQuality.HIGH);if(e.track is lk.AudioTrack&&widget.isHost&&mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(duration:const Duration(seconds:10),content:Text('Audio tamu tersambung: ${e.participant.name}')));if(e.track is lk.VideoTrack&&mounted)setState((){pkTrack=e.track as lk.VideoTrack;if(pkMulai==null){pkMulai=DateTime.now();pkGiftAwal=giftMasuk;pkSkorSaya=0;}});});
-      await room.connect(url,token);
+      await room.connect(url,token);if(mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(duration:const Duration(seconds:8),content:Text('PK nyambung room lawan, peserta: ${room.remoteParticipants.length}')));
     }
-  }catch(_){}
+  }catch(e){if(mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(duration:const Duration(seconds:10),content:Text('PK gagal nyambung: $e')));}
   pkTimer?.cancel();
   int detik=0;
   pkTimer=Timer.periodic(const Duration(seconds:1),(_)async{
