@@ -1223,7 +1223,7 @@ Widget halamanUndangHost(){
   });
 }
 
-Widget pusatRewardPage(){return panelTugasPolicy();}
+Widget pusatRewardPage(){return Material(color:Colors.black,child:SafeArea(child:panelTugasPolicy()));}
 
 Widget halamanTopUpUmum(int diamond){
 int tab=0;int metode=0;int pilih=0;int? nominalOrder;int qrisKeOrder=1;int jmlOrder=0;bool proses=false;Timer? cekOrder;bool orderBerhasil=false;bool orderDitolak=false;
