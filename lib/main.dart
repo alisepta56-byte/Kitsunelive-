@@ -1607,11 +1607,13 @@ return StatefulBuilder(builder:(ctx,setDlg)=>Dialog(insetPadding:EdgeInsets.zero
   final authIdHost = Supabase.instance.client.auth.currentUser?.id;
   if (authIdHost != null) {
     final vh = await supa('GET',
-        'verifikasi_host?auth_id=eq.$authIdHost&select=status&order=created_at.desc&limit=1');
+        'verifikasi_host?auth_id=eq.$authIdHost&select=status&order=created_at.desc');
     if (mounted) {
       setState(() {
-        statusHostKu = (vh is List && vh.isNotEmpty)
-            ? (vh[0]['status'] ?? '').toString() : '';
+        statusHostKu = (vh is List && vh.any((e)=>e['status']=='disetujui'))
+            ? 'disetujui'
+            : (vh is List && vh.isNotEmpty)
+                ? (vh[0]['status'] ?? '').toString() : '';
         sayaHost = sayaAdmin || statusHostKu == 'disetujui';
             peranHostKu=statusHostKu=='disetujui'||userIdKu==6666;
       });
@@ -3880,7 +3882,7 @@ final pages=[homePage(),jelajahPage(),homePage(),pesanPage(),profilePage(context
 return Scaffold(body:AnimatedSwitcher(duration:const Duration(milliseconds:350),transitionBuilder:(c,a)=>FadeTransition(opacity:a,child:SlideTransition(position:Tween(begin:const Offset(0,0.04),end:Offset.zero).animate(a),child:c)),child:KeyedSubtree(key:ValueKey(tab),child:pages[tab])),bottomNavigationBar:BottomNavigationBar(showSelectedLabels:false,showUnselectedLabels:false,iconSize:24,
 currentIndex:tab,type:BottomNavigationBarType.fixed,backgroundColor:Colors.white,
 selectedItemColor:const Color(0xFFFF2E7E),unselectedItemColor:const Color(0xFF9A9AB0),
-onTap:(i){if(i==2&&!sayaHost){Navigator.push(context,MaterialPageRoute(builder:(_)=>DaftarHostPage()));}else if(i==2){Navigator.push(context,MaterialPageRoute(builder:(_)=>PersiapanPage(onMulaiParty:(judul,kursi,audio){Navigator.pop(context);bukaParty(judul,kursi,audio);},onMulai:(cover,judul,efek){efekSaya=efek;Navigator.pop(context);bukaRoom(Host(namaProfil.value.isNotEmpty?namaProfil.value:'Host$userIdKu',0,judul,cover:cover,ownerId:userIdKu,namaTampil:namaProfil.value),true);})));}else{setState(()=>tab=i);}},
+onTap:(i)async{if(i==2&&!sayaHost){await muatId();if(!mounted)return;}if(i==2&&!sayaHost){Navigator.push(context,MaterialPageRoute(builder:(_)=>DaftarHostPage()));}else if(i==2){Navigator.push(context,MaterialPageRoute(builder:(_)=>PersiapanPage(onMulaiParty:(judul,kursi,audio){Navigator.pop(context);bukaParty(judul,kursi,audio);},onMulai:(cover,judul,efek){efekSaya=efek;Navigator.pop(context);bukaRoom(Host(namaProfil.value.isNotEmpty?namaProfil.value:'Host$userIdKu',0,judul,cover:cover,ownerId:userIdKu,namaTampil:namaProfil.value),true);})));}else{setState(()=>tab=i);}},
 items:[
 BottomNavigationBarItem(icon:Opacity(opacity:.45,child:Image.asset('assets/images/icon_home.webp',width:30,height:30)),activeIcon:Image.asset('assets/images/icon_home.webp',width:34,height:34),label:'Home'),
 BottomNavigationBarItem(icon:Opacity(opacity:.45,child:Image.asset('assets/images/icon_jelajah.webp',width:30,height:30)),activeIcon:Image.asset('assets/images/icon_jelajah.webp',width:34,height:34),label:'Jelajah'),
@@ -4567,7 +4569,7 @@ Future<void> cekUndanganPK()async{
 
 Future<void> mulaiPK(int matchId,int lawan,String mode)async{
   pkMatchId=matchId;pkLawanId=lawan;pkMode=mode;
-  pkSkorSaya=0;pkSkorLawan=0;pkGiftAwal=giftMasuk;pkMulai=DateTime.now();pkHukuman=false;pkHukumanSisa=0;pkHukumanLewat=false;pkHukumanTimer?.cancel();
+  pkSkorSaya=0;pkSkorLawan=0;pkGiftAwal=giftMasuk;pkMulai=null;pkHukuman=false;pkHukumanSisa=0;pkHukumanLewat=false;pkHukumanTimer?.cancel();
   if(mounted)setState((){});
   try{
     final c=HttpClient();c.connectionTimeout=const Duration(seconds:8);
@@ -4580,7 +4582,7 @@ Future<void> mulaiPK(int matchId,int lawan,String mode)async{
     if(token.isNotEmpty&&url.isNotEmpty){
       final room=lk.Room();pkRoom=room;
       pkListener=room.createListener()
-        ..on<lk.TrackSubscribedEvent>((e){if(e.track is lk.AudioTrack&&widget.isHost&&mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(duration:const Duration(seconds:10),content:Text('Audio tamu tersambung: ${e.participant.name}')));if(e.track is lk.VideoTrack&&mounted)setState(()=>pkTrack=e.track as lk.VideoTrack);});
+        ..on<lk.TrackSubscribedEvent>((e){if(e.track is lk.AudioTrack&&widget.isHost&&mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(duration:const Duration(seconds:10),content:Text('Audio tamu tersambung: ${e.participant.name}')));if(e.track is lk.VideoTrack&&mounted)setState((){pkTrack=e.track as lk.VideoTrack;if(pkMulai==null){pkMulai=DateTime.now();pkGiftAwal=giftMasuk;pkSkorSaya=0;}});});
       await room.connect(url,token);
     }
   }catch(_){}
@@ -4589,6 +4591,7 @@ Future<void> mulaiPK(int matchId,int lawan,String mode)async{
   pkTimer=Timer.periodic(const Duration(seconds:1),(_)async{
     if(!mounted||pkMatchId==null)return;
     detik++;
+    if(pkTrack==null&&detik>=20){akhiriPK('Lawan tidak terhubung, PK dibatalkan');return;}
     final skor=giftMasuk-pkGiftAwal;
     if(mounted)setState(()=>pkSkorSaya=skor<0?0:skor);
     if(detik%5==0&&widget.isHost){
@@ -5662,8 +5665,8 @@ Widget tombolKecil(String teks,IconData ikon,VoidCallback? tap){return GestureDe
 if(MediaQuery.of(context).size.width<300)return Scaffold(backgroundColor:Colors.black,body:Stack(children:[Positioned.fill(child:videoArea())]));
 return Scaffold(resizeToAvoidBottomInset:false,backgroundColor:Colors.black,body:Stack(children:[
 Positioned.fill(child:videoArea()),
-if(pkMatchId!=null)Positioned(top:0,left:MediaQuery.of(context).size.width/2,right:0,height:MediaQuery.of(context).size.height*0.52,child:IgnorePointer(child:pkTrack==null?Container(color:const Color(0xFF1A0A2E),child:const Center(child:Text('Menunggu lawan...',style:TextStyle(color:Colors.white70,fontWeight:FontWeight.bold)))):(pkHukuman&&pkSayaMenang)?ColorFiltered(colorFilter:const ColorFilter.matrix(<double>[0.2126,0.7152,0.0722,0,0,0.2126,0.7152,0.0722,0,0,0.2126,0.7152,0.0722,0,0,0,0,0,1,0]),child:lk.VideoTrackRenderer(pkTrack!,fit:lk.VideoViewFit.cover)):lk.VideoTrackRenderer(pkTrack!,fit:lk.VideoViewFit.cover))),
-if(pkMatchId!=null)Positioned(top:MediaQuery.of(context).size.height*0.52+4,left:8,right:8,child:Column(children:[
+if(pkMatchId!=null&&pkTrack!=null)Positioned(top:0,left:MediaQuery.of(context).size.width/2,right:0,height:MediaQuery.of(context).size.height*0.52,child:IgnorePointer(child:pkTrack==null?Container(color:const Color(0xFF1A0A2E),child:const Center(child:Text('Menunggu lawan...',style:TextStyle(color:Colors.white70,fontWeight:FontWeight.bold)))):(pkHukuman&&pkSayaMenang)?ColorFiltered(colorFilter:const ColorFilter.matrix(<double>[0.2126,0.7152,0.0722,0,0,0.2126,0.7152,0.0722,0,0,0.2126,0.7152,0.0722,0,0,0,0,0,1,0]),child:lk.VideoTrackRenderer(pkTrack!,fit:lk.VideoViewFit.cover)):lk.VideoTrackRenderer(pkTrack!,fit:lk.VideoViewFit.cover))),
+if(pkMatchId!=null&&(pkTrack!=null||pkHukuman))Positioned(top:MediaQuery.of(context).size.height*0.52+4,left:8,right:8,child:Column(children:[
 Container(padding:const EdgeInsets.symmetric(horizontal:10,vertical:3),decoration:BoxDecoration(color:Colors.black54,borderRadius:BorderRadius.circular(999),border:Border.all(color:Colors.white24)),child:Text(pkWaktuLabel,style:const TextStyle(color:Colors.white,fontWeight:FontWeight.w900,fontSize:13))),
 const SizedBox(height:4),
 Stack(alignment:Alignment.center,children:[
