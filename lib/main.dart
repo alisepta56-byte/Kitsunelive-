@@ -4569,6 +4569,7 @@ Future<void> mulaiPK(int matchId,int lawan,String mode)async{
   try{
     final c=HttpClient();c.connectionTimeout=const Duration(seconds:8);
     final req=await c.getUrl(Uri.parse('https://live.kitsunelive.my.id/token?room=kitsune-Host$lawan&identity=${userIdKu}pk&name=${Uri.encodeComponent(namaProfil.value)}&host=0'));
+      req.headers.set('apikey',supaKey);req.headers.set('Authorization','Bearer ${Supabase.instance.client.auth.currentSession?.accessToken??supaKey}');
     final resp=await req.close();
     final txt=await resp.transform(utf8.decoder).join().timeout(const Duration(seconds:8));
     final data=jsonDecode(txt);
@@ -4578,9 +4579,7 @@ Future<void> mulaiPK(int matchId,int lawan,String mode)async{
       final room=lk.Room(roomOptions:const lk.RoomOptions(adaptiveStream:false,dynacast:false));pkRoom=room;
       pkListener=room.createListener()
         ..on<lk.TrackSubscribedEvent>((e){if(e.track is lk.VideoTrack)e.publication.setVideoQuality(lk.VideoQuality.HIGH);if(e.track is lk.AudioTrack&&widget.isHost&&mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(duration:const Duration(seconds:10),content:Text('Audio tamu tersambung: ${e.participant.name}')));if(e.track is lk.VideoTrack&&mounted)setState((){pkTrack=e.track as lk.VideoTrack;if(pkMulai==null){pkMulai=DateTime.now();pkGiftAwal=giftMasuk;pkSkorSaya=0;}});});
-      await room.connect(url,token);if(mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(duration:const Duration(seconds:8),content:Text('PK nyambung room lawan, peserta: ${room.remoteParticipants.length}')));
-    }
-  }catch(e){if(mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(duration:const Duration(seconds:10),content:Text('PK gagal nyambung: $e')));}
+      await room.connect(url,token);if(mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(duration:const Duration(seconds:8),content:Text('PK nyambung room lawan, peserta: ${room.remoteParticipants.length}'))); }else if(mounted){ScaffoldMessenger.of(context).showSnackBar(SnackBar(duration:const Duration(seconds:10),content:Text('PK gagal, server token: ${data['error']??'token kosong'}')));} }catch(e){if(mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(duration:const Duration(seconds:10),content:Text('PK gagal nyambung: $e')));}
   pkTimer?.cancel();
   int detik=0;
   pkTimer=Timer.periodic(const Duration(seconds:1),(_)async{
