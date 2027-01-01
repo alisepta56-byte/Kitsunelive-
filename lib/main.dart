@@ -4635,7 +4635,7 @@ Widget halamanChatPribadiTop(int lawanId,String lawanNama){final input=TextEditi
 class LiveRoom extends StatefulWidget{final Host host;final int diamond;final bool isHost;const LiveRoom({super.key,required this.host,required this.diamond,this.isHost=false});@override State<LiveRoom> createState()=>_LiveRoomState();}
 class _LiveRoomState extends State<LiveRoom>{
 Future<void> _hostPergi()async{if(!widget.isHost)return;try{await lkRoom?.localParticipant?.setCameraEnabled(false);await lkRoom?.localParticipant?.setMicrophoneEnabled(false);}catch(_){}}
-Future<void> _hostBalik()async{if(!widget.isHost||lkRoom==null)return;try{await lkRoom?.localParticipant?.setCameraEnabled(true,cameraCaptureOptions:await OrbitBeauty.cameraOptions(OrbitBeautySettings.of(OrbitBeautyProfile.fairSoft).copyWith(smooth:beautyHalus,whiten:beautyCerah,rosy:beautyMerah,thinFace:.35,sharpen:.45,glow:.08,eyeBrighten:.40,lipTint:.08,lipGloss:.05,eyeDefine:.35,contour:.25,highlight:.25,contrast:.20,vibrance:.08,lowLight:.15),base:const lk.CameraCaptureOptions(params:lk.VideoParameters(dimensions:lk.VideoDimensions(720,1280),encoding:lk.VideoEncoding(maxBitrate:2500000,maxFramerate:25)))));await lkRoom?.localParticipant?.setMicrophoneEnabled(micOn);final pub=lkRoom?.localParticipant?.videoTrackPublications;if(pub!=null&&pub.isNotEmpty&&mounted)setState(()=>lkTrack=pub.first.track);}catch(_){}}
+Future<void> _hostBalik()async{if(!widget.isHost||lkRoom==null)return;try{await lkRoom?.localParticipant?.setCameraEnabled(true,cameraCaptureOptions:await OrbitBeauty.cameraOptions(OrbitBeautySettings.of(OrbitBeautyProfile.fairSoft).copyWith(smooth:beautyHalus,whiten:beautyCerah,rosy:beautyMerah,thinFace:.35,sharpen:.45,glow:.08,eyeBrighten:.40,lipTint:.08,lipGloss:.05,eyeDefine:.35,contour:.25,highlight:.25,contrast:.20,vibrance:.08,lowLight:.15),base:const lk.CameraCaptureOptions(params:lk.VideoParameters(dimensions:lk.VideoDimensions(720,1280),encoding:lk.VideoEncoding(maxBitrate:2500000,maxFramerate:25)))));_cekVideoTerkirim();await lkRoom?.localParticipant?.setMicrophoneEnabled(micOn);final pub=lkRoom?.localParticipant?.videoTrackPublications;if(pub!=null&&pub.isNotEmpty&&mounted)setState(()=>lkTrack=pub.first.track);}catch(_){}}bool kameraFallback=false;int cekKameraKe=0;Future<void> _cekVideoTerkirim()async{if(!widget.isHost||kameraFallback)return;final cek=++cekKameraKe;await Future.delayed(const Duration(seconds:12));if(!mounted||cek!=cekKameraKe||lkRoom==null)return;try{final pub=lkRoom!.localParticipant?.videoTrackPublications;final track=(pub!=null&&pub.isNotEmpty)?pub.first.track:null;num bytes=0;if(track is lk.LocalVideoTrack){final stats=await track.getSenderStats();for(final st in stats){bytes+=(((st as dynamic).bytesSent??0) as num);}}if(bytes>0)return;kameraFallback=true;await lkRoom?.localParticipant?.setCameraEnabled(false);await Future.delayed(const Duration(milliseconds:500));await lkRoom?.localParticipant?.setCameraEnabled(true,cameraCaptureOptions:const lk.CameraCaptureOptions(params:lk.VideoParameters(dimensions:lk.VideoDimensions(540,960),encoding:lk.VideoEncoding(maxBitrate:1200000,maxFramerate:20))));final pub2=lkRoom?.localParticipant?.videoTrackPublications;if(pub2!=null&&pub2.isNotEmpty&&mounted)setState(()=>lkTrack=pub2.first.track);if(mounted)ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('Kamera disesuaikan otomatis supaya video terkirim')));}catch(_){}}
 
 late int diamond=widget.diamond;void popupTopUp(){Navigator.push(context,MaterialPageRoute(builder:(_)=>halamanTopUpUmum(diamond)));}
 int totalCashbackCombo=0;
@@ -4923,7 +4923,7 @@ Future<void> initLiveKit()async{
     await room.connect(url,token);try{await lk.Hardware.instance.setSpeakerphoneOn(true);aturJalurVolumeLive(true);}catch(_){}
     if(widget.isHost){
       await room.localParticipant?.setCameraEnabled(true,cameraCaptureOptions:await OrbitBeauty.cameraOptions(OrbitBeautySettings.of(OrbitBeautyProfile.fairSoft).copyWith(smooth:beautyHalus,whiten:beautyCerah,rosy:beautyMerah,thinFace:.35,sharpen:.45,glow:.08,eyeBrighten:.40,lipTint:.08,lipGloss:.05,eyeDefine:.35,contour:.25,highlight:.25,contrast:.20,vibrance:.08,lowLight:.15),base:const lk.CameraCaptureOptions(params:lk.VideoParameters(dimensions:lk.VideoDimensions(720,1280),encoding:lk.VideoEncoding(maxBitrate:2500000,maxFramerate:25)))));
-      await room.localParticipant?.setMicrophoneEnabled(true,audioCaptureOptions:opsiMicLive);
+      _cekVideoTerkirim();await room.localParticipant?.setMicrophoneEnabled(true,audioCaptureOptions:opsiMicLive);
       final pub=room.localParticipant?.videoTrackPublications;
       if(pub!=null&&pub.isNotEmpty&&mounted)setState(()=>lkTrack=pub.first.track);
     }
@@ -5023,14 +5023,14 @@ Future<void> cekWajah()async{
   if(mentah!=null){final d=mentah.buffer.asUint8List();int total=0,n=0;
    for(int i=0;i+2<d.length;i+=400){total+=(d[i]+d[i+1]+d[i+2])~/3;n++;}
    if(n>0)terang=total/n;}
-  bool kelihatan=false;
+  bool kelihatan=false;String alasanWajah='wajah tidak kelihatan / room gelap';
   if(terang>=18){
    final dir=await getTemporaryDirectory();
    final berkas=File('${dir.path}/cek_wajah.png');
    await berkas.writeAsBytes(bytes,flush:true);
    detektorWajah??=FaceDetector(options:FaceDetectorOptions(performanceMode:FaceDetectorMode.fast,minFaceSize:0.08));
    final wajah=await detektorWajah!.processImage(InputImage.fromFilePath(berkas.path));
-   kelihatan=wajah.any((w)=>(w.headEulerAngleX??0)>-25);
+   bool adaWajah=wajah.any((w)=>(w.headEulerAngleX??0)>-25);kelihatan=wajah.any((w){final b=w.boundingBox;final lebar=b.width/gambar.width;final tinggi=b.height/gambar.height;final cx=b.center.dx/gambar.width;final cy=b.center.dy/gambar.height;return (w.headEulerAngleX??0)>-25&&lebar>=.16&&lebar<=.82&&tinggi>=.12&&tinggi<=.72&&cx>=.18&&cx<=.82&&cy>=.15&&cy<=.68&&b.left>=-gambar.width*.03&&b.right<=gambar.width*1.03&&b.top>=-gambar.height*.03&&b.bottom<=gambar.height*.98;});if(!kelihatan&&adaWajah)alasanWajah='wajah terlalu dekat / kepotong';
   }
   if(kelihatan){wajahHilangSejak=null;peringatan5=false;if(popupWajahTampil&&mounted){popupWajahTampil=false;Navigator.of(context,rootNavigator:true).pop();}return;}
   wajahHilangSejak??=DateTime.now();
@@ -5038,8 +5038,8 @@ Future<void> cekWajah()async{
   if(hilang>=const Duration(minutes:12)){await turunkanHost();return;}
   if(hilang>=const Duration(minutes:5)&&!peringatan5){
    peringatan5=true;
-   supa('POST','rpc/peringatan_wajah',{'p_alasan':'wajah tidak kelihatan / room gelap'});
-   if(mounted&&!popupWajahTampil){popupWajahTampil=true;showDialog(context:context,barrierDismissible:false,builder:(c)=>AlertDialog(title:const Text('Peringatan Sistem'),content:const Text('Wajah tidak kelihatan / ruangan gelap sudah 5 menit.\n\nKlik Konfirmasi jika kamu masih live dan tampilkan wajahmu. Jika 7 menit tidak ada klik, room akan dimatikan sistem.'),actions:[ElevatedButton(onPressed:(){popupWajahTampil=false;wajahHilangSejak=null;peringatan5=false;Navigator.pop(c);},child:const Text('Konfirmasi'))])).then((_){popupWajahTampil=false;});}
+   supa('POST','rpc/peringatan_wajah',{'p_alasan':alasanWajah});
+   if(mounted&&!popupWajahTampil){popupWajahTampil=true;showDialog(context:context,barrierDismissible:false,builder:(c)=>AlertDialog(title:const Text('Peringatan Sistem'),content:Text(alasanWajah=='wajah terlalu dekat / kepotong'?'Wajahmu terlalu dekat / kepotong sudah 5 menit.\n\nJauhkan HP dan tampilkan wajah penuh, lalu klik Konfirmasi. Jika 7 menit tidak ada klik, room akan dimatikan sistem.':'Wajah tidak kelihatan / ruangan gelap sudah 5 menit.\n\nKlik Konfirmasi jika kamu masih live dan tampilkan wajahmu. Jika 7 menit tidak ada klik, room akan dimatikan sistem.'),actions:[ElevatedButton(onPressed:(){popupWajahTampil=false;wajahHilangSejak=null;peringatan5=false;Navigator.pop(c);},child:const Text('Konfirmasi'))])).then((_){popupWajahTampil=false;});}
   }
  }catch(_){}finally{sedangCekWajah=false;}
 }
