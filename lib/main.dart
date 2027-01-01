@@ -6543,7 +6543,7 @@ void cekKendaraanKursi(){
       setState(()=>chat=r.reversed.map((e)=>Map<String,dynamic>.from(e as Map)).toList());
     }
   }
-  void _tambahChatParty(Map<String,dynamic> m){if(!mounted)return;setState((){chat.add(m);if(chat.length>80)chat.removeRange(0,chat.length-80);});} void _terimaDataParty(List<int> bytes){try{final payload=Map<String,dynamic>.from(jsonDecode(utf8.decode(bytes)) as Map);if(payload['t']=='party_kursi'){muatKursi();return;}if(payload['t']!='party_chat')return;if('${payload['pengirim']}'=='$userIdKu')return;_tambahChatParty({'pengirim':payload['pengirim'],'nama':payload['nama']??'Tamu','pesan':payload['pesan']??''});}catch(_){}} Future<void> _kirimDataParty(Map<String,dynamic> payload)async{try{await lkRoom?.localParticipant?.publishData(utf8.encode(jsonEncode(payload)),reliable:true);}catch(_){}} Future<void> sambung(bool bolehMic)async{
+  void _tambahChatParty(Map<String,dynamic> m){if(!mounted)return;setState((){chat.add(m);if(chat.length>80)chat.removeRange(0,chat.length-80);});} void _terimaDataParty(List<int> bytes){try{final payload=Map<String,dynamic>.from(jsonDecode(utf8.decode(bytes)) as Map);if(payload['t']=='party_kursi'){muatKursi();return;}if(payload['t']!='party_chat')return;if('${payload['pengirim']}'=='$userIdKu')return;_tambahChatParty({'pengirim':payload['pengirim'],'nama':payload['nama']??'Tamu','pesan':payload['pesan']??'','level':payload['level']??0,'vip':payload['vip']??0});}catch(_){}} Future<void> _kirimDataParty(Map<String,dynamic> payload)async{try{await lkRoom?.localParticipant?.publishData(utf8.encode(jsonEncode(payload)),reliable:true);}catch(_){}} Future<void> sambung(bool bolehMic)async{
     try{
       if(bolehMic){
         final izin=await Permission.microphone.request();
@@ -6638,7 +6638,7 @@ void cekKendaraanKursi(){
   Future<void> kirimChat()async{
     final teks=input.text.trim();if(teks.isEmpty)return;
     input.clear();
-    final item=<String,dynamic>{'pengirim':userIdKu,'nama':namaProfil.value,'pesan':teks};_tambahChatParty(item);await _kirimDataParty({'t':'party_chat',...item});await supa('POST','chat_room',{'room':channel,...item});
+    final item=<String,dynamic>{'pengirim':userIdKu,'nama':namaProfil.value,'pesan':teks,'level':levelKu,'vip':vipLevel()};_tambahChatParty(item);await _kirimDataParty({'t':'party_chat',...item});await supa('POST','chat_room',{'room':channel,...item});
   }
   Future<void> keluar()async{
     if(widget.isHost){final ya=await showDialog<bool>(context:context,builder:(c)=>AlertDialog(title:const Text('Akhiri live?'),content:const Text('Party akan ditutup untuk semua penonton.'),actions:[TextButton(onPressed:()=>Navigator.pop(c,false),child:const Text('Cancel')),ElevatedButton(onPressed:()=>Navigator.pop(c,true),child:const Text('Akhiri'))]));if(ya!=true)return;}
@@ -6737,8 +6737,9 @@ bool get partyVideo=>widget.host.jenis=='party_video';
       body: Stack(fit: StackFit.expand, children: [
         Image.asset('assets/images/bg_party_audio.webp', fit: BoxFit.cover),
         Container(color: const Color(0xB3160A2E)),
+        if (kendaraanTampil) Positioned.fill(key:ValueKey(kendaraanKe),child:IgnorePointer(child:overlayKendaraan(kendaraanKode,kendaraanNama,penuh:true,tingkat:kendaraanTingkat))),
         SafeArea(child: Column(children: [
-          if (kendaraanTampil) Padding(key:ValueKey(kendaraanKe),padding: const EdgeInsets.fromLTRB(16,10,16,0), child: overlayKendaraan(kendaraanKode,kendaraanNama,tingkat:kendaraanTingkat)),
+          
           Padding(padding: const EdgeInsets.fromLTRB(12,8,12,0), child: Row(children: [
             Container(width:42,height:42,decoration:BoxDecoration(shape:BoxShape.circle,gradient:const LinearGradient(colors:[Color(0xFFFF7AC6),Color(0xFF8B5CF6)]),image:(widget.host.cover!=null&&widget.host.cover!.startsWith('http'))?DecorationImage(image:NetworkImage(widget.host.cover!),fit:BoxFit.cover):null),
               child:(widget.host.cover==null||!widget.host.cover!.startsWith('http'))?const Icon(Icons.person,color:Colors.white):null),
@@ -6768,19 +6769,12 @@ bool get partyVideo=>widget.host.jenis=='party_video';
             ? const Center(child:Text('Belum ada chat, sapa dulu yuk',style:TextStyle(color:Colors.white70)))
             : ShaderMask(shaderCallback:(r)=>const LinearGradient(begin:Alignment.topCenter,end:Alignment.bottomCenter,colors:[Colors.transparent,Colors.white],stops:[0,0.14]).createShader(r),blendMode:BlendMode.dstIn,child:ListView.builder(reverse:true,physics:const ClampingScrollPhysics(),padding:const EdgeInsets.symmetric(horizontal:12),itemCount:chat.length,itemBuilder:(c,i){
                 final m=chat[chat.length-1-i];
-                final nama='${m['nama']??'Tamu'}';
-                return Padding(padding:const EdgeInsets.only(bottom:8),child:GestureDetector(
+                final lv=(m['level'] as num?)?.toInt()??0;
+                final vip=(m['vip'] as num?)?.toInt()??0;
+                final e='[ID${m['pengirim']}]${lv>0?'[Lv.$lv]':''}${vip>0?'[VIP$vip]':''} ${m['nama']??'Tamu'}: ${m['pesan']??''}';
+                return Align(alignment:Alignment.centerLeft,child:GestureDetector(
                   onTap:(){final id=int.tryParse('${m['pengirim']}')??0;if(id>0)kartuProfilUmum(context,id);},
-                  child:Row(crossAxisAlignment:CrossAxisAlignment.start,children:[
-                    Container(width:34,height:34,decoration:const BoxDecoration(shape:BoxShape.circle,gradient:LinearGradient(colors:[Color(0xFFFF7AC6),Color(0xFF8B5CF6)])),
-                      alignment:Alignment.center,child:Text(nama.isEmpty?'?':nama[0].toUpperCase(),style:const TextStyle(color:Colors.white,fontWeight:FontWeight.bold))),
-                    const SizedBox(width:8),
-                    Flexible(child:Container(padding:const EdgeInsets.symmetric(horizontal:10,vertical:7),decoration:BoxDecoration(color:const Color(0x662A1450),borderRadius:BorderRadius.circular(14)),
-                      child:RichText(text:TextSpan(children:[
-                        TextSpan(text:'$nama: ',style:const TextStyle(color:Color(0xFFFF7AC6),fontSize:13,fontWeight:FontWeight.bold)),
-                        TextSpan(text:'${m['pesan']??''}',style:const TextStyle(color:Colors.white,fontSize:13)),
-                      ])))),
-                  ])));
+                  child:bubbleChat(e)));
               }))),
           Container(height:40,margin:const EdgeInsets.fromLTRB(12,0,12,8),decoration:BoxDecoration(borderRadius:BorderRadius.circular(12),image:const DecorationImage(image:AssetImage('assets/images/banner_gift_party.webp'),fit:BoxFit.cover)),
             child:const Padding(padding:EdgeInsets.only(left:76,right:10),child:Align(alignment:Alignment.centerLeft,child:Text('Kirim gift buat dukung host',style:TextStyle(color:Color(0xFFFFD166),fontWeight:FontWeight.bold,fontSize:13))))),
