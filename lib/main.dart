@@ -1478,7 +1478,7 @@ Future<void> prosesUndanganOtomatis()async{
 }
 
 Future<void> muatId() async {
-  final prefs = await SharedPreferences.getInstance();final idSimpan=prefs.getInt('user_id')??0;if(idSimpan>0&&mounted){setState((){userId=idSimpan;userIdKu=idSimpan;diamond=prefs.getInt('diamond')??diamond;saldoPoin=prefs.getInt('poin')??saldoPoin;expKu=prefs.getInt('exp')??expKu;levelKu=levelDariExpKu(expKu);});final nmSimpan=prefs.getString('nama_profil')??'';if(nmSimpan.isNotEmpty)namaProfil.value=nmSimpan;}
+  final prefs = await SharedPreferences.getInstance();final idSimpan=prefs.getInt('user_id')??0;if(idSimpan>0&&mounted){setState((){userId=idSimpan;userIdKu=idSimpan;diamond=prefs.getInt('diamond')??diamond;saldoPoin=prefs.getInt('poin')??saldoPoin;expKu=prefs.getInt('exp')??expKu;levelKu=levelDariExpKu(expKu);});final nmSimpan=prefs.getString('nama_profil')??prefs.getString('nama')??'';if(nmSimpan.isNotEmpty)namaProfil.value=nmSimpan;}
   final u = Supabase.instance.client.auth.currentUser;
 
   if (u == null) {
@@ -6039,33 +6039,44 @@ Future<void> pilihTanggal() async{
   if(d!=null&&mounted)setState(()=>tglLahir=d);
 }
 Future<void> simpan() async{
-  if(namaC.text.trim().isEmpty){
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text('Nama tidak boleh kosong')));
+  final namaBaru=namaC.text.trim();
+  if(namaBaru.isEmpty){
+    ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('Nama tidak boleh kosong')));
     return;
   }
   setState(()=>simpanProses=true);
-  namaProfil.value=namaC.text.trim();
-  bioProfil=bioC.text.trim();
-  final p=await SharedPreferences.getInstance();
-  await p.setString('nama',namaProfil.value);
-  await p.setString('bio',bioProfil);
   final data=<String,dynamic>{
-    'nama':namaProfil.value,
-    'bio':bioProfil,
+    'nama':namaBaru,
+    'bio':bioC.text.trim(),
     'jenis_kelamin':jk,
     'kode_undangan':kodeUndangan,
     'foto_profil':galeri.isEmpty?fotoProfil.value:galeri.first,
     'foto_galeri':galeri,
   };
   if(tglLahir!=null)data['tanggal_lahir']=tglSimpan();
-  await supa('PATCH','saldo?id=eq.$userIdKu',data);
+  final hasil=await supa('PATCH','saldo?id=eq.$userIdKu',data);
+  if(hasil is! List||hasil.isEmpty){
+    final err=(await SharedPreferences.getInstance()).getString('kitsune_supabase_error');
+    if(mounted){
+      setState(()=>simpanProses=false);
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(duration:const Duration(seconds:12),content:Text('Nama gagal tersimpan: ${err??hasil}')));
+    }
+    return;
+  }
+  namaProfil.value=namaBaru;
+  bioProfil=bioC.text.trim();
+  final p=await SharedPreferences.getInstance();
+  await p.setString('nama',namaBaru);
+  await p.setString('nama_profil',namaBaru);
+  await p.setString('bio',bioProfil);
+  await supa('PATCH','hosts?owner_id=eq.$userIdKu',{'nama_tampil':namaBaru});
   if(mounted){
     setState(()=>simpanProses=false);
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text('Profil tersimpan')));
+    ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('Profil tersimpan, nama baru langsung dipakai')));
     Navigator.pop(context,true);
   }
 }
-Widget slotFoto(int i,double tinggi){
+  Widget slotFoto(int i,double tinggi){
   if(i<galeri.length){
     return InkWell(onTap:()=>menuFoto(i),child:Container(
       height:tinggi,
