@@ -295,13 +295,13 @@ late final AnimationController c=AnimationController(vsync:this);List<String> st
   if(o.spinKe!=widget.spinKe&&widget.spinKe>0){
     if(widget.kunci){strip=[widget.akhir];jalan=false;return;}
     final r=Random(widget.spinKe*7919+widget.akhir.hashCode+widget.durasiMs);
-    final jumlah=min((widget.durasiMs/85).round(),20)+(widget.antisipasi?8:0);
+    final jumlah=min((widget.durasiMs/170).round(),10)+(widget.antisipasi?4:0);
     strip=[widget.akhir,for(int i=0;i<jumlah;i++)widget.simbol[r.nextInt(widget.simbol.length)],o.akhir];
     jalan=true;c.duration=Duration(milliseconds:widget.durasiMs+(widget.antisipasi?800:0));
     c.forward(from:0).whenComplete((){if(mounted)setState((){jalan=false;strip=[widget.akhir];});});
   }}
 @override void dispose(){c.dispose();super.dispose();}
-String aset(String h){if(h=='macan')return 'assets/images/wild_kitsune_tiger.webp';if(h=='ampau')return 'assets/images/scatter_kitsune_tiger.webp';if(h=='hoki')return 'assets/images/gift_kantong_hoki_rubah.webp';if(h=='lentera')return 'assets/images/gift_lentera.webp';if(h=='berlian')return 'assets/berlian_merah.webp';return 'assets/$h.webp';}
+String aset(String h){if(h=='macan')return 'assets/images/wild_kitsune_tiger.webp';if(h=='ampau')return 'assets/images/scatter_kitsune_tiger.webp';if(h=='berlian')return 'assets/berlian_merah.webp';return 'assets/$h.webp';}
 Widget gambar(String h,double uk){
   if(h=='kosong')return Container(width:uk*0.42,height:uk*0.42,decoration:BoxDecoration(shape:BoxShape.circle,border:Border.all(color:const Color(0xFFD6A419).withOpacity(0.35),width:3)));
   return Image.asset(aset(h),width:uk,height:uk,fit:BoxFit.cover,cacheWidth:(uk*1.5).round(),filterQuality:FilterQuality.low);}
@@ -372,7 +372,7 @@ static const daftarBet=[100,250,500,1000,2500,5000,10000,20000,40000];int idxBet
     }}
   Future<void> spin()async{if(muter)return;if(!slotNyala){auto=false;return;}
     if(berlianMerahKu<taruhan){auto=false;ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('Saldo kacang tidak cukup, tukar dulu')));return;}
-    int menangServer=0;int saldoServer=berlianMerahKu;setState((){muter=true;menang=0;menangSel={};banner='';});
+    int menangServer=0;int saldoServer=berlianMerahKu;final r0=Random();setState((){muter=true;menang=0;menangSel={};kunciSel={};banner='';putaranMs=900;hasil=[for(int i=0;i<9;i++)kolam[r0.nextInt(kolam.length)]];spinKe++;});bunyiSlot(0.45,0.45);
     try{final rs=await Supabase.instance.client.rpc('spin_game_kacang',params:{'p_id':userIdKu,'p_nama_game':'tiger','p_taruhan':taruhan});
       menangServer=(rs['menang'] as num).toInt();saldoServer=(rs['saldo'] as num).toInt();
     }catch(e){if(mounted){setState(()=>muter=false);ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text('Spin gagal: $e')));}return;}
@@ -381,7 +381,7 @@ static const daftarBet=[100,250,500,1000,2500,5000,10000,20000,40000];int idxBet
     Future<void> tungguReel()async{await Future.delayed(Duration(milliseconds:(turbo?800:putaranMs+600)+(antisipasi?800:0)));}
     if(!fitur){
       final h=buatHasil(menangServer,r);
-      setState((){muter=true;menang=0;menangSel={};kunciSel={};banner='';putaranMs=1400;hasil=h;spinKe++;berlianMerahKu=saldoServer-menangServer;kacangKu=berlianMerahKu;});
+      setState((){muter=true;menang=0;menangSel={};kunciSel={};banner='';putaranMs=900;hasil=h;spinKe++;berlianMerahKu=saldoServer-menangServer;kacangKu=berlianMerahKu;});
       bunyiSlot(0.45,0.45);suaraReelTiger();await tungguReel();
       if(!mounted){berlianMerahKu=saldoServer;kacangKu=saldoServer;return;}
       setState((){menang=menangServer;berlianMerahKu=saldoServer;kacangKu=saldoServer;muter=false;antisipasi=false;menangSel=selMenang(h);banner=full?'FULL x10':'';});
@@ -394,7 +394,7 @@ static const daftarBet=[100,250,500,1000,2500,5000,10000,20000,40000];int idxBet
       final tahap2=terkunci.take((terkunci.length*2/3).ceil()).toSet();
       List<String> papan(Set<int> kunci,bool kosong){final pool=kolam.where((x)=>x!=sFitur&&x!='macan').toList();
         return [for(int i=0;i<9;i++)kunci.contains(i)?hFinal[i]:(kosong?'kosong':pool[r.nextInt(pool.length)])];}
-      setState((){muter=true;menang=0;menangSel={};kunciSel={};banner='';putaranMs=1400;hasil=papan(tahap1,false);spinKe++;berlianMerahKu=saldoServer-menangServer;kacangKu=berlianMerahKu;});
+      setState((){muter=true;menang=0;menangSel={};kunciSel={};banner='';putaranMs=900;hasil=papan(tahap1,false);spinKe++;berlianMerahKu=saldoServer-menangServer;kacangKu=berlianMerahKu;});
       bunyiSlot(0.45,0.45);suaraReelTiger();await tungguReel();
       if(!mounted){berlianMerahKu=saldoServer;kacangKu=saldoServer;return;}
       setState((){banner='FITUR MACAN';kunciSel=tahap1;hasil=papan(tahap1,true);});suaraGong();
@@ -477,7 +477,7 @@ class _ReelOceanState extends State<ReelOcean> with SingleTickerProviderStateMix
   @override void didUpdateWidget(ReelOcean o){super.didUpdateWidget(o);
     if(o.spinKe!=widget.spinKe&&widget.spinKe>0){
       final r=Random(widget.spinKe*7919+widget.akhir.join().hashCode);
-      final jumlah=min((widget.durasiMs/85).round(),20)+(widget.antisipasi?8:0);
+      final jumlah=min((widget.durasiMs/170).round(),10)+(widget.antisipasi?4:0);
       strip=[...widget.akhir,for(int i=0;i<jumlah;i++)widget.simbol[r.nextInt(widget.simbol.length)],...o.akhir];
       jalan=true;c.duration=Duration(milliseconds:widget.durasiMs+(widget.antisipasi?800:0));
       c.forward(from:0).whenComplete((){if(mounted)setState((){jalan=false;strip=widget.akhir;});});}}
@@ -3150,10 +3150,10 @@ Widget rtpGamePage(){
             final r=await supa('POST','rpc/ubah_rtp_game',{
               'p_tiger':tiger.round(),'p_jungle':jungle.round(),'p_ocean':ocean.round(),
               'p_tiger_on':tigerOn,'p_jungle_on':jungleOn,'p_ocean_on':oceanOn});
-            if(context.mounted)set((){
+            if(context.mounted){set((){
               sibuk=false;
               pesan=r is Map?'Gagal: ${r['message']??r}':'Tersimpan. Tiger ${tiger.round()}%, Jungle ${jungle.round()}%, Ocean ${ocean.round()}%';
-            });
+            });ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text(pesan),duration:const Duration(seconds:4)));}
           },
           child:Text(sibuk?'Menyimpan...':'Simpan RTP',
             style:const TextStyle(color:Colors.white,fontWeight:FontWeight.w900,fontSize:16))),
