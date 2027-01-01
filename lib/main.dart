@@ -4663,7 +4663,7 @@ Future<void> cariPKAcak()async{
 }
 
 Future<void> menuPKTeman()async{
-  final r=await supa('GET','hosts?select=nama,nama_tampil,owner_id,last_seen&is_live=eq.true&last_seen=gte.${DateTime.now().toUtc().subtract(const Duration(seconds:45)).toIso8601String()}&owner_id=neq.$userIdKu&order=created_at.desc&limit=30');
+  final r=await supa('GET','hosts?select=nama,nama_tampil,owner_id,last_seen&is_live=eq.true&last_seen=gte.${DateTime.now().toUtc().subtract(const Duration(minutes:5)).toIso8601String()}&owner_id=neq.$userIdKu&order=created_at.desc&limit=30');
   if(!mounted)return;
   final daftar=(r is List)?r:[];
   showModalBottomSheet(context:context,builder:(c)=>Container(
@@ -4675,7 +4675,7 @@ Future<void> menuPKTeman()async{
       for(final h in daftar)
         ListTile(
           leading:const CircleAvatar(child:Icon(Icons.person)),
-          title:Text('${h['nama_tampil']??h['nama']??'Host'}'),
+          title:Text(((){final n='${h['nama_tampil']??h['nama']??''}'.trim();return (n.isEmpty||n=='null')?'Host ID ${h['owner_id']}':n;})()),
           subtitle:Text('ID ${h['owner_id']}'),
           trailing:ElevatedButton(onPressed:()async{
             Navigator.pop(c);
