@@ -8,6 +8,7 @@ import android.app.PictureInPictureParams
 import android.content.Context
 import android.content.pm.PackageManager
 import android.content.Intent
+import android.media.AudioManager
 import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
@@ -72,6 +73,10 @@ val nilai=(call.arguments as? Number)?.toFloat() ?: -1f
 val lp=window.attributes
 lp.screenBrightness=if(nilai<0f) -1f else nilai.coerceIn(0f,1f)
 window.attributes=lp
+result.success(true)
+}
+"aturJalurVolume" -> {
+volumeControlStream = if (call.arguments == true) AudioManager.STREAM_VOICE_CALL else AudioManager.STREAM_MUSIC
 result.success(true)
 }
 else -> result.notImplemented()
