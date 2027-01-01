@@ -4387,12 +4387,10 @@ Widget bubbleChatAsli(String e){if(e.startsWith('\u0001ANGPAU|')){try{final d=Ma
 return Container(margin:const EdgeInsets.symmetric(vertical:3),width:w,height:h,child:ClipRRect(borderRadius:BorderRadius.circular(14),child:Stack(children:[Positioned(left:0,right:0,top:-tops[idx]*imgH,height:imgH,child:Image.asset('assets/bubble.webp',fit:BoxFit.fill)),Positioned(left:24,right:idx==9?54:22,top:0,bottom:0,child:Row(children:[Container(padding:const EdgeInsets.symmetric(horizontal:6,vertical:1),decoration:BoxDecoration(color:Colors.black54,borderRadius:BorderRadius.circular(20)),child:Text('Lv.$lv',style:const TextStyle(color:Colors.white,fontSize:10,fontWeight:FontWeight.w900))),const SizedBox(width:5),Expanded(child:Text(teks,maxLines:2,overflow:TextOverflow.ellipsis,style:const TextStyle(color:Colors.white,fontSize:12,fontWeight:FontWeight.bold,shadows:[Shadow(color:Colors.black,blurRadius:5)])))]))])));}
 Widget videoSamaHost(lk.VideoTrack track,bool balik){
  return LayoutBuilder(builder:(context,c){
-  final w=c.maxWidth;final h=c.maxHeight;
-  Widget vid(double vw,double vh)=>Transform(alignment:Alignment.center,transform:Matrix4.diagonal3Values(balik?-1.0:1.0,1,1),child:SizedBox(width:vw,height:vh,child:lk.VideoTrackRenderer(track,fit:lk.VideoViewFit.cover)));
+  final w=c.maxWidth;
   return Stack(children:[
-   Positioned.fill(child:ClipRect(child:OverflowBox(maxWidth:w*1.4,maxHeight:h,child:vid(w*1.4,h)))),
-   Positioned.fill(child:BackdropFilter(filter:ImageFilter.blur(sigmaX:28,sigmaY:28),child:Container(color:Colors.black.withOpacity(.35)))),
-   Positioned(top:0,left:0,right:0,height:w*16/9,child:vid(w,w*16/9)),
+   Positioned.fill(child:Container(decoration:const BoxDecoration(gradient:LinearGradient(begin:Alignment.topCenter,end:Alignment.bottomCenter,colors:[Color(0xFF2A1024),Color(0xFF12060F)])))),
+   Positioned(top:0,left:0,right:0,height:w*16/9,child:Transform(alignment:Alignment.center,transform:Matrix4.diagonal3Values(balik?-1.0:1.0,1,1),child:lk.VideoTrackRenderer(track,fit:lk.VideoViewFit.cover))),
   ]);
  });
 }
