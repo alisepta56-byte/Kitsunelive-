@@ -915,7 +915,7 @@ class Host{
     this.isTestRoom=false,this.namaTampil,this.jenis='video',this.jumlahKursi=9,this.roomId,this.hostBaru=false,this.lagiPk=false,
   });
 }
-int efekSaya=2;double beautyHalus=.75,beautyCerah=.65,beautyMerah=.20;
+int efekSaya=2;double beautyHalus=.65,beautyCerah=.55,beautyMerah=.06;
 const List<List<double>> efekMatriks=[[1,0,0,0,0,0,1,0,0,0,0,0,1,0,0,0,0,0,1,0],[1.05,0,0,0,10,0,1.04,0,0,8,0,0,1.05,0,10,0,0,0,1,0],[1.04,0,0,0,8,0,1.02,0,0,6,0,0,1.03,0,8,0,0,0,1,0],[1.06,0,0,0,14,0,1.06,0,0,14,0,0,1.06,0,14,0,0,0,1,0],[1.05,0,.02,0,10,0,1.02,0,0,6,.02,0,1.05,0,10,0,0,0,1,0]];
 bool _phMuat=false,_phSudahHost=true,_phHostBaru=true;int _phSisaHariBaru=0;int _phMenit=0,_phGift=0,_phCekin=0,_phSisaBonus=0,_phBatasBonus=0,_phTotalBonus=0;String _phLevel='-';List _phHistori=[];int _phLevelHost=1,_phExpHost=0,_phBonusLevel=0;int _tierProgres=0,_tierReward=0,_tierMaks=0,_tierSudah=0,_tierMenit=0,_tierKurang=0,_tierTargetBesok=0;String _tierKu='-';bool _tierBisa=false;
 
@@ -4473,7 +4473,7 @@ Widget halamanChatPribadiTop(int lawanId,String lawanNama){final input=TextEditi
 class LiveRoom extends StatefulWidget{final Host host;final int diamond;final bool isHost;const LiveRoom({super.key,required this.host,required this.diamond,this.isHost=false});@override State<LiveRoom> createState()=>_LiveRoomState();}
 class _LiveRoomState extends State<LiveRoom>{
 Future<void> _hostPergi()async{if(!widget.isHost)return;try{await lkRoom?.localParticipant?.setCameraEnabled(false);await lkRoom?.localParticipant?.setMicrophoneEnabled(false);}catch(_){}}
-Future<void> _hostBalik()async{if(!widget.isHost||lkRoom==null)return;try{await lkRoom?.localParticipant?.setCameraEnabled(true,cameraCaptureOptions:await OrbitBeauty.cameraOptions(OrbitBeautySettings.of(OrbitBeautyProfile.softGlow).copyWith(smooth:beautyHalus,whiten:beautyCerah,rosy:beautyMerah,thinFace:.25,sharpen:.35,glow:.30,eyeBrighten:.30,lipTint:.25,lowLight:.25),base:const lk.CameraCaptureOptions(params:lk.VideoParameters(dimensions:lk.VideoDimensions(1280,720),encoding:lk.VideoEncoding(maxBitrate:1800000,maxFramerate:25)))));await lkRoom?.localParticipant?.setMicrophoneEnabled(micOn);final pub=lkRoom?.localParticipant?.videoTrackPublications;if(pub!=null&&pub.isNotEmpty&&mounted)setState(()=>lkTrack=pub.first.track);}catch(_){}}
+Future<void> _hostBalik()async{if(!widget.isHost||lkRoom==null)return;try{await lkRoom?.localParticipant?.setCameraEnabled(true,cameraCaptureOptions:await OrbitBeauty.cameraOptions(OrbitBeautySettings.of(OrbitBeautyProfile.softGlow).copyWith(smooth:beautyHalus,whiten:beautyCerah,rosy:beautyMerah,thinFace:.20,sharpen:.12,glow:.12,eyeBrighten:.20,lipTint:.08,lowLight:0),base:const lk.CameraCaptureOptions(params:lk.VideoParameters(dimensions:lk.VideoDimensions(1280,720),encoding:lk.VideoEncoding(maxBitrate:1800000,maxFramerate:25)))));await lkRoom?.localParticipant?.setMicrophoneEnabled(micOn);final pub=lkRoom?.localParticipant?.videoTrackPublications;if(pub!=null&&pub.isNotEmpty&&mounted)setState(()=>lkTrack=pub.first.track);}catch(_){}}
 
 late int diamond=widget.diamond;void popupTopUp(){Navigator.push(context,MaterialPageRoute(builder:(_)=>halamanTopUpUmum(diamond)));}
 int totalCashbackCombo=0;
@@ -4755,7 +4755,7 @@ Future<void> initLiveKit()async{
       ..on<lk.DataReceivedEvent>((e){_terimaDataRoom(e.data);})..on<lk.ActiveSpeakersChangedEvent>((e){if(mounted)setState((){bicaraIds=e.speakers.map((p)=>p.identity).toSet();});});
     await room.connect(url,token);try{await lk.Hardware.instance.setSpeakerphoneOn(true);}catch(_){}
     if(widget.isHost){
-      await room.localParticipant?.setCameraEnabled(true,cameraCaptureOptions:await OrbitBeauty.cameraOptions(OrbitBeautySettings.of(OrbitBeautyProfile.softGlow).copyWith(smooth:beautyHalus,whiten:beautyCerah,rosy:beautyMerah,thinFace:.25,sharpen:.35,glow:.30,eyeBrighten:.30,lipTint:.25,lowLight:.25),base:const lk.CameraCaptureOptions(params:lk.VideoParameters(dimensions:lk.VideoDimensions(1280,720),encoding:lk.VideoEncoding(maxBitrate:1800000,maxFramerate:25)))));
+      await room.localParticipant?.setCameraEnabled(true,cameraCaptureOptions:await OrbitBeauty.cameraOptions(OrbitBeautySettings.of(OrbitBeautyProfile.softGlow).copyWith(smooth:beautyHalus,whiten:beautyCerah,rosy:beautyMerah,thinFace:.20,sharpen:.12,glow:.12,eyeBrighten:.20,lipTint:.08,lowLight:0),base:const lk.CameraCaptureOptions(params:lk.VideoParameters(dimensions:lk.VideoDimensions(1280,720),encoding:lk.VideoEncoding(maxBitrate:1800000,maxFramerate:25)))));
       await room.localParticipant?.setMicrophoneEnabled(true);
       final pub=room.localParticipant?.videoTrackPublications;
       if(pub!=null&&pub.isNotEmpty&&mounted)setState(()=>lkTrack=pub.first.track);
@@ -5334,7 +5334,7 @@ void terapkanBeauty(){
   if(t!=null){
     OrbitBeauty.of(t as dynamic)?.setSettings(
       OrbitBeautySettings.of(OrbitBeautyProfile.softGlow)
-        .copyWith(smooth:bHalus,whiten:bCerah,rosy:bMerah,thinFace:.25,sharpen:.35,glow:.30,eyeBrighten:.30,lipTint:.25,lowLight:.25));
+        .copyWith(smooth:bHalus,whiten:bCerah,rosy:bMerah,thinFace:.20,sharpen:.12,glow:.12,eyeBrighten:.20,lipTint:.08,lowLight:0));
   }
 }
 void menuBeauty(){showModalBottomSheet(context:context,backgroundColor:const Color(0xFF1B1B22),
@@ -6162,12 +6162,12 @@ class _PersiapanPageState extends State<PersiapanPage>{
 final judul=TextEditingController();
 String? cover;String? coverUrl;bool unggah=false;int efek=2;bool panel=false;bool modeParty=false;bool partyAudio=false;int kursiParty=9;
 lk.LocalVideoTrack? prevTrack;bool prevSiap=false;
-final preset=<List<double>>[[0,0,0],[.65,.55,.18],[.75,.65,.20],[.55,.50,.12],[.85,.75,.25]];
+final preset=<List<double>>[[0,0,0],[.55,.45,.05],[.65,.55,.06],[.45,.40,.04],[.75,.65,.08]];
 @override void initState(){super.initState();mulaiPreview();muatCoverLama();}
 Future<void> muatCoverLama()async{final p=await SharedPreferences.getInstance();final lokal=p.getString('cover_host')??'';if(lokal.startsWith('http')&&mounted)setState(()=>coverUrl=lokal);try{final r=await supa('GET','hosts?owner_id=eq.$userIdKu&select=cover&limit=1');if(r is List&&r.isNotEmpty){final c=(r.first['cover']??'').toString();if(c.startsWith('http')){await p.setString('cover_host',c);if(mounted&&cover==null)setState(()=>coverUrl=c);}}}catch(_){}}
 Future<void> mulaiPreview()async{
 await [Permission.camera,Permission.microphone].request();bHalus=preset[efek][0];bCerah=preset[efek][1];bMerah=preset[efek][2];beautyHalus=bHalus;beautyCerah=bCerah;beautyMerah=bMerah;
-try{prevTrack=await lk.LocalVideoTrack.createCameraTrack(await OrbitBeauty.cameraOptions(OrbitBeautySettings.of(OrbitBeautyProfile.softGlow).copyWith(smooth:beautyHalus,whiten:beautyCerah,rosy:beautyMerah,thinFace:.25,sharpen:.35,glow:.30,eyeBrighten:.30,lipTint:.25,lowLight:.25),base:const lk.CameraCaptureOptions(params:lk.VideoParameters(dimensions:lk.VideoDimensions(1280,720),encoding:lk.VideoEncoding(maxBitrate:1800000,maxFramerate:25)))));}catch(_){}
+try{prevTrack=await lk.LocalVideoTrack.createCameraTrack(await OrbitBeauty.cameraOptions(OrbitBeautySettings.of(OrbitBeautyProfile.softGlow).copyWith(smooth:beautyHalus,whiten:beautyCerah,rosy:beautyMerah,thinFace:.20,sharpen:.12,glow:.12,eyeBrighten:.20,lipTint:.08,lowLight:0),base:const lk.CameraCaptureOptions(params:lk.VideoParameters(dimensions:lk.VideoDimensions(1280,720),encoding:lk.VideoEncoding(maxBitrate:1800000,maxFramerate:25)))));}catch(_){}
 if(mounted)setState(()=>prevSiap=prevTrack!=null);}
 void terapkanPreview(){
   bHalus=preset[efek][0];bCerah=preset[efek][1];bMerah=preset[efek][2];
@@ -6176,7 +6176,7 @@ void terapkanPreview(){
   if(t!=null){
     OrbitBeauty.of(t as dynamic)?.setSettings(
       OrbitBeautySettings.of(OrbitBeautyProfile.softGlow)
-        .copyWith(smooth:bHalus,whiten:bCerah,rosy:bMerah,thinFace:.25,sharpen:.35,glow:.30,eyeBrighten:.30,lipTint:.25,lowLight:.25));
+        .copyWith(smooth:bHalus,whiten:bCerah,rosy:bMerah,thinFace:.20,sharpen:.12,glow:.12,eyeBrighten:.20,lipTint:.08,lowLight:0));
   }
 }
 void pilihEfek(int i){efek=i;terapkanPreview();setState((){efek=i;bHalus=preset[i][0];bCerah=preset[i][1];bMerah=preset[i][2];beautyHalus=bHalus;beautyCerah=bCerah;beautyMerah=bMerah;});
