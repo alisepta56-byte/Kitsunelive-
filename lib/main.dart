@@ -1122,10 +1122,11 @@ Widget halamanUndangHost(){
       final target=m[4] as int;
       final sudah=(host?['sudah_klaim'] is List)&&(host!['sudah_klaim'] as List).contains(m[0]);
       final tercapai=host!=null&&nilai>=target;
+      final terkunci=['jam5','jam8','jam12'].contains(m[0])&&host?['sudah_topup']!=true;
       return Container(margin:const EdgeInsets.only(bottom:10),padding:const EdgeInsets.all(12),decoration:kaca(),
         child:Row(children:[
           Container(width:54,height:54,decoration:BoxDecoration(shape:BoxShape.circle,gradient:const LinearGradient(colors:[Color(0xFF7B1FA2),Color(0xFFE91E63)]),border:Border.all(color:const Color(0xFFFFC46B),width:1.5)),
-            child:Icon(ikon[idx],color:Colors.white,size:26)),
+            child:Icon(terkunci?Icons.lock:ikon[idx],color:Colors.white,size:26)),
           const SizedBox(width:12),
           Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
             Text('${m[1]}',style:const TextStyle(fontSize:16,fontWeight:FontWeight.bold,color:Colors.white)),
@@ -1134,18 +1135,19 @@ Widget halamanUndangHost(){
             Container(padding:const EdgeInsets.symmetric(horizontal:9,vertical:3),decoration:BoxDecoration(color:const Color(0x66000000),borderRadius:BorderRadius.circular(20),border:Border.all(color:const Color(0x66FFC46B))),
               child:Text('${m[3]}',style:const TextStyle(color:Color(0xFFFFD54F),fontWeight:FontWeight.bold,fontSize:12.5))),
             if(host!=null)Padding(padding:const EdgeInsets.only(top:4),child:Text(m[0]=='pendapatan'?'Progres: $pendapatan / 200.000 poin':'Progres: $menit / $target menit',style:const TextStyle(fontSize:12,color:Color(0xFFCE93D8)))),
+              if(terkunci)const Padding(padding:EdgeInsets.only(top:2),child:Text('Terkunci: host undangan harus topup 1x dulu',style:TextStyle(fontSize:12,color:Color(0xFFFFD54F),fontWeight:FontWeight.bold))),
           ])),
           ElevatedButton(
             onPressed:sudah?null:()async{
-              if(host==null||!tercapai){bagikan();return;}
+              if(terkunci){setS(()=>pesan='Terkunci: host undangan harus topup 1x dulu');return;}if(host==null||!tercapai){bagikan();return;}
               final r=await supa('POST','rpc/klaim_undangan',{'p_host':host['id'],'p_kode':m[0]});
               if(!context.mounted)return;
               setS(()=>pesan=r is Map?'${r['pesan']??''}':'Gagal klaim');
               final d=await supa('POST','rpc/status_undangan',{});
               if(d is Map&&context.mounted)setS(()=>data=d);
             },
-            style:ElevatedButton.styleFrom(backgroundColor:tercapai&&!sudah?const Color(0xFFD81B60):const Color(0xFFE91E63),foregroundColor:Colors.white,shape:RoundedRectangleBorder(borderRadius:BorderRadius.circular(10))),
-            child:Text(sudah?'Selesai':(tercapai?'Klaim':'Mulai'),style:const TextStyle(fontWeight:FontWeight.bold))),
+            style:ElevatedButton.styleFrom(backgroundColor:terkunci?Colors.grey.shade700:(tercapai&&!sudah?const Color(0xFFD81B60):const Color(0xFFE91E63)),foregroundColor:Colors.white,shape:RoundedRectangleBorder(borderRadius:BorderRadius.circular(10))),
+            child:Text(sudah?'Selesai':(terkunci?'Terkunci':(tercapai?'Klaim':'Mulai')),style:const TextStyle(fontWeight:FontWeight.bold))),
         ]));
     }
     Widget angka(IconData ic,String label,int nilai)=>Expanded(child:Column(children:[
@@ -3096,6 +3098,71 @@ Widget halamanKirimPengumuman(){
   Text(pesan,style:const TextStyle(fontWeight:FontWeight.bold,color:Color(0xFF7B1FA2))),
  ])));
 }
+
+Widget rtpGamePage(){
+  bool muat=false;double tiger=36,jungle=32,ocean=36;
+  bool tigerOn=true,jungleOn=true,oceanOn=true;
+  String pesan='';bool sibuk=false;
+  return StatefulBuilder(builder:(context,set){
+    if(!muat){muat=true;supa('GET','game_panel?id=eq.1&select=peluang_tiger,peluang_jungle,peluang_ocean,tiger_on,jungle_on,ocean_on').then((r){
+      if(r is List&&r.isNotEmpty&&context.mounted)set((){
+        final d=r[0];
+        tiger=(d['peluang_tiger'] as num).toDouble();
+        jungle=(d['peluang_jungle'] as num).toDouble();
+        ocean=(d['peluang_ocean'] as num).toDouble();
+        tigerOn=d['tiger_on']==true;jungleOn=d['jungle_on']==true;oceanOn=d['ocean_on']==true;
+      });
+    });}
+    Widget baris(String nama,IconData ikon,Color warna,double nilai,void Function(double) ubah,bool nyala,void Function(bool) ubahNyala)=>
+      Card(color:Colors.white,shape:RoundedRectangleBorder(borderRadius:BorderRadius.circular(16)),
+        child:Padding(padding:const EdgeInsets.all(14),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
+          Row(children:[Icon(ikon,color:warna,size:28),const SizedBox(width:10),
+            Expanded(child:Text(nama,style:const TextStyle(fontWeight:FontWeight.w900,fontSize:17))),
+            Switch(value:nyala,onChanged:(v)=>set(()=>ubahNyala(v)))]),
+          Text('RTP sekitar ${(nilai*2.64).round()}%  -  Peluang menang ${nilai.round()}%',
+            style:TextStyle(color:warna,fontWeight:FontWeight.w900,fontSize:15)),
+          Row(children:[
+            IconButton(onPressed:()=>set(()=>ubah((nilai-1).clamp(0,60).toDouble())),
+              icon:const Icon(Icons.remove_circle,color:Color(0xFFFF2E7E))),
+            Expanded(child:Slider(value:nilai,min:0,max:60,divisions:60,activeColor:warna,
+              onChanged:(v)=>set(()=>ubah(v)))),
+            IconButton(onPressed:()=>set(()=>ubah((nilai+1).clamp(0,60).toDouble())),
+              icon:const Icon(Icons.add_circle,color:Color(0xFF16A34A))),
+          ]),
+          const Text('Naik 1% peluang = RTP naik sekitar 2,6%',style:TextStyle(color:Colors.grey,fontSize:12)),
+        ])));
+    return Scaffold(backgroundColor:const Color(0xFFFFF7FA),
+      appBar:AppBar(backgroundColor:const Color(0xFFFFF7FA),elevation:0,
+        iconTheme:const IconThemeData(color:Color(0xFF1A1A2E)),
+        title:const Text('RTP Game',style:TextStyle(color:Color(0xFF1A1A2E),fontWeight:FontWeight.w900))),
+      body:ListView(padding:const EdgeInsets.all(16),children:[
+        const Text('Atur RTP tiap game sendiri-sendiri. Pencet Simpan, spin berikutnya langsung pakai angka baru.',
+          style:TextStyle(color:Colors.grey)),
+        const SizedBox(height:14),
+        baris('Tiger',Icons.pets,const Color(0xFFFF7A00),tiger,(v)=>tiger=v,tigerOn,(v)=>tigerOn=v),
+        baris('Jungle',Icons.forest,const Color(0xFF16A34A),jungle,(v)=>jungle=v,jungleOn,(v)=>jungleOn=v),
+        baris('Ocean',Icons.waves,const Color(0xFF0284C7),ocean,(v)=>ocean=v,oceanOn,(v)=>oceanOn=v),
+        const SizedBox(height:14),
+        ElevatedButton(
+          style:ElevatedButton.styleFrom(backgroundColor:const Color(0xFFFF2E7E),padding:const EdgeInsets.symmetric(vertical:14)),
+          onPressed:sibuk?null:()async{
+            set((){sibuk=true;pesan='';});
+            final r=await supa('POST','rpc/ubah_rtp_game',{
+              'p_tiger':tiger.round(),'p_jungle':jungle.round(),'p_ocean':ocean.round(),
+              'p_tiger_on':tigerOn,'p_jungle_on':jungleOn,'p_ocean_on':oceanOn});
+            if(context.mounted)set((){
+              sibuk=false;
+              pesan=r is Map?'Gagal: ${r['message']??r}':'Tersimpan. Tiger ${tiger.round()}%, Jungle ${jungle.round()}%, Ocean ${ocean.round()}%';
+            });
+          },
+          child:Text(sibuk?'Menyimpan...':'Simpan RTP',
+            style:const TextStyle(color:Colors.white,fontWeight:FontWeight.w900,fontSize:16))),
+        if(pesan.isNotEmpty)Padding(padding:const EdgeInsets.only(top:14),
+          child:Text(pesan,style:const TextStyle(fontWeight:FontWeight.bold,fontSize:15))),
+      ]));
+  });
+}
+
 Widget panelAdminPage() => Scaffold(
   backgroundColor: const Color(0xFFFFF7FA),
   appBar: AppBar(
@@ -3108,6 +3175,7 @@ Widget panelAdminPage() => Scaffold(
   body: Builder(builder: (context) => ListView(
     padding: const EdgeInsets.all(16),
     children: [
+      Card(color:Colors.white,child:ListTile(textColor:const Color(0xFF1A1A2E),iconColor:const Color(0xFF1A1A2E),leading:const Icon(Icons.casino,color:Color(0xFFFF2E7E)),title:const Text('RTP Game'),subtitle:const Text('Naik turunkan RTP Tiger, Jungle, Ocean'),trailing:const Icon(Icons.chevron_right),onTap:()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>rtpGamePage())))),
       Card(color: Colors.white, child: ListTile(textColor:const Color(0xFF1A1A2E),iconColor:const Color(0xFF1A1A2E),
         leading: const Icon(Icons.verified, color: Color(0xFF9333EA)),
         title: const Text('Persetujuan Agency'),
