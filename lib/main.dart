@@ -308,8 +308,8 @@ Widget gambar(String h,double uk){
 @override Widget build(BuildContext context){
   final total=(strip.length-1)*widget.tinggiSel;final nyala=!jalan&&(widget.sorot||widget.kunci);
   return Container(height:widget.tinggiSel,clipBehavior:Clip.antiAlias,
-    decoration:BoxDecoration(color:nyala?const Color(0xFFFFE08A):const Color(0xFFFFF3C4),
-      border:Border.all(color:(widget.kunci||(widget.antisipasi&&jalan))?const Color(0xFFFFD700):const Color(0xFFB45309),width:(widget.kunci||(widget.antisipasi&&jalan))?3:1),
+    decoration:BoxDecoration(borderRadius:BorderRadius.circular(14),gradient:LinearGradient(begin:Alignment.topLeft,end:Alignment.bottomRight,colors:nyala?[const Color(0xFFFF2E88),const Color(0xFF7C3AED)]:[const Color(0xFF5B21B6),const Color(0xFF2A0A54)]),
+      border:Border.all(color:(widget.kunci||nyala||(widget.antisipasi&&jalan))?const Color(0xFFFFD700):const Color(0xFF8B5CF6),width:(widget.kunci||nyala||(widget.antisipasi&&jalan))?3:1.5),
       boxShadow:nyala?[BoxShadow(color:Colors.amber.withOpacity(0.75),blurRadius:14)]:null),
     child:Stack(children:[
       RepaintBoundary(child:AnimatedBuilder(animation:c,
@@ -449,6 +449,69 @@ TextButton(onPressed:muter?null:()=>setState(()=>idxBet=daftarBet.length-1),chil
 ])])))));}}
 
 
+
+// ===== OCEAN HUNT =====
+class ReelOcean extends StatefulWidget{
+  final List<String> simbol;final List<String> akhir;final int spinKe;
+  final int durasiMs;final bool antisipasi;final double tinggiSel;final List<bool> sorot;final Color latar;final Color sorotWarna;
+  const ReelOcean({super.key,required this.simbol,required this.akhir,required this.spinKe,required this.durasiMs,this.antisipasi=false,required this.tinggiSel,required this.sorot,this.latar=const Color(0xFF2A0050),this.sorotWarna=const Color(0xFFFF2E88)});
+  @override State<ReelOcean> createState()=>_ReelOceanState();}
+class _ReelOceanState extends State<ReelOcean> with SingleTickerProviderStateMixin{
+  late final AnimationController c=AnimationController(vsync:this);
+  List<String> strip=[];bool jalan=false;
+  @override void initState(){super.initState();strip=widget.akhir;}
+  @override void didUpdateWidget(ReelOcean o){super.didUpdateWidget(o);
+    if(o.spinKe!=widget.spinKe&&widget.spinKe>0){
+      final r=Random(widget.spinKe*7919+widget.akhir.join().hashCode);
+      final jumlah=min((widget.durasiMs/170).round(),10)+(widget.antisipasi?4:0);
+      strip=[...widget.akhir,for(int i=0;i<jumlah;i++)widget.simbol[r.nextInt(widget.simbol.length)],...o.akhir];
+      jalan=true;c.duration=Duration(milliseconds:widget.durasiMs+(widget.antisipasi?800:0));
+      c.forward(from:0).whenComplete((){if(mounted)setState((){jalan=false;strip=widget.akhir;});});}}
+  @override void dispose(){c.dispose();super.dispose();}
+  Widget gambar(String h,double uk){
+    final huruf=['10','J','Q','K','A'].contains(h);
+    return Image.asset(huruf?'assets/s$h.webp':'assets/$h.webp',width:uk,height:uk,fit:BoxFit.contain,cacheWidth:(uk*1.5).round(),filterQuality:FilterQuality.low);}
+  @override Widget build(BuildContext context){
+  Widget pil({required Widget isi,Color? warna,VoidCallback? tap})=>InkWell(onTap:tap,borderRadius:BorderRadius.circular(99),child:Container(height:52,padding:const EdgeInsets.symmetric(horizontal:10),alignment:Alignment.center,decoration:BoxDecoration(color:warna??const Color(0xFF2A0A54),borderRadius:BorderRadius.circular(99),border:Border.all(color:const Color(0xFFFFD700),width:1.5)),child:isi));
+  return Scaffold(backgroundColor:Colors.transparent,body:Container(
+   decoration:const BoxDecoration(gradient:LinearGradient(begin:Alignment.topCenter,end:Alignment.bottomCenter,colors:[Color(0xFF7C3AED),Color(0xFF3B0764),Color(0xFF1E0B33)]),borderRadius:BorderRadius.vertical(top:Radius.circular(28)),border:Border(top:BorderSide(color:Color(0xFFFFD700),width:2.5))),
+   child:SafeArea(top:false,child:LayoutBuilder(builder:(c,batas){
+    final sel=((batas.maxWidth-78)/3).clamp(64.0,112.0);
+    return Padding(padding:const EdgeInsets.fromLTRB(14,6,14,12),child:Column(children:[
+     Row(children:[
+      IconButton(onPressed:()=>showDialog(context:context,builder:(c)=>AlertDialog(backgroundColor:const Color(0xFF1E0B33),title:const Text('Cara Main',style:TextStyle(color:Colors.white,fontWeight:FontWeight.w900)),content:const Text('8 garis menang: 3 mendatar, 3 tegak, 2 diagonal.\nWILD mengganti semua simbol.\n\nWILD x250\nAmpau x100\nHoki x25\nKoin x10\nBerlian x8\nLentera x5\nLonceng x5\nCeri x3',style:TextStyle(color:Colors.white,height:1.5)),actions:[TextButton(onPressed:()=>Navigator.pop(c),child:const Text('Tutup'))])),icon:const Icon(Icons.info_outline,color:Colors.white)),
+      Expanded(child:Center(child:Image.asset('assets/tiger_logo.webp',height:56,fit:BoxFit.contain))),
+      if(sayaAdmin)IconButton(onPressed:()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>const SlotPanel())),icon:const Icon(Icons.settings,color:Color(0xFFFFD700),size:24)),
+      IconButton(onPressed:()=>Navigator.pop(context),icon:const Icon(Icons.close,color:Colors.white,size:28))]),
+     SizedBox(height:30,child:Center(child:banner.isEmpty?const SizedBox.shrink():Container(padding:const EdgeInsets.symmetric(horizontal:16,vertical:4),decoration:BoxDecoration(gradient:const LinearGradient(colors:[Color(0xFFEF4444),Color(0xFF991B1B)]),borderRadius:BorderRadius.circular(99),border:Border.all(color:const Color(0xFFFFD700),width:2)),child:Text(banner,style:const TextStyle(color:Colors.white,fontSize:16,fontWeight:FontWeight.w900,letterSpacing:1))))),
+     Stack(alignment:Alignment.center,children:[
+      Container(padding:const EdgeInsets.all(7),decoration:BoxDecoration(borderRadius:BorderRadius.circular(22),gradient:const LinearGradient(colors:[Color(0xFFFFD700),Color(0xFFB45309),Color(0xFFFFD700)]),boxShadow:[BoxShadow(color:Colors.amber.withOpacity(muter?0.9:0.45),blurRadius:muter?30:16)]),
+       child:Container(padding:const EdgeInsets.all(5),decoration:BoxDecoration(color:const Color(0xFF2A0A54),borderRadius:BorderRadius.circular(17)),
+        child:Row(children:[for(int col=0;col<3;col++)Expanded(child:Column(children:[for(int baris=0;baris<3;baris++)Padding(padding:const EdgeInsets.all(3),child:SelTiger(simbol:kolam,akhir:hasil[baris*3+col],spinKe:spinKe,durasiMs:(turbo?620:putaranMs)+col*(turbo?90:300),antisipasi:antisipasi&&col==2,tinggiSel:sel,sorot:menangSel.contains(baris*3+col),redup:menangSel.isNotEmpty&&!menangSel.contains(baris*3+col),kunci:kunciSel.contains(baris*3+col)))]))]))),
+      if(menang>0)Container(padding:const EdgeInsets.symmetric(horizontal:22,vertical:10),decoration:BoxDecoration(color:Colors.black.withOpacity(0.72),borderRadius:BorderRadius.circular(20),border:Border.all(color:const Color(0xFFFFD700),width:2)),
+       child:Column(mainAxisSize:MainAxisSize.min,children:[Text(labelWin(menang,taruhan),style:const TextStyle(color:Color(0xFFFFD700),fontSize:34,fontWeight:FontWeight.w900)),
+        TweenAnimationBuilder<int>(tween:IntTween(begin:0,end:menang),duration:const Duration(milliseconds:650),builder:(_,nilai,__)=>Text('+$nilai',style:const TextStyle(color:Colors.white,fontSize:26,fontWeight:FontWeight.w900)))]))]),
+     const SizedBox(height:12),
+     Row(children:[
+      Expanded(flex:4,child:pil(isi:Row(mainAxisAlignment:MainAxisAlignment.center,children:[logoKacang(24),const SizedBox(width:6),Flexible(child:Column(mainAxisSize:MainAxisSize.min,crossAxisAlignment:CrossAxisAlignment.start,children:[const Text('Saldo Kacang',style:TextStyle(color:Colors.white70,fontSize:10,fontWeight:FontWeight.w700)),Text('$berlianMerahKu',maxLines:1,overflow:TextOverflow.ellipsis,style:const TextStyle(color:Colors.white,fontSize:17,fontWeight:FontWeight.w900))]))]))),
+      const SizedBox(width:8),
+      Expanded(flex:5,child:pil(isi:Row(mainAxisAlignment:MainAxisAlignment.spaceBetween,children:[
+       InkWell(onTap:(muter||idxBet==0)?null:()=>setState(()=>idxBet--),child:const CircleAvatar(radius:15,backgroundColor:Color(0xFF4C1D95),child:Icon(Icons.remove,color:Colors.white,size:18))),
+       Column(mainAxisSize:MainAxisSize.min,children:[const Text('Taruhan',style:TextStyle(color:Colors.white70,fontSize:10,fontWeight:FontWeight.w700)),Text('$taruhan',style:const TextStyle(color:Colors.white,fontSize:17,fontWeight:FontWeight.w900))]),
+       InkWell(onTap:(muter||idxBet>=daftarBet.length-1)?null:()=>setState(()=>idxBet++),child:const CircleAvatar(radius:15,backgroundColor:Color(0xFFFF2E88),child:Icon(Icons.add,color:Colors.white,size:18)))]))),
+      const SizedBox(width:8),
+      Expanded(flex:3,child:pil(warna:auto?const Color(0xFFFFD700):const Color(0xFFFF2E88),tap:slotAutoBoleh?(){setState(()=>auto=!auto);if(auto)spin();}:null,isi:Row(mainAxisAlignment:MainAxisAlignment.center,children:[Icon(Icons.autorenew,color:auto?Colors.black:Colors.white,size:19),const SizedBox(width:4),Text('AUTO',style:TextStyle(color:auto?Colors.black:Colors.white,fontSize:15,fontWeight:FontWeight.w900))])))]),
+     SizedBox(height:30,child:Row(mainAxisAlignment:MainAxisAlignment.center,children:[
+      TextButton(onPressed:(slotTurboBoleh&&!muter)?()=>setState(()=>turbo=!turbo):null,child:Text('TURBO',style:TextStyle(color:turbo?const Color(0xFFFFD700):Colors.white60,fontWeight:FontWeight.w900,fontSize:12))),
+      TextButton(onPressed:muter?null:()=>setState(()=>idxBet=daftarBet.length-1),child:const Text('MAX BET',style:TextStyle(color:Colors.white60,fontWeight:FontWeight.w900,fontSize:12))),
+      if(menang==0)const Text('WIN 0',style:TextStyle(color:Colors.white38,fontWeight:FontWeight.w900,fontSize:12))])),
+     InkWell(onTap:muter?null:spin,borderRadius:BorderRadius.circular(99),child:Container(height:60,width:double.infinity,alignment:Alignment.center,
+      decoration:BoxDecoration(borderRadius:BorderRadius.circular(99),border:Border.all(color:const Color(0xFFFFD700),width:2.5),gradient:LinearGradient(colors:muter?[const Color(0xFF9CA3AF),const Color(0xFF4B5563)]:[const Color(0xFF4ADE80),const Color(0xFF16A34A)]),boxShadow:[BoxShadow(color:Colors.greenAccent.withOpacity(.55),blurRadius:22)]),
+      child:Row(mainAxisAlignment:MainAxisAlignment.center,children:[const Text('SPIN',style:TextStyle(color:Colors.white,fontSize:30,fontWeight:FontWeight.w900,letterSpacing:2)),const SizedBox(width:10),Icon(Icons.autorenew,color:Colors.white,size:30)])))
+    ]));
+   }))));
+ }
+}
 
 // ===== OCEAN HUNT =====
 class ReelOcean extends StatefulWidget{
@@ -1308,10 +1371,12 @@ Text('Nominal harus persis sampai angka terakhir, itu kode order kamu. ${fmt(jml
 }
 
 class MainShell extends StatefulWidget{const MainShell({super.key});@override State<MainShell> createState()=>_MainShellState();}
+void panelGameRoom(BuildContext context){showModalBottomSheet(context:context,isScrollControlled:true,backgroundColor:Colors.transparent,builder:(_)=>FractionallySizedBox(heightFactor:.66,child:ClipRRect(borderRadius:const BorderRadius.vertical(top:Radius.circular(24)),child:gameHubRoomPage())));}
+void panelGameIsi(BuildContext context,Widget isi,{bool skala=true}){showModalBottomSheet(context:context,isScrollControlled:true,backgroundColor:Colors.transparent,builder:(_)=>FractionallySizedBox(heightFactor:skala?.72:.92,child:ClipRRect(borderRadius:const BorderRadius.vertical(top:Radius.circular(24)),child:skala?FittedBox(fit:BoxFit.contain,alignment:Alignment.bottomCenter,child:SizedBox(width:400,height:780,child:isi)):isi)));}
 Widget gameHubRoomPage()=>Builder(builder:(context)=>Scaffold(backgroundColor:const Color(0xFF12071F),appBar:AppBar(backgroundColor:const Color(0xFF1E0B33),title:const Text('🎮 Game')),body:ListView(padding:const EdgeInsets.all(16),children:[
-GestureDetector(onTap:()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>const SlotPage())),child:ClipRRect(borderRadius:BorderRadius.circular(16),child:Image.asset('assets/images/banner_tiger_kitsune.webp',height:118,width:double.infinity,fit:BoxFit.cover))),const SizedBox(height:10),
-GestureDetector(onTap:()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>const JunglePage())),child:ClipRRect(borderRadius:BorderRadius.circular(16),child:Image.asset('assets/images/banner_jungle_kitsune.webp',height:118,width:double.infinity,fit:BoxFit.cover))),const SizedBox(height:10),GestureDetector(onTap:()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>const OceanPage())),child:Container(height:118,width:double.infinity,alignment:Alignment.bottomLeft,padding:const EdgeInsets.all(12),decoration:BoxDecoration(borderRadius:BorderRadius.circular(14),image:const DecorationImage(image:AssetImage('assets/images/banner_ocean_kitsune.webp'),fit:BoxFit.cover)),child:const SizedBox.shrink())),const SizedBox(height:10),
-ListTile(tileColor:const Color(0xFF7F1D1D),shape:RoundedRectangleBorder(borderRadius:BorderRadius.circular(16)),leading:logoBerlian(28),title:const Text('TUKAR BERLIAN KE KACANG',style:TextStyle(color:Colors.white,fontWeight:FontWeight.w900)),trailing:const Text('MAIN',style:TextStyle(color:Color(0xFFFFD700),fontWeight:FontWeight.w900)),onTap:()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>const TukarPage()))),
+GestureDetector(onTap:()=>panelGameIsi(context,const SlotPage()),child:ClipRRect(borderRadius:BorderRadius.circular(16),child:Image.asset('assets/images/banner_tiger_kitsune.webp',height:118,width:double.infinity,fit:BoxFit.cover))),const SizedBox(height:10),
+GestureDetector(onTap:()=>panelGameIsi(context,const JunglePage()),child:ClipRRect(borderRadius:BorderRadius.circular(16),child:Image.asset('assets/images/banner_jungle_kitsune.webp',height:118,width:double.infinity,fit:BoxFit.cover))),const SizedBox(height:10),GestureDetector(onTap:()=>panelGameIsi(context,const OceanPage()),child:Container(height:118,width:double.infinity,alignment:Alignment.bottomLeft,padding:const EdgeInsets.all(12),decoration:BoxDecoration(borderRadius:BorderRadius.circular(14),image:const DecorationImage(image:AssetImage('assets/images/banner_ocean_kitsune.webp'),fit:BoxFit.cover)),child:const SizedBox.shrink())),const SizedBox(height:10),
+ListTile(tileColor:const Color(0xFF7F1D1D),shape:RoundedRectangleBorder(borderRadius:BorderRadius.circular(16)),leading:logoBerlian(28),title:const Text('TUKAR BERLIAN KE KACANG',style:TextStyle(color:Colors.white,fontWeight:FontWeight.w900)),trailing:const Text('MAIN',style:TextStyle(color:Color(0xFFFFD700),fontWeight:FontWeight.w900)),onTap:()=>panelGameIsi(context,const TukarPage(),skala:false)),
 ])));
 class _MainShellState extends State<MainShell>{
 int tab=0;int diamond=0;int userId=0;
@@ -5952,7 +6017,7 @@ lingkaran(Icons.grid_view_rounded,menuKotak,gambar:'assets/images/ikon_menu.webp
 const SizedBox(width:6),
 Stack(clipBehavior:Clip.none,children:[lingkaran(Icons.link,widget.isHost?bukaPermintaanMic:tekanGabungMic,gambar:'assets/images/ikon_tautan.webp'),if(widget.isHost&&permintaanMic.isNotEmpty)Positioned(right:-2,top:-2,child:Container(padding:const EdgeInsets.symmetric(horizontal:5,vertical:1),decoration:BoxDecoration(color:const Color(0xFFFF2E7E),borderRadius:BorderRadius.circular(999),border:Border.all(color:Colors.white,width:1.5)),child:Text('${permintaanMic.length}',style:const TextStyle(color:Colors.white,fontSize:10,fontWeight:FontWeight.w900))))]),
 const SizedBox(width:6),
-if(widget.isHost)...[lingkaran(Icons.sports_mma,menuPK,gambar:'assets/images/logo_pk_kitsune.webp'),const SizedBox(width:6)],lingkaran(Icons.sports_esports,()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>gameHubRoomPage()))),const SizedBox(width:6),lingkaran(Icons.card_giftcard,panelGift,gambar:'assets/images/logo_gift.webp'),
+if(widget.isHost)...[lingkaran(Icons.sports_mma,menuPK,gambar:'assets/images/logo_pk_kitsune.webp'),const SizedBox(width:6)],lingkaran(Icons.sports_esports,()=>panelGameRoom(context)),const SizedBox(width:6),lingkaran(Icons.card_giftcard,panelGift,gambar:'assets/images/logo_gift.webp'),
 ])),
 const SizedBox(height:8),
 ])),
@@ -7164,7 +7229,7 @@ bool get partyVideo=>widget.host.jenis=='party_video';
                 border:OutlineInputBorder(borderRadius:BorderRadius.circular(24),borderSide:BorderSide.none)),
               onSubmitted:(_)=>kirimChat())),
             const SizedBox(width:8),
-            IconButton(icon:const Icon(Icons.sports_esports,color:Colors.white),style:IconButton.styleFrom(backgroundColor:const Color(0xFFFFB300)),onPressed:()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>gameHubRoomPage()))),const SizedBox(width:4),IconButton(icon:const Icon(Icons.card_giftcard,color:Colors.white),
+            IconButton(icon:const Icon(Icons.sports_esports,color:Colors.white),style:IconButton.styleFrom(backgroundColor:const Color(0xFFFFB300)),onPressed:()=>panelGameRoom(context)),const SizedBox(width:4),IconButton(icon:const Icon(Icons.card_giftcard,color:Colors.white),
               style:IconButton.styleFrom(backgroundColor:const Color(0xFFFF7AC6)),
               onPressed:()=>panelGiftParty()),
             const SizedBox(width:4),
