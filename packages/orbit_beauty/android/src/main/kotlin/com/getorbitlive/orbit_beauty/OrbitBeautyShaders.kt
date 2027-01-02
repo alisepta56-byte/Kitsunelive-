@@ -391,6 +391,7 @@ void main() {
   // and crushed blacks spend bitrate on detail nobody sees.
   if (uContrast > 0.0) {
     color = (color - 0.5) * (1.0 + uContrast * 0.6) + 0.5;
+    color = pow(clamp(color, 0.0, 1.0), vec3(1.0 + uContrast * 0.38));
   }
 
   // --- vibrance ------------------------------------------------------------
