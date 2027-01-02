@@ -855,9 +855,9 @@ debugShowCheckedModeBanner:false,title:'Kitsune Live',
 theme:ThemeData.dark().copyWith(scaffoldBackgroundColor:const Color(0xFF12081F),colorScheme:const ColorScheme.dark(primary:Color(0xFFFF7A18)),snackBarTheme:const SnackBarThemeData(backgroundColor:Color(0xFF2A1850),contentTextStyle:TextStyle(color:Colors.white),behavior:SnackBarBehavior.floating,shape:RoundedRectangleBorder(borderRadius:BorderRadius.all(Radius.circular(16))))),
 home:StreamBuilder<AuthState>(stream:Supabase.instance.client.auth.onAuthStateChange,builder:(ctx,snap){if(Supabase.instance.client.auth.currentSession!=null)return const MainShell();return LoginPage(onGoogle:()async{try{final g=await GoogleSignIn(serverClientId:'1087622351372-59004gle44nl3vti0ocootgio75r8stb.apps.googleusercontent.com').signIn();if(g==null)return;final auth=await g.authentication;await Supabase.instance.client.auth.signInWithIdToken(provider:OAuthProvider.google,idToken:auth.idToken!,accessToken:auth.accessToken);}catch(e){showDialog(context:ctx,builder:(d)=>AlertDialog(title:const Text('Login asli gagal'),content:Text('$e'),actions:[TextButton(onPressed:()=>Navigator.pop(d),child:const Text('OK'))]));}});; }));}
 
-Future<String?> unggahFotoServer(String path,[String jenis='cover'])async{
+Future<String?> unggahFotoServer(String path,[String jenis='cover',int? idTarget])async{
   try{
-    final nama='${jenis}_${userIdKu}.jpg';
+    final nama='${jenis}_${idTarget??userIdKu}.jpg';
     final client=HttpClient();
     final req=await client.putUrl(Uri.parse('https://live.kitsunelive.my.id/foto/$nama'));
     req.headers.set('apikey',supaKey);
@@ -918,7 +918,7 @@ class Host{
   });
 }
 Widget avatarHost(Host h,double radius){final f=(h.fotoProfil!=null&&h.fotoProfil!.startsWith('http'))?h.fotoProfil!:((h.cover!=null&&h.cover!.startsWith('http'))?h.cover!:'');return CircleAvatar(radius:radius,backgroundColor:const Color(0xFFFF5C8A),backgroundImage:f.isNotEmpty?NetworkImage(f):null,child:f.isEmpty?Text(h.name.isEmpty?'H':h.name[0].toUpperCase(),style:TextStyle(color:Colors.white,fontWeight:FontWeight.bold,fontSize:radius*0.9)):null);}
-int efekSaya=2;double beautyHalus=.60,beautyCerah=.45,beautyMerah=.08;int br720=1600000,br540=900000,br360=450000,br180=180000;double bCapSmooth=.87,bCapCerah=.93,bKaliMerah=2.5,bKaliTirus=.50,bKaliTajam=.27,bKaliMata=.63,bKaliBibir=6.9,bKaliContour=.33,bKaliGlow=.31,bKaliHighlight=.44,bKaliLowLight=.20,bKaliVibrance=.22,bKaliKontras=.08,bKaliEyeDefine=.57,bKaliLipGloss=3.75,bSuhu=.05;Future<void> muatBeautyRemote()async{try{final r=await http.get(Uri.parse('https://live.kitsunelive.my.id/config.json'));if(r.statusCode!=200)return;final j=jsonDecode(r.body);final jb=j['beauty']??{};double ambil(String k,double d)=>(jb[k] as num?)?.toDouble()??d;bCapSmooth=ambil('smooth',bCapSmooth);bCapCerah=ambil('cerah',bCapCerah);bKaliMerah=ambil('merah',bKaliMerah);bKaliTirus=ambil('tirus',bKaliTirus);bKaliTajam=ambil('tajam',bKaliTajam);bKaliMata=ambil('mata',bKaliMata);bKaliBibir=ambil('bibir',bKaliBibir);bKaliContour=ambil('contour',bKaliContour);bKaliGlow=ambil('glow',bKaliGlow);bKaliHighlight=ambil('highlight',bKaliHighlight);bKaliLowLight=ambil('lowlight',bKaliLowLight);bKaliVibrance=ambil('vibrance',bKaliVibrance);bKaliKontras=ambil('kontras',bKaliKontras);bKaliEyeDefine=ambil('eyedefine',bKaliEyeDefine);bKaliLipGloss=ambil('lipgloss',bKaliLipGloss);bSuhu=ambil('suhu',bSuhu);final jv=j['video']??{};int ambilI(String k,int d)=>(jv[k] as num?)?.toInt()??d;br720=ambilI('br720',br720);br540=ambilI('br540',br540);br360=ambilI('br360',br360);br180=ambilI('br180',br180);}catch(_){}}
+int efekSaya=1;double beautyHalus=1,beautyCerah=.40,beautyMerah=0,beautyTajam=.55,beautyTirus=.10;int br720=1600000,br540=900000,br360=450000,br180=180000;double bCapSmooth=1,bCapCerah=.89,bKaliMerah=0,bKaliTirus=.17,bKaliTajam=.92,bKaliMata=0,bKaliBibir=0,bKaliContour=0,bKaliGlow=0,bKaliHighlight=0,bKaliLowLight=.65,bKaliVibrance=.22,bKaliKontras=.25,bKaliEyeDefine=0,bKaliLipGloss=0,bSuhu=.05;Future<void> muatBeautyRemote()async{try{final r=await http.get(Uri.parse('https://live.kitsunelive.my.id/config.json'));if(r.statusCode!=200)return;final j=jsonDecode(r.body);final jb=j['beauty']??{};double ambil(String k,double d)=>(jb[k] as num?)?.toDouble()??d;bCapSmooth=ambil('smooth',bCapSmooth);bCapCerah=ambil('cerah',bCapCerah);bKaliMerah=ambil('merah',bKaliMerah);bKaliTirus=ambil('tirus',bKaliTirus);bKaliTajam=ambil('tajam',bKaliTajam);bKaliMata=ambil('mata',bKaliMata);bKaliBibir=ambil('bibir',bKaliBibir);bKaliContour=ambil('contour',bKaliContour);bKaliGlow=ambil('glow',bKaliGlow);bKaliHighlight=ambil('highlight',bKaliHighlight);bKaliLowLight=ambil('lowlight',bKaliLowLight);bKaliVibrance=ambil('vibrance',bKaliVibrance);bKaliKontras=ambil('kontras',bKaliKontras);bKaliEyeDefine=ambil('eyedefine',bKaliEyeDefine);bKaliLipGloss=ambil('lipgloss',bKaliLipGloss);bSuhu=ambil('suhu',bSuhu);final jv=j['video']??{};int ambilI(String k,int d)=>(jv[k] as num?)?.toInt()??d;br720=ambilI('br720',br720);br540=ambilI('br540',br540);br360=ambilI('br360',br360);br180=ambilI('br180',br180);}catch(_){}}
 const List<List<double>> efekMatriks=[[1,0,0,0,0,0,1,0,0,0,0,0,1,0,0,0,0,0,1,0],[1.05,0,0,0,10,0,1.04,0,0,8,0,0,1.05,0,10,0,0,0,1,0],[1.04,0,0,0,8,0,1.02,0,0,6,0,0,1.03,0,8,0,0,0,1,0],[1.06,0,0,0,14,0,1.06,0,0,14,0,0,1.06,0,14,0,0,0,1,0],[1.05,0,.02,0,10,0,1.02,0,0,6,.02,0,1.05,0,10,0,0,0,1,0]];
 bool _phMuat=false,_phSudahHost=true,_phHostBaru=true;int _phSisaHariBaru=0;int _phMenit=0,_phGift=0,_phCekin=0,_phSisaBonus=0,_phBatasBonus=0,_phTotalBonus=0;String _phLevel='-';List _phHistori=[];int _phLevelHost=1,_phExpHost=0,_phBonusLevel=0;int _tierProgres=0,_tierReward=0,_tierMaks=0,_tierSudah=0,_tierMenit=0,_tierKurang=0,_tierTargetBesok=0;String _tierKu='-';bool _tierBisa=false;
 
@@ -3246,6 +3246,39 @@ Widget setJackpotPage(){
   ));
 }
 
+Widget editAgencyAdminPage(Map e){
+  final nama=TextEditingController(text:'${e['nama']??''}');
+  final idTarget=(e['user_id'] as num).toInt();
+  String? logoLokal;String? logoUrl=e['logo'] as String?;String? profilUrl;bool proses=false;
+  return StatefulBuilder(builder:(context,set)=>Scaffold(backgroundColor:const Color(0xFFFFF7FA),
+  appBar:AppBar(backgroundColor:const Color(0xFFFFF7FA),elevation:0,iconTheme:const IconThemeData(color:Color(0xFF1A1A2E)),title:Text('Edit Agency ID $idTarget',style:const TextStyle(color:Color(0xFF1A1A2E),fontWeight:FontWeight.w900))),
+  body:ListView(padding:const EdgeInsets.all(20),children:[
+    Center(child:InkWell(onTap:()async{
+      final x=await ImagePicker().pickImage(source:ImageSource.gallery,imageQuality:85,maxWidth:720);
+      if(x==null)return;
+      set(()=>logoLokal=x.path);
+      final url=await unggahFotoServer(x.path,'logo',idTarget);
+      final url2=await unggahFotoServer(x.path,'profil',idTarget);
+      if(!context.mounted)return;
+      set((){if(url!=null)logoUrl=url;profilUrl=url2;});
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text(url!=null&&url2!=null?'Logo + foto profil tersimpan di server':'Upload gambar gagal, coba lagi')));
+    },child:Container(width:150,height:150,decoration:BoxDecoration(shape:BoxShape.circle,color:Colors.white,border:Border.all(color:const Color(0xFFFF5C8A),width:3),image:logoLokal!=null?DecorationImage(image:FileImage(File(logoLokal!)),fit:BoxFit.cover):logoUrl!=null?DecorationImage(image:NetworkImage(logoUrl!),fit:BoxFit.cover):null),child:logoLokal==null&&logoUrl==null?const Icon(Icons.image,size:48,color:Colors.grey):null))),
+    const SizedBox(height:12),
+    const Text('Ketuk gambar buat ganti logo agency + foto profil sekaligus',textAlign:TextAlign.center,style:TextStyle(color:Colors.grey)),
+    const SizedBox(height:24),
+    TextField(controller:nama,decoration:const InputDecoration(labelText:'Nama agency',border:OutlineInputBorder())),
+    const SizedBox(height:24),
+    ElevatedButton(style:ElevatedButton.styleFrom(backgroundColor:const Color(0xFF9333EA),padding:const EdgeInsets.symmetric(vertical:16),shape:RoundedRectangleBorder(borderRadius:BorderRadius.circular(16))),onPressed:proses?null:()async{
+      if(nama.text.trim().length<3){ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('Nama agency minimal 3 huruf')));return;}
+      set(()=>proses=true);
+      await supa('PATCH','agency?id=eq.${e['id']}',{'nama':nama.text.trim(),'logo':logoUrl});
+      if(profilUrl!=null)await supa('PATCH','profil_publik?id=eq.$idTarget',{'foto_profil':profilUrl});
+      if(!context.mounted)return;
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('Agency tersimpan')));
+      Navigator.pop(context);
+    },child:Text(proses?'Menyimpan...':'Simpan',style:const TextStyle(color:Colors.white,fontSize:17,fontWeight:FontWeight.bold))),
+  ])));
+}
 Widget persetujuanAgencyPage(){
   int segar=0;
   return StatefulBuilder(builder:(context,set)=>Scaffold(backgroundColor:const Color(0xFFFFF7FA),
@@ -3272,6 +3305,7 @@ Widget persetujuanAgencyPage(){
           Expanded(child:ElevatedButton(style:ElevatedButton.styleFrom(backgroundColor:Colors.red),onPressed:()async{await supa('PATCH','agency?id=eq.${e['id']}',{'status':'ditolak'});set(()=>segar++);},child:const Text('❌ Tolak',style:TextStyle(color:Colors.white,fontWeight:FontWeight.bold)))),
         ])),
         if(status!='menunggu')Padding(padding:const EdgeInsets.only(top:10),child:TextButton(onPressed:()async{await supa('PATCH','agency?id=eq.${e['id']}',{'status':status=='aktif'?'ditolak':'aktif'});set(()=>segar++);},child:Text(status=='aktif'?'Cabut agency ini':'Aktifkan lagi'))),
+        Padding(padding:const EdgeInsets.only(top:6),child:SizedBox(width:double.infinity,child:ElevatedButton(style:ElevatedButton.styleFrom(backgroundColor:const Color(0xFF9333EA),shape:RoundedRectangleBorder(borderRadius:BorderRadius.circular(12))),onPressed:()async{await Navigator.push(context,MaterialPageRoute(builder:(_)=>editAgencyAdminPage(e)));set(()=>segar++);},child:const Text('Edit Nama & Logo',style:TextStyle(color:Colors.white,fontWeight:FontWeight.bold))))),
       ])));
     }).toList());
   })));
@@ -4636,7 +4670,7 @@ Widget halamanChatPribadiTop(int lawanId,String lawanNama){final input=TextEditi
 class LiveRoom extends StatefulWidget{final Host host;final int diamond;final bool isHost;const LiveRoom({super.key,required this.host,required this.diamond,this.isHost=false});@override State<LiveRoom> createState()=>_LiveRoomState();}
 class _LiveRoomState extends State<LiveRoom>{
 Future<void> _hostPergi()async{if(!widget.isHost)return;try{await lkRoom?.localParticipant?.setCameraEnabled(false);await lkRoom?.localParticipant?.setMicrophoneEnabled(false);}catch(_){}}
-Future<void> _hostBalik()async{if(!widget.isHost||lkRoom==null)return;try{await lkRoom?.localParticipant?.setCameraEnabled(true,cameraCaptureOptions:await OrbitBeauty.cameraOptions(OrbitBeautySettings.of(OrbitBeautyProfile.fairSoft).copyWith(temperature:bSuhu,lipShade:OrbitMakeupShade.berry,blushShade:OrbitMakeupShade.softPink,smooth:beautyHalus*bCapSmooth,whiten:beautyCerah*bCapCerah,rosy:beautyMerah*bKaliMerah>1?1:beautyMerah*bKaliMerah,thinFace:beautyHalus*bKaliTirus,sharpen:beautyHalus*bKaliTajam,glow:beautyCerah*bKaliGlow,eyeBrighten:beautyHalus*bKaliMata,lipTint:beautyMerah*bKaliBibir>1?1:beautyMerah*bKaliBibir,lipGloss:beautyMerah*bKaliLipGloss>1?1:beautyMerah*bKaliLipGloss,eyeDefine:beautyHalus*bKaliEyeDefine,contour:beautyHalus*bKaliContour,highlight:beautyCerah*bKaliHighlight,contrast:beautyHalus*bKaliKontras,vibrance:beautyCerah*bKaliVibrance,lowLight:beautyCerah*bKaliLowLight),base:lk.CameraCaptureOptions(params:lk.VideoParameters(dimensions:lk.VideoDimensions(720,1280),encoding:lk.VideoEncoding(maxBitrate:br720,maxFramerate:25)))));_cekVideoTerkirim();await lkRoom?.localParticipant?.setMicrophoneEnabled(micOn);final pub=lkRoom?.localParticipant?.videoTrackPublications;if(pub!=null&&pub.isNotEmpty&&mounted)setState(()=>lkTrack=pub.first.track);}catch(_){}}bool kameraFallback=false;int cekKameraKe=0;Future<void> _cekVideoTerkirim()async{if(!widget.isHost||kameraFallback)return;final cek=++cekKameraKe;await Future.delayed(const Duration(seconds:12));if(!mounted||cek!=cekKameraKe||lkRoom==null)return;try{final pub=lkRoom!.localParticipant?.videoTrackPublications;final track=(pub!=null&&pub.isNotEmpty)?pub.first.track:null;num bytes=0;if(track is lk.LocalVideoTrack){final stats=await track.getSenderStats();for(final st in stats){bytes+=(((st as dynamic).bytesSent??0) as num);}}if(bytes>0)return;kameraFallback=true;await lkRoom?.localParticipant?.setCameraEnabled(false);await Future.delayed(const Duration(milliseconds:500));await lkRoom?.localParticipant?.setCameraEnabled(true,cameraCaptureOptions:const lk.CameraCaptureOptions(params:lk.VideoParameters(dimensions:lk.VideoDimensions(540,960),encoding:lk.VideoEncoding(maxBitrate:1200000,maxFramerate:20))));final pub2=lkRoom?.localParticipant?.videoTrackPublications;if(pub2!=null&&pub2.isNotEmpty&&mounted)setState(()=>lkTrack=pub2.first.track);if(mounted)ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('Kamera disesuaikan otomatis supaya video terkirim')));}catch(_){}}
+Future<void> _hostBalik()async{if(!widget.isHost||lkRoom==null)return;try{await lkRoom?.localParticipant?.setCameraEnabled(true,cameraCaptureOptions:await OrbitBeauty.cameraOptions(OrbitBeautySettings.of(OrbitBeautyProfile.fairSoft).copyWith(temperature:bSuhu,lipShade:OrbitMakeupShade.berry,blushShade:OrbitMakeupShade.softPink,smooth:beautyHalus*0.35*bCapSmooth,whiten:beautyCerah*1.12*bCapCerah,rosy:beautyMerah*bKaliMerah>1?1:beautyMerah*bKaliMerah,thinFace:beautyTirus*6*bKaliTirus,sharpen:beautyTajam*1.09*bKaliTajam,glow:beautyCerah*bKaliGlow,eyeBrighten:beautyHalus*bKaliMata,lipTint:beautyMerah*bKaliBibir>1?1:beautyMerah*bKaliBibir,lipGloss:beautyMerah*bKaliLipGloss>1?1:beautyMerah*bKaliLipGloss,eyeDefine:beautyHalus*bKaliEyeDefine,contour:beautyHalus*bKaliContour,highlight:beautyCerah*bKaliHighlight,contrast:beautyHalus*0.6*bKaliKontras,vibrance:beautyCerah*bKaliVibrance,lowLight:beautyCerah*bKaliLowLight),base:lk.CameraCaptureOptions(params:lk.VideoParameters(dimensions:lk.VideoDimensions(720,1280),encoding:lk.VideoEncoding(maxBitrate:br720,maxFramerate:25)))));_cekVideoTerkirim();await lkRoom?.localParticipant?.setMicrophoneEnabled(micOn);final pub=lkRoom?.localParticipant?.videoTrackPublications;if(pub!=null&&pub.isNotEmpty&&mounted)setState(()=>lkTrack=pub.first.track);}catch(_){}}bool kameraFallback=false;int cekKameraKe=0;Future<void> _cekVideoTerkirim()async{if(!widget.isHost||kameraFallback)return;final cek=++cekKameraKe;await Future.delayed(const Duration(seconds:12));if(!mounted||cek!=cekKameraKe||lkRoom==null)return;try{final pub=lkRoom!.localParticipant?.videoTrackPublications;final track=(pub!=null&&pub.isNotEmpty)?pub.first.track:null;num bytes=0;if(track is lk.LocalVideoTrack){final stats=await track.getSenderStats();for(final st in stats){bytes+=(((st as dynamic).bytesSent??0) as num);}}if(bytes>0)return;kameraFallback=true;await lkRoom?.localParticipant?.setCameraEnabled(false);await Future.delayed(const Duration(milliseconds:500));await lkRoom?.localParticipant?.setCameraEnabled(true,cameraCaptureOptions:const lk.CameraCaptureOptions(params:lk.VideoParameters(dimensions:lk.VideoDimensions(540,960),encoding:lk.VideoEncoding(maxBitrate:1200000,maxFramerate:20))));final pub2=lkRoom?.localParticipant?.videoTrackPublications;if(pub2!=null&&pub2.isNotEmpty&&mounted)setState(()=>lkTrack=pub2.first.track);if(mounted)ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('Kamera disesuaikan otomatis supaya video terkirim')));}catch(_){}}
 
 late int diamond=widget.diamond;void popupTopUp(){Navigator.push(context,MaterialPageRoute(builder:(_)=>halamanTopUpUmum(diamond)));}
 int totalCashbackCombo=0;
@@ -4646,7 +4680,7 @@ RealtimeChannel? _giftChannel;RealtimeChannel? _globalChannel;Map<String,dynamic
 String _giftSenderName='Kamu';
 final chat=<String>['Selamat datang! Dilarang konten vulgar, kekerasan, anak di bawah umur, dan cashback uang tunai. Admin memantau 24 jam.'];
 final input=TextEditingController();
-bool joined=false;bool micOn=true;bool cerminOn=false;double bHalus=beautyHalus;double bCerah=beautyCerah;double bMerah=beautyMerah;lk.Room? lkRoom;List<Map<String,dynamic>> permintaanMic=[];Set<int> tamuMicIds={};Map<int,Map<String,dynamic>> tamuMicInfo={};bool mintaMic=false;bool micNyala=false;bool micTamuMode=false;bool hostMenunggu=false;late final AppLifecycleListener pantauHidup=AppLifecycleListener(onHide:()=>_hostPergi(),onPause:()=>_hostPergi(),onResume:()=>_hostBalik());lk.VideoTrack? lkTrack;lk.EventsListener<lk.RoomEvent>? lkListener;
+bool joined=false;bool micOn=true;bool cerminOn=false;double bHalus=beautyHalus;double bCerah=beautyCerah;double bMerah=beautyMerah;double bTajam=beautyTajam;double bTirus=beautyTirus;lk.Room? lkRoom;List<Map<String,dynamic>> permintaanMic=[];Set<int> tamuMicIds={};Map<int,Map<String,dynamic>> tamuMicInfo={};bool mintaMic=false;bool micNyala=false;bool micTamuMode=false;bool hostMenunggu=false;late final AppLifecycleListener pantauHidup=AppLifecycleListener(onHide:()=>_hostPergi(),onPause:()=>_hostPergi(),onResume:()=>_hostBalik());lk.VideoTrack? lkTrack;lk.EventsListener<lk.RoomEvent>? lkListener;
 String get kunciRoom=>widget.host.ownerId!=null?'Host${widget.host.ownerId}':widget.host.name;String status='Menyambungkan ke server live...';String? masukBanner;int masukId=0;String masukNama="";int masukLevel=1;bool masukHost=false;int tabChat=0;
 List<String> get chatTampil=>chat.where((e)=>tabChat==0?true:tabChat==1?!e.contains('"global":true')&&(e.startsWith('\u0001ANGPAU|')||e.startsWith('Selamat datang')||!e.contains(': ')):e.contains(': ')).toList();Timer? timerMasuk;Timer? timerPeti;Timer? timerHadir;int jmlPenonton=0;List<String> penontonIds=[];Map<int,Map> profilPenonton={};int jumlahCekin=0;bool sudahCekin=false;int jumlahPeti=0;int sisaPetiDetik=300;Timer? timerPetiKu;
 Map<String,dynamic>? sesiAngpau;Timer? timerAngpau;Timer? timerHujanPao;Timer? timerGerakAngpau;final frameAngpauVN=ValueNotifier<int>(0);DateTime? gerakAngpauTerakhir;double sisaSpawnAngpau=0;String tandaPillAngpau='';int sisaTungguAngpau=0;bool hujanAngpau=false;bool suaraAngpau=true;int comboAngpau=0;DateTime? tapAngpauTerakhir;Set<int> globalAngpauDilihat={};List<Map<String,dynamic>> amplopAngpau=[];List<Map<String,dynamic>> melayangAngpau=[];int idAmplopAngpau=0;int putaranPollAngpau=0;final acakAngpau=Random();final pemainAngpau=List.generate(6,(_){final p=AudioPlayer();p.setPlayerMode(PlayerMode.lowLatency);p.setReleaseMode(ReleaseMode.stop);return p;});int pemainAngpauKe=0;final kunciLayar=GlobalKey();Timer? timerWajah;DateTime? wajahHilangSejak;Timer? timerSuara;DateTime? suaraHilangSejak;bool popupSuaraTampil=false;DateTime? popupSuaraTerakhir;bool peringatan5=false;bool popupWajahTampil=false;bool roomDimatikan=false;int menitSesi=0;bool sedangCekWajah=false;FaceDetector? detektorWajah;
@@ -4923,7 +4957,7 @@ Future<void> initLiveKit()async{
       ..on<lk.DataReceivedEvent>((e){_terimaDataRoom(e.data);})..on<lk.ActiveSpeakersChangedEvent>((e){if(mounted)setState((){bicaraIds=e.speakers.map((p)=>p.identity).toSet();});});
     await room.connect(url,token);try{await lk.Hardware.instance.setSpeakerphoneOn(true);aturJalurVolumeLive(true);}catch(_){}
     if(widget.isHost){
-      await room.localParticipant?.setCameraEnabled(true,cameraCaptureOptions:await OrbitBeauty.cameraOptions(OrbitBeautySettings.of(OrbitBeautyProfile.fairSoft).copyWith(temperature:bSuhu,lipShade:OrbitMakeupShade.berry,blushShade:OrbitMakeupShade.softPink,smooth:beautyHalus*bCapSmooth,whiten:beautyCerah*bCapCerah,rosy:beautyMerah*bKaliMerah>1?1:beautyMerah*bKaliMerah,thinFace:beautyHalus*bKaliTirus,sharpen:beautyHalus*bKaliTajam,glow:beautyCerah*bKaliGlow,eyeBrighten:beautyHalus*bKaliMata,lipTint:beautyMerah*bKaliBibir>1?1:beautyMerah*bKaliBibir,lipGloss:beautyMerah*bKaliLipGloss>1?1:beautyMerah*bKaliLipGloss,eyeDefine:beautyHalus*bKaliEyeDefine,contour:beautyHalus*bKaliContour,highlight:beautyCerah*bKaliHighlight,contrast:beautyHalus*bKaliKontras,vibrance:beautyCerah*bKaliVibrance,lowLight:beautyCerah*bKaliLowLight),base:lk.CameraCaptureOptions(params:lk.VideoParameters(dimensions:lk.VideoDimensions(720,1280),encoding:lk.VideoEncoding(maxBitrate:br720,maxFramerate:25)))));
+      await room.localParticipant?.setCameraEnabled(true,cameraCaptureOptions:await OrbitBeauty.cameraOptions(OrbitBeautySettings.of(OrbitBeautyProfile.fairSoft).copyWith(temperature:bSuhu,lipShade:OrbitMakeupShade.berry,blushShade:OrbitMakeupShade.softPink,smooth:beautyHalus*0.35*bCapSmooth,whiten:beautyCerah*1.12*bCapCerah,rosy:beautyMerah*bKaliMerah>1?1:beautyMerah*bKaliMerah,thinFace:beautyTirus*6*bKaliTirus,sharpen:beautyTajam*1.09*bKaliTajam,glow:beautyCerah*bKaliGlow,eyeBrighten:beautyHalus*bKaliMata,lipTint:beautyMerah*bKaliBibir>1?1:beautyMerah*bKaliBibir,lipGloss:beautyMerah*bKaliLipGloss>1?1:beautyMerah*bKaliLipGloss,eyeDefine:beautyHalus*bKaliEyeDefine,contour:beautyHalus*bKaliContour,highlight:beautyCerah*bKaliHighlight,contrast:beautyHalus*0.6*bKaliKontras,vibrance:beautyCerah*bKaliVibrance,lowLight:beautyCerah*bKaliLowLight),base:lk.CameraCaptureOptions(params:lk.VideoParameters(dimensions:lk.VideoDimensions(720,1280),encoding:lk.VideoEncoding(maxBitrate:br720,maxFramerate:25)))));
       _cekVideoTerkirim();await room.localParticipant?.setMicrophoneEnabled(true,audioCaptureOptions:opsiMicLive);
       final pub=room.localParticipant?.videoTrackPublications;
       if(pub!=null&&pub.isNotEmpty&&mounted)setState(()=>lkTrack=pub.first.track);
@@ -5512,20 +5546,21 @@ child:Icon(i,color:Colors.white,size:30)),
 const SizedBox(height:6),Text(l,style:const TextStyle(color:Colors.white,fontSize:12))]));
 Widget sliderBeauty(String label,double nilai,ValueChanged<double> onUbah)=>Row(children:[SizedBox(width:90,child:Text(label,style:const TextStyle(color:Colors.white))),Expanded(child:Slider(value:nilai,min:0,max:1,activeColor:const Color(0xFFEC407A),onChanged:onUbah)),SizedBox(width:32,child:Text('${(nilai*100).round()}',style:const TextStyle(color:Colors.white)))]);
 void terapkanBeauty(){
-  beautyHalus=bHalus;beautyCerah=bCerah;beautyMerah=bMerah;
+  beautyHalus=bHalus;beautyCerah=bCerah;beautyMerah=bMerah;beautyTajam=bTajam;beautyTirus=bTirus;
   final t=lkTrack;
   if(t!=null){
     OrbitBeauty.of(t as dynamic)?.setSettings(
       OrbitBeautySettings.of(OrbitBeautyProfile.fairSoft)
-        .copyWith(temperature:bSuhu,lipShade:OrbitMakeupShade.berry,blushShade:OrbitMakeupShade.softPink,smooth:bHalus*bCapSmooth,whiten:bCerah*bCapCerah,rosy:bMerah*bKaliMerah>1?1:bMerah*bKaliMerah,thinFace:bHalus*bKaliTirus,sharpen:bHalus*bKaliTajam,glow:bCerah*bKaliGlow,eyeBrighten:bHalus*bKaliMata,lipTint:bMerah*bKaliBibir>1?1:bMerah*bKaliBibir,lipGloss:bMerah*bKaliLipGloss>1?1:bMerah*bKaliLipGloss,eyeDefine:bHalus*bKaliEyeDefine,contour:bHalus*bKaliContour,highlight:bCerah*bKaliHighlight,contrast:bHalus*bKaliKontras,vibrance:bCerah*bKaliVibrance,lowLight:bCerah*bKaliLowLight));
+        .copyWith(temperature:bSuhu,lipShade:OrbitMakeupShade.berry,blushShade:OrbitMakeupShade.softPink,smooth:bHalus*0.35*bCapSmooth,whiten:bCerah*1.12*bCapCerah,rosy:bMerah*bKaliMerah>1?1:bMerah*bKaliMerah,thinFace:bTirus*6*bKaliTirus,sharpen:bTajam*1.09*bKaliTajam,glow:bCerah*bKaliGlow,eyeBrighten:bHalus*bKaliMata,lipTint:bMerah*bKaliBibir>1?1:bMerah*bKaliBibir,lipGloss:bMerah*bKaliLipGloss>1?1:bMerah*bKaliLipGloss,eyeDefine:bHalus*bKaliEyeDefine,contour:bHalus*bKaliContour,highlight:bCerah*bKaliHighlight,contrast:bHalus*0.6*bKaliKontras,vibrance:bCerah*bKaliVibrance,lowLight:bCerah*bKaliLowLight));
   }
 }
 void menuBeauty(){showModalBottomSheet(context:context,backgroundColor:const Color(0xFF1B1B22),
 builder:(c)=>StatefulBuilder(builder:(c,setSheet)=>Padding(padding:const EdgeInsets.all(20),
 child:Column(mainAxisSize:MainAxisSize.min,children:[
-sliderBeauty('Kehalusan',bHalus,(v){setSheet(()=>bHalus=v);terapkanBeauty();}),
-sliderBeauty('Kecerahan',bCerah,(v){setSheet(()=>bCerah=v);terapkanBeauty();}),
-sliderBeauty('Kemerahan',bMerah,(v){setSheet(()=>bMerah=v);terapkanBeauty();})]))));}
+sliderBeauty('Smooth',bHalus,(v){setSheet(()=>bHalus=v);terapkanBeauty();}),
+sliderBeauty('Brighten',bCerah,(v){setSheet(()=>bCerah=v);terapkanBeauty();}),
+sliderBeauty('Sharpen',bTajam,(v){setSheet(()=>bTajam=v);terapkanBeauty();}),
+sliderBeauty('Slim Face',bTirus,(v){setSheet(()=>bTirus=v);terapkanBeauty();})]))));}
 
 void mulaiAnimGift(String nama){if(['Kitsune','Mahkota','Berlian','Kitsune Bola Api','Kitsune Sakura','Kitsune Bulan','Kitsune Torii'].any((e)=>nama==e||nama.startsWith(e+' ')))return;if(nama.contains('Kitsune Berlian'))PaintingBinding.instance.imageCache.evict(AssetImage('assets/gift_animations/gift_kitsune_transparan.webp',bundle:rootBundle));if(nama.contains('Lentera'))PaintingBinding.instance.imageCache.evict(AssetImage('assets/gift_animations/gift_lentera.webp',bundle:rootBundle));giftAnimKe++;giftAnimMulai=DateTime.now();giftAnim=nama;if(nama.contains('Mobil'))bunyiMobil();jadwalGift(nama);}
 void mintaAnimGift(String nama){final mulai=giftAnimMulai;final jalan=mulai==null?99999:DateTime.now().difference(mulai).inMilliseconds;if(giftAnim!=nama||jalan>9000)mulaiAnimGift(nama);else giftAnimAntre=1;}
@@ -6348,7 +6383,7 @@ Widget baris(String label,String nilai,VoidCallback onTap,{bool pink=false}){
 );
 }
 
-double bHalus=beautyHalus,bCerah=beautyCerah,bMerah=beautyMerah;
+double bHalus=beautyHalus,bCerah=beautyCerah,bMerah=beautyMerah,bTajam=beautyTajam,bTirus=beautyTirus;
 
 class PersiapanPage extends StatefulWidget{
 const PersiapanPage({super.key,required this.onMulai,this.onMulaiParty});
@@ -6357,31 +6392,26 @@ final void Function(String,int,bool)? onMulaiParty;
 @override State<PersiapanPage> createState()=>_PersiapanPageState();}
 class _PersiapanPageState extends State<PersiapanPage>{
 final judul=TextEditingController();
-String? cover;String? coverUrl;bool unggah=false;int efek=2;bool panel=false;bool modeParty=false;bool partyAudio=false;int kursiParty=9;
+String? cover;String? coverUrl;bool unggah=false;int efek=1;bool panel=false;bool modeParty=false;bool partyAudio=false;int kursiParty=9;
 lk.LocalVideoTrack? prevTrack;bool prevSiap=false;
-final preset=<List<double>>[[0,0,0],[.55,.35,.07],[.60,.45,.08],[.40,.30,.05],[.60,.40,.07]];
+final mimi=<double>[0,100,40,55,10];
 @override void initState(){super.initState();mulaiPreview();muatCoverLama();}
 Future<void> muatCoverLama()async{final p=await SharedPreferences.getInstance();final lokal=p.getString('cover_host')??'';if(lokal.startsWith('http')&&mounted)setState(()=>coverUrl=lokal);try{final r=await supa('GET','hosts?owner_id=eq.$userIdKu&select=cover&limit=1');if(r is List&&r.isNotEmpty){final c=(r.first['cover']??'').toString();if(c.startsWith('http')){await p.setString('cover_host',c);if(mounted&&cover==null)setState(()=>coverUrl=c);}}}catch(_){}}
 Future<void> mulaiPreview()async{
-await [Permission.camera,Permission.microphone].request();await muatBeautyRemote();bHalus=preset[efek][0];bCerah=preset[efek][1];bMerah=preset[efek][2];beautyHalus=bHalus;beautyCerah=bCerah;beautyMerah=bMerah;
-try{prevTrack=await lk.LocalVideoTrack.createCameraTrack(await OrbitBeauty.cameraOptions(OrbitBeautySettings.of(OrbitBeautyProfile.fairSoft).copyWith(temperature:bSuhu,lipShade:OrbitMakeupShade.berry,blushShade:OrbitMakeupShade.softPink,smooth:beautyHalus*bCapSmooth,whiten:beautyCerah*bCapCerah,rosy:0.20,thinFace:0.30,sharpen:beautyHalus*bKaliTajam,glow:beautyCerah*bKaliGlow,eyeBrighten:0.38,lipTint:0.55,lipGloss:0.30,eyeDefine:0.34,contour:0.20,highlight:0.20,contrast:beautyHalus*bKaliKontras,vibrance:beautyCerah*bKaliVibrance,lowLight:beautyCerah*bKaliLowLight),base:lk.CameraCaptureOptions(params:lk.VideoParameters(dimensions:lk.VideoDimensions(1280,720),encoding:lk.VideoEncoding(maxBitrate:br720,maxFramerate:25)))));}catch(_){}
+await [Permission.camera,Permission.microphone].request();await muatBeautyRemote();bHalus=mimi[1]/100;bCerah=mimi[2]/100;bMerah=0;bTajam=mimi[3]/100;bTirus=mimi[4]/100;beautyHalus=bHalus;beautyCerah=bCerah;beautyMerah=0;beautyTajam=bTajam;beautyTirus=bTirus;
+try{prevTrack=await lk.LocalVideoTrack.createCameraTrack(await OrbitBeauty.cameraOptions(OrbitBeautySettings.of(OrbitBeautyProfile.fairSoft).copyWith(temperature:bSuhu,lipShade:OrbitMakeupShade.berry,blushShade:OrbitMakeupShade.softPink,smooth:beautyHalus*0.35*bCapSmooth,whiten:beautyCerah*1.12*bCapCerah,rosy:beautyMerah*bKaliMerah>1?1:beautyMerah*bKaliMerah,thinFace:beautyTirus*6*bKaliTirus,sharpen:beautyTajam*1.09*bKaliTajam,glow:beautyCerah*bKaliGlow,eyeBrighten:beautyHalus*bKaliMata,lipTint:beautyMerah*bKaliBibir>1?1:beautyMerah*bKaliBibir,lipGloss:beautyMerah*bKaliLipGloss>1?1:beautyMerah*bKaliLipGloss,eyeDefine:beautyHalus*bKaliEyeDefine,contour:beautyHalus*bKaliContour,highlight:beautyCerah*bKaliHighlight,contrast:beautyHalus*0.6*bKaliKontras,vibrance:beautyCerah*bKaliVibrance,lowLight:beautyCerah*bKaliLowLight),base:lk.CameraCaptureOptions(params:lk.VideoParameters(dimensions:lk.VideoDimensions(720,1280),encoding:lk.VideoEncoding(maxBitrate:br720,maxFramerate:25)))));}catch(_){}
 if(mounted)setState(()=>prevSiap=prevTrack!=null);}
 void terapkanPreview(){
-  bHalus=preset[efek][0];bCerah=preset[efek][1];bMerah=preset[efek][2];
-  beautyHalus=bHalus;beautyCerah=bCerah;beautyMerah=bMerah;
+  bHalus=mimi[1]/100;bCerah=mimi[2]/100;bMerah=0;bTajam=mimi[3]/100;bTirus=mimi[4]/100;
+  beautyHalus=bHalus;beautyCerah=bCerah;beautyMerah=0;beautyTajam=bTajam;beautyTirus=bTirus;
   final t=prevTrack;
   if(t!=null){
     OrbitBeauty.of(t as dynamic)?.setSettings(
       OrbitBeautySettings.of(OrbitBeautyProfile.fairSoft)
-        .copyWith(temperature:bSuhu,lipShade:OrbitMakeupShade.berry,blushShade:OrbitMakeupShade.softPink,smooth:bHalus*bCapSmooth,whiten:bCerah*bCapCerah,rosy:bMerah*bKaliMerah>1?1:bMerah*bKaliMerah,thinFace:bHalus*bKaliTirus,sharpen:bHalus*bKaliTajam,glow:bCerah*bKaliGlow,eyeBrighten:bHalus*bKaliMata,lipTint:bMerah*bKaliBibir>1?1:bMerah*bKaliBibir,lipGloss:bMerah*bKaliLipGloss>1?1:bMerah*bKaliLipGloss,eyeDefine:bHalus*bKaliEyeDefine,contour:bHalus*bKaliContour,highlight:bCerah*bKaliHighlight,contrast:bHalus*bKaliKontras,vibrance:bCerah*bKaliVibrance,lowLight:bCerah*bKaliLowLight));
+        .copyWith(temperature:bSuhu,lipShade:OrbitMakeupShade.berry,blushShade:OrbitMakeupShade.softPink,smooth:bHalus*0.35*bCapSmooth,whiten:bCerah*1.12*bCapCerah,rosy:bMerah*bKaliMerah>1?1:bMerah*bKaliMerah,thinFace:bTirus*6*bKaliTirus,sharpen:bTajam*1.09*bKaliTajam,glow:bCerah*bKaliGlow,eyeBrighten:bHalus*bKaliMata,lipTint:bMerah*bKaliBibir>1?1:bMerah*bKaliBibir,lipGloss:bMerah*bKaliLipGloss>1?1:bMerah*bKaliLipGloss,eyeDefine:bHalus*bKaliEyeDefine,contour:bHalus*bKaliContour,highlight:bCerah*bKaliHighlight,contrast:bHalus*0.6*bKaliKontras,vibrance:bCerah*bKaliVibrance,lowLight:bCerah*bKaliLowLight));
   }
 }
-void pilihEfek(int i){efek=i;terapkanPreview();setState((){efek=i;bHalus=preset[i][0];bCerah=preset[i][1];bMerah=preset[i][2];beautyHalus=bHalus;beautyCerah=bCerah;beautyMerah=bMerah;});
-}
-void atur(int idx,double v){preset[efek][idx]=v;terapkanPreview();setState((){preset[efek][idx]=v;
-bHalus=preset[efek][0];bCerah=preset[efek][1];bMerah=preset[efek][2];beautyHalus=bHalus;beautyCerah=bCerah;beautyMerah=bMerah;});
-}
-@override void dispose(){prevTrack?.stop();judul.dispose();super.dispose();}
+void pilihEfek(int i){efek=i;if(i==0){mimi[1]=0;mimi[2]=0;mimi[3]=0;mimi[4]=0;}terapkanPreview();setState((){});} void atur(double v){mimi[efek]=v*100;terapkanPreview();setState((){});} @override void dispose(){prevTrack?.stop();judul.dispose();super.dispose();}
 Future<void> pilihCover()async{
 final x=await ImagePicker().pickImage(source:ImageSource.gallery,imageQuality:80,maxWidth:1080);
 if(x!=null){setState((){cover=x.path;unggah=true;});final url=await unggahFotoServer(x.path);if(url!=null)(await SharedPreferences.getInstance()).setString('cover_host',url);if(mounted)setState((){coverUrl=url;unggah=false;});if(mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text(url!=null?'Foto cover tersimpan di server':'Foto gagal naik ke server, cek bucket foto')));}}
@@ -6409,7 +6439,7 @@ if(panel&&!(modeParty&&partyAudio))Container(margin:const EdgeInsets.symmetric(h
 padding:const EdgeInsets.all(14),
 decoration:BoxDecoration(color:Colors.black54,borderRadius:BorderRadius.circular(20)),
 child:Column(children:[
-Row(children:[const Text('Percantik',style:TextStyle(color:Colors.white,fontWeight:FontWeight.bold,fontSize:16)),const SizedBox(width:16),InkWell(onTap:(){},child:const Text('Filter',style:TextStyle(color:Colors.white54,fontSize:16))),const SizedBox(width:16),InkWell(onTap:(){},child:const Text('Stiker',style:TextStyle(color:Colors.white54,fontSize:16))),const Spacer(),InkWell(onTap:()=>pilihEfek(0),child:const Text('Reset',style:TextStyle(color:Colors.white54)))]),
+Row(children:[const Text('Percantik',style:TextStyle(color:Colors.white,fontWeight:FontWeight.bold,fontSize:16)),const SizedBox(width:16),InkWell(onTap:(){},child:const Text('Filter',style:TextStyle(color:Colors.white54,fontSize:16))),const SizedBox(width:16),InkWell(onTap:(){},child:const Text('Stiker',style:TextStyle(color:Colors.white54,fontSize:16))),const Spacer(),InkWell(onTap:(){mimi[1]=100;mimi[2]=40;mimi[3]=55;mimi[4]=10;efek=1;terapkanPreview();setState((){});},child:const Text('Reset',style:TextStyle(color:Colors.white54)))]),
 const SizedBox(height:14),
 Row(mainAxisAlignment:MainAxisAlignment.spaceBetween,children:[
 for(var e in [('none',Icons.block),('Smooth',Icons.face_retouching_natural),('Brighten',Icons.wb_sunny_outlined),('Sharpen',Icons.change_history),('Slim Face',Icons.face_outlined)].asMap().entries)
@@ -6418,9 +6448,7 @@ Container(width:52,height:52,decoration:BoxDecoration(shape:BoxShape.circle,colo
 const SizedBox(height:6),
 Text(e.value.$1,style:TextStyle(color:efek==e.key?Colors.white:Colors.white70,fontSize:11))]))]),
 const SizedBox(height:8),
-sliderBeauty('Kehalusan',preset[efek][0],(v)=>atur(0,v)),
-sliderBeauty('Kecerahan',preset[efek][1],(v)=>atur(1,v)),
-sliderBeauty('Kemerahan',preset[efek][2],(v)=>atur(2,v))])),
+if(efek>0)sliderBeauty(['none','Smooth','Brighten','Sharpen','Slim Face'][efek],mimi[efek]/100,atur)])),
 const SizedBox(height:12),
 if(modeParty)Column(children:[
 Row(mainAxisAlignment:MainAxisAlignment.center,children:[
