@@ -226,12 +226,12 @@ internal class OrbitBeautyGl {
     drawInto(blurPass1, b) {
       bindTexture(b, GLES20.GL_TEXTURE_2D, source.texture)
       GLES20.glUniformMatrix4fv(b.uniform("uTexMatrix"), 1, false, identity, 0)
-      GLES20.glUniform2f(b.uniform("uStep"), 2f / bw, 0f)
+      GLES20.glUniform2f(b.uniform("uStep"), params.blurRadius / bw, 0f)
     }
     drawInto(blurPass2, b) {
       bindTexture(b, GLES20.GL_TEXTURE_2D, blurPass1.texture)
       GLES20.glUniformMatrix4fv(b.uniform("uTexMatrix"), 1, false, identity, 0)
-      GLES20.glUniform2f(b.uniform("uStep"), 0f, 2f / bh)
+      GLES20.glUniform2f(b.uniform("uStep"), 0f, params.blurRadius / bh)
     }
 
     // 4 — the look.
@@ -266,6 +266,8 @@ internal class OrbitBeautyGl {
       GLES20.glUniform1f(p.uniform("uEyeBrighten"), params.eyeBrighten)
       GLES20.glUniform1f(p.uniform("uContour"), params.contour)
       GLES20.glUniform1f(p.uniform("uHighlight"), params.highlight)
+    GLES20.glUniform1f(p.uniform("uBlemish"), params.blemish)
+    GLES20.glUniform1f(p.uniform("uDarkFactor"), params.darkFactor)
       GLES20.glUniform3f(
         p.uniform("uLipShade"),
         params.lipShadeR,
@@ -378,6 +380,9 @@ internal data class OrbitBeautyParams(
   val eyeBrighten: Float = 0f,
   val contour: Float = 0f,
   val highlight: Float = 0f,
+  val blemish: Float = 0.26f,
+  val darkFactor: Float = 0.70f,
+  val blurRadius: Float = 1.5f,
   // Rose and soft pink, the Dart defaults. Kept here too so a look that
   // forgets to send a shade paints a plausible one rather than black.
   val lipShadeR: Float = 0.88f,

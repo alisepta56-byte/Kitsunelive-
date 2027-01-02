@@ -118,6 +118,8 @@ uniform float uEyeDefine;
 uniform float uEyeBrighten;
 uniform float uContour;
 uniform float uHighlight;
+uniform float uBlemish;
+uniform float uDarkFactor;
 uniform vec3 uLipShade;
 uniform vec3 uBlushShade;
 
@@ -235,9 +237,9 @@ void main() {
   // Below ~0.045 is blemish and noise; above ~0.16 is a real edge. Between the
   // two the weight rolls off so there is no visible boundary.
   float darkAmp = max(max(-detail.r, -detail.g), -detail.b);
-  float hi = mix(0.16, 0.36, uSmooth);
-  float lo = mix(0.045, 0.10, uSmooth);
-  float low = 1.0 - smoothstep(lo, hi, max(amp - darkAmp, darkAmp * 0.55));
+  float hi = mix(0.16, uBlemish, uSmooth);
+  float lo = mix(0.045, 0.06, uSmooth);
+  float low = 1.0 - smoothstep(lo, hi, max(amp - darkAmp, darkAmp * uDarkFactor));
   vec3 color = src - detail * (uSmooth * low * skin);
 
   // --- put detail back where the eye looks ---------------------------------

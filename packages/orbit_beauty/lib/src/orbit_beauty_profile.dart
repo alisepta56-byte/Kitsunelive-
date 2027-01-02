@@ -115,6 +115,9 @@ class OrbitBeautySettings {
     this.eyeBrighten = 0.0,
     this.contour = 0.0,
     this.highlight = 0.0,
+    this.blemish = 0.26,
+    this.darkFactor = 0.70,
+    this.blurRadius = 1.5,
     this.lipShade = OrbitMakeupShade.rose,
     this.blushShade = OrbitMakeupShade.softPink,
     this.frameBudgetMillis = 12,
@@ -434,6 +437,9 @@ class OrbitBeautySettings {
   /// Sheen on the cheekbones and down the nose bridge. The other half of
   /// contouring: shape comes from the two together.
   final double highlight;
+  final double blemish;
+  final double darkFactor;
+  final double blurRadius;
 
   /// The lipstick colour [lipTint] applies.
   final OrbitMakeupShade lipShade;
@@ -508,6 +514,9 @@ class OrbitBeautySettings {
         eyeBrighten: _clamp(eyeBrighten, 0.70),
         contour: _clamp(contour, 0.60),
         highlight: _clamp(highlight, 0.70),
+        blemish: blemish.clamp(0.16, 0.40).toDouble(),
+        darkFactor: darkFactor.clamp(0.40, 1.0).toDouble(),
+        blurRadius: blurRadius.clamp(0.5, 3.0).toDouble(),
         lipShade: lipShade,
         blushShade: blushShade,
         frameBudgetMillis: frameBudgetMillis.clamp(4, 33),
@@ -533,6 +542,9 @@ class OrbitBeautySettings {
     double? eyeBrighten,
     double? contour,
     double? highlight,
+    double? blemish,
+    double? darkFactor,
+    double? blurRadius,
     OrbitMakeupShade? lipShade,
     OrbitMakeupShade? blushShade,
     int? frameBudgetMillis,
@@ -555,6 +567,9 @@ class OrbitBeautySettings {
         eyeBrighten: eyeBrighten ?? this.eyeBrighten,
         contour: contour ?? this.contour,
         highlight: highlight ?? this.highlight,
+        blemish: blemish ?? this.blemish,
+        darkFactor: darkFactor ?? this.darkFactor,
+        blurRadius: blurRadius ?? this.blurRadius,
         lipShade: lipShade ?? this.lipShade,
         blushShade: blushShade ?? this.blushShade,
         frameBudgetMillis: frameBudgetMillis ?? this.frameBudgetMillis,
@@ -580,6 +595,9 @@ class OrbitBeautySettings {
       'eyeBrighten': e.eyeBrighten,
       'contour': e.contour,
       'highlight': e.highlight,
+      'blemish': e.blemish,
+      'darkFactor': e.darkFactor,
+      'blurRadius': e.blurRadius,
       ...e.lipShade.toMap('lipShade'),
       ...e.blushShade.toMap('blushShade'),
       'frameBudgetMillis': e.frameBudgetMillis,
