@@ -1,0 +1,62 @@
+group = 'com.getorbitlive.orbit_beauty'
+version = '0.3.1'
+
+buildscript {
+    repositories {
+        google()
+        mavenCentral()
+    }
+    dependencies {
+        classpath 'com.android.tools.build:gradle:8.1.0'
+    }
+}
+
+rootProject.allprojects {
+    repositories {
+        google()
+        mavenCentral()
+    }
+}
+
+apply plugin: 'com.android.library'
+apply plugin: 'kotlin-android'
+
+android {
+    namespace 'com.getorbitlive.orbit_beauty'
+    // Matches flutter_webrtc, which pulls androidx.core 1.18+ and refuses to
+    // compile against anything older. minSdk is what limits device reach.
+    compileSdk 36
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    kotlinOptions {
+        jvmTarget = '17'
+    }
+
+    sourceSets {
+        main.java.srcDirs += 'src/main/kotlin'
+    }
+
+    defaultConfig {
+        // GLES 3.0 and the EGL extensions the pipeline needs.
+        minSdk 24
+    }
+}
+
+dependencies {
+    implementation 'org.jetbrains.kotlin:kotlin-stdlib-jdk8:1.9.22'
+    // Bundled model so the filter works offline and does not pull Play Services
+    // at first use. Adds a few MB; landmarks without a model are not a thing.
+    implementation 'com.google.mlkit:face-detection:16.1.7'
+    // The filter registers on flutter_webrtc's per-track VideoProcessingAdapter.
+    // compileOnly: the app already ships this plugin, so linking it again would
+    // duplicate the classes.
+    compileOnly project(':flutter_webrtc')
+    // org.webrtc.VideoFrame and friends appear in the processor signature, so
+    // they must be on the compile classpath. Kept in step with flutter_webrtc's
+    // own version; it supplies the actual AAR at runtime.
+    compileOnly 'io.github.webrtc-sdk:android:144.7559.09'
+}

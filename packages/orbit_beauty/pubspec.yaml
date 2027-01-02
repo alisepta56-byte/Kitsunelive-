@@ -1,0 +1,35 @@
+name: orbit_beauty
+description: >
+  Face-aware GPU beauty filters for LiveKit / flutter_webrtc camera tracks —
+  skin smoothing, whitening, glow, face slimming and a landmark-placed makeup
+  pack of lips, eyes, blush, contour and highlight, on the capture path.
+version: 0.3.1
+homepage: https://getorbitlive.com
+repository: https://github.com/mohsinasif765-dotcom/orbit-voice
+
+environment:
+  sdk: ">=3.3.0 <4.0.0"
+  flutter: ">=3.16.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  # The processor hooks flutter_webrtc's VideoProcessingAdapter natively; the
+  # Dart side only needs it for MediaStreamTrack.
+  flutter_webrtc: ^1.6.0
+  # For TrackProcessor, so a camera track picks the filter up on its own.
+  livekit_client: ^2.11.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^5.0.0
+
+flutter:
+  plugin:
+    platforms:
+      android:
+        package: com.getorbitlive.orbit_beauty
+        pluginClass: OrbitBeautyPlugin
+      ios:
+        pluginClass: OrbitBeautyPlugin

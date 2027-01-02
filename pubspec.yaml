@@ -19,7 +19,8 @@ dependencies:
   video_player: ^2.9.2
   google_sign_in: ^6.2.1
   livekit_client: ^2.11.0
-  orbit_beauty: 0.3.1
+  orbit_beauty:
+    path: packages/orbit_beauty
   flutter_webrtc: ^1.6.0
   google_mlkit_face_detection: ^0.13.2
 flutter:
