@@ -159,12 +159,12 @@ float skinMask(vec3 rgb) {
   float cb = (rgb.b - y) * 0.564;
   float cr = (rgb.r - y) * 0.713;
 
-  float inCb = smoothstep(-0.22, -0.14, cb) * (1.0 - smoothstep(0.00, 0.06, cb));
-  float inCr = smoothstep(0.01, 0.05, cr) * (1.0 - smoothstep(0.16, 0.22, cr));
+  float inCb = smoothstep(-0.28, -0.18, cb) * (1.0 - smoothstep(0.03, 0.10, cb));
+  float inCr = smoothstep(-0.03, 0.02, cr) * (1.0 - smoothstep(0.20, 0.28, cr));
   // Very dark and blown-out pixels carry no usable chroma; excluding them
   // keeps the mask off shadows and specular highlights.
-  float inY  = smoothstep(0.06, 0.16, y) * (1.0 - smoothstep(0.94, 1.0, y));
-  return clamp(inCb * inCr * inY, 0.0, 1.0);
+  float inY  = smoothstep(0.03, 0.10, y) * (1.0 - smoothstep(0.94, 1.0, y));
+  return pow(clamp(inCb * inCr * inY, 0.0, 1.0), 0.6);
 }
 
 float saturation(vec3 rgb) {
