@@ -241,6 +241,7 @@ void main() {
   float lo = mix(0.045, 0.06, uSmooth);
   float low = 1.0 - smoothstep(lo, hi, max(amp - darkAmp, darkAmp * uDarkFactor));
   vec3 color = src - detail * (uSmooth * low * skin);
+  color = mix(color, blur, clamp(skin * low * 0.5, 0.0, 0.85));
 
   // --- put detail back where the eye looks ---------------------------------
   // Applied off the skin mask, so it lands on eyes, brows and lips: the
